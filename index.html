@@ -953,6 +953,7 @@ table.ak-ovt tr.ak-ovz .ak-ov{height:22px!important;opacity:1}table.ak-ovt tr.ak
 .fu-pl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.fu-p{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:5px 10px;border-radius:8px;background:#fff8e1}.fu-p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fu-p small{color:var(--muted);white-space:nowrap}.fu-p.late{background:#fde0e0}.fu-p.late small{color:#c62828;font-weight:600}.fu-p.hoch{background:#fff3c4}
 .fu-iss{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;font-size:12px;color:#444}.fu-iss b{font-weight:600}.amp-t-rot{color:#c62828}.amp-t-gelb{color:#8a5a00}
 @media (max-width:1000px){.fu-dash{grid-template-columns:1fr}.fu-l .fu-map{height:auto;aspect-ratio:4/3;min-height:0}}
+.fu-ak{display:flex;flex-direction:column;gap:10px}.fu-akr{display:grid;grid-template-columns:70px minmax(0,1fr);gap:2px 8px;align-items:center}.fu-akr .ak-bar{width:100%;height:10px}.fu-akr .ak-bar i{background:#34c759!important}.fu-akr small{grid-column:2;font-size:11.5px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -3406,8 +3407,11 @@ function viewFuehrung() {
       return `<div class="fu-z"><span class="fu-zn">${esc(z.name)}</span><span class="pill amp-${t.amp}">${t.ef}/${t.best}</span><span class="fu-gs">${z.gruppen.map(g => { const s = grStatus(g.id); return `<span class="fu-g" title="${esc(g.name)}: ${s.ef}/${s.best}"><span class="mx-dot amp-${s.amp}"></span><small>${esc(g.name)}</small></span>`; }).join('')}</span>${pr.length ? `<div class="fu-iss">${pr.map(([g, s]) => `<span class="amp-t-${s.amp}"><b>${esc(g.name)}</b> ${esc(iss(s))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
   const pv = (D.pend || []).filter(r => !r.erledigt && (isKp() || inZug(r.element) || r.by === ROLE || r.element === 'kp')).sort((a, b) => (a.bis || '9999').localeCompare(b.bis || '9999')).slice(0, 5);
   const pend = pv.length ? `<div class="fu-pl">${pv.map(r => `<div class="fu-p${r.bis && r.bis < tdy ? ' late' : r.prio === 'hoch' ? ' hoch' : ''}"><span>${esc(r.text || '')}</span><small>${esc([r.wer, r.bis ? fmtDayShort(r.bis) : ''].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>` : '';
+  const akK = [...new Set(STOFF_INF.map(o => o.kat))], akM = z => z.gruppen.flatMap(g => D.personen.filter(p => p.gruppeId === g.id && !noAusb(p)));
+  const ausb = `<div class="fu-ak">${zs.map(z => { const ps = akM(z); if (!ps.length) return ''; const t = akPct(ps, STOFF_INF), lo = akK.map(k => [k, akPct(ps, STOFF_INF.filter(o => o.kat === k))]).filter(x => x[1].R).sort((a, b) => a[1].v - b[1].v)[0];
+      return `<div class="fu-akr" title="${t.n} von ${t.R} erfüllt (${t.v}%)"><span class="fu-zn">${esc(z.name)}</span>${akBar(t.v)}${lo && lo[1].v < 100 ? `<small>Lücke: ${esc(lo[0])}</small>` : ''}</div>`; }).join('')}</div>`;
   const box = (tab, title, body, cls = '') => `<div class="card fu-card ${cls}"><button class="fu-h" data-fugo="${tab}"><h2>${title}</h2><span>›</span></button>${body}</div>`;
-  return `<div class="fu-dash"><div class="fu-l">${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}</div><div class="fu-r">${box('termine', 'Aufträge', pend + zeit)}${box('verband', 'Kraft', kraft)}</div></div>` + viewPend();
+  return `<div class="fu-dash"><div class="fu-l">${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}</div><div class="fu-r">${box('termine', 'Aufträge', pend + zeit)}${box('verband', 'Kraft', kraft)}${box('ausbildung', 'Ausbildungsstand', ausb)}</div></div>` + viewPend();
 }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-fugo]'); if (!b || !b.closest('#view')) return; currentTab = b.dataset.fugo; if (currentTab === 'verband') ui.glMode = 'status'; render(); window.scrollTo(0, 0); });
 function viewPend() {
