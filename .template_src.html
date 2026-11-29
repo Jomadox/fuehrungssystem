@@ -933,6 +933,14 @@ table.mx td select.mx-sel.mx-eingeschrnkt{background:#e0a000!important}table.mx 
 .ak-ov{position:relative;overflow:hidden;background:#ececf0!important;height:30px!important;border-radius:8px!important;padding:0}.ak-ov>i{position:absolute;left:0;top:0;bottom:0;background:#34c759;border-radius:8px 0 0 8px}.ak-ov>i[style="width:100%"]{border-radius:8px}
 table.ak-ovt tr.ak-ovz .ak-ov{height:22px!important;opacity:1}table.ak-ovt tr.ak-ovz .ak-ov>i{background:#248a3d}
 .ak-ovtot .ak-bar{height:10px}.ak-ovtot .ak-bar i{background:#34c759!important}tr.ak-ovz .ak-ovtot .ak-bar i{background:#248a3d!important}
+.fu-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}.fu-grid>.card{margin:0}
+.fu-h{display:flex;align-items:center;width:100%;border:0;background:none;padding:0;margin:0 0 10px;cursor:pointer;text-align:left;font:inherit;color:inherit}.fu-h h2{margin:0;flex:1;font-size:20px!important}.fu-h span{font-size:22px;color:var(--muted)}.fu-h:hover h2{text-decoration:underline}
+.fu-tl{display:flex;flex-direction:column;gap:6px}.fu-t{display:flex;gap:10px;align-items:center;text-align:left;border:0;border-left:4px solid #bbb;background:#f4f5f7;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit;color:inherit}.fu-t:hover{background:#eceef1}
+.fu-t.k-auftrag{border-left-color:#30b350}.fu-t.k-log{border-left-color:#1e88e5}.fu-t.k-san{border-left-color:#e53935}.fu-t.k-rap{border-left-color:#8e24aa}.fu-t.k-mdg{border-left-color:#fb8c00}.fu-t.k-bes{border-left-color:#1d1d1f}
+.fu-td{display:flex;flex-direction:column;min-width:78px;font-size:12.5px}.fu-td small,.fu-tx small{color:var(--muted);font-size:11.5px}.fu-tx{display:flex;flex-direction:column;min-width:0;font-size:13px}.fu-tx b,.fu-tx small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fu-map{border-radius:10px;overflow:hidden;cursor:pointer;background:#ececec;aspect-ratio:4/3}.fu-map svg{width:100%;height:100%;display:block;pointer-events:none}
+.fu-kr{display:flex;flex-direction:column;gap:12px}.fu-z{display:grid;grid-template-columns:70px auto;gap:4px 8px;align-items:center}.fu-zn{font-weight:600;font-size:14px}.fu-z .pill{justify-self:start}.fu-gs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px}.fu-g{display:inline-flex;align-items:center;gap:4px}.fu-g small{font-size:11.5px;color:var(--muted)}
+@media (max-width:1000px){.fu-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2208,7 +2216,7 @@ function pagesWeek() {
 
 /* ===================== Oberfläche ===================== */
 const TABS = [
-  ['pend','Pendenzen'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Ausbildung'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
+  ['pend','Führung'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Ausbildung'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
 ];
 const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
 function syncTabs() {
@@ -2279,7 +2287,7 @@ function render() {
   if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage');
   renderTabs(); renderHeader();
   const v = $('#view');
-  const fn = { 'p-zfhr': viewPrint, pend: viewPend, start: viewStart, verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: viewLektionen, kader: viewKader, termine: viewTermine, auftraege: viewAuftraege, lage: viewLage, antraege: viewAntraege, 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
+  const fn = { 'p-zfhr': viewPrint, pend: viewFuehrung, start: viewStart, verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: viewLektionen, kader: viewKader, termine: viewTermine, auftraege: viewAuftraege, lage: viewLage, antraege: viewAntraege, 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
   v.innerHTML = fn();
   if (BM) titleRow(v);
@@ -3369,6 +3377,23 @@ function syncAutoPend() {
 }
 /* jede Minute prüfen, ob ein Termin zu Ende ist (Pendenz «Ausbildungskontrolle nachführen») */
 setInterval(() => { try { if (syncAutoPend()) { renderTabs(); const a = document.activeElement; if (currentTab === 'pend' && !(a && a.matches && a.matches('input,textarea,select'))) render(); } } catch (e) {} }, 60000);
+function viewFuehrung() {
+  const sc = isKp() ? null : myScope(), WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+  const now = new Date(), tdy = now.toISOString().slice(0, 10), base = D.meta.tag || tdy, nowM = base === tdy ? now.getHours() * 60 + now.getMinutes() : 0;
+  const toM = v => { const [h, m] = String(v || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+  const tms = (D.termine || []).filter(t => t.datum && (!sc || sc.has(t.element) || t.element === 'kp') && (t.datum > base || (t.datum === base && toM(t.bis || t.von) >= nowM)))
+    .sort((a, b) => (a.datum + (a.von || '')).localeCompare(b.datum + (b.von || ''))).slice(0, 6);
+  const zeit = tms.length ? `<div class="fu-tl">${tms.map(t => { const d = parseDay(t.datum);
+      return `<button class="fu-t ${KAT_CLASS[t.kategorie] || ''}" data-pendtermin="${esc(t.id)}"><span class="fu-td"><b>${WD[d.getDay()]} ${fmtDayShort(t.datum)}</b><small>${esc(t.von || '')}${t.bis ? '–' + esc(t.bis) : ''}</small></span><span class="fu-tx"><b>${esc(t.taetigkeit || t.kategorie || '')}</b><small>${esc([el(t.element).short || el(t.element).name, t.ort].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')}</div>` : '<p class="hint">Keine weiteren Termine.</p>';
+  let raum = '';
+  try { const mz = isKp() ? null : roleZug(); raum = inFrame(mz, () => mapSVG(D.lage.filter(l => l.aktiv !== false && visLage(l)), { id: 'fu-map', linF: visLin, view: zugView(mz), screen: lageScreen(mz) })); } catch (e) { raum = '<p class="hint">Karte nicht verfügbar.</p>'; }
+  const zs = D.zuege.filter(z => isKp() || inZug(z.id));
+  const kraft = `<div class="fu-kr">${zs.map(z => { const t = sumStatus(z.gruppen.map(g => grStatus(g.id)));
+      return `<div class="fu-z"><span class="fu-zn">${esc(z.name)}</span><span class="pill amp-${t.amp}">${t.ef}/${t.best}</span><span class="fu-gs">${z.gruppen.map(g => { const s = grStatus(g.id); return `<span class="fu-g" title="${esc(g.name)}: ${s.ef}/${s.best}"><span class="mx-dot amp-${s.amp}"></span><small>${esc(g.name)}</small></span>`; }).join('')}</span></div>`; }).join('')}</div>`;
+  const box = (tab, title, body, cls = '') => `<div class="card fu-card ${cls}"><button class="fu-h" data-fugo="${tab}"><h2>${title}</h2><span>›</span></button>${body}</div>`;
+  return viewPend() + `<div class="fu-grid">${box('termine', 'Zeit', zeit)}${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}${box('verband', 'Kraft', kraft)}</div>`;
+}
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-fugo]'); if (!b || !b.closest('#view')) return; currentTab = b.dataset.fugo; if (currentTab === 'verband') ui.glMode = 'status'; render(); window.scrollTo(0, 0); });
 function viewPend() {
   const today = new Date().toISOString().slice(0, 10);
   const vis = (D.pend || []).filter(r => isKp() || inZug(r.element) || r.by === ROLE || r.element === 'kp');
