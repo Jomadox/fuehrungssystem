@@ -751,7 +751,7 @@ body.grmode.gr-mini.gr-open #gr-head{position:fixed;top:0;left:0;right:0}
 .mob-kat{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff}.mob-kat summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;font-size:15px;cursor:pointer}
 .mob-ak{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:#fff;padding:10px 12px;font-size:14px;line-height:1.3}
 .mob-ak .ma-s{flex:0 0 38px;height:30px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--muted)}
-.mob-ak.mak-ok .ma-s{background:#2e7d32;border-color:#2e7d32;color:#fff}.mob-ak.mak-np .ma-s{background:#eee;color:#888}
+.mob-ak.mak-ok .ma-s{background:#2e7d32;border-color:#2e7d32;color:#fff}.mob-ak.mak-np .ma-s{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
 .zug-card .eg-tog{border:0;padding:4px 0 8px;min-height:0}.zug-card.eg-zu>:not(.eg-tog){display:none}.zug-card.eg-zu .eg-tog{padding:4px 0}
 /* BM: Lagekarte im Vollbild */
 nav#tabs.mini:not(.open){overflow:visible!important;background:transparent!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
@@ -864,7 +864,7 @@ input,select{min-height:44px}
 @media (hover:hover){.gm-r .danger[data-del],.gr-h .danger[data-delgr]{opacity:0;transition:opacity .15s}.gm-r:hover .danger[data-del],.gr-h:hover .danger[data-delgr],.gm-r .danger:focus,.gr-h .danger:focus{opacity:1}}
 @media (max-width:700px){#save-state,#sync-state:empty{display:none}}
 .app-head .wappen,.app-head .titleblock{display:none!important}
-@media (max-width:700px){body:not(.lage-fs) nav#tabs.mini{left:10px;right:auto;top:max(8px,env(safe-area-inset-top))}body:not(.lage-fs) nav#tabs.mini>.tabs-burger{align-self:flex-start}.app-head .hdr-tagcol{margin-left:50px;flex:1 1 auto;justify-content:flex-end}.app-head .hdr-tagrow{display:flex;gap:6px;width:100%;justify-content:flex-end}}
+@media (max-width:700px){body:not(.lage-fs) nav#tabs.mini{right:10px;left:auto;top:max(8px,env(safe-area-inset-top))}.app-head .hdr-tagcol{margin-left:50px;flex:1 1 auto;justify-content:flex-end}.app-head .hdr-tagrow{display:flex;gap:6px;width:100%;justify-content:flex-end}}
 @media (min-width:701px){
 .app-head{flex-wrap:nowrap!important;padding:6px 14px!important;gap:10px!important;min-height:48px}
 .app-head>nav#tabs:not(.mini){position:static;flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none;border:0!important;padding:0!important;gap:2px!important}
@@ -886,9 +886,9 @@ input,select{min-height:44px}
 .app-head .hl-t{font-size:12px;font-weight:700;line-height:1.1;letter-spacing:.01em;max-width:64px}
 @media (max-width:1500px){.app-head .hl-t{display:none}}
 @media (max-width:700px){.app-head .hdr-logo{position:absolute;left:58px;top:max(14px,calc(env(safe-area-inset-top) + 6px));border:0;padding:0}.app-head .hdr-tagcol{margin-left:84px!important}.app-head .hdr-logo .logo-img{height:26px}}
-@media (max-width:374px){.app-head .hdr-logo{display:none}.app-head .hdr-tagcol{margin-left:44px!important}.app-head .day-step{display:none}.app-head .hdr-icons .ico{width:30px!important}}
+@media (max-width:374px){.app-head .hdr-logo{display:none}.app-head .hdr-tagcol{margin-left:0!important}.app-head .day-step{display:none}.app-head .hdr-icons .ico{width:30px!important}}
 .app-head .day-lbl{background:#f0f0f3!important}
-@media (max-width:700px){.app-head{flex-wrap:nowrap!important;align-items:center!important}.app-head .hdr-tagcol{margin-left:46px!important;flex:0 0 auto!important}.app-head .hdr-tagrow{width:auto!important}.app-head .grow{flex:1 1 0;min-width:0}.app-head .hdr-icons{flex:0 0 auto;flex-wrap:nowrap!important;gap:2px!important}.app-head .hdr-icons .ico{width:34px;height:34px;padding:0}.app-head .day-lbl{min-width:0;padding:6px 8px}.app-head .day-step{width:24px!important}}
+@media (max-width:700px){.app-head{flex-wrap:nowrap!important;align-items:center!important}.app-head .hdr-tagcol{margin-left:0!important;flex:0 0 auto!important}.app-head .hdr-tagrow{width:auto!important}.app-head .grow{flex:1 1 0;min-width:0}.app-head .hdr-icons{flex:0 0 auto;flex-wrap:nowrap!important;gap:2px!important}.app-head .hdr-icons .ico{width:34px;height:34px;padding:0}.app-head .day-lbl{min-width:0;padding:6px 8px}.app-head .day-step{width:24px!important}}
 .more-wrap #btn-more{font-size:20px;line-height:1;font-weight:700}
 .more-wrap .druck-menu{right:0!important;left:auto!important}.druck-menu .mm-new{color:#c00}
 .app-head .hdr-tagrow{display:flex;align-items:center;gap:2px!important}
@@ -920,11 +920,13 @@ table.ak-ovt thead th{text-align:center;padding:0}.ak-ovh{border:0;background:tr
 table.ak-ovt tr.ak-ovz th{font-size:14px;padding-top:10px}table.ak-ovt tr.ak-ovz .ak-ov{height:30px;opacity:.85}
 .ak-ovtot{white-space:nowrap;min-width:140px}.ak-ovtot b{margin-left:8px;font-size:12.5px}
 table.ak-st th.ak-t{height:auto!important;min-width:26px!important;max-width:28px!important;padding:4px 0!important}table.ak-st th.ak-t span{writing-mode:horizontal-tb!important;transform:none!important}
-table.ak-st td.ak-c{padding:2px!important;text-align:center}table.ak-st td.ak-c button,table.ak-st td.ak-c>span{display:block;width:20px;height:20px!important;min-height:0!important;max-height:20px;box-shadow:none!important;margin:auto;border:0;border-radius:5px;padding:0;background:#e5e5ea;cursor:pointer}
-table.ak-st td.ak-c.ak-ok button,table.ak-st td.ak-c.ak-ok>span{background:#34c759}table.ak-st td.ak-c.ak-np button,table.ak-st td.ak-c.ak-np>span{background:repeating-linear-gradient(45deg,#d1d1d6 0 3px,#fff 3px 6px)}
+table.ak-st td.ak-c{padding:2px!important;text-align:center}table.ak-st td.ak-c button,table.ak-st td.ak-c>span{display:block;width:20px;height:20px!important;min-height:0!important;max-height:20px;box-shadow:none!important;border-radius:50%!important;margin:auto;border:0;border-radius:5px;padding:0;background:#e5e5ea;cursor:pointer}
+table.ak-st td.ak-c.ak-ok button,table.ak-st td.ak-c.ak-ok>span{background:#34c759}table.ak-st td.ak-c.ak-np button,table.ak-st td.ak-c.ak-np>span{background:#1d1d1f}
 table.ak-st td.ak-c{background:transparent!important}table.ak-st td.ak-c button:hover{outline:2px solid #1d1d1f}
-.ak-sq{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:4px;vertical-align:-2px;background:#e5e5ea!important;border:0!important}.ak-sq.ak-ok{background:#34c759!important}.ak-sq.ak-np{background:repeating-linear-gradient(45deg,#d1d1d6 0 3px,#fff 3px 6px)!important}
+.ak-sq{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:4px;vertical-align:-2px;background:#e5e5ea!important;border:0!important}.ak-sq.ak-ok{background:#34c759!important}.ak-sq.ak-np{background:#1d1d1f!important}
 table.ak-st td.ak-sum .ak-bar{width:20px}.ak-rowp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.ak-rowp b{font-size:11.5px}
+@media (pointer:coarse){.cal-ev{touch-action:pan-x pan-y!important}.cal-col{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+@media (max-width:700px){.app-head{padding-right:56px!important;padding-left:10px!important;gap:4px!important}.app-head .hdr-icons .ico{width:32px!important;height:32px!important}.app-head .day-step{width:20px!important}.app-head .day-lbl{padding:6px 7px!important;font-size:13.5px}.app-head .hdr-logo{position:static!important}.app-head .hdr-tagcol{margin-left:0!important}}
 </style>
 </head>
 <body>
@@ -3194,8 +3196,28 @@ function calMinAt(col, x) {
   return Math.min(e0, Math.max(s0, Math.round(m / SNAP) * SNAP));
 }
 function calColAt(x, y) { return [...document.querySelectorAll('.cal-col')].find(c => { const r = c.getBoundingClientRect(); return y >= r.top && y < r.bottom; }); }
-document.addEventListener('pointerdown', ev => {
+// Touch: Tippen/Wischen = scrollen bzw. Termin öffnen; langes Drücken = neuer Termin (leere Fläche) bzw. verschieben (PC-Ansicht)
+function calTouch(ev) {
+  const evEl = ev.target.closest('.cal-ev'), col = ev.target.closest('.cal-col'); if (!col) return;
+  const x0 = ev.clientX, y0 = ev.clientY, tgt = ev.target; let done = false;
+  const end = () => { clearTimeout(tm); document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cc); };
+  const mv = e => { if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 8) end(); };
+  const cc = () => end();
+  const up = e => { end(); if (done) return; if (evEl && Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) < 10) { ui.editTermin = evEl.dataset.id; render(); focusPanel(); } };
+  const tm = setTimeout(() => { done = true; end(); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+    if (isMob() || col.classList.contains('cvm-b')) { if (evEl || !inZug(col.dataset.lane)) return;
+      const r = col.getBoundingClientRect(), m = Math.round((D.meta.startH * 60 + (y0 - r.top) / 1.1) / SNAP) * SNAP;
+      const t = NEW({ id: 't' + uid(), datum: col.dataset.day, von: fmtMin(m), bis: fmtMin(m + 60), element: col.dataset.lane || 'kp', kategorie: 'Ausbildung', taetigkeit: '', ort: '', abhaengig: '' });
+      D.termine.push(t); ui.editTermin = t.id; touch(); render(); focusPanel(); return; }
+    calPtrDown({ button: 0, target: tgt, clientX: x0, clientY: y0, ctrlKey: false, metaKey: false, pointerType: 'touch', _lp: true, preventDefault() {} });
+  }, 450);
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cc);
+}
+document.addEventListener('touchmove', e => { if (calDrag) e.preventDefault(); }, { passive: false });
+document.addEventListener('pointerdown', ev => calPtrDown(ev));
+function calPtrDown(ev) {
   if (currentTab !== 'termine' || ev.button !== 0) return;
+  if (ev.pointerType === 'touch' && !ev._lp) { calTouch(ev); return; }
   const evEl = ev.target.closest('.cal-ev'), col = ev.target.closest('.cal-col');
   if (!col) return;
   if (isMob()) { if (evEl) { const tm = D.termine.find(x => x.id === evEl.dataset.id); if (tm) { const x0 = ev.clientX, y0 = ev.clientY; document.addEventListener('pointerup', e2 => { if (Math.abs(e2.clientX - x0) + Math.abs(e2.clientY - y0) < 10) { ui.editTermin = tm.id; render(); focusPanel(); } }, { once: true }); } } return; }
@@ -3216,7 +3238,7 @@ document.addEventListener('pointerdown', ev => {
   }
   document.addEventListener('pointermove', calMove);
   document.addEventListener('pointerup', calUp, { once: true });
-});
+}
 function calGhost() {
   const d = calDrag, s0 = D.meta.startH * 60;
   const a = Math.min(d.m0, d.m1), b = Math.max(d.m0, d.m1);
