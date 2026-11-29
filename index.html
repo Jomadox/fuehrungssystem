@@ -911,6 +911,20 @@ body.grmode .gz-days button{border:0!important;background:#f0f0f3;border-radius:
 body.grmode{background:#f5f5f7}
 .seg{display:inline-flex;background:#ececf0;border-radius:9px;padding:2px;gap:2px;flex:0 0 auto}.seg button{color:var(--muted)!important;border:0!important;background:transparent!important;border-radius:7px!important;padding:5px 14px!important;font-size:13px;font-weight:500;color:var(--ink);box-shadow:none!important;min-height:0}.seg button.on{color:var(--ink)!important;background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important;font-weight:600}
 .gl-seg{margin-left:12px;vertical-align:middle}@media (max-width:700px){.gl-seg{margin-left:0}}
+.ak-bar{display:inline-block;width:100%;height:6px;border-radius:3px;background:#e5e5ea;overflow:hidden;vertical-align:middle}.ak-bar i{display:block;height:100%;border-radius:3px}
+.ak-ring{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px}.ak-ring svg{position:absolute;inset:0}.ak-ring b{font-size:10.5px;font-weight:700}
+.ak-mbars{display:grid;gap:8px;margin:4px 0 14px;padding:10px 12px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.ak-mb{display:grid;grid-template-columns:1fr 90px 38px;align-items:center;gap:8px;font-size:13px}.ak-mb b{text-align:right;font-size:12px}
+table.ak-ovt{border-collapse:separate;border-spacing:6px;width:100%}table.ak-ovt th{font-size:13px;font-weight:600;text-align:left;white-space:nowrap;padding:0 8px 0 0}table.ak-ovt th small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+table.ak-ovt thead th{text-align:center;padding:0}.ak-ovh{border:0;background:transparent;font:inherit;font-weight:600;font-size:12.5px;color:var(--ink);cursor:pointer;padding:4px;white-space:normal}.ak-ovh:hover{text-decoration:underline}
+.ak-ov{width:100%;min-width:70px;height:40px;border:0;border-radius:10px;font:inherit;font-weight:700;font-size:13px;color:#1d1d1f;cursor:pointer}.ak-ov:hover{filter:brightness(.95);outline:2px solid #1d1d1f}
+table.ak-ovt tr.ak-ovz th{font-size:14px;padding-top:10px}table.ak-ovt tr.ak-ovz .ak-ov{height:30px;opacity:.85}
+.ak-ovtot{white-space:nowrap;min-width:140px}.ak-ovtot b{margin-left:8px;font-size:12.5px}
+table.ak-st th.ak-t{height:auto!important;min-width:26px!important;max-width:28px!important;padding:4px 0!important}table.ak-st th.ak-t span{writing-mode:horizontal-tb!important;transform:none!important}
+table.ak-st td.ak-c{padding:2px!important;text-align:center}table.ak-st td.ak-c button,table.ak-st td.ak-c>span{display:block;width:20px;height:20px!important;min-height:0!important;max-height:20px;box-shadow:none!important;margin:auto;border:0;border-radius:5px;padding:0;background:#e5e5ea;cursor:pointer}
+table.ak-st td.ak-c.ak-ok button,table.ak-st td.ak-c.ak-ok>span{background:#34c759}table.ak-st td.ak-c.ak-np button,table.ak-st td.ak-c.ak-np>span{background:repeating-linear-gradient(45deg,#d1d1d6 0 3px,#fff 3px 6px)}
+table.ak-st td.ak-c{background:transparent!important}table.ak-st td.ak-c button:hover{outline:2px solid #1d1d1f}
+.ak-sq{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:4px;vertical-align:-2px;background:#e5e5ea!important;border:0!important}.ak-sq.ak-ok{background:#34c759!important}.ak-sq.ak-np{background:repeating-linear-gradient(45deg,#d1d1d6 0 3px,#fff 3px 6px)!important}
+table.ak-st td.ak-sum .ak-bar{width:20px}.ak-rowp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.ak-rowp b{font-size:11.5px}
 </style>
 </head>
 <body>
@@ -2849,14 +2863,19 @@ function ausbSetMany(pids, th) {
   ok.forEach(pid => { const id = ausbId(pid, th); let r = D.ausb.find(x => x.id === id); if (!r) { r = NEW({ id, pid, thema: th, st: '' }); D.ausb.push(r); } if (r.st !== val) { r.st = val; stamp(r); } });
   touch(); render();
 }
+const akCol = v => v >= 100 ? '#30b350' : v >= 80 ? '#5fcb73' : v >= 60 ? '#93dc9f' : v >= 40 ? '#bfe9c5' : v > 0 ? '#e1f4e4' : '#e5e5ea';
+const akRing = v => `<span class="ak-ring" title="${v}%"><svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" fill="none" stroke="#e5e5ea" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="${akCol(v)}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(94.25 * v / 100).toFixed(1)} 94.25" transform="rotate(-90 18 18)"/></svg><b>${v}</b></span>`;
+const akBar = (v, w) => `<span class="ak-bar"${w ? ` style="width:${w}"` : ''}><i style="width:${v}%;background:${akCol(v)}"></i></span>`;
+const akPct = (ps, list) => { let n = 0, R = 0; ps.forEach(x => list.forEach(o => { const t = ausbGet(x.id, String(o.nr)); if (t !== 'np') { R++; if (t === 'ok') n++; } })); return { n, R, v: R ? Math.round(100 * n / R) : 0 }; };
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-akov]'); if (!b) return; const [k, z, g] = b.dataset.akov.split('|'); ui.ausbKat = k; if (z && isKp()) ui.ausbZug = z; ui.ausbGr = g || 'all'; render(); window.scrollTo(0, 0); });
 function viewAusbildungMob() {
   const d = mobDrill('akM', 'Ausbildungskontrolle'), { z, g, p } = d, all = STOFF_INF, key = o => String(o.nr), kats = [...new Set(all.map(o => o.kat))];
   const pct = list => { const r = list.reduce((a, x) => { all.forEach(o => { const t = ausbGet(x.id, key(o)); if (t !== 'np') { a.R++; if (t === 'ok') a.n++; } }); return a; }, { n: 0, R: 0 }); return r.R ? Math.round(100 * r.n / r.R) : 0; };
-  const mem = g => D.personen.filter(x => x.gruppeId === g.id && !noAusb(x)), badge = v => `<span class="pill amp-${v >= 100 ? 'gruen' : v >= 50 ? 'gelb' : 'na'}">${v}%</span>`;
+  const mem = g => D.personen.filter(x => x.gruppeId === g.id && !noAusb(x)), badge = v => akRing(v);
   let h = `<div class="card mob-card"><h2>Ausbildungskontrolle</h2>${d.crumb}`;
   if (!z) h += `<div class="mob-list">${d.zs.map(z => { const ps = z.gruppen.flatMap(mem); return mobItem(`data-mobnav="akM|z:${z.id}"`, esc(z.name), ps.length + ' AdA', badge(pct(ps))); }).join('')}</div>`;
   else if (!g) h += `<div class="mob-list">${z.gruppen.map(g => { const ps = mem(g); return mobItem(`data-mobnav="akM|g:${g.id}"`, esc(g.name), ps.length + ' AdA', badge(pct(ps))); }).join('')}</div>`;
-  else if (!p) h += `<div class="mob-list">${mem(g).map(x => mobItem(`data-mobnav="akM|p:${x.id}"`, esc(nameNV(x) || 'Name fehlt'), esc(x.funktion || ''), badge(pct([x])))).join('') || '<p class="hint">Keine Soldaten in dieser Gruppe.</p>'}</div>`;
+  else if (!p) h += `<div class="ak-mbars">${kats.map(k => { const r = akPct(mem(g), all.filter(o => o.kat === k)); return `<div class="ak-mb"><span>${esc(k)}</span>${akBar(r.v)}<b>${r.v}%</b></div>`; }).join('')}</div><div class="mob-list">${mem(g).map(x => mobItem(`data-mobnav="akM|p:${x.id}"`, esc(nameNV(x) || 'Name fehlt'), esc(x.funktion || ''), badge(pct([x])))).join('') || '<p class="hint">Keine Soldaten in dieser Gruppe.</p>'}</div>`;
   else { const ed = inZug(g.id), open = ui.akKat || (ui.akKat = {});
     h += `<div class="mob-sum">${badge(pct([p]))} </div>`;
     h += kats.map(k => { const L = all.filter(o => o.kat === k), n = L.filter(o => ausbGet(p.id, key(o)) === 'ok').length, R = L.filter(o => ausbGet(p.id, key(o)) !== 'np').length;
@@ -2877,27 +2896,37 @@ function viewAusbildung() {
   const okN = (p, list) => list.filter(o => ausbGet(p.id, key(o)) === 'ok').length;
   const reqN = (p, list) => list.filter(o => ausbGet(p.id, key(o)) !== 'np').length;
   const cell = (s, o) => { const t = ausbGet(s.p.id, key(o)), m = AUSB_ST.find(x => x[0] === t) || AUSB_ST[0], tip = `${o.nr} ${o.titel}: ${m[2]}`;
-    return `<td class="ak-c ak-${t || 'leer'}">${s.ed ? `<button data-ausb="${esc(s.p.id)}" data-ausbth="${esc(key(o))}" title="${esc(tip)} (klicken = umschalten)">${m[1]}</button>` : `<span title="${esc(tip)}">${m[1]}</span>`}</td>`; };
+    return `<td class="ak-c ak-${t || 'leer'}">${s.ed ? `<button data-ausb="${esc(s.p.id)}" data-ausbth="${esc(key(o))}" title="${esc(tip)} (klicken = umschalten)"></button>` : `<span title="${esc(tip)}"></span>`}</td>`; };
   const gOpts = [['all', 'alle Gruppen'], ...D.zuege.filter(z => zf === 'all' || z.id === zf).flatMap(z => z.gruppen.map(g => [g.id, (zf === 'all' ? z.name + ' ' : '') + g.name]))];
   let h = `<div class="card"><h2>Ausbildungskontrolle</h2>
     
-    <div class="toolbar">${isKp() ? `<label>${sel(zf, [['all', 'alle Züge'], ...D.zuege.map(z => [z.id, z.name])], 'id="ausb-zug"')}</label>` : `<b>Zug ${esc(roleZug() ? roleZug().name : '')}</b>`}<label>${sel(gf, gOpts, 'id="ausb-gr"')}</label><label>${sel(kf, [['all', 'alle Bereiche'], ...kats.map(k => [k, k])], 'id="ausb-kat"')}</label>
-    <span class="ak-legend">${[['', '–', 'offen'], ['ok', '✓', 'erfüllt'], ['np', '', 'n.p.']].map(m => `<span><span class="ak-leg ak-${m[0] || 'leer'}">${m[1]}</span>${m[2]}</span>`).join('')}</span></div>`;
+    <div class="toolbar">${isKp() ? `<label>${sel(zf, [['all', 'alle Züge'], ...D.zuege.map(z => [z.id, z.name])], 'id="ausb-zug"')}</label>` : `<b>Zug ${esc(roleZug() ? roleZug().name : '')}</b>`}<label>${sel(gf, gOpts, 'id="ausb-gr"')}</label><label>${sel(kf, [['all', 'Übersicht'], ...kats.map(k => [k, k])], 'id="ausb-kat"')}</label>
+    ${kf === 'all' ? '' : `<span class="ak-legend">${[['', 'offen'], ['ok', 'erfüllt'], ['np', 'n.p.']].map(m => `<span><span class="ak-sq ak-${m[0] || 'leer'}"></span>${m[1]}</span>`).join('')}</span>`}</div>`;
   if (!N) return h + `<p class="hint">Keine Soldaten in dieser Auswahl (Einsatzgliederung).</p></div>`;
+  if (kf === 'all') {
+    const cellO = (ps, k, gid, zid) => { const r = akPct(ps, all.filter(o => o.kat === k)); return `<td><button class="ak-ov" data-akov="${esc(k)}|${esc(zid || '')}|${esc(gid || '')}" style="background:${akCol(r.v)}" title="${esc(k)}: ${r.n} von ${r.R} erfüllt">${r.R ? r.v + '%' : '–'}</button></td>`; };
+    h += `<div class="ak-wrap"><table class="ak-ovt"><thead><tr><th></th>${kats.map(k => `<th><button class="ak-ovh" data-akov="${esc(k)}||">${esc(k)}</button></th>`).join('')}<th>Total</th></tr></thead><tbody>`;
+    let cz = null;
+    grs.forEach(x => { if (!x.mem.length) return;
+      if (cz !== x.z) { cz = x.z; const zm = grs.filter(y => y.z === x.z).flatMap(y => y.mem), t = akPct(zm, all); h += `<tr class="ak-ovz"><th>${esc(x.z.name)}</th>${kats.map(k => cellO(zm, k, '', x.z.id)).join('')}<td class="ak-ovtot">${akBar(t.v, '90px')}<b>${t.v}%</b></td></tr>`; }
+      const t = akPct(x.mem, all);
+      h += `<tr><th>${esc(x.g.name)}<small>${x.mem.length} AdA</small></th>${kats.map(k => cellO(x.mem, k, x.g.id, x.z.id)).join('')}<td class="ak-ovtot">${akBar(t.v, '90px')}<b>${t.v}%</b></td></tr>`; });
+    return h + `</tbody></table></div></div>`;
+  }
   h += `<div class="ak-bulk${nSel ? ' on' : ''}">${nSel ? `<b>${nSel} AdA ausgewählt.</b> Kompetenz oben anklicken = allen ausgewählten «erfüllt» geben (nochmals = zurücknehmen). <button class="small" id="ausb-sel-clear">Auswahl aufheben</button>` : ''}</div>`;
   const kl = (kf === 'all' ? kats : [kf]).map(k => [k, st.filter(o => o.kat === k)]).filter(x => x[1].length), C = st.length + 2;
   h += `<div class="ak-wrap"><table class="ak ak-st"><thead><tr><th class="ak-n" rowspan="2">Soldat</th>${kl.map(([k, L]) => `<th class="ak-gh" colspan="${L.length}" title="${esc(k)}">${esc(k)}</th>`).join('')}<th rowspan="2" title="erfüllte Kompetenzen">✓</th></tr>
-    <tr>${kl.map(([k, L]) => L.map((o, i) => `<th class="ak-t${i === 0 ? ' ak-kb' : ''}" title="${esc(o.nr + ' ' + o.titel)}">${nSel ? `<button class="ak-colbtn" data-ausbcol="${esc(key(o))}" title="${esc(o.nr + ' ' + o.titel)}: allen ${nSel} ausgewählten AdA «erfüllt» geben">` : ''}<span><b>${esc(o.nr)}</b> ${esc(o.titel.length > 38 ? o.titel.slice(0, 36) + '…' : o.titel)}</span>${nSel ? '</button>' : ''}</th>`).join('')).join('')}</tr></thead><tbody>`;
+    <tr>${kl.map(([k, L]) => L.map((o, i) => `<th class="ak-t${i === 0 ? ' ak-kb' : ''}" title="${esc(o.nr + ' ' + o.titel)}">${nSel ? `<button class="ak-colbtn" data-ausbcol="${esc(key(o))}" title="${esc(o.nr + ' ' + o.titel)}: allen ${nSel} ausgewählten AdA «erfüllt» geben">` : ''}<span><b>${esc(o.nr)}</b></span>${nSel ? '</button>' : ''}</th>`).join('')).join('')}</tr></thead><tbody>`;
   const cells = (fn) => kl.map(([k, L]) => L.map((o, i) => fn(o, i === 0)).join('')).join('');
   let curZ = null;
   grs.forEach(x => { if (!x.mem.length) return;
     if (zf === 'all' && curZ !== x.z) { curZ = x.z; h += `<tr class="ak-z"><td colspan="${C}">Zug ${esc(x.z.name)}</td></tr>`; }
     const ed = inZug(x.g.id), M = x.mem.length;
     const allSel = x.mem.every(p => selS.has(p.id));
-    h += `<tr class="ak-g"><td class="ak-n">${ed ? `<input type="checkbox" class="ak-sel" data-ausbselgr="${esc(x.g.id)}" title="ganze Gruppe auswählen"${allSel ? ' checked' : ''}>` : ''}${esc(x.g.name)}${x.g.fuehrer ? ' · ' + esc(x.g.fuehrer) : ''}</td>${cells((o, kb) => { const n = x.mem.filter(p => ausbGet(p.id, key(o)) === 'ok').length, M = x.mem.filter(p => ausbGet(p.id, key(o)) !== 'np').length; return `<td class="ak-sum${n === M ? ' full' : ''}${kb ? ' ak-kb' : ''}" title="${esc(o.nr + ' ' + o.titel)}: ${n} von ${M} erfüllt${ed ? ' (klicken = ganze Gruppe erfüllt / zurücknehmen)' : ''}">${ed ? `<button data-ausbgrp="${esc(x.g.id)}" data-ausbth="${esc(key(o))}">${n}/${M}</button>` : `${n}/${M}`}</td>`; })}<td></td></tr>`;
+    h += `<tr class="ak-g"><td class="ak-n">${ed ? `<input type="checkbox" class="ak-sel" data-ausbselgr="${esc(x.g.id)}" title="ganze Gruppe auswählen"${allSel ? ' checked' : ''}>` : ''}${esc(x.g.name)}${x.g.fuehrer ? ' · ' + esc(x.g.fuehrer) : ''}</td>${cells((o, kb) => { const n = x.mem.filter(p => ausbGet(p.id, key(o)) === 'ok').length, M = x.mem.filter(p => ausbGet(p.id, key(o)) !== 'np').length; return `<td class="ak-sum${n === M ? ' full' : ''}${kb ? ' ak-kb' : ''}" title="${esc(o.nr + ' ' + o.titel)}: ${n} von ${M} erfüllt${ed ? ' (klicken = ganze Gruppe erfüllt / zurücknehmen)' : ''}">${ed ? `<button data-ausbgrp="${esc(x.g.id)}" data-ausbth="${esc(key(o))}">${akBar(M ? Math.round(100 * n / M) : 0)}</button>` : `${n}/${M}`}</td>`; })}<td></td></tr>`;
     x.mem.forEach(p => { const s = { p, ed }, n = okN(p, st), R = reqN(p, st);
-      h += `<tr class="${selS.has(p.id) ? 'ak-selrow' : ''}"><td class="ak-n">${ed ? `<input type="checkbox" class="ak-sel" data-ausbsel="${esc(p.id)}"${selS.has(p.id) ? ' checked' : ''}>` : ''}${nameNV(p) ? esc(nameNV(p)) : `<span style="color:var(--muted)">Name fehlt${p.funktion ? ' (' + esc(p.funktion) + ')' : ''}</span>`}</td>${cells((o, kb) => cell(s, o).replace('class="ak-c', kb ? 'class="ak-kb ak-c' : 'class="ak-c'))}<td class="ak-sum${n === R ? ' full' : ''}" title="${n} von ${R} pflichtigen erfüllt">${R ? Math.round(100 * n / R) + '%' : '–'}</td></tr>`; }); });
-  h += `</tbody><tfoot><tr><td class="ak-n"><b>Total erfüllt</b></td>${cells((o, kb) => { const n = sol.filter(x => ausbGet(x.p.id, key(o)) === 'ok').length, R = sol.filter(x => ausbGet(x.p.id, key(o)) !== 'np').length; return `<td class="ak-sum${n === R ? ' full' : ''}${kb ? ' ak-kb' : ''}">${n}/${R}</td>`; })}<td></td></tr></tfoot></table></div></div>`;
+      h += `<tr class="${selS.has(p.id) ? 'ak-selrow' : ''}"><td class="ak-n">${ed ? `<input type="checkbox" class="ak-sel" data-ausbsel="${esc(p.id)}"${selS.has(p.id) ? ' checked' : ''}>` : ''}${nameNV(p) ? esc(nameNV(p)) : `<span style="color:var(--muted)">Name fehlt${p.funktion ? ' (' + esc(p.funktion) + ')' : ''}</span>`}</td>${cells((o, kb) => cell(s, o).replace('class="ak-c', kb ? 'class="ak-kb ak-c' : 'class="ak-c'))}<td class="ak-sum${n === R ? ' full' : ''}" title="${n} von ${R} pflichtigen erfüllt">${R ? `<span class="ak-rowp">${akBar(Math.round(100 * n / R), '54px')}<b>${Math.round(100 * n / R)}%</b></span>` : '–'}</td></tr>`; }); });
+  h += `</tbody><tfoot><tr><td class="ak-n"><b>Total erfüllt</b></td>${cells((o, kb) => { const n = sol.filter(x => ausbGet(x.p.id, key(o)) === 'ok').length, R = sol.filter(x => ausbGet(x.p.id, key(o)) !== 'np').length; return `<td class="ak-sum${n === R ? ' full' : ''}${kb ? ' ak-kb' : ''}" title="${n} von ${R} erfüllt">${akBar(R ? Math.round(100 * n / R) : 0)}</td>`; })}<td></td></tr></tfoot></table></div></div>`;
   return h;
 }
 const PG_I = {
