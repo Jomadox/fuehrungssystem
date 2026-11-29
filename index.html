@@ -2093,10 +2093,10 @@ const TABS = [
 const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
 function syncTabs() {
   const n = $('#tabs'); if (!n) return;
-  const y = window.scrollY, m = n.classList.contains('mini'), c = (m ? y > 8 : y > 40) || document.body.classList.contains('lage-fs');
+  const y = window.scrollY, m = n.classList.contains('mini'), mob = isMob(), c = (m ? y > 8 : y > 40) || document.body.classList.contains('lage-fs') || mob;
   if (m !== c) {
     const sp = $('#tabs-sp');
-    if (c) { if (sp) sp.style.height = n.offsetHeight + 'px'; } else { if (sp) sp.style.height = '0px'; n.classList.remove('open'); }
+    if (c) { if (sp) sp.style.height = mob ? '0px' : n.offsetHeight + 'px'; } else { if (sp) sp.style.height = '0px'; n.classList.remove('open'); }
     n.classList.toggle('mini', c);
   }
   const b = document.body, gm = b.classList.contains('gr-mini'), gc = gm ? y > 8 : y > 40;
