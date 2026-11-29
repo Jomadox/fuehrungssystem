@@ -881,6 +881,34 @@ input,select{min-height:44px}
 @media (min-width:701px) and (max-width:1500px){.app-head>nav#tabs:not(.mini)>button{padding:5px 7px;font-size:13px}}
 @media (min-width:701px) and (max-width:1400px){.app-head>nav#tabs:not(.mini)>button{padding:5px 6px}.app-head .hdr-tagrow{gap:4px!important}.app-head #hdr-tag{max-width:128px}.app-head .hdr-icons .ico{width:30px}.app-head{gap:8px!important;padding:6px 10px!important}}
 .role-dlg .qr-row{flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}.role-kd{display:flex;align-items:center;gap:6px;font-size:14px}
+.hdr-hidden{display:none!important}
+.app-head .hdr-logo{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding-right:6px;border-right:1px solid var(--line);margin-right:2px}.app-head .hdr-logo svg{display:block}
+.app-head .hl-t{font-size:12px;font-weight:700;line-height:1.1;letter-spacing:.01em;max-width:64px}
+@media (max-width:1500px){.app-head .hl-t{display:none}}
+@media (max-width:700px){.app-head .hdr-logo{position:absolute;left:58px;top:max(14px,calc(env(safe-area-inset-top) + 6px));border:0;padding:0}.app-head .hdr-tagcol{margin-left:80px!important}}
+@media (max-width:374px){.app-head .hdr-logo{display:none}.app-head .hdr-tagcol{margin-left:44px!important}.app-head .day-step{display:none}.app-head .hdr-icons .ico{width:30px!important}}
+.app-head .day-lbl{background:#f0f0f3!important}
+@media (max-width:700px){.app-head{flex-wrap:nowrap!important;align-items:center!important}.app-head .hdr-tagcol{margin-left:46px!important;flex:0 0 auto!important}.app-head .hdr-tagrow{width:auto!important}.app-head .grow{flex:1 1 0;min-width:0}.app-head .hdr-icons{flex:0 0 auto;flex-wrap:nowrap!important;gap:2px!important}.app-head .hdr-icons .ico{width:34px;height:34px;padding:0}.app-head .day-lbl{min-width:0;padding:6px 8px}.app-head .day-step{width:24px!important}}
+.more-wrap #btn-more{font-size:20px;line-height:1;font-weight:700}
+.more-wrap .druck-menu{right:0!important;left:auto!important}.druck-menu .mm-new{color:#c00}
+.app-head .hdr-tagrow{display:flex;align-items:center;gap:2px!important}
+.app-head .day-step{width:30px!important;height:32px;font-size:22px;line-height:1;padding:0;background:transparent!important}
+.app-head .day-wrap{position:relative;display:inline-flex}
+.app-head .day-lbl{border:0;background:var(--bg,#f2f2f5);border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer;min-width:86px}
+.app-head #hdr-tag{position:absolute;left:0;bottom:0;width:100%!important;height:100%;opacity:0;pointer-events:none;max-width:none!important}
+body.grmode #gr-head{background:rgba(255,255,255,.94)!important;color:var(--ink)!important;-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-bottom:.5px solid var(--line);padding:8px 12px!important;padding-top:max(8px,env(safe-area-inset-top))!important;gap:8px!important}
+#gr-head .hdr-logo{display:flex;flex:0 0 auto}#gr-head .hdr-logo svg{display:block}
+#gr-head .grh-t b{font-size:16px;font-weight:700}#gr-head small{color:var(--muted);opacity:1!important}
+#gr-head button{background:#f0f0f3!important;color:var(--ink)!important;border:0!important;border-radius:10px!important;padding:0!important;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center}
+#gr-head button.primary{background:#ff0000!important;color:#fff!important;width:auto;padding:0 14px!important;border-radius:999px!important;gap:6px;font-weight:600}
+body.grmode #gr-tabs{background:rgba(255,255,255,.94)!important;-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);border-top:.5px solid var(--line)!important}
+#gr-tabs button{background:transparent!important;color:var(--muted);font-size:11px!important;gap:2px!important;padding:8px 2px 8px!important}#gr-tabs button span{display:flex;height:22px;align-items:center}
+#gr-tabs button.on{color:#ff0000!important;box-shadow:none!important;font-weight:600}
+body.grmode .gz-it{background:#fff!important;border:0!important;border-left:4px solid var(--b-auftrag)!important;border-radius:12px!important;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:10px 12px!important}
+body.grmode .gz-it.k-log{border-left-color:var(--b-log)!important}body.grmode .gz-it.k-san{border-left-color:var(--b-san)!important}body.grmode .gz-it.k-rap{border-left-color:var(--b-rap)!important}body.grmode .gz-it.k-mdg{border-left-color:var(--b-mdg)!important}body.grmode .gz-it.k-bes{border-left-color:var(--b-bes)!important}
+body.grmode .gcard{border:0!important;border-radius:12px!important;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+body.grmode .gz-days button{border:0!important;background:#f0f0f3;border-radius:12px!important}body.grmode .gz-days button.on{background:#1d1d1d!important;color:#fff}body.grmode .gz-days button.today:not(.on){box-shadow:inset 0 0 0 1.5px #ff0000}
+body.grmode{background:#f5f5f7}
 </style>
 </head>
 <body>
@@ -915,18 +943,16 @@ input,select{min-height:44px}
     </ol>
     <b>Rollen</b>
     <p class="hint" style="margin:2px 0 8px">Die Rolle dieses Geräts wählst du einmal beim ersten Start, wechseln über das Personen-Symbol oben rechts. Der Kp Kdt bearbeitet alles. Ein Zfhr bearbeitet nur seinen Zug: Termine seines Zuges und seiner Gruppen, Personal und Systeme seiner Gruppen, eigene Lagemeldungen. Alles andere sieht er nur (🔒). Mit dem Schalter «Kaderselektion» sieht der Kp Kdt (BM) zusätzlich die Kaderselektion. Ein Gerät wird zum Grfhr-Gerät, sobald dort ein Gruppenpaket des Zfhr geöffnet wird (Import); zurück mit ⇄.</p>
-    <b>Abgleich über einen gemeinsamen Ordner (automatisch)</b>
-    <p class="hint" style="margin:2px 0 8px">Rechts oben neben «Druck» auf «📁 Ordner verbinden» klicken. Alle Geräte wählen denselben Ordner, z.B. auf einem Netzlaufwerk oder in einem synchronisierten Teams-/OneDrive-Ordner. Jede Rolle schreibt ihre eigene Datei (z.B. «Fuehrung_Kp.json», «Fuehrung_Zug_Ambos.json») und liest die der anderen. Abgleich jede Minute und nach jeder Änderung, «⟳ Abgleichen» löst ihn sofort aus. Bei gleichzeitigen Änderungen am selben Eintrag gilt die jüngste. Funktioniert in Microsoft Edge und Google Chrome.</p>
-    <b>Abgleich per Datei (manuell)</b>
+    <b>Austausch per Datei</b>
     <p class="hint" style="margin:2px 0 8px">«Export» erstellt eine Datei für die anderen. «Import» führt eine erhaltene Datei mit den eigenen Daten zusammen, ohne etwas Eigenes zu überschreiben. Ein neues Zfhr-Gerät übernimmt beim ersten Import die Grunddaten des Kp Kdt.</p>
-    <div class="row-actions" style="margin:4px 0 8px"><button id="btn-folder-off" class="small">Ordner trennen</button><button id="btn-demo" class="small">Beispieldaten laden</button><span class="hint" style="margin:0">ersetzt alle aktuellen Daten (vorher exportieren)</span></div>
     <p class="hint">Die Daten bleiben nur in diesem Browser auf diesem Gerät gespeichert. Es wird nichts ins Internet übertragen (ausser swisstopo-Kartenkacheln, wenn aktiviert). Sichere die Daten regelmässig mit «Export» und gib die Datei weiter, wenn jemand anderes weiterführen soll.</p></div>
+  <span class="hdr-logo" title="Schweizer Armee"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="3" fill="#ff0000"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#fff"/></svg><span class="hl-t">Schweizer Armee</span></span>
   <nav class="tabs noprint" id="tabs"></nav>
   <span class="save-state" id="sync-state"></span>
   <span class="grow"></span>
-  <div class="hdr-tagcol"><div class="hdr-tagrow"><input type="date" id="hdr-tag" title="Tag"></div></div>
+  <div class="hdr-tagcol"><div class="hdr-tagrow"><button class="ico day-step" data-daystep="-1" title="Vorheriger Tag">‹</button><span class="day-wrap"><button id="hdr-day" class="day-lbl" title="Tag wählen"></button><input type="date" id="hdr-tag" title="Tag" tabindex="-1"></span><button class="ico day-step" data-daystep="1" title="Nächster Tag">›</button></div></div>
   <span class="save-state" id="save-state"></span>
-  <div class="hdr-icons"><button id="btn-export" class="ico" title="Export: alle Daten als Datei sichern (auf dem Handy per Mail oder Threema senden)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button><button id="btn-import" class="ico" title="Import: Daten aus einer gesicherten Datei laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg></button><span class="druck-wrap"><button id="btn-druckmenu" class="ico" title="Drucken: Druckansicht wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button><div id="druck-menu" class="druck-menu" hidden></div></span><span id="hdr-sync" class="hdr-sync"></span><button id="btn-role" class="ico" title="Rolle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></button><button id="btn-new" class="ico hdr-new-ic" title="Alles neu beginnen: alle Daten auf diesem Gerät löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="help-btn" class="ico help-btn" title="So funktioniert es">?</button></div>
+  <div class="hdr-icons"><button id="btn-export" class="ico" title="Export: alle Daten als Datei sichern (auf dem Handy per Mail oder Threema senden)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button><button id="btn-import" class="ico" title="Import: Daten aus einer gesicherten Datei laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg></button><span class="druck-wrap"><button id="btn-druckmenu" class="ico" title="Drucken: Druckansicht wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button><div id="druck-menu" class="druck-menu" hidden></div></span><span class="druck-wrap more-wrap"><button id="btn-more" class="ico" title="Mehr">⋯</button><div id="more-menu" class="druck-menu" hidden><button data-more="btn-role" id="mm-role">Rolle</button><button data-more="help-btn">Hilfe</button><button data-more="btn-new" class="mm-new">Alles neu beginnen</button></div></span><span class="hdr-hidden" hidden><button id="btn-role" class="ico" title="Rolle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></button><button id="btn-new" class="ico hdr-new-ic" title="Alles neu beginnen: alle Daten auf diesem Gerät löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="help-btn" class="ico help-btn" title="So funktioniert es">?</button></span></div>
   <input type="file" id="file-import" accept=".json,application/json" hidden>
 </header>
 <div id="gr-head" class="gr-only noprint"></div>
@@ -2206,8 +2232,8 @@ function renderHeader() {
       : syncDir ? `<button id="btn-sync" class="ico on-sync" title="Jetzt abgleichen. ${esc(info)}">${I('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>')}</button><button id="btn-folder" class="ico" title="Ordner «${esc(syncDir.name || '')}» verbunden. Klicken = anderen Ordner wählen (trennen: im ?)">${I('<path d="M3 6h6l2 2h10v11H3z"/>')}</button>`
       : `<button id="btn-folder" class="ico" title="Ordner verbinden: gemeinsamer Ordner für den automatischen Abgleich">${I('<path d="M3 6h6l2 2h10v11H3z"/>')}</button>`; }
   [['verband', D.meta.verband]].forEach(([k, v]) => { const i = $('#hm-' + k); if (!i) return; i.disabled = !isAdm(); if (document.activeElement !== i) i.value = v ?? ''; i.style.width = Math.max(k === 'version' ? 3 : 4, String(i.value).length + 1) + 'ch'; });
-  { const rb = $('#btn-role'); if (rb) { rb.hidden = UOS; rb.title = 'Rolle: ' + roleName() + ' (wechseln)'; } }
-  $('#hdr-tag').value = D.meta.tag;
+  { const rb = $('#mm-role'); if (rb) { rb.hidden = UOS; rb.textContent = 'Rolle: ' + roleName(); } }
+  $('#hdr-tag').value = D.meta.tag; { const dl = $('#hdr-day'); if (dl) dl.textContent = fmtDay(D.meta.tag).split(',')[0].slice(0, 2) + ' ' + fmtDayShort(D.meta.tag); }
 }
 // Seitentitel auf die Linie der seitenweiten Bedienelemente (Auswahl, Zahnrad) setzen
 function titleRow(v) {
@@ -2299,11 +2325,7 @@ function viewStart() {
   const f = (k, l, type = 'text', extra = '') => `<label>${l}<input data-meta="${k}" type="${type}" value="${esc(m[k])}" ${extra}${dis}></label>`;
   const roles = [['kp', 'Kp Kdt (alles bearbeiten)'], ...D.zuege.map(z => [z.id, 'Zfhr ' + z.name + ' (eigener Zug)'])];
   const fsOk = 'showDirectoryPicker' in window;
-  return `  <div class="card" ${isAdm() ? '' : 'style="display:none"'}><h2>Daten</h2>
-    <div class="row-actions">
-      <button id="btn-demo">Beispieldaten laden</button>
-    </div>
-    <p class="hint">Ersetzt alle aktuellen Daten. Exportiere vorher, wenn du sie behalten willst.</p></div>`;
+  return '';
 }
 
 /* ---- Verband & Personal ---- */
@@ -3221,6 +3243,11 @@ function refreshCal() {
 }
 function focusPanel() { const f = $('#cal-first'); if (f) f.focus(); }
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const h = $('#help-pop'); if (h) h.hidden = true; const dm = $('#druck-menu'); if (dm) dm.hidden = true; } });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-daystep],#hdr-day'); if (!b || !b.closest('.app-head')) return;
+  if (b.id === 'hdr-day') { const i = $('#hdr-tag'); try { i.showPicker(); } catch (e) { i.focus(); i.click(); } return; }
+  D.meta.tag = addDays(D.meta.tag, +b.dataset.daystep); touch(); render(); });
+document.addEventListener('pointerdown', ev => { const mm = $('#more-menu'); if (mm && !mm.hidden && !ev.target.closest('.more-wrap')) mm.hidden = true; });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#btn-more,[data-more]'); if (!b) return; const mm = $('#more-menu'); if (b.id === 'btn-more') { mm.hidden = !mm.hidden; return; } mm.hidden = true; const t = $('#' + b.dataset.more); if (t) t.click(); });
 document.addEventListener('pointerdown', ev => { const dm = $('#druck-menu'); if (dm && !dm.hidden && !ev.target.closest('.druck-wrap')) dm.hidden = true; });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.editTermin) { ui.editTermin = null; render(); } if (ev.key === 'Escape' && ui.draw) { ui.draw = null; render(); } if (ev.key === 'Enter' && ui.draw && ui.draw.pts.length >= linMin(ui.draw.typ) && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { const b = $('#grenz-ok'); if (b) b.click(); } });
 
@@ -4342,9 +4369,9 @@ async function syncNow(interactive) {
   } catch (e) { setSync('Fehler: ' + (e.message || e), true); }
   finally { syncBusy = false; }
 }
-function queueSync() { if (GR_MODE || !syncDir) return; clearTimeout(syncQueued); syncQueued = setTimeout(() => syncNow(false), 2500); }
+function queueSync() { return; if (GR_MODE || !syncDir) return; clearTimeout(syncQueued); syncQueued = setTimeout(() => syncNow(false), 2500); }
 setInterval(() => syncNow(false), 60000);
-if (!GR_MODE) (async () => { const h = await idbGet('dir'); if (h) { syncDir = h; setSync(''); syncNow(false); } })();
+/* Ordner-Abgleich entfernt (29.11.): Austausch nur über Export/Import */
 
 window.addEventListener('afterprint', () => { $('#page-style').textContent = '@page { size: A3 landscape; margin: 7mm; }'; });
 
@@ -4660,9 +4687,9 @@ function grRender() {
   _elCache = null; document.body.classList.add('grmode'); document.title = 'Führungssystem Grfhr';
   const r = D.gr && grOf(D.gr.gid), n = D.gr ? grDirtyN() : 0;
   if (!['zeit', 'status', 'lage', 'ausb', 'mdg'].includes(ui.grTab)) ui.grTab = 'zeit';
-  $('#gr-head').innerHTML = `<div class="grh-t"><b>${r ? 'Grfhr ' + esc(grLbl(r.z, r.g)) : 'Grfhr'}</b><small>${D.gr ? (D.gr.demo ? 'Beispieldaten' : 'Paket vom ' + esc(fmtTs(D.gr.recv))) : 'noch keine Daten'}</small></div>
-    ${BM ? '<button id="gr-role" title="Rolle wechseln (Kp Kdt / Zfhr)">⇄</button>' : ''}<button id="gr-recv" title="Gruppenpaket des Zfhr empfangen">⇩ Empfangen</button>${D.gr ? `<button id="gr-send" class="primary" title="Rückmeldung an den Zfhr">⇧ Senden${n ? ` <span class="tab-badge">${n}</span>` : ''}</button>` : ''}`;
-  $('#gr-tabs').innerHTML = [['zeit', 'Zeitplan', '🕑'], ['lage', 'Lage', '⌖'], ['status', 'Status', '✚'], ['mdg', 'Meldung', '✉'], ['ausb', 'Ausbildung', '✓']].map(([k, l, i]) => `<button data-gtab="${k}" class="${k === ui.grTab ? 'on' : ''}"><span>${i}</span>${l}</button>`).join('');
+  $('#gr-head').innerHTML = `<span class="hdr-logo" title="Schweizer Armee"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="3" fill="#ff0000"/><path d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z" fill="#fff"/></svg></span><div class="grh-t"><b>${r ? 'Grfhr ' + esc(grLbl(r.z, r.g)) : 'Grfhr'}</b><small>${D.gr ? (D.gr.demo ? 'Beispieldaten' : 'Paket vom ' + esc(fmtTs(D.gr.recv))) : 'noch keine Daten'}</small></div>
+    ${BM ? '<button id="gr-role" class="ico" title="Rolle wechseln (Kp Kdt / Zfhr)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></button>' : ''}<button id="gr-recv" class="ico" title="Datei des Zfhr öffnen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg></button>${D.gr ? `<button id="gr-send" class="primary" title="Rückmeldung an den Zfhr"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg> Senden${n ? ` <span class="tab-badge">${n}</span>` : ''}</button>` : ''}`;
+  $('#gr-tabs').innerHTML = [['zeit', 'Zeitplan', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'], ['lage', 'Lage', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>'], ['status', 'Status', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>'], ['mdg', 'Meldung', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'], ['ausb', 'Ausbildung', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>']].map(([k, l, i]) => `<button data-gtab="${k}" class="${k === ui.grTab ? 'on' : ''}"><span>${i}</span>${l}</button>`).join('');
   const v = $('#view');
   if (!r) { v.innerHTML = `<div class="gcard"><h2 style="margin:0 0 6px">Noch keine Daten</h2>
       <div class="qr-row"><button id="gr-recv2" class="primary">⇩ Datei des Zfhr öffnen</button></div></div>`; return; }
