@@ -855,6 +855,23 @@ input,select{min-height:44px}
 .app-head .hdr-new-ic{margin-left:6px}
 @media (hover:hover){.gm-r .danger[data-del],.gr-h .danger[data-delgr]{opacity:0;transition:opacity .15s}.gm-r:hover .danger[data-del],.gr-h:hover .danger[data-delgr],.gm-r .danger:focus,.gr-h .danger:focus{opacity:1}}
 @media (max-width:700px){#save-state,#sync-state:empty{display:none}}
+.app-head .wappen,.app-head .titleblock{display:none!important}
+@media (max-width:700px){body:not(.lage-fs) nav#tabs.mini{left:10px;right:auto;top:max(8px,env(safe-area-inset-top))}body:not(.lage-fs) nav#tabs.mini>.tabs-burger{align-self:flex-start}.app-head .hdr-tagcol{margin-left:50px;flex:1 1 auto;justify-content:flex-end}.app-head .hdr-tagrow{display:flex;gap:6px;width:100%;justify-content:flex-end}}
+@media (min-width:701px){
+.app-head{flex-wrap:nowrap!important;padding:6px 14px!important;gap:10px!important;min-height:48px}
+.app-head>nav#tabs:not(.mini){position:static;flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none;border:0!important;padding:0!important;gap:2px!important}
+.app-head>nav#tabs:not(.mini)::-webkit-scrollbar{display:none}
+.app-head>nav#tabs:not(.mini)>button{white-space:nowrap;flex:0 0 auto;padding:6px 11px;font-size:14px}
+.app-head .grow{flex:1 1 0;min-width:0}
+.app-head .hdr-tagcol,.app-head .hdr-icons{flex:0 0 auto}
+.app-head .hdr-icons{flex-wrap:nowrap;gap:2px!important}
+.app-head #save-state,.app-head #sync-state:empty{display:none}
+.app-head .hdr-icons .ico{width:32px;height:32px;padding:0}
+.app-head .role-sel{max-width:130px;width:auto!important;min-width:0!important}.app-head #hdr-tag{width:auto;max-width:132px}
+.app-head.hdr-wrap{flex-wrap:wrap!important}.app-head.hdr-wrap>nav#tabs:not(.mini){flex:1 1 100%}
+}
+@media (min-width:701px) and (max-width:1500px){.app-head>nav#tabs:not(.mini)>button{padding:5px 7px;font-size:13px}}
+@media (min-width:701px) and (max-width:1400px){.app-head>nav#tabs:not(.mini)>button{padding:5px 6px}.app-head .hdr-tagrow{gap:4px!important}.app-head #hdr-tag{max-width:128px}.app-head .hdr-icons .ico{width:30px}.app-head{gap:8px!important;padding:6px 10px!important}}
 </style>
 </head>
 <body>
@@ -895,6 +912,7 @@ input,select{min-height:44px}
     <p class="hint" style="margin:2px 0 8px">«Export» erstellt eine Datei für die anderen. «Import» führt eine erhaltene Datei mit den eigenen Daten zusammen, ohne etwas Eigenes zu überschreiben. Ein neues Zfhr-Gerät übernimmt beim ersten Import die Grunddaten des Kp Kdt.</p>
     <div class="row-actions" style="margin:4px 0 8px"><button id="btn-folder-off" class="small">Ordner trennen</button><button id="btn-demo" class="small">Beispieldaten laden</button><span class="hint" style="margin:0">ersetzt alle aktuellen Daten (vorher exportieren)</span></div>
     <p class="hint">Die Daten bleiben nur in diesem Browser auf diesem Gerät gespeichert. Es wird nichts ins Internet übertragen (ausser swisstopo-Kartenkacheln, wenn aktiviert). Sichere die Daten regelmässig mit «Export» und gib die Datei weiter, wenn jemand anderes weiterführen soll.</p></div>
+  <nav class="tabs noprint" id="tabs"></nav>
   <span class="save-state" id="sync-state"></span>
   <span class="grow"></span>
   <div class="hdr-tagcol"><div class="hdr-tagrow"><input type="date" id="hdr-tag" title="Tag"><select id="role-sel" class="role-sel" title="Rolle dieses Geräts"></select></div></div>
@@ -903,7 +921,7 @@ input,select{min-height:44px}
   <input type="file" id="file-import" accept=".json,application/json" hidden>
 </header>
 <div id="gr-head" class="gr-only noprint"></div>
-<div id="tabs-sp" class="noprint"></div><nav class="tabs noprint" id="tabs"></nav>
+<div id="tabs-sp" class="noprint"></div>
 <nav id="gr-tabs" class="gr-only noprint"></nav><button id="gr-burger" class="gr-only noprint" title="Menü" aria-label="Menü">☰</button>
 <div id="qr-modal" class="qr-modal noprint" hidden><div class="qr-box"><div class="qr-h"><b id="qr-title"></b><button id="qr-close" class="small" title="Schliessen">✕</button></div><div id="qr-body"></div></div></div>
 <main id="view"></main>
@@ -1337,7 +1355,7 @@ function synchroHTML(rows, opt = {}) {
         const w = ((b - a) / span * 100).toFixed(3) + '%';
         const cls = KAT_CLASS[t.kategorie] || 'k-bes';
         const pre = x.s < s0 || x.carry ? '◂ ' : '';
-        items += `<div class="sm-it ${cls}" title="${esc(tip)}" style="left:${pct(a)};width:${w};top:${top};height:${h}">${pre}<b>${fmtMin(x.s)}</b> ${btrDot(t.betreuung)}${t.betreuung ? '<b style="color:' + btrCol(t.betreuung) + '">' + esc(t.betreuung) + '</b> ' : ''}${esc(label)}${t.abhaengig ? ' <span class="dep">⟵ ' + esc(t.abhaengig) + '</span>' : ''}</div>`;
+        items += `<div class="sm-it ${cls}" title="${esc(tip)}" style="left:${pct(a)};width:${w};top:${top};height:${h}">${pre}${opt.noTime ? '' : `<b>${fmtMin(x.s)}</b> `}${btrDot(t.betreuung)}${t.betreuung ? '<b style="color:' + btrCol(t.betreuung) + '">' + esc(t.betreuung) + '</b> ' : ''}${esc(label)}${t.abhaengig ? ' <span class="dep">⟵ ' + esc(t.abhaengig) + '</span>' : ''}</div>`;
       }
     });
     const cls = (opt.dayStart && ri === 0) ? 'sm-row day-start' : 'sm-row';
@@ -2124,7 +2142,7 @@ function pagesWeek() {
   const days = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mo, i));
   // immer eine Seite A3: kompakte Zeilen (3,4 mm), leere Nebenzeilen weggelassen, Tag im Zeitkopf, keine Skalierung
   return `<div class="page a3">${pageHead('Wochenplan Kp', 'Woche ' + fmtDayShort(mo) + '–' + fmtDayShort(addDays(mo, 6)) + addDays(mo, 6).slice(0, 4), 1, 1)}
-    <div class="wk-fit"><div class="wk-in">${days.map((d, i) => `<div class="wk-day${i ? '' : ' first'}">` + synchroHTML(rowsWeek(d).filter((r, ri) => ri <= D.zuege.length - (UOS ? 1 : 0) || r.items.length), { lane: 3.4, headLabel: fmtDay(d).split(',')[0].slice(0, 2) + ' ' + fmtDayShort(d), half: false }) + '</div>').join('')}${smLegend()}</div></div></div>`;
+    <div class="wk-fit"><div class="wk-in">${days.map((d, i) => `<div class="wk-day${i ? '' : ' first'}">` + synchroHTML(rowsWeek(d).filter((r, ri) => ri <= D.zuege.length - (UOS ? 1 : 0) || r.items.length), { lane: 3.4, noTime: true, headLabel: fmtDay(d).split(',')[0].slice(0, 2) + ' ' + fmtDayShort(d), half: false }) + '</div>').join('')}${smLegend()}</div></div></div>`;
 }
 
 /* ===================== Oberfläche ===================== */
@@ -2137,11 +2155,12 @@ function syncTabs() {
   const y = window.scrollY, m = n.classList.contains('mini'), mob = isMob(), c = (m ? y > 8 : y > 40) || document.body.classList.contains('lage-fs') || mob;
   if (m !== c) {
     const sp = $('#tabs-sp');
-    if (c) { if (sp) sp.style.height = mob ? '0px' : n.offsetHeight + 'px'; } else { if (sp) sp.style.height = '0px'; n.classList.remove('open'); }
+    if (c) { if (sp) sp.style.height = '0px'; } else { if (sp) sp.style.height = '0px'; n.classList.remove('open'); }
     n.classList.toggle('mini', c);
   }
   const b = document.body, gm = b.classList.contains('gr-mini'), gc = gm ? y > 8 : y > 40;
   if (gm !== gc) { b.classList.toggle('gr-mini', gc); if (!gc) grMenu(false); }
+  const hd = n.parentElement; if (hd && hd.classList.contains('app-head')) { hd.classList.remove('hdr-wrap'); if (!c && n.scrollWidth > n.clientWidth + 1) hd.classList.add('hdr-wrap'); }
   document.documentElement.style.setProperty('--tabsH', (c ? 0 : n.offsetHeight) + 'px');
 }
 function grMenu(open) { document.body.classList.toggle('gr-open', open); const g = $('#gr-burger'); if (g) g.textContent = open ? '✕' : '☰'; }
@@ -2293,7 +2312,7 @@ function viewVerband() {
         ${ed ? `<button class="small" data-addmember="${g.id}">+ Mitglied</button>` : ''} <span class="hint" style="margin:0">${mem.length} Mitglieder</span></div></div>`; }).join('')}</div></div>`).join('');
   const ps = D.personen.filter(p => p.gruppeId === ui.persGr);
   const s = ui.persGr ? grStatus(ui.persGr) : null;
-  const kdo = `<div class="zug-card"><div class="zh"><b>Kp Kdo</b></div><div class="zh"><label class="hint" style="margin:0">Kp Kdt <input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Kp Kdt (Grad Name)" style="width:220px"${kd}></label><label class="hint" style="margin:0">Kp Kdt Stv <input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Kp Kdt Stv (Grad Name)" style="width:220px"${kd}></label></div></div>`;
+  const kdo = `<div class="zug-card"><div class="zh"><b>Kp Kdo</b><input data-meta="verband" value="${esc(D.meta.verband || '')}" placeholder="Verband" title="Verband" style="width:220px"${kd}></div><div class="zh"><label class="hint" style="margin:0">Kp Kdt <input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Kp Kdt (Grad Name)" style="width:220px"${kd}></label><label class="hint" style="margin:0">Kp Kdt Stv <input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Kp Kdt Stv (Grad Name)" style="width:220px"${kd}></label></div></div>`;
   return `<div class="card"><h2>Einsatzgliederung</h2>${glBar()}${isKp() ? kdo : ''}<div class="zug-cols">${zc}</div>${isKp() ? '<div class="row-actions"><button data-addzug="1">+ Zug</button></div>' : ''}</div>`;
 }
 
@@ -4462,12 +4481,7 @@ async function shareFile(obj, name) {
   try {
     const f = new File([txt], name, { type: 'application/json' });
     if (mobile && navigator.canShare && navigator.canShare({ files: [f] })) {
-      const via = await new Promise(res => { shareRes = res; qrOpen('Datei senden', `<p>«${esc(name)}» senden per:</p>
-        <div class="qr-row share-via"><button class="primary" data-sharevia="mail">✉ Mail</button><button class="primary" data-sharevia="threema">💬 Threema</button></div>
-        <p class="hint">Danach öffnet sich das Teilen-Menü des Handys: dort <b>Mail</b> bzw. <b>Threema</b> antippen und den Empfänger wählen. (Eine Webseite darf Threema nicht direkt mit Datei öffnen, darum der Weg über das Teilen-Menü.)</p>
-        <div class="qr-row"><button data-sharevia="save">Nur auf dem Handy speichern</button></div>`); });
-      if (via === 'abgebrochen') return 'abgebrochen';
-      if (via !== 'save') { await navigator.share(via === 'mail' ? { files: [f], title: mailSubj(name), text: mailBody(name, false) } : { files: [f] }); return 'geteilt'; }
+      await navigator.share({ files: [f] }); return 'geteilt';
     }
   } catch (e) { if (e && e.name === 'AbortError') return 'abgebrochen'; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name;
@@ -4534,7 +4548,7 @@ function qrMainMenu() {
   qrOpen('Austausch mit den Grfhr', `<div class="qr-sec"><b>Gruppenpaket an Grfhr senden</b>
       <p class="hint">Zeitplan ab ${esc(fmtDay(D.meta.tag))} (7 Tage), Status und Ausbildungsstand der Gruppe, Lagebild der Gruppe.</p>
       <div class="qr-row"><select id="qr-gr">${grs.map(([v, l]) => `<option value="${esc(v)}"${v === ui.qrGr ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
-      <div class="qr-row"><button id="qr-send-qr" class="primary">QR anzeigen (ohne Kartenbild)</button><button id="qr-send-file">Als Datei${mapOk ? ' mit Karte' : ''} (z.B. Threema)</button></div></div>
+      <div class="qr-row"><button id="qr-send-file" class="primary">Senden${mapOk ? ' (mit Karte)' : ''}</button></div></div>
     <div class="qr-sec"><b>Rückmeldung eines Grfhr übernehmen</b>
       <p class="hint">Status und Ausbildungskontrolle der Gruppe. Neuere Angaben gelten.</p>
       <div class="qr-row"><button id="qr-scan-rm" class="primary">QR scannen</button><button id="qr-file-rm">Datei laden</button></div></div>
@@ -4801,7 +4815,7 @@ window.addEventListener('click', async ev => {
   if (id === 'qr-file-rm') { stop(); qrScanUI('Rückmeldung Grfhr laden', 'Datei der Rückmeldung wählen (oder QR scannen).', qrReceive); $('#qr-file-in').click(); return; }
   if (!GR_MODE) return;
   if (id === 'gr-role') { if (confirm('Rolle wechseln? Danach wählst du oben Kp Kdt oder Zfhr.')) setModus('fs'); return; }
-  if (id === 'gr-recv' || id === 'gr-recv2') { stop(); qrScanUI('Gruppenpaket empfangen', 'Zfhr: Führungssystem › QR › «QR anzeigen». Kamera auf seinen Bildschirm halten, bis alle Teile gelesen sind. Oder die Datei vom Zfhr laden (z.B. aus Threema).', qrReceive); return; }
+  if (id === 'gr-recv' || id === 'gr-recv2') { stop(); qrScanUI('Gruppenpaket empfangen', 'Datei vom Zfhr laden (z.B. aus Threema).', qrReceive); $('#qr-file-in').click(); return; }
   if (id === 'gr-send') { stop(); grSend(); return; }
   if (id === 'gr-send-qr') { stop(); const rm = buildRm(); (D.mdg || []).forEach(m => m.sent = true); save(); await qrShow(rm, 'Rückmeldung ' + D.gr.zName + ' ' + D.gr.gName, 'Zfhr: Führungssystem › QR › «Rückmeldung übernehmen › QR scannen».'); return; }
   if (id === 'gr-send-file') { stop(); const rm = buildRm(); const res = await shareFile(rm, `Rueckmeldung_${fnSafe(D.gr.zName)}_${fnSafe(D.gr.gName)}_${isoDay(new Date())}_${pad(new Date().getHours())}${pad(new Date().getMinutes())}.json`); if (res !== 'abgebrochen') qrOpen('Rückmeldung', `<p class="qr-res ok">Datei ${res === 'geteilt' ? 'geteilt' : 'gespeichert (Ordner «Downloads»)'}. Der Zfhr lädt sie unter QR › «Rückmeldung übernehmen › Datei laden».</p><div class="qr-row"><button id="qr-close2" class="primary">OK</button></div>`); if (res !== 'abgebrochen') { (D.mdg || []).forEach(m => m.sent = true); save(); render(); } return; }
