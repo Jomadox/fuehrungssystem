@@ -813,6 +813,50 @@ table.mx th,table.mx td{padding:4px 3px}.mx-dot{display:inline-block;width:14px;
 .cvm-h{height:28px;line-height:28px;font-size:12px;font-weight:700;color:#d00000;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line)}
 .cvm-b{position:relative;background:repeating-linear-gradient(#fff 0,#fff 65px,#f0f0f0 65px,#f0f0f0 66px)}
 .cal-ev.bmv.vm{padding:3px 5px;white-space:normal;overflow:hidden}.cal-ev.bmv.vm .l1{width:auto;max-width:none;display:block}.cal-ev.bmv.vm .l1 .ti{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:11.5px;line-height:1.25}.cal-ev.bmv.vm .mt{width:auto;font-size:10.5px}
+/* ===== Gestaltung nach Apple Human Interface Guidelines (Bildschirm; Druck unverändert) ===== */
+@media screen{
+:root{--ink:#1c1c1e;--muted:#6e6e73;--line:rgba(60,60,67,.16);--fill:#f2f2f7;--fill2:#e9e9ee;--accent:#ff0000;--radius:12px;--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.06)}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Arial,sans-serif!important;letter-spacing:-.005em;color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.cal-tit{letter-spacing:-.02em}
+#view h2{font-size:22px;font-weight:700}
+.app-head{background:#fff!important;box-shadow:none!important;border-bottom:.5px solid var(--line)!important}
+.app-head .ico{border:0!important;background:var(--fill)!important;border-radius:10px!important;color:var(--ink)}
+.app-head .ico:hover{background:var(--fill2)!important}
+.app-head .role-sel{background-color:var(--ink)!important;color:#fff!important;font-weight:600;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+.app-head input[id^="hm-"]{background:transparent!important;padding:0 2px!important;box-shadow:none!important}
+button{border:0!important;background:var(--fill);border-radius:10px!important;color:var(--ink);font-weight:500;min-height:32px;transition:background .15s,transform .1s}
+button:hover{background:var(--fill2)}
+button:active{transform:scale(.97)}
+button.primary,button.cal-addb,#cal-add{background:var(--accent)!important;color:#fff!important;font-weight:600}
+button.danger{color:#ff3b30}
+.pg-ic{border:0!important;background:var(--fill)!important;border-radius:10px!important;width:36px;height:36px}
+.pg-ic:hover,.pg-ic.on{background:var(--fill2)!important}
+input,select,textarea{border:0!important;background-color:var(--fill)!important;border-radius:10px!important;padding:7px 10px!important;color:var(--ink);font-family:inherit;outline:none;transition:box-shadow .15s}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(255,0,0,.18)}
+select{-webkit-appearance:none;appearance:none;padding-right:28px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236e6e73' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important}
+input[type=checkbox],input[type=radio]{padding:0!important;accent-color:var(--accent)}
+input[type=checkbox]{width:18px;height:18px}
+nav.tabs:not(.mini){background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:.5px solid var(--line)!important}
+nav.tabs:not(.mini) button[data-tab]{background:transparent;color:var(--muted);border-radius:8px!important;font-weight:500}
+nav.tabs:not(.mini) button[data-tab].on{background:var(--ink)!important;color:#fff!important;font-weight:600}
+nav#tabs.mini.open{border-radius:14px!important;background:rgba(255,255,255,.9)!important;-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);box-shadow:0 12px 40px rgba(0,0,0,.18)!important;border:0!important}
+nav#tabs.mini>.tabs-burger,nav#tabs.mini.open>.tabs-burger{background:rgba(28,28,30,.86)!important;color:#fff!important;border-radius:50%!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pg-set,.cal-panel,.sel-panel,.pop,[class*="popover"]{border-radius:14px!important;border:0!important;box-shadow:0 12px 40px rgba(0,0,0,.16)!important}
+.cal-panel{border-radius:16px 0 0 16px!important}
+table{border-collapse:collapse}
+th{font-weight:600;color:var(--muted)}
+td,th{border-color:var(--line)!important}
+.hint,.muted,small{color:var(--muted)}
+.cal-ev.bmv{border-radius:6px!important}
+.calh,.cvm{border-radius:12px;overflow:hidden}
+.cal-addb,.cal-extadd{border-radius:50%!important}.cal-extadd{background:#fff!important;border:1px solid var(--accent)!important;min-height:0!important}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+}
+@media screen and (max-width:700px){
+#view h2,.cal-tit{font-size:28px!important;font-weight:700}
+button,.pg-ic{min-height:44px}.pg-ic{width:44px;height:44px}
+input,select{min-height:44px}
+}
 </style>
 </head>
 <body>
