@@ -2241,7 +2241,7 @@ function pagesWeek() {
 
 /* ===================== Oberfläche ===================== */
 const TABS = [
-  ['pend','Führung'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Ausbildung'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
+  ['pend','Führung'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Kompetenz'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
 ];
 const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
 function syncTabs() {
@@ -2911,10 +2911,10 @@ const akBar = (v, w) => `<span class="ak-bar"${w ? ` style="width:${w}"` : ''}><
 const akPct = (ps, list) => { let n = 0, R = 0; ps.forEach(x => list.forEach(o => { const t = ausbGet(x.id, String(o.nr)); if (t !== 'np') { R++; if (t === 'ok') n++; } })); return { n, R, v: R ? Math.round(100 * n / R) : 0 }; };
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-akov]'); if (!b) return; const [k, z, g] = b.dataset.akov.split('|'); ui.ausbKat = k; if (z && isKp()) ui.ausbZug = z; ui.ausbGr = g || 'all'; render(); window.scrollTo(0, 0); });
 function viewAusbildungMob() {
-  const d = mobDrill('akM', 'Ausbildungskontrolle'), { z, g, p } = d, all = STOFF_INF, key = o => String(o.nr), kats = [...new Set(all.map(o => o.kat))];
+  const d = mobDrill('akM', 'Kompetenz'), { z, g, p } = d, all = STOFF_INF, key = o => String(o.nr), kats = [...new Set(all.map(o => o.kat))];
   const pct = list => { const r = list.reduce((a, x) => { all.forEach(o => { const t = ausbGet(x.id, key(o)); if (t !== 'np') { a.R++; if (t === 'ok') a.n++; } }); return a; }, { n: 0, R: 0 }); return r.R ? Math.round(100 * r.n / r.R) : 0; };
   const mem = g => D.personen.filter(x => x.gruppeId === g.id && !noAusb(x)), badge = v => akRing(v);
-  let h = `<div class="card mob-card"><h2>Ausbildungskontrolle</h2>${d.crumb}`;
+  let h = `<div class="card mob-card"><h2>Kompetenz</h2>${d.crumb}`;
   if (!z) h += `<div class="mob-list">${d.zs.map(z => { const ps = z.gruppen.flatMap(mem); return mobItem(`data-mobnav="akM|z:${z.id}"`, esc(z.name), ps.length + ' AdA', badge(pct(ps))); }).join('')}</div>`;
   else if (!g) h += `<div class="mob-list">${z.gruppen.map(g => { const ps = mem(g); return mobItem(`data-mobnav="akM|g:${g.id}"`, esc(g.name), ps.length + ' AdA', badge(pct(ps))); }).join('')}</div>`;
   else if (!p) h += `<div class="ak-mbars">${kats.map(k => { const r = akPct(mem(g), all.filter(o => o.kat === k)); return `<div class="ak-mb" title="${r.v}%"><span>${esc(k)}</span>${akBar(r.v)}</div>`; }).join('')}</div><div class="mob-list">${mem(g).map(x => mobItem(`data-mobnav="akM|p:${x.id}"`, esc(nameNV(x) || 'Name fehlt'), esc(x.funktion || ''), badge(pct([x])))).join('') || '<p class="hint">Keine Soldaten in dieser Gruppe.</p>'}</div>`;
@@ -2940,7 +2940,7 @@ function viewAusbildung() {
   const cell = (s, o) => { const t = ausbGet(s.p.id, key(o)), m = AUSB_ST.find(x => x[0] === t) || AUSB_ST[0], tip = `${o.nr} ${o.titel}: ${m[2]}`;
     return `<td class="ak-c ak-${t || 'leer'}">${s.ed ? `<button data-ausb="${esc(s.p.id)}" data-ausbth="${esc(key(o))}" title="${esc(tip)} (klicken = umschalten)"></button>` : `<span title="${esc(tip)}"></span>`}</td>`; };
   const gOpts = [['all', 'alle Gruppen'], ...D.zuege.filter(z => zf === 'all' || z.id === zf).flatMap(z => z.gruppen.map(g => [g.id, (zf === 'all' ? z.name + ' ' : '') + g.name]))];
-  let h = `<div class="card"><h2>Ausbildungskontrolle</h2>
+  let h = `<div class="card"><h2>Kompetenz</h2>
     
     <div class="toolbar">${isKp() ? `<label>${sel(zf, [['all', 'alle Züge'], ...D.zuege.map(z => [z.id, z.name])], 'id="ausb-zug"')}</label>` : `<b>Zug ${esc(roleZug() ? roleZug().name : '')}</b>`}<label>${sel(gf, gOpts, 'id="ausb-gr"')}</label><label>${sel(kf, [['all', 'Übersicht'], ...kats.map(k => [k, k])], 'id="ausb-kat"')}</label>
     ${kf === 'all' ? '' : `<span class="ak-legend">${[['', 'offen'], ['ok', 'erfüllt'], ['np', 'n.p.']].map(m => `<span><span class="ak-sq ak-${m[0] || 'leer'}"></span>${m[1]}</span>`).join('')}</span>`}</div>`;
@@ -3454,7 +3454,7 @@ function viewFuehrung() {
       return `<div class="fu-akr" title="${t.n} von ${t.R} erfüllt (${t.v}%)"><span class="fu-zn">${esc(z.name)}</span>${akBar(t.v)}${lo && lo[1].v < 100 ? `<small>Lücke: ${esc(lo[0])}</small>` : ''}</div>`; }).join('')}</div>`;
   const box = (tab, title, body, cls = '') => `<div class="card fu-card ${cls}"><button class="fu-h" data-fugo="${tab}"><h2>${title}</h2><span>›</span></button>${body}</div>`;
   if (ui.fuPend) return `<div class="row-actions" style="margin:0 0 8px"><button class="small" data-fugo="pend">‹ Führung</button></div>` + viewPend();
-  return `<div class="fu-dash"><div class="fu-col fu-l">${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}</div><div class="fu-col">${box('pendall', 'Aufträge', pend + `<div class="fu-sub">Nächste Termine</div>` + zeit, 'fu-auf')}</div><div class="fu-col">${box('verband', 'Kraft', kraft)}${box('ausbildung', 'Ausbildungsstand', ausb)}</div></div>`;
+  return `<div class="fu-dash"><div class="fu-col fu-l">${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}</div><div class="fu-col">${box('pendall', 'Aufträge', pend + `<div class="fu-sub">Nächste Termine</div>` + zeit, 'fu-auf')}</div><div class="fu-col">${box('verband', 'Kraft', kraft)}${box('ausbildung', 'Kompetenz', ausb)}</div></div>`;
 }
 const fuEl = () => elements().filter(e => e.type !== 'ext' && (isKp() || inZug(e.id) || e.id === 'kp')).map(e => [e.id, e.type === 'kp' ? (isKp() ? 'Kp' : 'Kp Kdt') : e.type === 'zug' ? e.name : '\u00a0\u00a0' + e.name]);
 function fuAdd() { const t = $('#fu-nt'); if (!t || !t.value.trim()) { if (t) t.focus(); return; }
