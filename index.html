@@ -806,6 +806,13 @@ table.mx th,table.mx td{padding:4px 3px}.mx-dot{display:inline-block;width:14px;
 .btr-p{display:inline-block;color:#fff;font-size:10px;font-weight:700;line-height:1;padding:2px 5px;border-radius:8px;letter-spacing:.02em}
 .pg-ic.pg-sep{margin-right:10px}
 .toolbar:has(.cal-tit){align-items:center}.cal-tit{margin:0!important;align-self:center;line-height:36px}.cal-zf{margin-right:6px}@media (max-width:700px){.toolbar .cal-zf{flex:1 1 120px!important;width:auto!important;min-width:0;margin:0}.toolbar .cal-zf select{width:100%}.cal-tit{font-size:17px;order:-1;flex:1 1 100%;line-height:1.3}}
+.cvm{display:flex;border-top:1px solid var(--line);margin-top:4px}
+.cvm-ax{flex:0 0 30px}.cvm-axb{position:relative;font-size:10px;color:#888}.cvm-axb span{position:absolute;right:4px;transform:translateY(-50%)}.cvm-axb span:first-child{transform:none}
+.cvm-cols{flex:1;display:flex;overflow-x:auto;min-width:0}
+.cvm-col{flex:1 0 auto;min-width:84px;border-left:1px solid #eee}
+.cvm-h{height:28px;line-height:28px;font-size:12px;font-weight:700;color:#d00000;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line)}
+.cvm-b{position:relative;background:repeating-linear-gradient(#fff 0,#fff 65px,#f0f0f0 65px,#f0f0f0 66px)}
+.cal-ev.bmv.vm{padding:3px 5px;white-space:normal;overflow:hidden}.cal-ev.bmv.vm .l1{width:auto;max-width:none;display:block}.cal-ev.bmv.vm .l1 .ti{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:11.5px;line-height:1.25}.cal-ev.bmv.vm .mt{width:auto;font-size:10.5px}
 </style>
 </head>
 <body>
@@ -2944,6 +2951,21 @@ function calShownDays() {
   if (n === 1) return [D.meta.tag];
   return all.slice(0, n);
 }
+/* Handy: ein Tag vertikal (Zeit von oben nach unten, je Verband eine Spalte) */
+function calDayMob(lanes) {
+  const d = D.meta.tag, s0 = D.meta.startH * 60, e0 = D.meta.endH * 60, PX = 1.1; // Pixel pro Minute
+  const dayIt = dayItems(d).filter(x => x.e > s0 && x.s < e0 || (x.t.kategorie === 'Entscheidpunkt' && x.s >= s0 && x.s < e0));
+  const ls = lanes.filter(ln => !ln.ext || extOn(ln, d)), H = (e0 - s0) * PX;
+  let ax = ''; for (let h = D.meta.startH; h < D.meta.endH; h++) ax += `<span style="top:${(h * 60 - s0) * PX}px">${pad(h % 24)}</span>`;
+  const cols = ls.map(ln => {
+    const items = layoutDay(dayIt.filter(x => laneOf(x.t.element) === ln.id), it => Math.max(it.e - it.s, 34 / PX));
+    const evs = items.map(x => { const t = x.t, ep = t.kategorie === 'Entscheidpunkt', a = Math.max(x.s, s0), b = Math.min(ep ? x.s + 30 : x.e, e0);
+      const w = 100 / x.ncol;
+      return `<div class="cal-ev bmv vm${ui.editTermin === t.id ? ' sel' : ''}" data-id="${esc(t.id)}" data-s="${x.s}" data-e="${x.e}" style="top:${(a - s0) * PX + 1}px;height:${Math.max(30, (b - a) * PX - 2)}px;left:calc(${x.col * w}% + 1px);width:calc(${w}% - 2px)${t.betreuung ? ';border-left-color:' + btrCol(t.betreuung) : ''}"><div class="l1"><span class="ti">${ep ? '◆ ' : ''}${esc(t.taetigkeit || '(ohne Titel)')}</span></div>${t.ort ? `<div class="mt">${esc(t.ort)}</div>` : ''}</div>`; }).join('');
+    const nc = items.reduce((m, x) => Math.max(m, x.ncol), 1);
+    return `<div class="cvm-col" style="flex-basis:max(${nc * 84}px,calc(100% / var(--n)))"><div class="cvm-h">${esc(ln.name)}</div><div class="cal-col cvm-b" data-day="${d}" data-lane="${esc(ln.id)}" style="height:${H}px">${evs}</div></div>`; }).join('');
+  return `<div class="cvm"><div class="cvm-ax"><div class="cvm-h"></div><div class="cvm-axb" style="height:${H}px">${ax}</div></div><div class="cvm-cols" style="--n:${ls.length}">${cols}</div></div>`;
+}
 function viewKalender(seg) {
   // Horizontal wie im Ausdruck: Zeit von links nach rechts, pro Tag eine Zeile je Verband (Kp, Züge)
   const days = calShownDays(), lanes = calLanes(), s0 = D.meta.startH * 60, e0 = D.meta.endH * 60;
@@ -2987,9 +3009,9 @@ function viewKalender(seg) {
     <div class="toolbar">${seg}${isMob() ? '<button id="cal-add" class="cal-addb" title="Neuer Termin">+</button>' : ''}${BM ? '' : '<button id="cal-prev" class="small">◂ Woche</button><button id="cal-next" class="small">Woche ▸</button>'}
       ${BM ? '' : `<label>Tage ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>`}
       ${UOS || BM ? '' : `<label>Züge ${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`}
-      ${BM ? '' : '<button class="small" data-extadd="1" title="Zusätzliche Zeile für einen Verband oder ein Detachement (z.B. Det Log, Nachbarkompanie, Instruktoren)">+ Verband / Det</button>'}${BM ? `<h2 class="cal-tit">Synchromatrix: Woche ${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}</h2>` : ''}<span style="flex:1"></span>${BM && !UOS ? `<label class="cal-zf">${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>` : ''}${BM ? pgTools('sync', pgIc('prev', 'Vorherige Woche', 'id="cal-prev"') + pgIc('next', 'Nächste Woche', 'id="cal-next"', 'pg-sep') + pgIc('exp', 'Termine exportieren (Datei)', 'id="tm-export"') + (isAdm() ? pgIc('imp', 'Termine importieren: ersetzt alle Termine der Synchromatrix', 'id="tm-import"') + '<input type="file" id="file-termine" accept=".json,application/json" hidden>' + pgIc('trash', 'Termine leeren: alle Termine löschen (inkl. Aufträge und Anträge)', 'id="btn-clear-ops"', 'danger') : '')) : `<button class="small" id="tm-export" title="Nur die Termine der Synchromatrix als JSON-Datei speichern">⤓ Termine speichern</button>${isAdm() ? '<button class="small" id="tm-import" title="Gespeicherte Termine laden: ersetzt alle Termine der Synchromatrix">⤒ Termine laden</button><input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
-    <div id="cal-host"><div class="cal-wrap"><div class="calh" id="cal" style="--hw:${HOUR_W}px;width:${TW + LBL_W}px">
-      ${body}</div></div></div>
+      ${BM ? '' : '<button class="small" data-extadd="1" title="Zusätzliche Zeile für einen Verband oder ein Detachement (z.B. Det Log, Nachbarkompanie, Instruktoren)">+ Verband / Det</button>'}${BM ? `<h2 class="cal-tit">${isMob() ? esc(fmtDay(D.meta.tag)) : `Synchromatrix: Woche ${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2>` : ''}<span style="flex:1"></span>${BM && !UOS ? `<label class="cal-zf">${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>` : ''}${BM ? pgTools('sync', pgIc('prev', isMob() ? 'Vorheriger Tag' : 'Vorherige Woche', 'id="cal-prev"') + pgIc('next', isMob() ? 'Nächster Tag' : 'Nächste Woche', 'id="cal-next"', 'pg-sep') + pgIc('exp', 'Termine exportieren (Datei)', 'id="tm-export"') + (isAdm() ? pgIc('imp', 'Termine importieren: ersetzt alle Termine der Synchromatrix', 'id="tm-import"') + '<input type="file" id="file-termine" accept=".json,application/json" hidden>' + pgIc('trash', 'Termine leeren: alle Termine löschen (inkl. Aufträge und Anträge)', 'id="btn-clear-ops"', 'danger') : '')) : `<button class="small" id="tm-export" title="Nur die Termine der Synchromatrix als JSON-Datei speichern">⤓ Termine speichern</button>${isAdm() ? '<button class="small" id="tm-import" title="Gespeicherte Termine laden: ersetzt alle Termine der Synchromatrix">⤒ Termine laden</button><input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
+    ${isMob() ? calDayMob(lanes) : `<div id="cal-host"><div class="cal-wrap"><div class="calh" id="cal" style="--hw:${HOUR_W}px;width:${TW + LBL_W}px">
+      ${body}</div></div></div>`}
     ${BM ? '' : `<div class="sm-legend" style="font-size:12px;margin-top:8px"><span><i class="k-auftrag"></i>Ausbildung</span><span><i class="k-log"></i>Logistik</span><span><i class="k-san"></i>Sanität</span><span><i class="k-rap"></i>Rapport</span><span><i class="k-mdg"></i>Meldung</span><span><i class="k-bes"></i>Besonderes</span></div>`}
   </div>${panel}`;
 }
@@ -3914,8 +3936,8 @@ document.addEventListener('click', ev => {
     case 'btn-folder': connectFolder(); break;
     case 'btn-sync': syncNow(true); break;
     case 'btn-folder-off': syncDir = null; idbSet('dir', null); setSync(''); render(); break;
-    case 'cal-prev': D.meta.tag = addDays(D.meta.tag, -7); touch(); render(); break;
-    case 'cal-next': D.meta.tag = addDays(D.meta.tag, 7); touch(); render(); break;
+    case 'cal-prev': D.meta.tag = addDays(D.meta.tag, isMob() ? -1 : -7); touch(); render(); break;
+    case 'cal-next': D.meta.tag = addDays(D.meta.tag, isMob() ? 1 : 7); touch(); render(); break;
     case 'cal-close': ui.editTermin = null; render(); break;
     case 'cal-dup': { const s = D.termine.find(x => x.id === ui.editTermin); if (s && canEdit('termine', s)) { const c = NEW(Object.assign({}, s, { id: 't' + uid() })); D.termine.push(c); ui.editTermin = c.id; touch(); render(); } break; }
   }
