@@ -2174,7 +2174,7 @@ function pagesWeek() {
 
 /* ===================== Oberfläche ===================== */
 const TABS = [
-  ['pend','Pendenzen'],['verband','Einsatzgliederung'],['termine','Synchromatrix'],['lage','Lagekarte'],['systeme','Statusübersicht'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Ausbildungskontrolle'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Kaderselektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
+  ['pend','Pendenzen'],['verband','Gliederung'],['systeme','Status'],['termine','Zeit'],['lage','Karte'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Ausbildung'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
 ];
 const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
 function syncTabs() {
