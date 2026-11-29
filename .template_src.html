@@ -849,6 +849,9 @@ td,th{border-color:var(--line)!important}
 button,.pg-ic{min-height:44px}.pg-ic{width:44px;height:44px}
 input,select{min-height:44px}
 }
+.tit-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tit-row>.pg-tit{margin:0!important;line-height:36px}.tit-row>.tit-sp{flex:1 1 0}
+.gl-bm.tit-row>label{flex:0 1 340px}.tit-row .pg-tools{margin-left:0}
+@media (max-width:700px){.tit-row>.pg-tit{flex:1 1 100%;line-height:1.25}.tit-row>.tit-sp{display:none}.gl-bm.tit-row>label{flex:1 1 0}.mob-crumb:not(:has(button,a)){display:none}}
 </style>
 </head>
 <body>
@@ -2176,6 +2179,14 @@ function renderHeader() {
       + (BM ? D.zuege.filter(z => z.gruppen.length).map(z => `<optgroup label="Grfhr Zug ${esc(z.name)}">${z.gruppen.map(g => o(['__gr:' + g.id, 'Grfhr ' + g.name])).join('')}</optgroup>`).join('') : ''); }
   $('#hdr-tag').value = D.meta.tag;
 }
+// Seitentitel auf die Linie der seitenweiten Bedienelemente (Auswahl, Zahnrad) setzen
+function titleRow(v) {
+  const c = v.querySelector(':scope > .card'); if (!c) return;
+  const h = c.firstElementChild, bar = h && h.nextElementSibling;
+  if (!h || h.tagName !== 'H2' || !bar || !(bar.classList.contains('toolbar') || bar.classList.contains('gl-bm'))) return;
+  h.classList.add('pg-tit'); bar.classList.add('tit-row'); bar.prepend(h);
+  const sp = document.createElement('span'); sp.className = 'tit-sp'; h.after(sp);
+}
 function render() {
   uosRole();
   if (!GR_MODE) { try { glAuto(); } catch (e) {} }
@@ -2189,6 +2200,7 @@ function render() {
   const fn = { 'p-zfhr': viewPrint, pend: viewPend, start: viewStart, verband: viewVerband, systeme: viewSysteme, ausbildung: viewAusbildung, lektionen: viewLektionen, kader: viewKader, termine: viewTermine, auftraege: viewAuftraege, lage: viewLage, antraege: viewAntraege, 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
   v.innerHTML = fn();
+  if (BM) titleRow(v);
   const cw2 = v.querySelector('.cal-wrap'); if (cw2) cw2.scrollLeft = sx;
   v.querySelectorAll(':scope > details.karte-set').forEach(d => { d.style.marginTop = '14px'; v.appendChild(d); }); // Einstellungen ans Seitenende
   if (currentTab.startsWith('p-')) { afterPrintRender(); updateMapScales(); }
