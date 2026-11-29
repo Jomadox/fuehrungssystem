@@ -2207,7 +2207,7 @@ function geoPanel() {
   const info = g ? `Mitte ${fmtLV(g.e)} / ${fmtLV(g.n)} · ${(g.w / 1000).toLocaleString('de-CH')} × ${(g.h / 1000).toLocaleString('de-CH')} km · Rasterfeld ${Math.round(g.w / D.meta.rasterCols)} m` : 'Nicht aktiv.';
   return `<div class="geo-panel">
     <div class="sigrow"><b style="font-size:13px">swisstopo-Karte</b> <span class="hint" style="margin:0">${esc(info)}</span></div>
-    ${isAdm() ? `<div class="sigrow"><label class="hint" style="margin:0">Karte ${sel(g ? g.layer || GEO_LAYERS[0][0] : (ui.geoLayer || GEO_LAYERS[0][0]), GEO_LAYERS, 'id="geo-layer"')}</label></div>
+    ${isAdm() ? `<div class="sigrow"><label class="hint" style="margin:0">${sel(g ? g.layer || GEO_LAYERS[0][0] : (ui.geoLayer || GEO_LAYERS[0][0]), GEO_LAYERS, 'id="geo-layer"')}</label></div>
     ${ui.geoMsg && !ui.lageSearch ? `<div class="hint" style="margin:2px 0 6px">${esc(ui.geoMsg)}</div>` : ''}
     ${g ? `<div class="sigrow"><span class="hint" style="margin:0">Verschieben</span><button class="small" data-geomove="-1,0" title="nach Westen">◀</button><button class="small" data-geomove="0,1" title="nach Norden">▲</button><button class="small" data-geomove="0,-1" title="nach Süden">▼</button><button class="small" data-geomove="1,0" title="nach Osten">▶</button>
       <span class="hint" style="margin:0 0 0 8px">Massstab: Mausrad bzw. zwei Finger auf der Karte</span>
@@ -2293,8 +2293,8 @@ function glBar() {
   const L = glAll(), c = glCur(), ed = isAdm(), msg = ui.glMsg && ui.glMsg.tag === D.meta.tag ? ui.glMsg.txt : '';
   if (!ed) return `<p class="hint">Gliederung: <b>${esc(c.name)}</b> (${esc(glPhase(c))})</p>`;
   if (BM) _pgSet.gl = { title: 'Gliederung bearbeiten', inner: `<label>Name <input data-glf="name" value="${esc(c.name)}"></label><label>Phase von <input type="date" data-glf="von" value="${esc(c.von || '')}"></label><label>bis <input type="date" data-glf="bis" value="${esc(c.bis || '')}"></label><label>&nbsp;<span style="display:flex;gap:6px"><button class="small" data-glnew="1">+ Variante (Kopie)</button>${L.length > 1 ? '<button class="small danger" data-gldel="1">Variante löschen</button>' : ''}</span></label>` };
-  if (BM) return `<div class="gl-bm"><label>Gliederung ${sel(c.id, L.map(g => [g.id, g.name + ' · ' + glPhase(g)]), 'data-glsel="1"')}</label>${pgTools('gl', '')}</div>${msg ? `<p class="hint gl-msg">${esc(msg)}</p>` : ''}`;
-  return `<div class="gl-bar"><div class="gl-row"><label>Gliederung ${sel(c.id, L.map(g => [g.id, g.name + ' · ' + glPhase(g)]), 'data-glsel="1"')}</label>
+  if (BM) return `<div class="gl-bm"><label>${sel(c.id, L.map(g => [g.id, g.name + ' · ' + glPhase(g)]), 'data-glsel="1"')}</label>${pgTools('gl', '')}</div>${msg ? `<p class="hint gl-msg">${esc(msg)}</p>` : ''}`;
+  return `<div class="gl-bar"><div class="gl-row"><label>${sel(c.id, L.map(g => [g.id, g.name + ' · ' + glPhase(g)]), 'data-glsel="1"')}</label>
       <label>Name <input data-glf="name" value="${esc(c.name)}" style="width:170px"></label>
       <label>Phase von <input type="date" data-glf="von" value="${esc(c.von || '')}"></label><label>bis <input type="date" data-glf="bis" value="${esc(c.bis || '')}"></label>
       <button class="small" data-glnew="1" title="Neue Variante als Kopie der aktuellen Gliederung (mit Personal)">+ Variante (Kopie)</button>${L.length > 1 ? '<button class="small danger" data-gldel="1">Variante löschen</button>' : ''}</div>
@@ -2428,8 +2428,8 @@ function viewKader() {
   const pc = n => done.filter(x => kaPrio(x.r) === n).length;
   let h = `<div class="card">${kaTop('uof')}
     <div class="toolbar"><div class="seg">${[['liste', 'Gespräch 1'], ['prio', 'Anwärterliste 1'], ['g2', 'Gespräch 2'], ['rang', 'Anwärterliste 2']].map(([k, l]) => `<button class="${f.mode === k ? 'on' : ''}" data-kamode="${k}">${l}</button>`).join('')}</div>
-    <label>Zug ${sel(f.zug, zOpts, 'data-kaflt="zug"')}</label><label>Gruppe ${sel(f.gr, gOpts, 'data-kaflt="gr"')}</label>
-    ${f.mode === 'liste' ? `<label>Stand ${sel(f.st, [['all', 'alle'], ['offen', 'noch offen'], ['done', 'gesprochen']], 'data-kaflt="st"')}</label>` : ''}
+    <label>${sel(f.zug, zOpts, 'data-kaflt="zug"')}</label><label>${sel(f.gr, gOpts, 'data-kaflt="gr"')}</label>
+    ${f.mode === 'liste' ? `<label>${sel(f.st, [['all', 'alle Stände'], ['offen', 'noch offen'], ['done', 'gesprochen']], 'data-kaflt="st"')}</label>` : ''}
     <label class="ks-cb"><input type="checkbox" data-kaflt="grfhr"${f.grfhr ? ' checked' : ''}> Grfhr einbeziehen</label></div>
     <div class="ka-sum"><span><b>${done.length}</b> von ${all.length} gesprochen</span><span class="ka-bar"><i style="width:${all.length ? done.length / all.length * 100 : 0}%"></i></span><span><b>${offen.length}</b> offen</span>
       ${[1, 2, 3, 4].map(n => `<span class="ka-prio" style="background:${KA_PRIO[n][1]}">Prio ${n}: <b>${pc(n)}</b></span>`).join('')}</div>
@@ -2651,11 +2651,11 @@ function viewLektionen() {
   const nDone = pairs.filter(x => lbDone(x.r)).length;
   const keepPair = x => (f.gr === 'all' || (D.personen.find(p => p.id === x.a.pid) || {}).gruppeId === f.gr) && (f.anw === 'all' || x.a.pid === f.anw) && (f.st === 'all' || (f.st === 'offen') !== lbDone(x.r));
   let h = `<div class="card"><h2>Beurteilung</h2>
-    <div class="toolbar"><label>Ansicht ${sel(f.mode, [['lek', 'nach Tag'], ['anw', 'pro Anw']], 'data-lekflt="mode"')}</label>
-    <label>Tag ${sel(f.tag, [['all', 'alle Tage'], ...days.map(d => [d, fmtDayShort(d) + ' ' + d.slice(0, 4)])], 'data-lekflt="tag"')}</label>
-    <label>Gruppe ${sel(f.gr, [['all', 'alle Gruppen'], ...grs.map(g => [g.id, g.name])], 'data-lekflt="gr"')}</label>
-    <label>Anw ${sel(f.anw, [['all', 'alle Anw'], ...anwF.map(p => [p.id, nameNV(p)])], 'data-lekflt="anw"')}</label>
-    <label>Beurteilung ${sel(f.st, [['all', 'alle'], ['offen', 'offen'], ['fertig', 'beurteilt']], 'data-lekflt="st"')}</label>
+    <div class="toolbar"><label>${sel(f.mode, [['lek', 'nach Tag'], ['anw', 'pro Anw']], 'data-lekflt="mode"')}</label>
+    <label>${sel(f.tag, [['all', 'alle Tage'], ...days.map(d => [d, fmtDayShort(d) + ' ' + d.slice(0, 4)])], 'data-lekflt="tag"')}</label>
+    <label>${sel(f.gr, [['all', 'alle Gruppen'], ...grs.map(g => [g.id, g.name])], 'data-lekflt="gr"')}</label>
+    <label>${sel(f.anw, [['all', 'alle Anw'], ...anwF.map(p => [p.id, nameNV(p)])], 'data-lekflt="anw"')}</label>
+    <label>${sel(f.st, [['all', 'alle Beurteilungen'], ['offen', 'offen'], ['fertig', 'beurteilt']], 'data-lekflt="st"')}</label>
     <span class="hint" style="margin:0">${tagHint ? `<b>${esc(tagHint)}</b> · ` : ''}${L.length} Lektionen · ${nDone} von ${pairs.length} Beurteilungen erfasst</span>
     <button data-lekadd="1" class="small">+ Lektion</button></div>
     <datalist id="lek-btr">${BTR.map(b => `<option value="${esc(b)}">`).join('')}</datalist>`;
@@ -2772,7 +2772,7 @@ function viewAusbildung() {
   const gOpts = [['all', 'alle Gruppen'], ...D.zuege.filter(z => zf === 'all' || z.id === zf).flatMap(z => z.gruppen.map(g => [g.id, (zf === 'all' ? z.name + ' ' : '') + g.name]))];
   let h = `<div class="card"><h2>Ausbildungskontrolle</h2>
     
-    <div class="toolbar">${isKp() ? `<label>Zug ${sel(zf, [['all', 'alle Züge'], ...D.zuege.map(z => [z.id, z.name])], 'id="ausb-zug"')}</label>` : `<b>Zug ${esc(roleZug() ? roleZug().name : '')}</b>`}<label>Gruppe ${sel(gf, gOpts, 'id="ausb-gr"')}</label><label>Bereich ${sel(kf, [['all', 'alle Bereiche'], ...kats.map(k => [k, k])], 'id="ausb-kat"')}</label>
+    <div class="toolbar">${isKp() ? `<label>${sel(zf, [['all', 'alle Züge'], ...D.zuege.map(z => [z.id, z.name])], 'id="ausb-zug"')}</label>` : `<b>Zug ${esc(roleZug() ? roleZug().name : '')}</b>`}<label>${sel(gf, gOpts, 'id="ausb-gr"')}</label><label>${sel(kf, [['all', 'alle Bereiche'], ...kats.map(k => [k, k])], 'id="ausb-kat"')}</label>
     <span class="ak-legend">${[['', '–', 'offen'], ['ok', '✓', 'erfüllt'], ['np', '', 'n.p.']].map(m => `<span><span class="ak-leg ak-${m[0] || 'leer'}">${m[1]}</span>${m[2]}</span>`).join('')}</span></div>`;
   if (!N) return h + `<p class="hint">Keine Soldaten in dieser Auswahl (Einsatzgliederung).</p></div>`;
   h += `<div class="ak-bulk${nSel ? ' on' : ''}">${nSel ? `<b>${nSel} AdA ausgewählt.</b> Kompetenz oben anklicken = allen ausgewählten «erfüllt» geben (nochmals = zurücknehmen). <button class="small" id="ausb-sel-clear">Auswahl aufheben</button>` : ''}</div>`;
@@ -3004,7 +3004,7 @@ function viewKalender(seg) {
   const t = ui.editTermin && D.termine.find(x => x.id === ui.editTermin);
   const panel = t ? calPanel(t) : '';
   const all = calDays(), mo = all[0], so = all[6];
-  return setPanel('sync', 'Einstellungen Synchromatrix', `Zeitraster ${String(D.meta.startH).padStart(2, '0')}–${String(D.meta.endH).padStart(2, '0')} Uhr · Betreuung ${(D.meta.betreuer || []).join(', ')}`, (BM ? `<label>Tagesansicht ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>` : '') + metaF('startH', 'Zeitraster von (Stunde)', 'number', 'min="0" max="23"') + metaF('endH', 'Zeitraster bis (Stunde, max. 30 = 06:00 Folgetag)', 'number', 'min="1" max="30"') + metaL('betreuer', 'Betreuung: Kürzel (mit Komma getrennt)')) + `<div class="card">${BM ? '' : `<h2>Synchromatrix: Woche ${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}</h2>`}
+  return setPanel('sync', 'Einstellungen Synchromatrix', `Zeitraster ${String(D.meta.startH).padStart(2, '0')}–${String(D.meta.endH).padStart(2, '0')} Uhr · Betreuung ${(D.meta.betreuer || []).join(', ')}`, (BM ? `<label>${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>` : '') + metaF('startH', 'Zeitraster von (Stunde)', 'number', 'min="0" max="23"') + metaF('endH', 'Zeitraster bis (Stunde, max. 30 = 06:00 Folgetag)', 'number', 'min="1" max="30"') + metaL('betreuer', 'Betreuung: Kürzel (mit Komma getrennt)')) + `<div class="card">${BM ? '' : `<h2>Synchromatrix: Woche ${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}</h2>`}
     
     <div class="toolbar">${seg}${isMob() ? '<button id="cal-add" class="cal-addb" title="Neuer Termin">+</button>' : ''}${BM ? '' : '<button id="cal-prev" class="small">◂ Woche</button><button id="cal-next" class="small">Woche ▸</button>'}
       ${BM ? '' : `<label>Tage ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>`}
@@ -3479,7 +3479,7 @@ function mapTools() {
   }
   if (pop === 'karte' && c.upload) { const g = D.geo, saved = g && D.karte && sameGeo(D.karteGeo, g);
     h += `<div class="map-pop"><div class="map-pop-h"><b>Karte</b><button class="small" data-maptool="upload" title="Schliessen">✕</button></div>
-      ${g ? `<div class="ls-h" style="margin-top:0">swisstopo</div><label class="hint" style="margin:0 0 6px;display:block">Kartentyp ${sel(g.layer || GEO_LAYERS[0][0], GEO_LAYERS, 'id="geo-layer"')}</label>
+      ${g ? `<div class="ls-h" style="margin-top:0">swisstopo</div><label class="hint" style="margin:0 0 6px;display:block">${sel(g.layer || GEO_LAYERS[0][0], GEO_LAYERS, 'id="geo-layer"')}</label>
       <div class="sigrow"><button class="small${saved ? '' : ' primary'}" id="geo-offline">⤓ Druckbereich offline speichern</button><span class="hint" style="margin:0">${saved ? '✓ gespeichert' : 'für den Einsatz ohne Internet'}</span></div>
       ${ui.geoMsg ? `<div class="hint" style="margin:2px 0 6px">${esc(ui.geoMsg)}</div>` : ''}` : ''}
       <div class="ls-h">Eigene Karte</div><div class="sigrow"><button class="small" id="kp-upload">Bilddatei hochladen …</button>${D.karte && !D.geo ? '<button id="btn-karte-del" class="small danger">entfernen</button>' : ''}</div>
@@ -3781,7 +3781,7 @@ function viewPrint() {
     fmt = 'A4';
     if (!isKp()) { ui.zfhrAll = false; ui.zfhrZug = ROLE; }
     if (!ui.zfhrZug || !zugOf(ui.zfhrZug)) ui.zfhrZug = D.zuege[0] && D.zuege[0].id;
-    ctrl = isKp() ? `<label>Zug ${sel(ui.zfhrAll ? '__all' : ui.zfhrZug, [['__all', 'alle Züge'], ...D.zuege.map(z => [z.id, z.name])], 'id="sel-zfhr"')}</label>` : '';
+    ctrl = isKp() ? `<label>${sel(ui.zfhrAll ? '__all' : ui.zfhrZug, [['__all', 'alle Züge'], ...D.zuege.map(z => [z.id, z.name])], 'id="sel-zfhr"')}</label>` : '';
     pages = (ui.zfhrAll ? D.zuege : [zugOf(ui.zfhrZug)].filter(Boolean)).map(pagesZug).join('');
   } else if (currentTab === 'p-gr') {
     fmt = 'A4';
@@ -3789,7 +3789,7 @@ function viewPrint() {
     D.zuege.filter(z => inZug(z.id)).forEach(z => { opts.push(['__z:' + z.id, 'alle Gruppen ' + z.name]); z.gruppen.forEach(g => opts.push([g.id, ' ' + grLbl(z, g)])); });
     const okGr = id => id && (id.startsWith('__z:') ? zugOf(id.slice(4)) && inZug(id.slice(4)) : grOf(id) && inZug(id));
     if (!okGr(ui.grfhrGr)) ui.grfhrGr = opts.length > 1 ? opts[1][0] : null;
-    ctrl = `<label>Gruppe ${sel(ui.grfhrGr, opts, 'id="sel-grfhr"')}</label>`;
+    ctrl = `<label>${sel(ui.grfhrGr, opts, 'id="sel-grfhr"')}</label>`;
     if (ui.grfhrGr && ui.grfhrGr.startsWith('__z:')) { const z = zugOf(ui.grfhrGr.slice(4)); pages = z ? z.gruppen.map(g => pagesGr(z, g)).join('') : ''; }
     else if (ui.grfhrGr) { const r = grOf(ui.grfhrGr); pages = r ? pagesGr(r.z, r.g) : ''; }
   } else if (currentTab === 'p-zfhr') {
