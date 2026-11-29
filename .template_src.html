@@ -946,6 +946,18 @@ table.ak-ovt tr.ak-ovz .ak-ov{height:22px!important;opacity:1}table.ak-ovt tr.ak
 .fu-iss{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;font-size:12px;color:#444}.fu-iss b{font-weight:600}.amp-t-rot{color:#c62828}.amp-t-gelb{color:#8a5a00}
 @media (max-width:1000px){.fu-dash{grid-template-columns:1fr}.fu-l .fu-map{height:auto;aspect-ratio:4/3;min-height:0}}
 .fu-ak{display:flex;flex-direction:column;gap:10px}.fu-akr{display:grid;grid-template-columns:70px minmax(0,1fr);gap:2px 8px;align-items:center}.fu-akr .ak-bar{width:100%;height:10px}.fu-akr .ak-bar i{background:#34c759!important}.fu-akr small{grid-column:2;font-size:11.5px;color:var(--muted)}
+.fu-p{align-items:center!important;padding:3px 6px 3px 8px!important;gap:6px!important}.fu-p input{border:0!important;background:transparent!important;font-size:13px!important;padding:3px 4px!important;min-height:0!important;height:28px!important;box-shadow:none!important}.fu-p input:focus{background:#fff!important;outline:1px solid var(--line)}
+.fu-p .fu-pt{flex:1;min-width:0}.fu-p input[type=date]{width:118px;color:var(--muted)}.fu-p input[type=time]{width:76px;color:var(--muted)}.fu-p input[type=checkbox]{width:16px;height:16px!important;flex:none}
+.fu-pl-t{width:26px;flex:none;border:0;background:none;cursor:pointer;padding:0;font-size:14px}.fu-add{background:#f4f5f7!important}.fu-plus{width:16px;text-align:center;color:var(--muted);font-weight:600}
+@media (min-width:1001px){.fu-dash{grid-template-columns:minmax(0,1.2fr) minmax(0,1.15fr) minmax(0,.8fr);height:calc(100vh - 96px);min-height:520px;align-items:stretch;gap:12px;margin:0}
+.fu-col{display:flex;flex-direction:column;gap:12px;min-height:0}.fu-col>.card{min-height:0;overflow:auto}.fu-l>.card,.fu-auf{flex:1;display:flex;flex-direction:column}.fu-l .fu-map{flex:1;height:auto!important;min-height:0!important;aspect-ratio:auto}
+.fu-l .fu-map svg{height:100%}}
+.fu-card{padding:12px 14px!important}.fu-h{margin-bottom:8px}.fu-h h2{font-size:16px!important}.fu-h span{font-size:18px}
+.fu-sub{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 4px}
+.fu-tl{gap:3px}.fu-t{padding:4px 8px;gap:8px;border-left-width:3px;border-radius:6px}.fu-td{flex-direction:row;gap:6px;min-width:112px;font-size:12px;align-items:baseline}.fu-tx{flex-direction:row;gap:6px;align-items:baseline;font-size:12.5px}.fu-tx small{flex:none;max-width:45%}
+.fu-pl{gap:3px;margin-bottom:4px}.fu-p input{height:24px!important;font-size:12.5px!important}.fu-p input[type=date]{width:104px;flex:none}.fu-p input[type=time]{width:66px;flex:none}
+.fu-kr{gap:8px}.fu-z{grid-template-columns:62px auto;gap:2px 6px}.fu-zn{font-size:13px}.fu-z .pill{font-size:11px;padding:1px 7px}.fu-gs{gap:2px 9px}.fu-g small{font-size:11px}.fu-g .mx-dot{width:10px;height:10px}.fu-iss{font-size:11px}
+.fu-ak{gap:6px}.fu-akr{grid-template-columns:62px minmax(0,1fr)}.fu-akr .fu-zn{font-size:12.5px}.fu-akr .ak-bar{height:8px}.fu-akr small{font-size:10.5px}
 </style>
 </head>
 <body>
@@ -3356,6 +3368,15 @@ function elMembers(id) {
   const z = zugOf(id); if (z) { const g = new Set(z.gruppen.map(x => x.id)); return D.personen.filter(p => g.has(p.gruppeId)); }
   return D.personen.filter(p => p.gruppeId === id);
 }
+/* Pendenz mit Datum + Zeit = Termin auf dem Zeitstrahl Kp (Kp Kdt) */
+function pendTermin(r) {
+  let tm = r.ptId && D.termine.find(x => x.id === r.ptId);
+  if (r.bis && r.von && toMin(r.von) != null && !r.erledigt) {
+    if (!tm) { tm = NEW({ id: 't' + uid(), datum: r.bis, von: r.von, bis: fmtMin(toMin(r.von) + 30), element: 'kp', kategorie: 'Besonderes', taetigkeit: r.text || 'Pendenz', ort: '', abhaengig: '', pendId: r.id }); D.termine.push(tm); r.ptId = tm.id; stamp(r); }
+    else { const d = toMin(tm.bis) != null && toMin(tm.von) != null ? Math.max(15, toMin(tm.bis) - toMin(tm.von)) : 30; if (tm.datum !== r.bis || tm.von !== r.von || tm.taetigkeit !== (r.text || 'Pendenz')) { tm.datum = r.bis; tm.von = r.von; tm.bis = fmtMin(toMin(r.von) + d); tm.taetigkeit = r.text || 'Pendenz'; stamp(tm); } }
+  } else if (tm && !r.erledigt) { D.termine.splice(D.termine.indexOf(tm), 1); tombstone(tm.id); r.ptId = ''; stamp(r); }
+  touch();
+}
 function syncAutoPend() {
   if (GR_MODE) return false;
   if (!D.pend) D.pend = [];
@@ -3376,6 +3397,8 @@ function syncAutoPend() {
     const noAk = req.length > 0 && !req.some(pid => nrs.some(n => ausbGet(pid, n) === 'ok'));
     ch = autoPend('pdak|' + tm.id, tm, noAk, 'Ausbildungskontrolle nachführen: ' + tmLabel(tm) + ' – Nr ' + nrs.join(', ')) || ch; });
   const ids = new Set(D.termine.map(t => t.id));
+  D.pend.forEach(p => { if (!p.ptId) return; const tm = D.termine.find(x => x.id === p.ptId);
+    if (!tm) { p.ptId = ''; p.von = ''; stamp(p); ch = true; } else if (tm.datum !== p.bis || tm.von !== p.von) { p.bis = tm.datum; p.von = tm.von; stamp(p); ch = true; } });
   D.pend.slice().forEach(p => { if (p.erledigt || (p.terminId && !ids.has(p.terminId))) { pendDel(p); ch = true; } });
   if (ch) touch();
   return ch;
@@ -3396,15 +3419,23 @@ function viewFuehrung() {
   const iss = s => [s.abw ? s.abw + ' abw' : '', s.verl ? s.verl + ' verl' : '', s.mat ? 'Mat ' + s.mat : '', s.mun ? 'Mun ' + s.mun : '', ...ST.map((t, i) => s.sys[i] === 'ausgefallen' ? t + ' ✗' : s.sys[i] === 'eingeschränkt' ? t + ' !' : '')].filter(Boolean).join(' · ');
   const kraft = `<div class="fu-kr">${zs.map(z => { const t = sumStatus(z.gruppen.map(g => grStatus(g.id))), pr = z.gruppen.map(g => [g, grStatus(g.id)]).filter(([, s]) => iss(s));
       return `<div class="fu-z"><span class="fu-zn">${esc(z.name)}</span><span class="pill amp-${t.amp}">${t.ef}/${t.best}</span><span class="fu-gs">${z.gruppen.map(g => { const s = grStatus(g.id); return `<span class="fu-g" title="${esc(g.name)}: ${s.ef}/${s.best}"><span class="mx-dot amp-${s.amp}"></span><small>${esc(g.name)}</small></span>`; }).join('')}</span>${pr.length ? `<div class="fu-iss">${pr.map(([g, s]) => `<span class="amp-t-${s.amp}"><b>${esc(g.name)}</b> ${esc(iss(s))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
-  const pv = (D.pend || []).filter(r => !r.erledigt && (isKp() || inZug(r.element) || r.by === ROLE || r.element === 'kp')).sort((a, b) => (a.bis || '9999').localeCompare(b.bis || '9999')).slice(0, 5);
-  const pend = pv.length ? `<div class="fu-pl">${pv.map(r => `<div class="fu-p${r.bis && r.bis < tdy ? ' late' : r.prio === 'hoch' ? ' hoch' : ''}"><span>${esc(r.text || '')}</span><small>${esc([r.wer, r.bis ? fmtDayShort(r.bis) : ''].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>` : '';
+  const pv = (D.pend || []).filter(r => !r.erledigt && (isKp() || inZug(r.element) || r.by === ROLE || r.element === 'kp')).sort((a, b) => (a.bis || '9999').localeCompare(b.bis || '9999')).slice(0, 8);
+  const pend = `<div class="fu-pl">${pv.map(r => { const ok = canEdit('pend', r), A = k => `data-tbl="pend" data-id="${esc(r.id)}" data-key="${k}"${ok ? '' : ' disabled'}`, lk = r.ptId || r.terminId;
+      return `<div class="fu-p${r.bis && r.bis < tdy ? ' late' : r.prio === 'hoch' ? ' hoch' : ''}"><input type="checkbox" ${A('erledigt')} title="erledigt"><input class="fu-pt" ${A('text')} value="${esc(r.text || '')}" title="${esc(r.text || '')}"><input type="date" ${A('bis')} value="${esc(r.bis || '')}"><input type="time" ${A('von')} value="${esc(r.von || '')}"${r.auto ? ' disabled' : ''}>${lk ? `<button class="fu-pl-t" data-pendtermin="${esc(lk)}" title="Termin öffnen">📅</button>` : '<span class="fu-pl-t"></span>'}</div>`; }).join('')}
+    <div class="fu-p fu-add"><span class="fu-plus">+</span><input class="fu-pt" id="fu-nt" placeholder="Neue Pendenz"><input type="date" id="fu-nd"><input type="time" id="fu-nz"><button class="fu-pl-t" id="fu-add" title="hinzufügen">↵</button></div></div>`;
   const akK = [...new Set(STOFF_INF.map(o => o.kat))], akM = z => z.gruppen.flatMap(g => D.personen.filter(p => p.gruppeId === g.id && !noAusb(p)));
   const ausb = `<div class="fu-ak">${zs.map(z => { const ps = akM(z); if (!ps.length) return ''; const t = akPct(ps, STOFF_INF), lo = akK.map(k => [k, akPct(ps, STOFF_INF.filter(o => o.kat === k))]).filter(x => x[1].R).sort((a, b) => a[1].v - b[1].v)[0];
       return `<div class="fu-akr" title="${t.n} von ${t.R} erfüllt (${t.v}%)"><span class="fu-zn">${esc(z.name)}</span>${akBar(t.v)}${lo && lo[1].v < 100 ? `<small>Lücke: ${esc(lo[0])}</small>` : ''}</div>`; }).join('')}</div>`;
   const box = (tab, title, body, cls = '') => `<div class="card fu-card ${cls}"><button class="fu-h" data-fugo="${tab}"><h2>${title}</h2><span>›</span></button>${body}</div>`;
-  return `<div class="fu-dash"><div class="fu-l">${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}</div><div class="fu-r">${box('termine', 'Aufträge', pend + zeit)}${box('verband', 'Kraft', kraft)}${box('ausbildung', 'Ausbildungsstand', ausb)}</div></div>` + viewPend();
+  if (ui.fuPend) return `<div class="row-actions" style="margin:0 0 8px"><button class="small" data-fugo="pend">‹ Führung</button></div>` + viewPend();
+  return `<div class="fu-dash"><div class="fu-col fu-l">${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}</div><div class="fu-col">${box('pendall', 'Aufträge', pend + `<div class="fu-sub">Nächste Termine</div>` + zeit, 'fu-auf')}</div><div class="fu-col">${box('verband', 'Kraft', kraft)}${box('ausbildung', 'Ausbildungsstand', ausb)}</div></div>`;
 }
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-fugo]'); if (!b || !b.closest('#view')) return; currentTab = b.dataset.fugo; if (currentTab === 'verband') ui.glMode = 'status'; render(); window.scrollTo(0, 0); });
+function fuAdd() { const t = $('#fu-nt'); if (!t || !t.value.trim()) { if (t) t.focus(); return; }
+  const r = NEW({ id: 'pd' + uid(), text: t.value.trim(), wer: '', element: myEl(), bis: ($('#fu-nd') || {}).value || '', von: ($('#fu-nz') || {}).value || '', prio: 'normal', erledigt: false, by: ROLE });
+  D.pend.push(r); pendTermin(r); touch(); render(); setTimeout(() => { const n = $('#fu-nt'); if (n) n.focus(); }, 0); }
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#fu-add')) fuAdd(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target && ev.target.closest && ev.target.closest('.fu-add')) { ev.preventDefault(); fuAdd(); } });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-fugo]'); if (!b || !b.closest('#view')) return; const g = b.dataset.fugo; ui.fuPend = g === 'pendall'; currentTab = g === 'pendall' ? 'pend' : g; if (currentTab === 'verband') ui.glMode = 'status'; render(); window.scrollTo(0, 0); });
 function viewPend() {
   const today = new Date().toISOString().slice(0, 10);
   const vis = (D.pend || []).filter(r => isKp() || inZug(r.element) || r.by === ROLE || r.element === 'kp');
@@ -3419,10 +3450,11 @@ function viewPend() {
     ${rows.length ? editTable('pend', rows, [
       { key: 'erledigt', label: '✓', type: 'checkbox', w: '34px' },
       { key: 'text', label: 'Pendenz', type: 'textarea' },
-      { key: 'tlink', label: 'Termin', type: 'html', w: '60px', html: r => { const tm = r.terminId && D.termine.find(x => x.id === r.terminId); return tm ? `<button class="small" data-pendtermin="${esc(tm.id)}" title="Termin in der Synchromatrix öffnen">📅</button>` : ''; } },
+      { key: 'tlink', label: 'Termin', type: 'html', w: '60px', html: r => { const tm = (r.terminId || r.ptId) && D.termine.find(x => x.id === (r.terminId || r.ptId)); return tm ? `<button class="small" data-pendtermin="${esc(tm.id)}" title="Termin in der Synchromatrix öffnen">📅</button>` : ''; } },
       { key: 'wer', label: 'Verantwortlich', w: '170px', ph: 'Grad Name / Fkt' },
       { key: 'element', label: 'Betrifft', type: 'select', options: () => elementOptions({ kp: true }), w: '170px' },
       { key: 'bis', label: 'Termin', type: 'date', w: '140px' },
+      { key: 'von', label: 'Zeit', type: 'time', w: '100px' },
       { key: 'prio', label: 'Prio', type: 'select', options: PEND_PRIO, w: '100px' }
     ], { rowClass: r => r.bis && r.bis < today ? 'pend-late' : r.prio === 'hoch' ? 'pend-hoch' : '' }) : `<p class="hint">Keine offenen Pendenzen.</p>`}</div>`;
 }
@@ -4164,6 +4196,7 @@ function onField(ev) {
     if (t.dataset.key === 'partei' && r.partei !== v) r.nr = nextNr(v);
     if (t.dataset.key === 'feld') { v = v.toUpperCase().replace(/\s/g, ''); if (r.x != null && ev.type === 'change') { r.x = null; r.y = null; } }
     r[t.dataset.key] = v; stamp(r); touch();
+    if (t.dataset.tbl === 'pend' && ['text', 'bis', 'von'].includes(t.dataset.key) && ev.type === 'change' && !r.auto) { const had = !!r.ptId; pendTermin(r); if (had !== !!r.ptId) render(); }
     if (t.dataset.tbl === 'pend' && t.dataset.key === 'erledigt' && v) { const tm = r.terminId && D.termine.find(x => x.id === r.terminId);
       if (tm && r.auto === 'pdib' && tm.inBearb) { tm.inBearb = false; stamp(tm); }
       if (tm && r.auto === 'pdort') { tm.ortPendOff = true; stamp(tm); }
