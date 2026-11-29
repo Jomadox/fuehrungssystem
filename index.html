@@ -909,6 +909,8 @@ body.grmode .gz-it.k-log{border-left-color:var(--b-log)!important}body.grmode .g
 body.grmode .gcard{border:0!important;border-radius:12px!important;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 body.grmode .gz-days button{border:0!important;background:#f0f0f3;border-radius:12px!important}body.grmode .gz-days button.on{background:#1d1d1d!important;color:#fff}body.grmode .gz-days button.today:not(.on){box-shadow:inset 0 0 0 1.5px #ff0000}
 body.grmode{background:#f5f5f7}
+.seg{display:inline-flex;background:#ececf0;border-radius:9px;padding:2px;gap:2px;flex:0 0 auto}.seg button{color:var(--muted)!important;border:0!important;background:transparent!important;border-radius:7px!important;padding:5px 14px!important;font-size:13px;font-weight:500;color:var(--ink);box-shadow:none!important;min-height:0}.seg button.on{color:var(--ink)!important;background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important;font-weight:600}
+.gl-seg{margin-left:12px;vertical-align:middle}@media (max-width:700px){.gl-seg{margin-left:0}}
 </style>
 </head>
 <body>
@@ -2183,7 +2185,7 @@ function pagesWeek() {
 
 /* ===================== Oberfläche ===================== */
 const TABS = [
-  ['pend','Pendenzen'],['verband','Gliederung'],['systeme','Status'],['termine','Zeit'],['lage','Karte'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Ausbildung'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
+  ['pend','Pendenzen'],['verband','Gliederung'],['termine','Zeit'],['lage','Karte'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Ausbildung'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
 ];
 const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
 function syncTabs() {
@@ -2238,10 +2240,10 @@ function renderHeader() {
 // Seitentitel auf die Linie der seitenweiten Bedienelemente (Auswahl, Zahnrad) setzen
 function titleRow(v) {
   const c = v.querySelector(':scope > .card'); if (!c) return;
-  const h = c.firstElementChild, bar = h && h.nextElementSibling;
+  const h = c.firstElementChild, seg = h && h.nextElementSibling && h.nextElementSibling.classList.contains('gl-seg') ? h.nextElementSibling : null, bar = seg ? seg.nextElementSibling : h && h.nextElementSibling;
   if (!h || h.tagName !== 'H2' || !bar || !(bar.classList.contains('toolbar') || bar.classList.contains('gl-bm'))) return;
   h.classList.add('pg-tit'); bar.classList.add('tit-row'); bar.prepend(h);
-  const sp = document.createElement('span'); sp.className = 'tit-sp'; h.after(sp);
+  const sp = document.createElement('span'); sp.className = 'tit-sp'; h.after(sp); if (seg) h.after(seg);
 }
 function render() {
   uosRole();
@@ -2250,10 +2252,11 @@ function render() {
   _elCache = null;
   try { syncAutoPend(); } catch (e) {}
   if (currentTab === 'kader' && !isBMr()) currentTab = 'pend';
+  if (currentTab === 'systeme') { currentTab = 'verband'; ui.glMode = 'status'; }
   if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage');
   renderTabs(); renderHeader();
   const v = $('#view');
-  const fn = { 'p-zfhr': viewPrint, pend: viewPend, start: viewStart, verband: viewVerband, systeme: viewSysteme, ausbildung: viewAusbildung, lektionen: viewLektionen, kader: viewKader, termine: viewTermine, auftraege: viewAuftraege, lage: viewLage, antraege: viewAntraege, 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
+  const fn = { 'p-zfhr': viewPrint, pend: viewPend, start: viewStart, verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: viewLektionen, kader: viewKader, termine: viewTermine, auftraege: viewAuftraege, lage: viewLage, antraege: viewAntraege, 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
   v.innerHTML = fn();
   if (BM) titleRow(v);
@@ -2329,6 +2332,12 @@ function viewStart() {
 }
 
 /* ---- Verband & Personal ---- */
+function viewGlied() {
+  const st = ui.glMode === 'status', h = st ? viewSysteme() : viewVerband();
+  const seg = `<span class="seg gl-seg"><button data-glmode="aufbau" class="${st ? '' : 'on'}">Aufbau</button><button data-glmode="status" class="${st ? 'on' : ''}">Status</button></span>`;
+  return h.replace(/<h2([^>]*)>(Einsatzgliederung|Statusübersicht)<\/h2>/, (m, a) => `<h2${a}>Gliederung</h2>${seg}`);
+}
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-glmode]'); if (!b) return; ui.glMode = b.dataset.glmode; render(); });
 function viewVerband() {
   const allGr = []; D.zuege.filter(z => inZug(z.id)).forEach(z => z.gruppen.forEach(g => allGr.push([g.id, grLbl(z, g)])));
   const kd = isAdm() ? '' : ' disabled';
@@ -3997,7 +4006,7 @@ document.addEventListener('click', ev => {
   }
   switch (b.id) {
     case 'btn-druckmenu': { if (!isKp()) { $('#druck-menu').hidden = true; currentTab = 'p-zfhr'; armedLage = null; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); break; } const m = $('#druck-menu'); m.hidden = !m.hidden; break; }
-    case 'help-btn': { const h = $('#help-pop'); h.hidden = !h.hidden; if (!h.hidden) h.querySelectorAll('details[data-help]').forEach(d => d.open = d.dataset.help === currentTab); break; }
+    case 'help-btn': { const h = $('#help-pop'); h.hidden = !h.hidden; if (!h.hidden) { const ht = currentTab === 'verband' && ui.glMode === 'status' ? 'systeme' : currentTab; h.querySelectorAll('details[data-help]').forEach(d => d.open = d.dataset.help === ht); } break; }
     case 'help-close': $('#help-pop').hidden = true; break;
     case 'btn-export': exportData(); break;
     case 'geo-search': { const q = ($('#geo-q') || {}).value || ''; ui.geoQ = q; const c = geoParseCoord(q); if (c) { const w = D.geo ? D.geo.w : (ui.geoW || GEO_DEF_W); setGeo({ e: Math.round(c[0]), n: Math.round(c[1]), w, h: Math.round(w * D.meta.rasterRows / D.meta.rasterCols), layer: D.geo ? D.geo.layer : (ui.geoLayer || GEO_LAYERS[0][0]) }); } else if (q.trim()) geoSearch(q.trim()); break; }
