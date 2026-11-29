@@ -910,7 +910,7 @@ input,select{min-height:44px}
       <li><b>Einmalig:</b> Kopfdaten (direkt unter dem Titel), Kp Kdo, Züge, Gruppen und Personal (Einsatzgliederung) erfassen. Karte und Raster im Register Lagekarte einstellen.</li>
       <li><b>Täglich:</b> oben den Tag wählen. Termine (Synchromatrix) und Lage (Lagekarte) je <b>einmal</b> erfassen und dem richtigen Element zuordnen (Kp, Zug oder Gruppe).</li>
       <li><b>Status:</b> Die Grfhr melden, Zfhr oder Fw tragen den Status pro Person und System ein (Statusübersicht). Summen und Ampeln entstehen automatisch.</li>
-      <li><b>Grfhr:</b> Symbol «QR» rechts oben. Der Zfhr sendet jeder Gruppe ihr Paket (Zeitplan, Status, Lage, Ausbildungsstand) als QR-Code oder als Datei mit Karte (z.B. Threema) an das Gerät des Grfhr (Rolle «Grfhr», Datei «Grfhr.html» oder Web-App). Die Rückmeldung des Grfhr (Status und Ausbildungskontrolle) liest er dort wieder ein.</li>
+      <li><b>Grfhr:</b> Der Zfhr sendet seine Export-Datei an den Grfhr. Der Grfhr öffnet sie über das Personen-Symbol › «Grfhr: Datei des Zfhr öffnen» und wählt seine Gruppe. Die Rückmeldung des Grfhr (⇧ Senden) liest der Zfhr mit «Import» ein.</li>
       <li><b>Drucken:</b> Druck-Symbol rechts oben. Kp Kdt wählt «Tagesbefehl» (A3) oder «Wochenarbeitsplan» (A3). Ein Zfhr erhält automatisch sein Paket: Zfhr-Dokument und je Gruppe ein Grfhr-Dokument (alles A4). Jede Stufe erhält nur, was sie betrifft. Befehl und Anträge werden im Ausdruck von Hand ergänzt.</li>
     </ol>
     <b>Rollen</b>
@@ -926,7 +926,7 @@ input,select{min-height:44px}
   <span class="grow"></span>
   <div class="hdr-tagcol"><div class="hdr-tagrow"><input type="date" id="hdr-tag" title="Tag"></div></div>
   <span class="save-state" id="save-state"></span>
-  <div class="hdr-icons"><button id="btn-export" class="ico" title="Export: alle Daten als Datei sichern (auf dem Handy per Mail oder Threema senden)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button><button id="btn-import" class="ico" title="Import: Daten aus einer gesicherten Datei laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg></button><button id="btn-qr" class="ico" title="QR: Gruppenpaket an Grfhr senden, Rückmeldung empfangen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 17h4v4h-4z"/></svg></button><span class="druck-wrap"><button id="btn-druckmenu" class="ico" title="Drucken: Druckansicht wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button><div id="druck-menu" class="druck-menu" hidden></div></span><span id="hdr-sync" class="hdr-sync"></span><button id="btn-role" class="ico" title="Rolle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></button><button id="btn-new" class="ico hdr-new-ic" title="Alles neu beginnen: alle Daten auf diesem Gerät löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="help-btn" class="ico help-btn" title="So funktioniert es">?</button></div>
+  <div class="hdr-icons"><button id="btn-export" class="ico" title="Export: alle Daten als Datei sichern (auf dem Handy per Mail oder Threema senden)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button><button id="btn-import" class="ico" title="Import: Daten aus einer gesicherten Datei laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg></button><span class="druck-wrap"><button id="btn-druckmenu" class="ico" title="Drucken: Druckansicht wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button><div id="druck-menu" class="druck-menu" hidden></div></span><span id="hdr-sync" class="hdr-sync"></span><button id="btn-role" class="ico" title="Rolle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></button><button id="btn-new" class="ico hdr-new-ic" title="Alles neu beginnen: alle Daten auf diesem Gerät löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="help-btn" class="ico help-btn" title="So funktioniert es">?</button></div>
   <input type="file" id="file-import" accept=".json,application/json" hidden>
 </header>
 <div id="gr-head" class="gr-only noprint"></div>
@@ -4208,7 +4208,7 @@ function importLagebild(file) {
   r.readAsText(file);
 }
 function grDevice(p) {
-  if (!confirm('Gruppenpaket öffnen: dieses Gerät wird zum Grfhr-Gerät. Fortfahren?')) return;
+  if (!confirm('Dieses Gerät wird zum Grfhr-Gerät. Fortfahren?')) return;
   try { localStorage.setItem(GRPKG_KEY, JSON.stringify(p)); } catch (e) { alert('Gruppenpaket zu gross für den Speicher.'); return; }
   setModus('gr');
 }
@@ -4218,7 +4218,9 @@ function importData(file) {
   r.onload = () => {
     try {
       const d = JSON.parse(r.result);
-      if (d && d.t === 'fs-gp' && !GR_MODE) { grDevice(d); return; }
+      const asGr = ui.grImport; ui.grImport = false;
+      if (d && (d.t === 'fs-gp' || (asGr && d.meta && Array.isArray(d.zuege))) && !GR_MODE) { grDevice(d); return; }
+      if (d && d.t === 'fs-rm' && !GR_MODE) { qrReceive(d); return; }
       if (!d.meta || !Array.isArray(d.zuege)) throw new Error('Format');
       const res = absorb(d, true);
       if (res === 'merged') alert('Daten von «' + (d._fromName || file.name) + '» wurden mit deinen Daten zusammengeführt.');
@@ -4418,10 +4420,10 @@ function roleDlg(first) {
   qrOpen(first ? 'Wer benutzt dieses Gerät?' : 'Rolle', `<div class="role-dlg">
     <div class="qr-row">${b('kp', 'Kp Kdt', isKp())}${BM ? `<label class="role-kd"><input type="checkbox" id="role-kader"${isBMr() ? ' checked' : ''}> Kaderselektion</label>` : ''}</div>
     <div class="qr-row">${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => b(z.id, 'Zfhr ' + z.name, ROLE === z.id)).join('')}</div>
-    <div class="qr-row"><button data-setrole="__gr">Grfhr: Gruppenpaket öffnen</button></div></div>`);
+    <div class="qr-row"><button data-setrole="__gr">Grfhr: Datei des Zfhr öffnen</button></div></div>`);
 }
 function setRole(nv, keep) {
-  if (nv === '__gr') { qrClose(); $('#file-import').click(); return; }
+  if (nv === '__gr') { qrClose(); ui.grImport = true; $('#file-import').click(); return; }
   if (nv === 'kp' && BM && ($('#role-kader') || {}).checked) nv = 'bm';
   try { localStorage.setItem(ROLE_KEY, nv); } catch (e) {}
   if (!keep) qrClose(); if (nv === ROLE) return;
@@ -4567,7 +4569,7 @@ function qrReceive(o) {
   if (o && o.t === 'fs-gp') msg = applyGrPkg(o);
   else if (o && o.t === 'fs-rm') msg = GR_MODE ? 'Das ist eine Rückmeldung an den Zfhr. Hier nur Gruppenpakete des Zfhr einlesen.' : applyRm(o);
   else if (o && GR_MODE && Array.isArray(o.zuege) && o.meta && Array.isArray(o.personen)) msg = grPickGroup(o);
-  else if (o && o.type === 'lagebild' && GR_MODE) msg = 'Das ist ein Lagebild. Der Zfhr sendet dir ein Gruppenpaket (QR oder Datei «Grfhr_…»).';
+  else if (o && o.type === 'lagebild' && GR_MODE) msg = 'Das ist ein Lagebild. Öffne die Export-Datei deines Zfhr.';
   else msg = 'Unbekanntes Format.';
   if (msg === null) return;
   const ok = String(msg).startsWith('ok|');
@@ -4662,9 +4664,8 @@ function grRender() {
     ${BM ? '<button id="gr-role" title="Rolle wechseln (Kp Kdt / Zfhr)">⇄</button>' : ''}<button id="gr-recv" title="Gruppenpaket des Zfhr empfangen">⇩ Empfangen</button>${D.gr ? `<button id="gr-send" class="primary" title="Rückmeldung an den Zfhr">⇧ Senden${n ? ` <span class="tab-badge">${n}</span>` : ''}</button>` : ''}`;
   $('#gr-tabs').innerHTML = [['zeit', 'Zeitplan', '🕑'], ['lage', 'Lage', '⌖'], ['status', 'Status', '✚'], ['mdg', 'Meldung', '✉'], ['ausb', 'Ausbildung', '✓']].map(([k, l, i]) => `<button data-gtab="${k}" class="${k === ui.grTab ? 'on' : ''}"><span>${i}</span>${l}</button>`).join('');
   const v = $('#view');
-  if (!r) { v.innerHTML = `<div class="gcard"><h2 style="margin:0 0 6px">Noch keine Daten</h2><p>Dein Zfhr zeigt dir im Führungssystem unter <b>QR</b> das Gruppenpaket. Tippe auf <b>⇩ Empfangen</b> und scanne den QR-Code, oder lade die Datei, die er dir geschickt hat (z.B. über Threema).</p>
-      <p class="hint">Danach siehst du deinen Zeitplan, bearbeitest den Status deiner Gruppe, siehst das Lagebild und beurteilst deine Gruppe nach der Ausbildung. Mit <b>⇧ Senden</b> geht die Rückmeldung an den Zfhr zurück, als QR-Code oder als Datei. Die Daten bleiben nur auf diesem Gerät.</p>
-      <div class="qr-row"><button id="gr-recv2" class="primary">⇩ Gruppenpaket empfangen</button></div></div>`; return; }
+  if (!r) { v.innerHTML = `<div class="gcard"><h2 style="margin:0 0 6px">Noch keine Daten</h2>
+      <div class="qr-row"><button id="gr-recv2" class="primary">⇩ Datei des Zfhr öffnen</button></div></div>`; return; }
   v.innerHTML = { zeit: grZeit, status: grStatusV, lage: grLage, ausb: grAusb, mdg: grMdg }[ui.grTab]();
 }
 function grZeit() {
@@ -4831,7 +4832,7 @@ function grPickApply(gid) {
 // Ereignisse (Capture: vor den Handlern der Hauptansicht)
 window.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b) return;
-  const id = b.id, stop = () => { ev.stopPropagation(); ev.preventDefault(); };
+  let id = b.id; const stop = () => { ev.stopPropagation(); ev.preventDefault(); };
   if (id === 'qr-close' || id === 'qr-close2') { stop(); qrClose(); return; }
   if (id === 'qr-photo') { stop(); $('#qr-photo-in').click(); return; }
   if (id === 'qr-loadfile') { stop(); $('#qr-file-in').click(); return; }
@@ -4849,9 +4850,9 @@ window.addEventListener('click', async ev => {
   if (!GR_MODE) return;
   if (id === 'gr-role') { if (confirm('Grfhr-Ansicht verlassen? Danach wählst du die Rolle über das Personen-Symbol.')) setModus('fs'); return; }
   if (id === 'gr-recv' || id === 'gr-recv2') { stop(); qrScanUI('Gruppenpaket empfangen', 'Datei vom Zfhr laden (z.B. aus Threema).', qrReceive); $('#qr-file-in').click(); return; }
-  if (id === 'gr-send') { stop(); grSend(); return; }
+  if (id === 'gr-send') { stop(); id = 'gr-send-file'; }
   if (id === 'gr-send-qr') { stop(); const rm = buildRm(); (D.mdg || []).forEach(m => m.sent = true); save(); await qrShow(rm, 'Rückmeldung ' + D.gr.zName + ' ' + D.gr.gName, 'Zfhr: Führungssystem › QR › «Rückmeldung übernehmen › QR scannen».'); return; }
-  if (id === 'gr-send-file') { stop(); const rm = buildRm(); const res = await shareFile(rm, `Rueckmeldung_${fnSafe(D.gr.zName)}_${fnSafe(D.gr.gName)}_${isoDay(new Date())}_${pad(new Date().getHours())}${pad(new Date().getMinutes())}.json`); if (res !== 'abgebrochen') qrOpen('Rückmeldung', `<p class="qr-res ok">Datei ${res === 'geteilt' ? 'geteilt' : 'gespeichert (Ordner «Downloads»)'}. Der Zfhr lädt sie unter QR › «Rückmeldung übernehmen › Datei laden».</p><div class="qr-row"><button id="qr-close2" class="primary">OK</button></div>`); if (res !== 'abgebrochen') { (D.mdg || []).forEach(m => m.sent = true); save(); render(); } return; }
+  if (id === 'gr-send-file') { stop(); const rm = buildRm(); const res = await shareFile(rm, `Rueckmeldung_${fnSafe(D.gr.zName)}_${fnSafe(D.gr.gName)}_${isoDay(new Date())}_${pad(new Date().getHours())}${pad(new Date().getMinutes())}.json`); if (res !== 'abgebrochen') qrOpen('Rückmeldung', `<p class="qr-res ok">Datei ${res === 'geteilt' ? 'geteilt' : 'gespeichert (Ordner «Downloads»)'}. Der Zfhr lädt sie mit «Import».</p><div class="qr-row"><button id="qr-close2" class="primary">OK</button></div>`); if (res !== 'abgebrochen') { (D.mdg || []).forEach(m => m.sent = true); save(); render(); } return; }
   if (id === 'gr-pick-ok') { stop(); grPickApply(($('#gr-pick') || {}).value); return; }
   const d = b.dataset;
   if (d.gmart) { stop(); D.mdgDraft.art = d.gmart; save(); render(); return; }
@@ -4860,7 +4861,7 @@ window.addEventListener('click', async ev => {
   if (d.gmnew) { stop(); if (confirm('Neue, leere Meldung beginnen? Der aktuelle Entwurf wird verworfen.')) { D.mdgDraft = mdgNew(); save(); render(); } return; }
   if (d.gmcopy) { stop(); const t = mdgText(D.mdgDraft); try { await navigator.clipboard.writeText(t); b.textContent = '✓ kopiert'; } catch (e) { b.textContent = 'Kopieren nicht möglich'; } return; }
   if (d.gmsave) { stop(); const m = D.mdgDraft; m.upd = nowISO(); m.sent = false; D.mdg = (D.mdg || []).filter(x => x.id !== m.id); D.mdg.push(m); D.mdgDraft = mdgNew(); save(); render(); window.scrollTo(0, 0);
-    qrOpen('Meldung bereit', `<p class="qr-res ok">Die Meldung ist bereit. Sende sie jetzt mit «⇧ Senden» an den Zfhr (QR oder Datei).</p><div class="qr-row"><button id="gr-send-qr" class="primary">QR anzeigen</button><button id="qr-close2">Später</button></div>`); return; }
+    qrOpen('Meldung bereit', `<p class="qr-res ok">Die Meldung ist bereit. Sende sie jetzt an den Zfhr.</p><div class="qr-row"><button id="gr-send-file" class="primary">Senden</button><button id="qr-close2">Später</button></div>`); return; }
   if (d.gmdel) { stop(); if (confirm('Meldung löschen?')) { D.mdg = (D.mdg || []).filter(x => x.id !== d.gmdel); save(); render(); } return; }
   if (d.gtab) { stop(); ui.grTab = d.gtab; render(); window.scrollTo(0, 0); return; }
   if (d.gday) { stop(); ui.grDay = d.gday; render(); return; }
@@ -4889,7 +4890,7 @@ window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#qr-mo
 
 load();
 if (!GR_MODE && !UOS && !navigator.webdriver) { let has = true; try { has = !!localStorage.getItem(ROLE_KEY); } catch (e) {} if (!has) setTimeout(() => roleDlg(true), 300); }
-if (GR_MODE) try { const pp = localStorage.getItem(GRPKG_KEY); if (pp) { localStorage.removeItem(GRPKG_KEY); applyGrPkg(JSON.parse(pp)); } } catch (e) {}
+if (GR_MODE) try { const pp = localStorage.getItem(GRPKG_KEY); if (pp) { localStorage.removeItem(GRPKG_KEY); const o = JSON.parse(pp); if (o.t === 'fs-gp') applyGrPkg(o); else setTimeout(() => qrReceive(o), 200); } } catch (e) {}
 if (GR_MODE) ROLE = D.gr ? D.gr.zid : 'gr';
 render();
 </script>
