@@ -4408,7 +4408,7 @@ function roleDlg(first) {
   const b = (v, l, on) => `<button data-setrole="${esc(v)}"${on ? ' class="primary"' : ''}>${esc(l)}</button>`;
   qrOpen(first ? 'Wer benutzt dieses Gerät?' : 'Rolle', `<div class="role-dlg">
     <div class="qr-row">${b('kp', 'Kp Kdt', isKp())}${BM ? `<label class="role-kd"><input type="checkbox" id="role-kader"${isBMr() ? ' checked' : ''}> Kaderselektion</label>` : ''}</div>
-    <div class="qr-row">${D.zuege.map(z => b(z.id, 'Zfhr ' + z.name, ROLE === z.id)).join('')}</div>
+    <div class="qr-row">${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => b(z.id, 'Zfhr ' + z.name, ROLE === z.id)).join('')}</div>
     <div class="qr-row"><button data-setrole="__gr">Grfhr: Gruppenpaket öffnen</button></div></div>`);
 }
 function setRole(nv, keep) {
