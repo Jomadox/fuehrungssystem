@@ -2241,7 +2241,7 @@ function pagesWeek() {
 
 /* ===================== Oberfläche ===================== */
 const TABS = [
-  ['pend','Führung'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Kompetenz'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
+  ['pend','Führung'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Kompetenz'], ...(BM ? [['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
 ];
 const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
 function syncTabs() {
@@ -2270,6 +2270,7 @@ document.addEventListener('click', ev => {
 window.addEventListener('scroll', syncTabs, { passive: true }); window.addEventListener('resize', syncTabs);
 function renderTabs() {
   if (UOS && currentTab === 'ausbildung') currentTab = 'lektionen';
+  if (!UOS && currentTab === 'lektionen') currentTab = 'pend';
   if (!UOS && !BM && currentTab === 'lektionen') currentTab = 'ausbildung';
   if (!BM && currentTab === 'kader') currentTab = 'pend';
   if (!isKp() && (currentTab === 'p-kp' || currentTab === 'p-woche' || currentTab === 'p-zug' || currentTab === 'p-gr')) currentTab = 'p-zfhr';
