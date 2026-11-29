@@ -928,6 +928,16 @@ table.ak-st td.ak-sum .ak-bar{width:20px}.ak-rowp{display:inline-flex;align-item
 @media (pointer:coarse){.cal-ev{touch-action:pan-x pan-y!important}.cal-col{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 @media (max-width:700px){.app-head{padding-right:56px!important;padding-left:10px!important;gap:4px!important}.app-head .hdr-icons .ico{width:32px!important;height:32px!important}.app-head .day-step{width:20px!important}.app-head .day-lbl{padding:6px 7px!important;font-size:13.5px}.app-head .hdr-logo{position:static!important}.app-head .hdr-tagcol{margin-left:0!important}}
 .cal-nav{display:inline-flex;align-items:center;gap:4px}.cal-nav .cal-tit{margin:0 4px!important;flex:0 0 auto!important;width:auto!important;order:0!important}@media (max-width:700px){.cal-nav{order:-1;flex:1 1 100%}.cal-nav .cal-tit{font-size:20px!important}}.cal-nav button{background:transparent!important;border:0!important;box-shadow:none!important}
+.pg-set .grid-form{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px 14px!important;align-items:end}
+.pg-set .grid-form>label{font-size:12px;color:var(--muted);font-weight:500}.pg-set .grid-form>label>input,.pg-set .grid-form>label>select{width:100%;color:var(--ink);font-size:14px}
+.pg-set .grid-form>.gf-w{grid-column:1/-1}.pg-set .grid-form>.gf-act{grid-column:1/-1;display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+@media (max-width:700px){.pg-set .grid-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.mx-c{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font-size:10px;font-weight:700;color:#fff;vertical-align:middle}.mx-c-ok{background:#2e7d32}.mx-c-bad{background:#e0a000;width:18px;height:18px}
+table.mx td select.mx-sel{-webkit-appearance:none!important;appearance:none!important;width:16px!important;height:16px!important;min-width:0!important;min-height:0!important;max-width:none!important;padding:0!important;border-radius:50%!important;border:0!important;color:transparent!important;font-size:0!important;cursor:pointer;background:#2e7d32!important;display:block;margin:auto;background-image:none!important;box-shadow:none}table.mx td select.mx-sel option{color:#1d1d1d;font-size:14px;background:#fff}
+table.mx td select.mx-sel.mx-eingeschrnkt{background:#e0a000!important}table.mx td select.mx-sel.mx-ausgefallen{background:#d32f2f!important}table.mx td select.mx-sel.mx-na{background:#fff!important;box-shadow:inset 0 0 0 1.5px #c8c8c8}table.mx td select.mx-sel:disabled{opacity:.55;cursor:default}table.mx td select.mx-sel:hover{outline:2px solid rgba(0,0,0,.12);outline-offset:2px}
+.ss-ok{background:#e8f5e9!important;color:#1b5e20!important}.ss-eingeschrnkt{background:#fff3c4!important;color:#5a4500!important}.ss-ausgefallen{background:#fde0e0!important;color:#8a1111!important}.ss-na{color:#999!important}
+.pg-set .grid-form>.gf-act{grid-column:1/-1}
+@media (max-width:700px){.pg-set .grid-form>label>input,.pg-set .grid-form>label>select{width:100%!important;max-width:none!important;min-width:0}}
 </style>
 </head>
 <body>
@@ -1098,7 +1108,7 @@ function defaultStructure(d) {
   d.zuege.forEach(z => z.gruppen.forEach(g => {
     const fn = (z.name === 'Servizio' && g.name !== 'Si Gr') ? ['Gfhr','AdA 1','AdA 2','AdA 3','AdA 4','AdA 5','AdA 6','AdA 7'] : [...GR_FUNKTIONEN];
     if (['Ambos', 'Bivio', 'Canale'].includes(z.name)) fn.push(g.name === 'Quattro' ? 'Besatzer 1 (Uof)' : 'Besatzer 1', 'Besatzer 2');
-    fn.forEach(f => d.personen.push({ id: 'p' + uid(), gruppeId: g.id, funktion: f, grad: f.endsWith('(Uof)') ? 'Uof' : '', name: '', mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' }));
+    fn.forEach(f => d.personen.push({ id: 'p' + uid(), gruppeId: g.id, funktion: f, grad: f.endsWith('(Uof)') ? 'Uof' : f === 'Gfhr' ? 'Wm' : '', name: '', mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' }));
     const sys = {}; d.meta.systemTypen.forEach(t => sys[t] = 'ok');
     if (z.name === 'Servizio' && g.name !== 'Si Gr') ['VBR','LMg','Breacher','SMW'].forEach(t => sys[t] = 'n/a');
     sys.bem = ''; d.systeme[g.id] = sys;
@@ -1279,6 +1289,7 @@ function migrate(d) {
   if (!d.systeme) d.systeme = {};
   if (!d.tomb) d.tomb = {};
   bmDefGeo(d);
+  if (!d.meta.wmDef) { d.personen.forEach(p => { if (p.funktion === 'Gfhr' && !p.grad) p.grad = 'Wm'; }); d.meta.wmDef = 1; }
   (d.termine || []).forEach(x => { if (x.kategorie === 'Auftrag/Ausbildung' || x.kategorie === 'Auftrag') x.kategorie = 'Ausbildung'; else if (x.kategorie === 'Entscheidpunkt') x.kategorie = 'Besonderes'; });
   (d.lage || []).forEach(l => { if (l.partei !== 'Rot' && l.partei !== 'Blau') l.partei = 'Rot'; });
   if (!Array.isArray(d.meta.ausbStoff) || !d.meta.ausbStoff.length) d.meta.ausbStoff = JSON.parse(JSON.stringify(STOFF_INF));
@@ -2979,7 +2990,7 @@ function viewSystemeMob() {
     h += `<div class="mob-sum"><span class="pill amp-${s.amp}">${s.amp === 'na' ? '–' : s.amp}</span> <b>${s.ef}/${s.best} einsatzfähig</b></div>
     <div class="mob-h">Soldaten</div><div class="mob-list">${ps.map(x => mobItem(`data-mobnav="stM|p:${x.id}"`, esc(nameNV(x) || 'Name fehlt'), esc([x.grad, x.funktion, x.mat === 'Mangel' ? 'Mat Mangel' : '', x.mun === 'Mangel' ? 'Mun Mangel' : ''].filter(Boolean).join(' · ')), `<span class="pill amp-${pAmp(x)}">${esc(P_ST_SHORT[x.status] || x.status || '–')}</span>`)).join('') || '<p class="hint">Noch keine Soldaten.</p>'}</div>
     ${sd ? '' : `<div class="row-actions"><button class="small" data-addperson="${g.id}">+ Soldat</button></div>`}
-    <div class="mob-h">Systeme</div><div class="mob-form">${st.map(t => `<label>${esc(t)}${sel(sys[t] || 'ok', S_STATUS, `data-sys="${g.id}" data-t="${esc(t)}"${sd}`)}</label>`).join('')}<label class="mf-w">Bemerkung<input data-sys="${g.id}" data-t="bem" value="${esc(sys.bem || '')}"${sd}></label></div>`; }
+    <div class="mob-h">Systeme</div><div class="mob-form">${st.map(t => `<label>${esc(t)}${sel(sys[t] || 'ok', S_STATUS, `class="ss-${(sys[t] || 'ok').replace(/[^a-z]/g, '')}" data-sys="${g.id}" data-t="${esc(t)}"${sd}`)}</label>`).join('')}<label class="mf-w">Bemerkung<input data-sys="${g.id}" data-t="bem" value="${esc(sys.bem || '')}"${sd}></label></div>`; }
   else { const ok = canEdit('personen', p), a = k => `data-tbl="personen" data-id="${esc(p.id)}" data-key="${k}"${ok ? '' : ' disabled'}`, chips = (k, opts) => `<div class="mob-chips">${opts.map(o => `<button class="mob-chip${(p[k] || opts[0]) === o ? ' on' : ''}" data-pset="${esc(p.id)}|${k}|${esc(o)}"${ok ? '' : ' disabled'}>${esc(P_ST_SHORT[o] || o)}</button>`).join('')}</div>`;
     h += `<div class="mob-h">Status</div>${chips('status', P_STATUS)}
     <div class="mob-form"><label>Material${chips('mat', ['ok', 'Mangel'])}</label><label>Munition${chips('mun', ['ok', 'Mangel'])}</label>
@@ -2994,15 +3005,15 @@ function viewSystemeMx() {
   const selG = ui.statSel && grs.find(x => x.g.id === ui.statSel) ? ui.statSel : null;
   const zl = z => z.gruppen.length, zS = z => sumStatus(z.gruppen.map(g => grStatus(g.id)));
   const ampTxt = a => a === 'na' ? '–' : a;
-  let h = setPanel('status', 'Einstellungen Statusübersicht', `Ampel gelb < ${D.meta.gelb} %, rot < ${D.meta.rot} % · ${st.length} Systemtypen`, metaF('gelb', 'Ampel gelb unter % einsatzfähig', 'number', 'min="0" max="100"') + metaF('rot', 'Ampel rot unter % einsatzfähig', 'number', 'min="0" max="100"') + metaL('systemTypen', 'Systemtypen (mit Komma getrennt)') + (BM && isAdm() ? '<div class="row-actions" style="margin-top:10px"><button class="small danger" id="btn-reset-status">Status zurücksetzen</button></div>' : ''));
+  let h = setPanel('status', 'Einstellungen Statusübersicht', `Ampel gelb < ${D.meta.gelb} %, rot < ${D.meta.rot} % · ${st.length} Systemtypen`, metaF('gelb', 'Ampel gelb unter % einsatzfähig', 'number', 'min="0" max="100"') + metaF('rot', 'Ampel rot unter % einsatzfähig', 'number', 'min="0" max="100"') + metaL('systemTypen', 'Systemtypen (mit Komma getrennt)') + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-reset-status">Status zurücksetzen</button></div>' : ''));
   h += `<div class="card"><div class="mx-head"><h2 style="margin:0">Statusübersicht</h2><span style="flex:1"></span>${pgTools('status', '')}</div>
   <div class="tbl-wrap"><table class="mx"><thead><tr><th class="mx-l" rowspan="2"></th>${zs.map(z => { const t = zS(z); return `<th class="mx-z" colspan="${zl(z)}"><span>${esc(z.name)}</span> <span class="pill amp-${t.amp}">${t.ef}/${t.best}</span></th>`; }).join('')}</tr>
   <tr>${grs.map((x, i) => `<th class="mx-g${x.g.id === selG ? ' on' : ''}${i && grs[i - 1].z !== x.z ? ' mx-zb' : ''}"><button data-statsel="${x.g.id}" title="Soldaten von ${esc(x.g.name)} anzeigen">${esc(x.g.name)}<span class="mx-car">${x.g.id === selG ? '▴' : '▾'}</span></button></th>`).join('')}</tr></thead><tbody>`;
   const row = (lbl, fn, cls = '') => `<tr class="${cls}"><th class="mx-l">${lbl}</th>${grs.map((x, i) => `<td class="${x.g.id === selG ? 'on ' : ''}${i && grs[i - 1].z !== x.z ? 'mx-zb' : ''}">${fn(x)}</td>`).join('')}</tr>`;
   h += row('Ampel', x => `<span class="mx-dot amp-${x.s.amp}" title="${ampTxt(x.s.amp)}"></span>`, 'mx-amp');
   h += row('Personal', x => `<button class="mx-pers" data-statsel="${x.g.id}"><b>${x.s.ef}/${x.s.best}</b>${x.s.abw || x.s.verl ? `<small>${[x.s.abw ? x.s.abw + ' abw' : '', x.s.verl ? x.s.verl + ' verl' : ''].filter(Boolean).join(' · ')}</small>` : ''}</button>`);
-  h += row('Material', x => x.s.mat ? `<span class="mx-bad">${x.s.mat} Mangel</span>` : '<span class="mx-ok">ok</span>');
-  h += row('Munition', x => x.s.mun ? `<span class="mx-bad">${x.s.mun} Mangel</span>` : '<span class="mx-ok">ok</span>');
+  h += row('Material', x => x.s.mat ? `<span class="mx-c mx-c-bad" title="${x.s.mat} Mangel">${x.s.mat}</span>` : '<span class="mx-c mx-c-ok" title="ok"></span>');
+  h += row('Munition', x => x.s.mun ? `<span class="mx-c mx-c-bad" title="${x.s.mun} Mangel">${x.s.mun}</span>` : '<span class="mx-c mx-c-ok" title="ok"></span>');
   st.forEach(t => { h += row(esc(t), x => { const v = (D.systeme[x.g.id] || {})[t] || 'ok', sd = inZug(x.g.id) ? '' : ' disabled'; return sel(v, [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']], `title="${esc(t)}: ${esc(v)}" class="mx-sel mx-${v.replace(/[^a-z]/g, '')}" data-sys="${x.g.id}" data-t="${esc(t)}"${sd}`); }, 'mx-sys'); });
   h += row('Bemerkung', x => `<input class="mx-bem" data-sys="${x.g.id}" data-t="bem" value="${esc((D.systeme[x.g.id] || {}).bem || '')}" placeholder="…"${inZug(x.g.id) ? '' : ' disabled'}>`);
   h += '</tbody></table></div>';
@@ -3146,12 +3157,12 @@ function viewKalender(seg) {
   const t = ui.editTermin && D.termine.find(x => x.id === ui.editTermin);
   const panel = t ? calPanel(t) : '';
   const all = calDays(), mo = all[0], so = all[6];
-  return setPanel('sync', 'Einstellungen Synchromatrix', `Zeitraster ${String(D.meta.startH).padStart(2, '0')}–${String(D.meta.endH).padStart(2, '0')} Uhr · Betreuung ${(D.meta.betreuer || []).join(', ')}`, (BM ? `<label>${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>` : '') + metaF('startH', 'Zeitraster von (Stunde)', 'number', 'min="0" max="23"') + metaF('endH', 'Zeitraster bis (Stunde, max. 30 = 06:00 Folgetag)', 'number', 'min="1" max="30"') + metaL('betreuer', 'Betreuung: Kürzel (mit Komma getrennt)') + (BM && isAdm() ? '<div class="row-actions" style="margin-top:10px"><button class="small danger" id="btn-clear-ops">Alle Termine löschen</button></div>' : '')) + `<div class="card">${BM ? '' : `<h2>Synchromatrix: Woche ${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}</h2>`}
+  return setPanel('sync', 'Einstellungen Synchromatrix', `Zeitraster ${String(D.meta.startH).padStart(2, '0')}–${String(D.meta.endH).padStart(2, '0')} Uhr · Betreuung ${(D.meta.betreuer || []).join(', ')}`, (BM ? `<label>Tage${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>` + (UOS ? '' : `<label>Verband${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`) : '') + metaF('startH', 'Zeitraster von', 'number', 'min="0" max="23" title="Stunde"') + metaF('endH', 'Zeitraster bis', 'number', 'min="1" max="30" title="Stunde, max. 30 = 06:00 Folgetag"') + metaL('betreuer', 'Betreuung (Kürzel)').replace('<label>', '<label class="gf-w">') + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-clear-ops">Alle Termine löschen</button></div>' : '')) + `<div class="card">${BM ? '' : `<h2>Synchromatrix: Woche ${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}</h2>`}
     
     <div class="toolbar">${seg}${isMob() ? '<button id="cal-add" class="cal-addb" title="Neuer Termin">+</button>' : ''}${BM ? '' : '<button id="cal-prev" class="small">◂ Woche</button><button id="cal-next" class="small">Woche ▸</button>'}
       ${BM ? '' : `<label>Tage ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>`}
       ${UOS || BM ? '' : `<label>Züge ${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`}
-      ${BM ? '' : '<button class="small" data-extadd="1" title="Zusätzliche Zeile für einen Verband oder ein Detachement (z.B. Det Log, Nachbarkompanie, Instruktoren)">+ Verband / Det</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', isMob() ? 'Vorheriger Tag' : 'Vorherige Woche', 'id="cal-prev"')}<h2 class="cal-tit">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2>${pgIc('next', isMob() ? 'Nächster Tag' : 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM && !UOS ? `<label class="cal-zf">${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>` : ''}${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
+      ${BM ? '' : '<button class="small" data-extadd="1" title="Zusätzliche Zeile für einen Verband oder ein Detachement (z.B. Det Log, Nachbarkompanie, Instruktoren)">+ Verband / Det</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', isMob() ? 'Vorheriger Tag' : 'Vorherige Woche', 'id="cal-prev"')}<h2 class="cal-tit">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2>${pgIc('next', isMob() ? 'Nächster Tag' : 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
     ${isMob() ? calDayMob(lanes) : `<div id="cal-host"><div class="cal-wrap"><div class="calh" id="cal" style="--hw:${HOUR_W}px;width:${TW + LBL_W}px">
       ${body}</div></div></div>`}
     ${BM ? '' : `<div class="sm-legend" style="font-size:12px;margin-top:8px"><span><i class="k-auftrag"></i>Ausbildung</span><span><i class="k-log"></i>Logistik</span><span><i class="k-san"></i>Sanität</span><span><i class="k-rap"></i>Rapport</span><span><i class="k-mdg"></i>Meldung</span><span><i class="k-bes"></i>Besonderes</span></div>`}
@@ -4038,7 +4049,7 @@ document.addEventListener('click', ev => {
   if (b.dataset.addzug) { D.zuege.push(NEW({ id: 'z' + uid(), name: 'Neuer Zug', fuehrer: '', gruppen: [] })); touch(); render(); return; }
   if (b.dataset.addgr) {
     const z = zugOf(b.dataset.addgr); const g = { id: 'g' + uid(), name: 'Gruppe ' + (z.gruppen.length + 1), fuehrer: '' }; z.gruppen.push(g); stamp(z);
-    GR_FUNKTIONEN.forEach(f => D.personen.push(NEW({ id: 'p' + uid(), gruppeId: g.id, funktion: f, grad: '', name: '', mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' })));
+    GR_FUNKTIONEN.forEach(f => D.personen.push(NEW({ id: 'p' + uid(), gruppeId: g.id, funktion: f, grad: f === 'Gfhr' ? 'Wm' : '', name: '', mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' })));
     const sys = { bem: '' }; D.meta.systemTypen.forEach(t => sys[t] = 'ok'); stamp(sys); D.systeme[g.id] = sys;
     touch(); render(); return;
   }
