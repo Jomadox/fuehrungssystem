@@ -966,6 +966,12 @@ table.ak-ovt tr.ak-ovz .ak-ov{height:22px!important;opacity:1}table.ak-ovt tr.ak
 .fu-pl{gap:3px;margin-bottom:4px}.fu-p input{height:24px!important;font-size:12.5px!important}.fu-p input[type=date]{width:104px;flex:none}.fu-p input[type=time]{width:66px;flex:none}
 .fu-kr{gap:8px}.fu-z{grid-template-columns:62px auto;gap:2px 6px}.fu-zn{font-size:13px}.fu-z .pill{font-size:11px;padding:1px 7px}.fu-gs{gap:2px 9px}.fu-g small{font-size:11px}.fu-g .mx-dot{width:10px;height:10px}.fu-iss{font-size:11px}
 .fu-ak{gap:6px}.fu-akr{grid-template-columns:62px minmax(0,1fr)}.fu-akr .fu-zn{font-size:12.5px}.fu-akr .ak-bar{height:8px}.fu-akr small{font-size:10.5px}
+.ag{display:flex;flex-direction:column;gap:10px}.ag-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.ag-d{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:#f2f2f5;border-radius:12px;padding:6px 0 5px;font:inherit;color:var(--ink);cursor:pointer;position:relative;min-height:52px}.ag-d small{font-size:11px;color:var(--muted)}.ag-d b{font-size:17px}.ag-d i{width:5px;height:5px;border-radius:50%;background:#c00;position:absolute;bottom:5px}.ag-d.on{background:#1d1d1f;color:#fff}.ag-d.on small{color:#ddd}.ag-d.on i{background:#fff}
+.ag-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ag-chips::-webkit-scrollbar{display:none}.ag-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;white-space:nowrap;color:var(--ink)}.ag-chip.on{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+.ag-list{display:flex;flex-direction:column;gap:6px;min-height:50vh}.ag-it{display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;border-left:5px solid #bbb;background:#f4f5f7;border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;width:100%}.ag-it.sel{outline:2px solid #1d1d1f}
+.ag-it.k-auftrag{border-left-color:#30b350}.ag-it.k-log{border-left-color:#1e88e5}.ag-it.k-san{border-left-color:#e53935}.ag-it.k-rap{border-left-color:#8e24aa}.ag-it.k-mdg{border-left-color:#fb8c00}.ag-it.ep{border-left-color:#1d1d1f;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.ag-tm{display:flex;flex-direction:column;min-width:46px;font-size:15px}.ag-tm small{font-size:13px;color:var(--muted)}.ag-tx{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:15px}.ag-tx b{font-weight:600}.ag-tx small{font-size:13px;color:var(--muted)}.ag-empty{color:var(--muted);text-align:center;padding:40px 0}
+@media (max-width:700px){.cal-panel{top:auto!important;left:0!important;right:0!important;width:100vw!important;max-height:92vh;border-radius:18px 18px 0 0!important;border-left:0!important;box-shadow:0 -8px 30px rgba(0,0,0,.2)!important;padding:18px 16px calc(18px + env(safe-area-inset-bottom))!important;z-index:60!important}.cal-panel input,.cal-panel select,.cal-panel textarea{font-size:16px!important;min-height:40px}.cal-panel input[type=checkbox]{min-height:0!important}.cal-panel .row-actions button{min-height:42px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -3132,6 +3138,24 @@ function calShownDays() {
   if (n === 1) return [D.meta.tag];
   return all.slice(0, n);
 }
+/* Handy: Agenda (Tagesleiste, Verband-Chips, Terminliste) */
+function calAgendaMob(lanes) {
+  const d = D.meta.tag, WD = ['Mo','Di','Mi','Do','Fr','Sa','So'], ids = new Set(lanes.filter(ln => !ln.ext || extOn(ln, d)).map(ln => ln.id)), f = ui.calFilter || 'all';
+  const strip = `<div class="ag-days">${calDays().map((x, i) => `<button class="ag-d${x === d ? ' on' : ''}" data-agday="${x}"><small>${WD[i]}</small><b>${+x.slice(8)}</b>${D.termine.some(t => t.datum === x && ids.has(laneOf(t.element))) ? '<i></i>' : ''}</button>`).join('')}</div>`;
+  const chips = isKp() && !UOS ? `<div class="ag-chips">${[['all', 'alle'], ...D.zuege.map(z => [z.id, z.name])].map(([v, l]) => `<button class="ag-chip${f === v ? ' on' : ''}" data-agf="${esc(v)}">${esc(l)}</button>`).join('')}</div>` : '';
+  const its = dayItems(d).filter(x => ids.has(laneOf(x.t.element)));
+  const list = its.length ? its.map(x => { const t = x.t, ep = t.kategorie === 'Entscheidpunkt', e = el(t.element);
+      return `<button class="ag-it ${ep ? 'ep' : (KAT_CLASS[t.kategorie] || 'k-bes')}${ui.editTermin === t.id ? ' sel' : ''}" data-agid="${esc(t.id)}"${t.betreuung ? ` style="border-left-color:${btrCol(t.betreuung)}"` : ''}><span class="ag-tm"><b>${x.carry ? '◂ ' : ''}${fmtMin(x.s)}</b>${ep ? '' : `<small>${fmtMin(x.e)}</small>`}</span><span class="ag-tx"><b>${ep ? '◆ ' : ''}${t.inBearb ? '✎ ' : ''}${esc(t.taetigkeit || '(ohne Titel)')}</b><small>${esc([e.short || e.name, t.ort, t.betreuung].filter(Boolean).join(' · '))}</small></span></button>`; }).join('') : '<p class="ag-empty">Keine Termine</p>';
+  return `<div class="ag">${strip}${chips}<div class="ag-list" id="ag-list">${list}</div></div>`;
+}
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-agday],[data-agf],[data-agid]'); if (!b) return;
+  if (b.dataset.agday) { D.meta.tag = b.dataset.agday; ui.editTermin = null; touch(); }
+  else if (b.dataset.agf) ui.calFilter = b.dataset.agf;
+  else { ui.editTermin = b.dataset.agid; }
+  render(); });
+{ let sx = 0, sy = 0, on = false;
+  document.addEventListener('touchstart', ev => { on = !!(ev.target.closest && ev.target.closest('#ag-list')) && ev.touches.length === 1; if (on) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; } }, { passive: true });
+  document.addEventListener('touchend', ev => { if (!on) return; on = false; const t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { D.meta.tag = addDays(D.meta.tag, dx < 0 ? 1 : -1); ui.editTermin = null; touch(); render(); } }, { passive: true }); }
 /* Handy: ein Tag vertikal (Zeit von oben nach unten, je Verband eine Spalte) */
 function calDayMob(lanes) {
   const d = D.meta.tag, s0 = D.meta.startH * 60, e0 = D.meta.endH * 60, PX = 1.1; // Pixel pro Minute
@@ -3191,7 +3215,7 @@ function viewKalender(seg) {
       ${BM ? '' : `<label>Tage ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>`}
       ${UOS || BM ? '' : `<label>Züge ${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`}
       ${BM ? '' : '<button class="small" data-extadd="1" title="Zusätzliche Zeile für einen Verband oder ein Detachement (z.B. Det Log, Nachbarkompanie, Instruktoren)">+ Verband / Det</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', isMob() ? 'Vorheriger Tag' : 'Vorherige Woche', 'id="cal-prev"')}<h2 class="cal-tit">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2>${pgIc('next', isMob() ? 'Nächster Tag' : 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
-    ${isMob() ? calDayMob(lanes) : `<div id="cal-host"><div class="cal-wrap"><div class="calh" id="cal" style="--hw:${HOUR_W}px;width:${TW + LBL_W}px">
+    ${isMob() ? calAgendaMob(lanes) : `<div id="cal-host"><div class="cal-wrap"><div class="calh" id="cal" style="--hw:${HOUR_W}px;width:${TW + LBL_W}px">
       ${body}</div></div></div>`}
     ${BM ? '' : `<div class="sm-legend" style="font-size:12px;margin-top:8px"><span><i class="k-auftrag"></i>Ausbildung</span><span><i class="k-log"></i>Logistik</span><span><i class="k-san"></i>Sanität</span><span><i class="k-rap"></i>Rapport</span><span><i class="k-mdg"></i>Meldung</span><span><i class="k-bes"></i>Besonderes</span></div>`}
   </div>${panel}`;
@@ -4162,7 +4186,7 @@ document.addEventListener('click', ev => {
       const i = ids.indexOf(ui.persGr); ui.persGr = ids[(i + (b.id === 'pers-next' ? 1 : ids.length - 1)) % ids.length]; render(); break;
     }
     case 'cal-add': { const day = D.meta.tag, last = D.termine.filter(t => t.datum === day && t.bis).sort((a, b) => a.bis.localeCompare(b.bis)).slice(-1)[0], v = last ? last.bis : '08:00', m = Math.min(parseInt(v) * 60 + +v.slice(3) + 60, 1439);
-      const t = NEW({ id: 't' + uid(), datum: day, von: v, bis: fmtMin(m), element: myEl(), kategorie: 'Ausbildung', taetigkeit: '', ort: '', abhaengig: '' }); D.termine.push(t); ui.editTermin = t.id; touch(); render(); focusPanel(); break; }
+      const t = NEW({ id: 't' + uid(), datum: day, von: v, bis: fmtMin(m), element: isMob() && isKp() && ui.calFilter && ui.calFilter !== 'all' && zugOf(ui.calFilter) ? ui.calFilter : myEl(), kategorie: 'Ausbildung', taetigkeit: '', ort: '', abhaengig: '' }); D.termine.push(t); ui.editTermin = t.id; touch(); render(); focusPanel(); break; }
     case 'add-termin': { const last = D.termine.filter(t => t.datum === D.meta.tag).slice(-1)[0]; D.termine.push(NEW({ id: 't' + uid(), datum: D.meta.tag, von: last ? last.bis : '08:00', bis: '', element: myEl(), kategorie: 'Ausbildung', taetigkeit: '', ort: '', abhaengig: '' })); touch(); render(); break; }
     case 'term-sort': D.termine.sort((a, b) => (a.datum + a.von).localeCompare(b.datum + b.von)); touch(); render(); break;
     case 'add-pend': D.pend.push(NEW({ id: 'pd' + uid(), text: '', wer: '', element: myEl(), bis: '', prio: 'normal', erledigt: false })); touch(); render(); { const ta = document.querySelectorAll('textarea[data-tbl="pend"]'); const last = [...ta].find(x => !x.value); if (last) last.focus(); } break;
