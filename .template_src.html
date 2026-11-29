@@ -852,6 +852,9 @@ input,select{min-height:44px}
 .tit-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.tit-row>.pg-tit{margin:0!important;line-height:36px}.tit-row>.tit-sp{flex:1 1 0}
 .gl-bm.tit-row>label{flex:0 1 340px}.tit-row .pg-tools{margin-left:0}
 @media (max-width:700px){.tit-row>.pg-tit{flex:1 1 100%;line-height:1.25}.tit-row>.tit-sp{display:none}.gl-bm.tit-row>label{flex:1 1 0}.mob-crumb:not(:has(button,a)){display:none}}
+.app-head .hdr-new-ic{margin-left:6px}
+@media (hover:hover){.gm-r .danger[data-del],.gr-h .danger[data-delgr]{opacity:0;transition:opacity .15s}.gm-r:hover .danger[data-del],.gr-h:hover .danger[data-delgr],.gm-r .danger:focus,.gr-h .danger:focus{opacity:1}}
+@media (max-width:700px){#save-state,#sync-state:empty{display:none}}
 </style>
 </head>
 <body>
@@ -896,7 +899,7 @@ input,select{min-height:44px}
   <span class="grow"></span>
   <div class="hdr-tagcol"><div class="hdr-tagrow"><input type="date" id="hdr-tag" title="Tag"><select id="role-sel" class="role-sel" title="Rolle dieses Geräts"></select></div></div>
   <span class="save-state" id="save-state"></span>
-  <div class="hdr-icons"><button id="btn-new" class="ico hdr-new-ic" title="Alles neu beginnen: alle Daten auf diesem Gerät löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="btn-export" class="ico" title="Export: alle Daten als Datei sichern (auf dem Handy per Mail oder Threema senden)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button><button id="btn-import" class="ico" title="Import: Daten aus einer gesicherten Datei laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg></button><button id="btn-qr" class="ico" title="QR: Gruppenpaket an Grfhr senden, Rückmeldung empfangen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 17h4v4h-4z"/></svg></button><span class="druck-wrap"><button id="btn-druckmenu" class="ico" title="Drucken: Druckansicht wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button><div id="druck-menu" class="druck-menu" hidden></div></span><span id="hdr-sync" class="hdr-sync"></span><button id="help-btn" class="ico help-btn" title="So funktioniert es">?</button></div>
+  <div class="hdr-icons"><button id="btn-export" class="ico" title="Export: alle Daten als Datei sichern (auf dem Handy per Mail oder Threema senden)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button><button id="btn-import" class="ico" title="Import: Daten aus einer gesicherten Datei laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg></button><button id="btn-qr" class="ico" title="QR: Gruppenpaket an Grfhr senden, Rückmeldung empfangen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 17h4v4h-4z"/></svg></button><span class="druck-wrap"><button id="btn-druckmenu" class="ico" title="Drucken: Druckansicht wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button><div id="druck-menu" class="druck-menu" hidden></div></span><span id="hdr-sync" class="hdr-sync"></span><button id="btn-new" class="ico hdr-new-ic" title="Alles neu beginnen: alle Daten auf diesem Gerät löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="help-btn" class="ico help-btn" title="So funktioniert es">?</button></div>
   <input type="file" id="file-import" accept=".json,application/json" hidden>
 </header>
 <div id="gr-head" class="gr-only noprint"></div>
@@ -2170,7 +2173,7 @@ function renderHeader() {
   { const rs0 = $('#role-sel'); if (rs0 && UOS) rs0.hidden = true; }
   const hs = $('#hdr-sync'); if (hs) { const fsOk = 'showDirectoryPicker' in window, info = syncInfo();
     const I = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-    hs.innerHTML = !fsOk ? `<button class="ico" disabled title="Ordnerzugriff nur in Edge oder Chrome. Sonst Abgleich per Export/Import.">${I('<path d="M3 6h6l2 2h10v11H3z"/>')}</button>`
+    hs.innerHTML = !fsOk ? ``
       : syncDir ? `<button id="btn-sync" class="ico on-sync" title="Jetzt abgleichen. ${esc(info)}">${I('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>')}</button><button id="btn-folder" class="ico" title="Ordner «${esc(syncDir.name || '')}» verbunden. Klicken = anderen Ordner wählen (trennen: im ?)">${I('<path d="M3 6h6l2 2h10v11H3z"/>')}</button>`
       : `<button id="btn-folder" class="ico" title="Ordner verbinden: gemeinsamer Ordner für den automatischen Abgleich">${I('<path d="M3 6h6l2 2h10v11H3z"/>')}</button>`; }
   [['verband', D.meta.verband]].forEach(([k, v]) => { const i = $('#hm-' + k); if (!i) return; i.disabled = !isAdm(); if (document.activeElement !== i) i.value = v ?? ''; i.style.width = Math.max(k === 'version' ? 3 : 4, String(i.value).length + 1) + 'ch'; });
@@ -2697,6 +2700,7 @@ function viewLektionen() {
   const pairs = L.flatMap(l => (l.anw || []).map(a => ({ l, a, r: lbGet(l.id, a.pid) })));
   const nDone = pairs.filter(x => lbDone(x.r)).length;
   const keepPair = x => (f.gr === 'all' || (D.personen.find(p => p.id === x.a.pid) || {}).gruppeId === f.gr) && (f.anw === 'all' || x.a.pid === f.anw) && (f.st === 'all' || (f.st === 'offen') !== lbDone(x.r));
+  if (!L.length) return `<div class="card"><h2>Beurteilung</h2><div class="toolbar"><button data-lekadd="1" class="small primary">+ Lektion</button></div><p class="hint">Noch keine Lektionen erfasst.</p></div>`;
   let h = `<div class="card"><h2>Beurteilung</h2>
     <div class="toolbar"><label>${sel(f.mode, [['lek', 'nach Tag'], ['anw', 'pro Anw']], 'data-lekflt="mode"')}</label>
     <label>${sel(f.tag, [['all', 'alle Tage'], ...days.map(d => [d, fmtDayShort(d) + ' ' + d.slice(0, 4)])], 'data-lekflt="tag"')}</label>
@@ -2704,7 +2708,7 @@ function viewLektionen() {
     <label>${sel(f.anw, [['all', 'alle Anw'], ...anwF.map(p => [p.id, nameNV(p)])], 'data-lekflt="anw"')}</label>
     <label>${sel(f.st, [['all', 'alle Beurteilungen'], ['offen', 'offen'], ['fertig', 'beurteilt']], 'data-lekflt="st"')}</label>
     <span class="hint" style="margin:0">${tagHint ? `<b>${esc(tagHint)}</b> · ` : ''}${L.length} Lektionen · ${nDone} von ${pairs.length} Beurteilungen erfasst</span>
-    <button data-lekadd="1" class="small">+ Lektion</button></div>
+    <button data-lekadd="1" class="small primary">+ Lektion</button></div>
     <datalist id="lek-btr">${BTR.map(b => `<option value="${esc(b)}">`).join('')}</datalist>`;
   if (!L.length) return h + `<p class="hint">Noch keine Lektionen erfasst. Lektionen kommen mit der Klassendatei (Import) oder über «+ Lektion».</p></div>`;
   const sk = (lek, pid, k, v) => sel(v || '', LB_SK, `data-lbf="${esc(k)}" data-lek="${esc(lek)}" data-pid="${esc(pid)}" class="lb-sk lb-v${esc(v || '0')}"`);
