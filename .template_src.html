@@ -941,6 +941,10 @@ table.ak-ovt tr.ak-ovz .ak-ov{height:22px!important;opacity:1}table.ak-ovt tr.ak
 .fu-map{border-radius:10px;overflow:hidden;cursor:pointer;background:#ececec;aspect-ratio:4/3}.fu-map svg{width:100%;height:100%;display:block;pointer-events:none}
 .fu-kr{display:flex;flex-direction:column;gap:12px}.fu-z{display:grid;grid-template-columns:70px auto;gap:4px 8px;align-items:center}.fu-zn{font-weight:600;font-size:14px}.fu-z .pill{justify-self:start}.fu-gs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px}.fu-g{display:inline-flex;align-items:center;gap:4px}.fu-g small{font-size:11.5px;color:var(--muted)}
 @media (max-width:1000px){.fu-grid{grid-template-columns:1fr}}
+.fu-dash{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}.fu-dash .card{margin:0}.fu-r{display:flex;flex-direction:column;gap:16px}.fu-l .fu-map{aspect-ratio:auto;height:calc(100vh - 150px);min-height:420px}
+.fu-pl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.fu-p{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:5px 10px;border-radius:8px;background:#fff8e1}.fu-p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fu-p small{color:var(--muted);white-space:nowrap}.fu-p.late{background:#fde0e0}.fu-p.late small{color:#c62828;font-weight:600}.fu-p.hoch{background:#fff3c4}
+.fu-iss{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;font-size:12px;color:#444}.fu-iss b{font-weight:600}.amp-t-rot{color:#c62828}.amp-t-gelb{color:#8a5a00}
+@media (max-width:1000px){.fu-dash{grid-template-columns:1fr}.fu-l .fu-map{height:auto;aspect-ratio:4/3;min-height:0}}
 </style>
 </head>
 <body>
@@ -3387,11 +3391,14 @@ function viewFuehrung() {
       return `<button class="fu-t ${KAT_CLASS[t.kategorie] || ''}" data-pendtermin="${esc(t.id)}"><span class="fu-td"><b>${WD[d.getDay()]} ${fmtDayShort(t.datum)}</b><small>${esc(t.von || '')}${t.bis ? '–' + esc(t.bis) : ''}</small></span><span class="fu-tx"><b>${esc(t.taetigkeit || t.kategorie || '')}</b><small>${esc([el(t.element).short || el(t.element).name, t.ort].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')}</div>` : '<p class="hint">Keine weiteren Termine.</p>';
   let raum = '';
   try { const mz = isKp() ? null : roleZug(); raum = inFrame(mz, () => mapSVG(D.lage.filter(l => l.aktiv !== false && visLage(l)), { id: 'fu-map', linF: visLin, view: zugView(mz), screen: lageScreen(mz) })); } catch (e) { raum = '<p class="hint">Karte nicht verfügbar.</p>'; }
-  const zs = D.zuege.filter(z => isKp() || inZug(z.id));
-  const kraft = `<div class="fu-kr">${zs.map(z => { const t = sumStatus(z.gruppen.map(g => grStatus(g.id)));
-      return `<div class="fu-z"><span class="fu-zn">${esc(z.name)}</span><span class="pill amp-${t.amp}">${t.ef}/${t.best}</span><span class="fu-gs">${z.gruppen.map(g => { const s = grStatus(g.id); return `<span class="fu-g" title="${esc(g.name)}: ${s.ef}/${s.best}"><span class="mx-dot amp-${s.amp}"></span><small>${esc(g.name)}</small></span>`; }).join('')}</span></div>`; }).join('')}</div>`;
+  const zs = D.zuege.filter(z => isKp() || inZug(z.id)), ST = D.meta.systemTypen;
+  const iss = s => [s.abw ? s.abw + ' abw' : '', s.verl ? s.verl + ' verl' : '', s.mat ? 'Mat ' + s.mat : '', s.mun ? 'Mun ' + s.mun : '', ...ST.map((t, i) => s.sys[i] === 'ausgefallen' ? t + ' ✗' : s.sys[i] === 'eingeschränkt' ? t + ' !' : '')].filter(Boolean).join(' · ');
+  const kraft = `<div class="fu-kr">${zs.map(z => { const t = sumStatus(z.gruppen.map(g => grStatus(g.id))), pr = z.gruppen.map(g => [g, grStatus(g.id)]).filter(([, s]) => iss(s));
+      return `<div class="fu-z"><span class="fu-zn">${esc(z.name)}</span><span class="pill amp-${t.amp}">${t.ef}/${t.best}</span><span class="fu-gs">${z.gruppen.map(g => { const s = grStatus(g.id); return `<span class="fu-g" title="${esc(g.name)}: ${s.ef}/${s.best}"><span class="mx-dot amp-${s.amp}"></span><small>${esc(g.name)}</small></span>`; }).join('')}</span>${pr.length ? `<div class="fu-iss">${pr.map(([g, s]) => `<span class="amp-t-${s.amp}"><b>${esc(g.name)}</b> ${esc(iss(s))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
+  const pv = (D.pend || []).filter(r => !r.erledigt && (isKp() || inZug(r.element) || r.by === ROLE || r.element === 'kp')).sort((a, b) => (a.bis || '9999').localeCompare(b.bis || '9999')).slice(0, 5);
+  const pend = pv.length ? `<div class="fu-pl">${pv.map(r => `<div class="fu-p${r.bis && r.bis < tdy ? ' late' : r.prio === 'hoch' ? ' hoch' : ''}"><span>${esc(r.text || '')}</span><small>${esc([r.wer, r.bis ? fmtDayShort(r.bis) : ''].filter(Boolean).join(' · '))}</small></div>`).join('')}</div>` : '';
   const box = (tab, title, body, cls = '') => `<div class="card fu-card ${cls}"><button class="fu-h" data-fugo="${tab}"><h2>${title}</h2><span>›</span></button>${body}</div>`;
-  return viewPend() + `<div class="fu-grid">${box('termine', 'Zeit', zeit)}${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}${box('verband', 'Kraft', kraft)}</div>`;
+  return `<div class="fu-dash"><div class="fu-l">${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}</div><div class="fu-r">${box('termine', 'Aufträge', pend + zeit)}${box('verband', 'Kraft', kraft)}</div></div>` + viewPend();
 }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-fugo]'); if (!b || !b.closest('#view')) return; currentTab = b.dataset.fugo; if (currentTab === 'verband') ui.glMode = 'status'; render(); window.scrollTo(0, 0); });
 function viewPend() {
