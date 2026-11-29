@@ -2185,7 +2185,7 @@ function pagesWeek() {
 
 /* ===================== Oberfläche ===================== */
 const TABS = [
-  ['pend','Pendenzen'],['verband','Gliederung'],['termine','Zeit'],['lage','Karte'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Ausbildung'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
+  ['pend','Pendenzen'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Ausbildung'], ...(BM ? [['lektionen','Beurteilung'], ['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
 ];
 const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
 function syncTabs() {
@@ -2335,7 +2335,7 @@ function viewStart() {
 function viewGlied() {
   const st = ui.glMode === 'status', h = st ? viewSysteme() : viewVerband();
   const seg = `<span class="seg gl-seg"><button data-glmode="aufbau" class="${st ? '' : 'on'}">Aufbau</button><button data-glmode="status" class="${st ? 'on' : ''}">Status</button></span>`;
-  return h.replace(/<h2([^>]*)>(Einsatzgliederung|Statusübersicht)<\/h2>/, (m, a) => `<h2${a}>Gliederung</h2>${seg}`);
+  return h.replace(/<h2([^>]*)>(Einsatzgliederung|Statusübersicht)<\/h2>/, (m, a) => `<h2${a}>Kraft</h2>${seg}`);
 }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-glmode]'); if (!b) return; ui.glMode = b.dataset.glmode; render(); });
 function viewVerband() {
