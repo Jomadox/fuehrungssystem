@@ -880,6 +880,7 @@ input,select{min-height:44px}
 }
 @media (min-width:701px) and (max-width:1500px){.app-head>nav#tabs:not(.mini)>button{padding:5px 7px;font-size:13px}}
 @media (min-width:701px) and (max-width:1400px){.app-head>nav#tabs:not(.mini)>button{padding:5px 6px}.app-head .hdr-tagrow{gap:4px!important}.app-head #hdr-tag{max-width:128px}.app-head .hdr-icons .ico{width:30px}.app-head{gap:8px!important;padding:6px 10px!important}}
+.role-dlg .qr-row{flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}.role-kd{display:flex;align-items:center;gap:6px;font-size:14px}
 </style>
 </head>
 <body>
@@ -913,7 +914,7 @@ input,select{min-height:44px}
       <li><b>Drucken:</b> Druck-Symbol rechts oben. Kp Kdt wählt «Tagesbefehl» (A3) oder «Wochenarbeitsplan» (A3). Ein Zfhr erhält automatisch sein Paket: Zfhr-Dokument und je Gruppe ein Grfhr-Dokument (alles A4). Jede Stufe erhält nur, was sie betrifft. Befehl und Anträge werden im Ausdruck von Hand ergänzt.</li>
     </ol>
     <b>Rollen</b>
-    <p class="hint" style="margin:2px 0 8px">Die Rolle dieses Geräts wählst du oben neben dem Tag. Der Kp Kdt bearbeitet alles. Ein Zfhr bearbeitet nur seinen Zug: Termine seines Zuges und seiner Gruppen, Personal und Systeme seiner Gruppen, eigene Lagemeldungen. Alles andere sieht er nur (🔒). BM sieht zusätzlich die Kaderselektion. Rolle «Grfhr ‹Gruppe›» öffnet die Gruppenansicht (Zeitplan, Lage, Status, Meldung, Ausbildung) mit dem Gruppenpaket des Zfhr; zurück mit ⇄.</p>
+    <p class="hint" style="margin:2px 0 8px">Die Rolle dieses Geräts wählst du einmal beim ersten Start, wechseln über das Personen-Symbol oben rechts. Der Kp Kdt bearbeitet alles. Ein Zfhr bearbeitet nur seinen Zug: Termine seines Zuges und seiner Gruppen, Personal und Systeme seiner Gruppen, eigene Lagemeldungen. Alles andere sieht er nur (🔒). Mit dem Schalter «Kaderselektion» sieht der Kp Kdt (BM) zusätzlich die Kaderselektion. Ein Gerät wird zum Grfhr-Gerät, sobald dort ein Gruppenpaket des Zfhr geöffnet wird (Import); zurück mit ⇄.</p>
     <b>Abgleich über einen gemeinsamen Ordner (automatisch)</b>
     <p class="hint" style="margin:2px 0 8px">Rechts oben neben «Druck» auf «📁 Ordner verbinden» klicken. Alle Geräte wählen denselben Ordner, z.B. auf einem Netzlaufwerk oder in einem synchronisierten Teams-/OneDrive-Ordner. Jede Rolle schreibt ihre eigene Datei (z.B. «Fuehrung_Kp.json», «Fuehrung_Zug_Ambos.json») und liest die der anderen. Abgleich jede Minute und nach jeder Änderung, «⟳ Abgleichen» löst ihn sofort aus. Bei gleichzeitigen Änderungen am selben Eintrag gilt die jüngste. Funktioniert in Microsoft Edge und Google Chrome.</p>
     <b>Abgleich per Datei (manuell)</b>
@@ -923,9 +924,9 @@ input,select{min-height:44px}
   <nav class="tabs noprint" id="tabs"></nav>
   <span class="save-state" id="sync-state"></span>
   <span class="grow"></span>
-  <div class="hdr-tagcol"><div class="hdr-tagrow"><input type="date" id="hdr-tag" title="Tag"><select id="role-sel" class="role-sel" title="Rolle dieses Geräts"></select></div></div>
+  <div class="hdr-tagcol"><div class="hdr-tagrow"><input type="date" id="hdr-tag" title="Tag"></div></div>
   <span class="save-state" id="save-state"></span>
-  <div class="hdr-icons"><button id="btn-export" class="ico" title="Export: alle Daten als Datei sichern (auf dem Handy per Mail oder Threema senden)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button><button id="btn-import" class="ico" title="Import: Daten aus einer gesicherten Datei laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg></button><button id="btn-qr" class="ico" title="QR: Gruppenpaket an Grfhr senden, Rückmeldung empfangen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 17h4v4h-4z"/></svg></button><span class="druck-wrap"><button id="btn-druckmenu" class="ico" title="Drucken: Druckansicht wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button><div id="druck-menu" class="druck-menu" hidden></div></span><span id="hdr-sync" class="hdr-sync"></span><button id="btn-new" class="ico hdr-new-ic" title="Alles neu beginnen: alle Daten auf diesem Gerät löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="help-btn" class="ico help-btn" title="So funktioniert es">?</button></div>
+  <div class="hdr-icons"><button id="btn-export" class="ico" title="Export: alle Daten als Datei sichern (auf dem Handy per Mail oder Threema senden)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg></button><button id="btn-import" class="ico" title="Import: Daten aus einer gesicherten Datei laden"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg></button><button id="btn-qr" class="ico" title="QR: Gruppenpaket an Grfhr senden, Rückmeldung empfangen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v1M14 20h1M17 17h4v4h-4z"/></svg></button><span class="druck-wrap"><button id="btn-druckmenu" class="ico" title="Drucken: Druckansicht wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button><div id="druck-menu" class="druck-menu" hidden></div></span><span id="hdr-sync" class="hdr-sync"></span><button id="btn-role" class="ico" title="Rolle"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg></button><button id="btn-new" class="ico hdr-new-ic" title="Alles neu beginnen: alle Daten auf diesem Gerät löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button id="help-btn" class="ico help-btn" title="So funktioniert es">?</button></div>
   <input type="file" id="file-import" accept=".json,application/json" hidden>
 </header>
 <div id="gr-head" class="gr-only noprint"></div>
@@ -2205,9 +2206,7 @@ function renderHeader() {
       : syncDir ? `<button id="btn-sync" class="ico on-sync" title="Jetzt abgleichen. ${esc(info)}">${I('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>')}</button><button id="btn-folder" class="ico" title="Ordner «${esc(syncDir.name || '')}» verbunden. Klicken = anderen Ordner wählen (trennen: im ?)">${I('<path d="M3 6h6l2 2h10v11H3z"/>')}</button>`
       : `<button id="btn-folder" class="ico" title="Ordner verbinden: gemeinsamer Ordner für den automatischen Abgleich">${I('<path d="M3 6h6l2 2h10v11H3z"/>')}</button>`; }
   [['verband', D.meta.verband]].forEach(([k, v]) => { const i = $('#hm-' + k); if (!i) return; i.disabled = !isAdm(); if (document.activeElement !== i) i.value = v ?? ''; i.style.width = Math.max(k === 'version' ? 3 : 4, String(i.value).length + 1) + 'ch'; });
-  const rs = $('#role-sel'); if (rs && document.activeElement !== rs) { const o = ([v, l]) => `<option value="${esc(v)}"${v === ROLE ? ' selected' : ''}>${esc(l)}</option>`;
-    rs.innerHTML = (BM ? [['bm', 'BM']] : []).map(o).join('') + [['kp', 'Kp Kdt'], ...D.zuege.map(z => [z.id, 'Zfhr ' + z.name])].map(o).join('')
-      + (BM ? D.zuege.filter(z => z.gruppen.length).map(z => `<optgroup label="Grfhr Zug ${esc(z.name)}">${z.gruppen.map(g => o(['__gr:' + g.id, 'Grfhr ' + g.name])).join('')}</optgroup>`).join('') : ''); }
+  { const rb = $('#btn-role'); if (rb) { rb.hidden = UOS; rb.title = 'Rolle: ' + roleName() + ' (wechseln)'; } }
   $('#hdr-tag').value = D.meta.tag;
 }
 // Seitentitel auf die Linie der seitenweiten Bedienelemente (Auswahl, Zahnrad) setzen
@@ -4208,12 +4207,18 @@ function importLagebild(file) {
   };
   r.readAsText(file);
 }
+function grDevice(p) {
+  if (!confirm('Gruppenpaket öffnen: dieses Gerät wird zum Grfhr-Gerät. Fortfahren?')) return;
+  try { localStorage.setItem(GRPKG_KEY, JSON.stringify(p)); } catch (e) { alert('Gruppenpaket zu gross für den Speicher.'); return; }
+  setModus('gr');
+}
 function importData(file) {
   if (!file) return;
   const r = new FileReader();
   r.onload = () => {
     try {
       const d = JSON.parse(r.result);
+      if (d && d.t === 'fs-gp' && !GR_MODE) { grDevice(d); return; }
       if (!d.meta || !Array.isArray(d.zuege)) throw new Error('Format');
       const res = absorb(d, true);
       if (res === 'merged') alert('Daten von «' + (d._fromName || file.name) + '» wurden mit deinen Daten zusammengeführt.');
@@ -4408,6 +4413,24 @@ function qrStopCam() {
   if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
 }
 function qrClose() { if (shareRes) { const r = shareRes; shareRes = null; r('abgebrochen'); } qrStopCam(); clearInterval(qrTimer); qrTimer = null; qrDone = null; qrReset(); $('#qr-modal').hidden = true; $('#qr-body').innerHTML = ''; }
+function roleDlg(first) {
+  const b = (v, l, on) => `<button data-setrole="${esc(v)}"${on ? ' class="primary"' : ''}>${esc(l)}</button>`;
+  qrOpen(first ? 'Wer benutzt dieses Gerät?' : 'Rolle', `<div class="role-dlg">
+    <div class="qr-row">${b('kp', 'Kp Kdt', isKp())}${BM ? `<label class="role-kd"><input type="checkbox" id="role-kader"${isBMr() ? ' checked' : ''}> Kaderselektion</label>` : ''}</div>
+    <div class="qr-row">${D.zuege.map(z => b(z.id, 'Zfhr ' + z.name, ROLE === z.id)).join('')}</div>
+    <div class="qr-row"><button data-setrole="__gr">Grfhr: Gruppenpaket öffnen</button></div></div>`);
+}
+function setRole(nv, keep) {
+  if (nv === '__gr') { qrClose(); $('#file-import').click(); return; }
+  if (nv === 'kp' && BM && ($('#role-kader') || {}).checked) nv = 'bm';
+  try { localStorage.setItem(ROLE_KEY, nv); } catch (e) {}
+  if (!keep) qrClose(); if (nv === ROLE) return;
+  ROLE = nv; ui.calFilter = isKp() ? 'all' : ROLE; ui.persGr = null; ui.editTermin = null;
+  if (!isBMr() && currentTab === 'kader') currentTab = 'pend';
+  render(); queueSync(); if (keep) roleDlg(false);
+}
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-setrole]'); if (b) setRole(b.dataset.setrole); else if (ev.target.closest && ev.target.closest('#btn-role')) roleDlg(false); });
+document.addEventListener('change', ev => { if (ev.target.id === 'role-kader' && isKp()) setRole('kp', true); });
 function qrOpen(title, html) { clearInterval(qrTimer); qrStopCam(); $('#qr-title').textContent = title; $('#qr-body').innerHTML = html; $('#qr-modal').hidden = false; }
 async function qrStartCam() {
   const v = $('#qr-video'); if (!v) return;
@@ -4540,7 +4563,8 @@ function applyRm(p) {
 }
 function qrReceive(o) {
   let msg;
-  if (o && o.t === 'fs-gp') msg = GR_MODE ? applyGrPkg(o) : 'Das ist ein Gruppenpaket für die Grfhr-Version. Rückmeldungen der Grfhr hier einlesen.';
+  if (o && o.t === 'fs-gp' && !GR_MODE) { grDevice(o); return; }
+  if (o && o.t === 'fs-gp') msg = applyGrPkg(o);
   else if (o && o.t === 'fs-rm') msg = GR_MODE ? 'Das ist eine Rückmeldung an den Zfhr. Hier nur Gruppenpakete des Zfhr einlesen.' : applyRm(o);
   else if (o && GR_MODE && Array.isArray(o.zuege) && o.meta && Array.isArray(o.personen)) msg = grPickGroup(o);
   else if (o && o.type === 'lagebild' && GR_MODE) msg = 'Das ist ein Lagebild. Der Zfhr sendet dir ein Gruppenpaket (QR oder Datei «Grfhr_…»).';
@@ -4823,7 +4847,7 @@ window.addEventListener('click', async ev => {
   if (id === 'qr-scan-rm') { stop(); qrScanUI('Rückmeldung Grfhr scannen', 'Grfhr: «⇧ Senden › QR anzeigen». Kamera auf seinen Bildschirm halten, bis alle Teile gelesen sind.', qrReceive); return; }
   if (id === 'qr-file-rm') { stop(); qrScanUI('Rückmeldung Grfhr laden', 'Datei der Rückmeldung wählen (oder QR scannen).', qrReceive); $('#qr-file-in').click(); return; }
   if (!GR_MODE) return;
-  if (id === 'gr-role') { if (confirm('Rolle wechseln? Danach wählst du oben Kp Kdt oder Zfhr.')) setModus('fs'); return; }
+  if (id === 'gr-role') { if (confirm('Grfhr-Ansicht verlassen? Danach wählst du die Rolle über das Personen-Symbol.')) setModus('fs'); return; }
   if (id === 'gr-recv' || id === 'gr-recv2') { stop(); qrScanUI('Gruppenpaket empfangen', 'Datei vom Zfhr laden (z.B. aus Threema).', qrReceive); $('#qr-file-in').click(); return; }
   if (id === 'gr-send') { stop(); grSend(); return; }
   if (id === 'gr-send-qr') { stop(); const rm = buildRm(); (D.mdg || []).forEach(m => m.sent = true); save(); await qrShow(rm, 'Rückmeldung ' + D.gr.zName + ' ' + D.gr.gName, 'Zfhr: Führungssystem › QR › «Rückmeldung übernehmen › QR scannen».'); return; }
@@ -4864,6 +4888,7 @@ window.addEventListener('input', ev => { if (!GR_MODE || !ev.target.closest || !
 window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#qr-modal').hidden) qrClose(); });
 
 load();
+if (!GR_MODE && !UOS && !navigator.webdriver) { let has = true; try { has = !!localStorage.getItem(ROLE_KEY); } catch (e) {} if (!has) setTimeout(() => roleDlg(true), 300); }
 if (GR_MODE) try { const pp = localStorage.getItem(GRPKG_KEY); if (pp) { localStorage.removeItem(GRPKG_KEY); applyGrPkg(JSON.parse(pp)); } } catch (e) {}
 if (GR_MODE) ROLE = D.gr ? D.gr.zid : 'gr';
 render();
