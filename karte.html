@@ -701,6 +701,7 @@ header img{height:30px}header .grow{flex:1}
 .trow{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:8px;align-items:center;border:0;border-left:4px solid var(--c);background:var(--soft);border-radius:10px;padding:7px 10px;text-align:left;font-size:13px;width:100%}.trow b{font-weight:600;font-variant-numeric:tabular-nums}.trow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow small{color:var(--muted);font-size:11.5px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow.act{box-shadow:inset 0 0 0 2px var(--red)}.trow .btr{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .swr{display:flex;gap:8px;align-items:center}.sw{width:24px;height:24px;border-radius:50%;border:0;background:var(--c);color:#fff;font-size:12px;font-weight:700;padding:0;box-shadow:0 0 0 2px #fff,0 0 0 3px transparent}.sw.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
 @media (max-width:700px){body.shopen .tl-body{display:none}body.shopen #tl{min-height:0}}.chips.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px}.sysg .chip{padding:5px 8px;font-size:11.5px;border-radius:8px;justify-content:flex-start;overflow:hidden;white-space:nowrap}
+.tl-t.drag{z-index:20;box-shadow:0 6px 16px rgba(0,0,0,.25);opacity:.92}.tl-row.drop{background:#e8f1fb}.tl-row.drop .tl-lbl{background:#d4e6fa}
 .t-pin{background:none;border:0}.t-pin div{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;font-weight:600;color:#fff;background:var(--ink);border-radius:999px;padding:2px 8px 2px 3px;transform:translate(-11px,-11px);width:max-content;box-shadow:0 1px 4px rgba(0,0,0,.3)}.t-pin b{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fff;color:var(--ink);font-size:10px}.t-pin.act div{background:var(--red)}
 /* Zeitleiste */
 #tl{border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;max-height:42vh;min-height:150px;z-index:900}
@@ -1329,7 +1330,11 @@ function renderMap(full) {
     if (!m) { m = L.marker([p.lat, p.lng], { draggable: true, zIndexOffset: ['kp', 'bat'].includes(sizeOf(u)) ? 0 : 100 }).addTo(map); m.uid = u.id; MK[u.id] = m;
       m.on('click', () => { if (ui.mode) return; select(u.id); });
       m.on('dragend', ev => { const ll = ev.target.getLatLng(), uu = U(m.uid), pp = posAt(uu, nowAbs());
-        if (pp.task) { pp.task.lat = ll.lat; pp.task.lng = ll.lng; } else if (pp.moving || pp.after) { const tk = pp.after || pp.moving; tk.lat = ll.lat; tk.lng = ll.lng; } else { uu.lat = ll.lat; uu.lng = ll.lng; uu.follow = false; }
+        if (pp.task) { pp.task.lat = ll.lat; pp.task.lng = ll.lng; }
+        else if (tasksOf(uu.id).length) { const st = Math.round(ui.t / 15) * 15, nx = tasksOf(uu.id).filter(x => x.day === D.day && toMin(x.von) > st).map(x => toMin(x.von)), en = Math.max(st + 30, Math.min(st + 120, ...nx)), t = { id: 't' + uid(), unit: uu.id, title: '', day: D.day, von: fmtMin(st), bis: fmtMin(en), lat: ll.lat, lng: ll.lng, ort: '', kat: 'Ausbildung' };
+          D.tasks.push(t); uu.follow = false; ui.sel = uu.id; ui.task = t.id; ui.drw = null; ui.drawPal = false; ui.newSide = null; ui.shut = Object.assign(ui.shut || {}, { 'Aufträge': false }); commit();
+          setTimeout(() => { const i = document.querySelector(`[data-t="${t.id}|title"]`); if (i) i.focus(); }, 50); return; }
+        else { uu.lat = ll.lat; uu.lng = ll.lng; uu.follow = false; }
         commit(); }); }
     if (m._k !== key) { m.setIcon(L.divIcon({ html: symSVG(u, st), className: 'u-ic' + (ui.sel === u.id ? ' sel' : ''), iconSize: [64, 70], iconAnchor: [32, 32] })); m._k = key; }
     m.setLatLng([p.lat, p.lng]); });
@@ -1684,15 +1689,23 @@ $('#tl').addEventListener('click', ev => {
 /* Zeit ziehen auf der Skala; Doppelklick / langes Drücken in einer Zeile = neuer Auftrag */
 $('#tl').addEventListener('pointerdown', ev => {
   const bar = ev.target.closest('[data-tt]');
-  if (bar) { const rz = ev.target.dataset.rz; if (!rz && ev.pointerType !== 'mouse') return;
-    const t = D.tasks.find(x => x.id === bar.dataset.tt), trk = bar.parentElement.getBoundingClientRect(), pxm = trk.width / ((H1 - H0) * 60), x0 = ev.clientX, s0 = toMin(t.von), e0 = toMin(t.bis) <= s0 ? toMin(t.bis) + 1440 : toMin(t.bis); let moved = false, ns = s0, ne = e0;
-    ev.preventDefault(); try { bar.setPointerCapture(ev.pointerId); } catch (e) {}
-    const mv = e => { const d = Math.round((e.clientX - x0) / pxm / 5) * 5; if (!moved && Math.abs(e.clientX - x0) < 4) return; moved = true;
-      if (rz === 'von') ns = Math.min(s0 + d, e0 - 15); else if (rz === 'bis') ne = Math.max(e0 + d, s0 + 15); else { ns = s0 + d; ne = e0 + d; }
-      bar.style.left = TX(Math.max(ns, H0 * 60)) + '%'; bar.style.width = `calc(${TX(Math.min(ne, H1 * 60)) - TX(Math.max(ns, H0 * 60))}% - 1px)`; bar.querySelector('.tt-x').textContent = fmtMin(ns) + '–' + fmtMin(ne); };
-    const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
-      if (moved) { ui.noClick = true; setTimeout(() => ui.noClick = false, 300); t.von = fmtMin(ns); t.bis = fmtMin(ne); ui.sel = t.unit; ui.task = t.id; commit(); } };
-    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); return; }
+  if (bar) { const rz = ev.target.dataset.rz, touch = ev.pointerType !== 'mouse';
+    const t = D.tasks.find(x => x.id === bar.dataset.tt), trk = bar.parentElement.getBoundingClientRect(), pxm = trk.width / ((H1 - H0) * 60), x0 = ev.clientX, y0 = ev.clientY, s0 = toMin(t.von), e0 = toMin(t.bis) <= s0 ? toMin(t.bis) + 1440 : toMin(t.bis); let moved = false, ns = s0, ne = e0, live = !touch || !!rz, tgt = null, lp = null;
+    const noScroll = e => { if (live) e.preventDefault(); };
+    const laneAt = (x, y) => { const el = document.elementFromPoint(x, y), row = el && el.closest('.tl-row'); return row && row.querySelector('.tl-trk[data-lane]'); };
+    const start = () => { live = true; bar.classList.add('drag'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} };
+    if (!live) lp = setTimeout(start, 350); else { ev.preventDefault(); try { bar.setPointerCapture(ev.pointerId); } catch (e) {} if (!rz) bar.classList.add('drag'); }
+    const mv = e => { if (!live) { if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 8) { clearTimeout(lp); cl(); } return; }
+      const d = Math.round((e.clientX - x0) / pxm / 5) * 5; if (!moved && Math.abs(e.clientX - x0) < 4 && Math.abs(e.clientY - y0) < 4) return; moved = true;
+      if (rz === 'von') ns = Math.min(s0 + d, e0 - 15); else if (rz === 'bis') ne = Math.max(e0 + d, s0 + 15); else { ns = s0 + d; ne = e0 + d;
+        bar.style.pointerEvents = 'none'; const ln = laneAt(e.clientX, e.clientY); bar.style.pointerEvents = '';
+        if (tgt) tgt.parentElement.classList.remove('drop'); tgt = ln && ln.dataset.lane !== t.unit ? ln : null; if (tgt) tgt.parentElement.classList.add('drop');
+        bar.style.transform = `translateY(${e.clientY - y0}px)`; }
+      bar.style.left = TX(Math.max(ns, H0 * 60)) + '%'; bar.style.width = `calc(${TX(Math.min(ne, H1 * 60)) - TX(Math.max(ns, H0 * 60))}% - 1px)`; bar.querySelector('.tt-x').textContent = fmtMin(ns) + '–' + fmtMin(ne) + (tgt ? ' › ' + (U(tgt.dataset.lane) || {}).name : ''); };
+    const cl = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); document.removeEventListener('touchmove', noScroll); bar.classList.remove('drag'); bar.style.transform = ''; if (tgt) tgt.parentElement.classList.remove('drop'); };
+    const up = () => { clearTimeout(lp); cl();
+      if (moved) { ui.noClick = true; setTimeout(() => ui.noClick = false, 300); t.von = fmtMin(ns); t.bis = fmtMin(ne); if (tgt) t.unit = tgt.dataset.lane; ui.sel = t.unit; ui.task = t.id; commit(); } };
+    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); document.addEventListener('touchmove', noScroll, { passive: false }); return; }
   const r = ev.target.closest('#t-ruler'); const lane = ev.target.closest('.tl-trk[data-lane]');
   if (r) { const bx = r.getBoundingClientRect(), f = e => setT(H0 * 60 + (e.clientX - bx.left) / bx.width * (H1 - H0) * 60, true);
     f(ev); const mv = e => f(e), up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); setT(ui.t); }; document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); return; }
