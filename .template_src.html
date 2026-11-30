@@ -969,6 +969,22 @@ table.ak-ovt tr.ak-ovz .ak-ov{height:22px!important;opacity:1}table.ak-ovt tr.ak
 .zug-card.zc{border-top:5px solid var(--zc)!important}.zug-card.zc .eg-tog{box-shadow:inset 5px 0 0 var(--zc)}
 .calh-row.zc>.calh-lbl{box-shadow:inset 5px 0 0 var(--zc)}.calh-row.zc .cal-ev{background:color-mix(in srgb,var(--zc) 13%,#fff)!important}
 .ag-it.zc{background:color-mix(in srgb,var(--zc) 12%,#fff)}.ag-chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+@media (max-width:700px){
+html,body{max-width:100%;overflow-x:clip}#view,.card{max-width:100%;min-width:0}
+.fu-dash{grid-template-columns:minmax(0,1fr)!important}.fu-col{min-width:0}.fu-h h2{font-size:22px!important}
+.fu-t{flex-wrap:wrap;row-gap:0}.fu-td{min-width:0!important}.fu-tx{flex:1 1 100%;min-width:0;overflow:hidden}.fu-tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fu-p input[type=date]{width:auto;flex:1 1 110px}.fu-p input[type=time]{flex:0 0 76px}.fu-p select.fu-el{margin-left:0}
+.seg{flex-wrap:wrap;max-width:100%;height:auto!important}.seg>button{flex:1 1 auto}
+label>input[type=checkbox]{width:auto!important;height:auto!important;flex:none}
+.toolbar{flex-wrap:wrap}.toolbar>label,.toolbar select{max-width:100%}
+.tbl-wrap{overflow-x:visible!important}table.ed,table.ed tbody{display:block;width:100%}table.ed tr:first-child{display:none}
+table.ed tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.ed td{display:flex;flex-direction:column;gap:2px;padding:0!important;border:0!important;min-width:0}table.ed td::before{content:attr(data-l);font-size:11.5px;color:var(--muted)}
+table.ed td.ed-textarea,table.ed td.ed-text{grid-column:1/-1}table.ed td input,table.ed td select,table.ed td textarea{width:100%!important;min-width:0!important;font-size:16px}
+table.ed td.ed-checkbox{flex-direction:row;align-items:center;gap:8px}table.ed td.ed-checkbox input{width:22px!important;height:22px}
+table.ed td.del{grid-column:1/-1;align-items:flex-end}table.ed td.del::before{content:none}
+table.ed td{background:transparent!important}table.ed td.ed-html:empty,table.ed td[data-l=""]::before{display:none}
+}
 </style>
 </head>
 <body>
@@ -2364,7 +2380,7 @@ function editTable(name, rows, cols, opt = {}) {
     else if (c.type === 'checkbox') inp = `<input type="checkbox" ${a} ${r[c.key] !== false ? 'checked' : ''}>`;
     else if (c.type === 'html') inp = c.html(r);
     else inp = `<input type="${c.type || 'text'}" ${a} value="${esc(r[c.key])}" ${c.ph ? 'placeholder="' + esc(c.ph) + '"' : ''}>`;
-    return `<td>${inp}</td>`;
+    return `<td data-l="${esc(c.label)}" class="ed-${c.type || 'text'}">${inp}</td>`;
   }).join('') + `<td class="del">${ok ? `<button class="small danger" data-del="${name}" data-id="${esc(r.id)}" title="Zeile löschen">✕</button>` : '<span title="nur lesen" class="lock">🔒</span>'}</td></tr>`; }).join('');
   return `<div class="tbl-wrap"><table class="ed"><tr>${head}</tr>${body}</table></div>`;
 }
