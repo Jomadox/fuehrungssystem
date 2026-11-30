@@ -707,6 +707,11 @@ header img{height:30px}header .grow{flex:1}
 #tl{border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;max-height:42vh;min-height:150px;z-index:900}
 .tl-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}.tl-bar .day{font-weight:700;font-size:15px;min-width:118px;text-align:center}
 .tl-bar input[type=range]{flex:1;accent-color:var(--red)}
+#t-rng{-webkit-appearance:none;appearance:none;height:22px;background:transparent;margin:0}
+#t-rng::-webkit-slider-runnable-track{height:2px;background:#e2e2e7;border-radius:1px}#t-rng::-moz-range-track{height:2px;background:#e2e2e7;border-radius:1px}
+#t-rng::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border-radius:50%;background:#fff;border:2px solid var(--red);box-shadow:0 1px 3px rgba(0,0,0,.2)}#t-rng::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--red)}
+.tl-bar .ib{background:transparent;color:var(--muted)}.tl-bar .ib:hover{background:var(--soft)}
+.tl-now{width:1px!important;opacity:.7}
 .tl-body{overflow-y:auto;overflow-x:hidden;position:relative}
 .tl-body{--lw:130px}.tl-row{display:grid;grid-template-columns:var(--lw) minmax(0,1fr);border-bottom:1px solid #f0f0f3;min-height:34px}
 .tl-lbl{display:flex;align-items:center;gap:6px;padding:0 8px;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-right:1px solid var(--line);cursor:pointer}.tl-lbl:hover{background:var(--soft)}.tl-lbl.sel{background:#e3f1fb}
@@ -1321,7 +1326,7 @@ const map = L.map('map', { zoomControl: false, attributionControl: false }).setV
 const TILE = L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg', { maxZoom: 19, maxNativeZoom: 18, opacity: (D.opac ?? 50) / 100 }).addTo(map);
 L.control.zoom({ position: 'topleft' }).addTo(map);
 const MK = {}, PINS = L.layerGroup().addTo(map); let ROUTE = null;
-function visibleOnMap(u, p) { if (!u.parent || u.side === 'R' || u.follow === false) return true; const pp = posAt(U(u.parent), nowAbs()); return p.own && (Math.abs(p.lat - pp.lat) > 1e-7 || Math.abs(p.lng - pp.lng) > 1e-7) || ui.sel === u.id; }
+function visibleOnMap(u, p) { if (u.side === 'R') return true; if (!(p.task || p.moving || p.after)) return ui.sel === u.id; if (!u.parent || u.follow === false) return true; const pp = posAt(U(u.parent), nowAbs()); return p.own && (Math.abs(p.lat - pp.lat) > 1e-7 || Math.abs(p.lng - pp.lng) > 1e-7) || ui.sel === u.id; }
 function renderMap(full) {
   const T = nowAbs(), seen = new Set();
   D.units.forEach(u => { const p = posAt(u, T); if (!visibleOnMap(u, p)) return; seen.add(u.id);
@@ -1331,10 +1336,9 @@ function renderMap(full) {
       m.on('click', () => { if (ui.mode) return; select(u.id); });
       m.on('dragend', ev => { const ll = ev.target.getLatLng(), uu = U(m.uid), pp = posAt(uu, nowAbs());
         if (pp.task) { pp.task.lat = ll.lat; pp.task.lng = ll.lng; }
-        else if (tasksOf(uu.id).length) { const st = Math.round(ui.t / 15) * 15, nx = tasksOf(uu.id).filter(x => x.day === D.day && toMin(x.von) > st).map(x => toMin(x.von)), en = Math.max(st + 30, Math.min(st + 120, ...nx)), t = { id: 't' + uid(), unit: uu.id, title: '', day: D.day, von: fmtMin(st), bis: fmtMin(en), lat: ll.lat, lng: ll.lng, ort: '', kat: 'Ausbildung' };
+        else { const st = Math.round(ui.t / 15) * 15, nx = tasksOf(uu.id).filter(x => x.day === D.day && toMin(x.von) > st).map(x => toMin(x.von)), en = Math.max(st + 30, Math.min(st + 120, ...nx)), t = { id: 't' + uid(), unit: uu.id, title: '', day: D.day, von: fmtMin(st), bis: fmtMin(en), lat: ll.lat, lng: ll.lng, ort: '', kat: 'Ausbildung' };
           D.tasks.push(t); uu.follow = false; ui.sel = uu.id; ui.task = t.id; ui.drw = null; ui.drawPal = false; ui.newSide = null; ui.shut = Object.assign(ui.shut || {}, { 'Aufträge': false }); commit();
           setTimeout(() => { const i = document.querySelector(`[data-t="${t.id}|title"]`); if (i) i.focus(); }, 50); return; }
-        else { uu.lat = ll.lat; uu.lng = ll.lng; uu.follow = false; }
         commit(); }); }
     if (m._k !== key) { m.setIcon(L.divIcon({ html: symSVG(u, st), className: 'u-ic' + (ui.sel === u.id ? ' sel' : ''), iconSize: [64, 70], iconAnchor: [32, 32] })); m._k = key; }
     m.setLatLng([p.lat, p.lng]); });
@@ -1359,7 +1363,8 @@ map.on('click', ev => {
   if (ui.mode === 'B' || ui.mode === 'R') { const side = ui.mode, par = side === 'B' && ui.sel && U(ui.sel) && U(ui.sel).side === 'B' ? null : null;
     const n = D.units.filter(x => x.side === side).length + 1;
     const g = normSig(ui.tpl || { fn: 'unit', mods: ['inf'], size: 'zug' }); const u = { id: 'u' + uid(), name: ui.tplName || (side === 'R' ? 'Gegner ' + n : 'Verband ' + n), sig: g, side, size: g.size, parent: par, lat: ev.latlng.lat, lng: ev.latlng.lng, best: side === 'B' ? 10 : 0, ef: side === 'B' ? 10 : 0, sys: {}, bem: '', color: side === 'B' ? ZCOL[(n - 1) % ZCOL.length] : '' };
-    D.units.push(u); ui.newSide = null; ui.tplName = ''; setMode(null); select(u.id); commit(); setTimeout(() => { const i = $('#sh-name'); if (i) { i.focus(); i.select(); } }, 50); return; }
+    D.units.push(u); if (side === 'B') { const st = Math.round(ui.t / 15) * 15; D.tasks.push({ id: 't' + uid(), unit: u.id, title: '', day: D.day, von: fmtMin(st), bis: fmtMin(st + 120), lat: u.lat, lng: u.lng, ort: '', kat: 'Ausbildung' }); }
+    ui.newSide = null; ui.tplName = ''; setMode(null); select(u.id); commit(); setTimeout(() => { const i = $('#sh-name'); if (i) { i.focus(); i.select(); } }, 50); return; }
   if (ui.mode === 'ort') { const t = D.tasks.find(x => x.id === ui.task); if (t) { t.lat = ev.latlng.lat; t.lng = ev.latlng.lng; } setMode(null); commit(); return; }
   if (!ui.mode && ui.sel) { ui.sel = null; ui.task = null; renderAll(); }
 });
