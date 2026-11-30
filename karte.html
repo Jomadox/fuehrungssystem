@@ -677,7 +677,7 @@ header{display:flex;align-items:center;gap:8px;padding:0 12px;min-width:0;overfl
 header img{height:30px}header .grow{flex:1}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;min-width:34px;padding:0 10px;border:0;border-radius:10px;background:var(--soft);font-weight:600;font-size:13px;white-space:nowrap}.ib:hover{background:#ebebf0}.ib svg{width:18px;height:18px}
 .ib.blau{background:#e3f1fb;color:#0b4f8a}.ib.rot{background:#fde6e6;color:#a11}.ib.on{outline:2px solid var(--ink)}
-#mapwrap{position:relative;min-height:0}#map{position:absolute;inset:0;background:#ececec}
+#mapwrap{position:relative;min-height:0}#map{position:absolute;inset:0;background:#fff}
 .hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:800;background:var(--ink);color:#fff;border-radius:999px;padding:8px 14px;font-weight:600;font-size:13px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}.hint button{border:0;background:#fff3;color:#fff;border-radius:999px;padding:2px 10px}
 .clock{position:absolute;left:12px;bottom:12px;z-index:800;background:#fffffff0;border-radius:12px;padding:6px 12px;font-weight:700;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.15);font-variant-numeric:tabular-nums}.clock small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
 .u-ic{background:none;border:0}.u-ic svg{overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.u-ic.sel svg{filter:drop-shadow(0 0 0 #000) drop-shadow(0 0 4px #000)}
@@ -1292,7 +1292,7 @@ function sigApply(g, b) {
 
 /* ---------------- Karte ---------------- */
 const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([47.3556, 8.4430], 15);
-L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg', { maxZoom: 19, maxNativeZoom: 18, attribution: '© swisstopo' }).addTo(map);
+L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg', { maxZoom: 19, maxNativeZoom: 18, opacity: .5 }).addTo(map);
 L.control.zoom({ position: 'topleft' }).addTo(map);
 const MK = {}, PINS = L.layerGroup().addTo(map); let ROUTE = null;
 function visibleOnMap(u, p) { if (!u.parent || u.side === 'R' || u.follow === false) return true; const pp = posAt(U(u.parent), nowAbs()); return p.own && (Math.abs(p.lat - pp.lat) > 1e-7 || Math.abs(p.lng - pp.lng) > 1e-7) || ui.sel === u.id; }
