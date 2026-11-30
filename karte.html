@@ -682,7 +682,7 @@ header img{height:30px}header .grow{flex:1}
 .clock{position:absolute;left:12px;bottom:12px;z-index:800;background:#fffffff0;border-radius:12px;padding:6px 12px;font-weight:700;font-size:22px;box-shadow:0 2px 10px rgba(0,0,0,.15);font-variant-numeric:tabular-nums}.clock small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
 .u-ic{background:none;border:0}.u-ic svg{overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}.u-ic.sel svg{filter:drop-shadow(0 0 0 #000) drop-shadow(0 0 4px #000)}
 .u-lbl{font-size:11px;font-weight:700;fill:#1d1d1f}
-.t-pin{background:none;border:0}.t-pin div{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;font-weight:600;color:#fff;background:var(--ink);border-radius:999px;padding:2px 8px 2px 3px;transform:translate(-11px,-11px);width:max-content;box-shadow:0 1px 4px rgba(0,0,0,.3)}.t-pin b{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fff;color:var(--ink);font-size:10px}.t-pin.act div{background:var(--red)}
+#drw svg{pointer-events:none}#drw [data-dr] *{pointer-events:visiblePainted;cursor:pointer}#drw.off [data-dr] *{pointer-events:none}.hint button[disabled]{opacity:.4}.dchip.on{background:var(--ink);color:#fff}.lbl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}.d-txt{background:none;border:0}.d-txt div{transform:translate(-50%,-50%);width:max-content;max-width:240px;font-weight:700;font-family:Arial,sans-serif;line-height:1.2;white-space:pre-wrap;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff;cursor:pointer}.d-txt .fs{font-size:12px}.d-txt .fm{font-size:16px}.d-txt .fl{font-size:22px}.d-txt.sel div{outline:2px dashed #f0a400;outline-offset:3px}.placing .leaflet-marker-icon{pointer-events:none!important}.t-pin{background:none;border:0}.t-pin div{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;font-weight:600;color:#fff;background:var(--ink);border-radius:999px;padding:2px 8px 2px 3px;transform:translate(-11px,-11px);width:max-content;box-shadow:0 1px 4px rgba(0,0,0,.3)}.t-pin b{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#fff;color:var(--ink);font-size:10px}.t-pin.act div{background:var(--red)}
 /* Zeitleiste */
 #tl{border-top:1px solid var(--line);background:#fff;display:flex;flex-direction:column;max-height:42vh;min-height:150px;z-index:900}
 .tl-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}.tl-bar .day{font-weight:700;font-size:15px;min-width:118px;text-align:center}
@@ -703,7 +703,7 @@ header img{height:30px}header .grow{flex:1}
 .sh-h{display:flex;align-items:center;gap:10px;padding:12px 12px 8px}.sh-h input{font-size:17px;font-weight:700;flex:1;background:transparent;padding:4px 2px}.sh-h input:focus{background:var(--soft)}
 .sh-x{border:0;background:var(--soft);border-radius:50%;width:30px;height:30px;font-size:16px;flex:none}
 .sh-b{overflow-y:auto;padding:0 12px 14px;display:flex;flex-direction:column;gap:12px}
-.sec{display:flex;flex-direction:column;gap:6px}.sec>h4{margin:6px 0 0;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:8px}.sec>h4 span{flex:1}
+.sec{display:flex;flex-direction:column;gap:6px}.sec>h4[data-fold]{cursor:pointer;user-select:none}.sec>h4[data-fold]::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 3px 0;transition:transform .15s}.sec.shut>h4[data-fold]::after{transform:rotate(-45deg);margin:0 4px 0 0}.sec.shut>:not(h4){display:none!important}.sec>h4{margin:6px 0 0;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:8px}.sec>h4 span{flex:1}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row label{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted);flex:1;min-width:90px}.row label>*{color:var(--ink);font-size:14px}
 .amp{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}.amp-gruen{background:var(--gruen)}.amp-gelb{background:var(--gelb)}.amp-rot{background:var(--rotA)}.amp-na{background:#c8c8c8}
 .big{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px}.big b{font-size:22px}.big small{color:var(--muted)}
@@ -752,6 +752,7 @@ header img{height:30px}header .grow{flex:1}
   <div class="grow"></div>
   <button class="ib blau" id="add-b" title="Eigenen Verband einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="1"/><path d="M12 10v5M9.5 12.5h5"/></svg><span class="tx">Verband</span></button>
   <button class="ib rot" id="add-r" title="Gegner einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 9.5v5M9.5 12h5"/></svg><span class="tx">Gegner</span></button>
+  <button class="ib" id="add-d" title="Linien, Räume, Pfeile und Text einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span class="tx">Zeichnen</span></button>
   <button class="ib" id="btn-exp" title="Exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button>
   <button class="ib" id="btn-imp" title="Importieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg></button>
   <button class="ib" id="btn-more" title="Mehr">···</button>
@@ -979,6 +980,176 @@ function sigIcon(sg, partei, px = 40, extra = '', nr) {
   return `<svg width="${px}" height="${px}" viewBox="-95 -100 190 190" ${extra} style="vertical-align:middle;overflow:visible">${sigBody(sg, partei, nr).body}</svg>`;
 }
 
+const GRENZ_EBENEN = [['gr', 'Gruppe ●●'], ['zug', 'Zug ●●●'], ['kp', 'Kompanie I'], ['bat', 'Bataillon II'], ['br', 'Brigade X']];
+function grenzeSVG(l, W, H, cell, sw, hl, draft) {
+  const P = (l.pts || []).map(([x, y]) => [x * W, y * H]); if (!P.length) return '';
+  const lw = sw * 3.2;
+  let s = `<g ${l.id ? `data-linie="${esc(l.id)}"` : ''} fill="none" stroke-linejoin="round" stroke-linecap="round">`;
+  const d = 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+  if (hl) s += `<path d="${d}" stroke="#f0a400" stroke-width="${lw * 4}" stroke-opacity=".6"/>`;
+  s += `<path d="${d}" stroke="#fff" stroke-width="${lw * 2.2}" stroke-opacity=".8"/><path d="${d}" stroke="#000" stroke-width="${lw}"${draft ? ` stroke-dasharray="${lw * 3} ${lw * 2}"` : ''}/>`;
+  if (draft) { if (P.length >= 2) s += `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="${lw * 4}" fill="#f0a400" fill-opacity=".25" stroke="#f0a400" stroke-width="${sw * 1.5}" stroke-dasharray="${sw * 3} ${sw * 2}"/>`; P.forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="${lw * 1.6}" fill="#f0a400" stroke="#000" stroke-width="${sw}"/>`; }); }
+  if (P.length >= 2) {
+    // Mittelpunkt entlang der Linie
+    const segs = []; let tot = 0; for (let i = 1; i < P.length; i++) { const L = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); segs.push(L); tot += L; }
+    let rest = tot / 2, i = 0; while (i < segs.length - 1 && rest > segs[i]) { rest -= segs[i]; i++; }
+    const a = P[i], b = P[i + 1], f = segs[i] ? rest / segs[i] : 0;
+    const mx = a[0] + (b[0] - a[0]) * f, my = a[1] + (b[1] - a[1]) * f;
+    let ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; const flip = ang > 90 || ang < -90; if (flip) ang += 180;
+    const k = cell * 1.25 / 100;
+    const gap = { gr: 34, zug: 56, kp: 16, bat: 28, br: 30 }[l.ebene] || 30;
+    s += `<g transform="translate(${mx} ${my}) rotate(${ang}) scale(${k})"><rect x="${-gap - 8}" y="-30" width="${(gap + 8) * 2}" height="60" fill="#fff" stroke="none"/>`;
+    s += `<g stroke="#000" stroke-width="7" fill="none">${echelon(l.ebene, ['gr', 'zug'].includes(l.ebene) ? 9 : 12)}</g>`;
+    const fs = 36, off = 44;
+    const lft = flip ? l.rechts : l.links, rgt = flip ? l.links : l.rechts;
+    if (lft) s += `<text x="0" y="${-off + 4}" text-anchor="middle" font-family="Arial" font-weight="700" font-size="${fs}" fill="#000" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(lft)}</text>`;
+    if (rgt) s += `<text x="0" y="${off + fs * .72}" text-anchor="middle" font-family="Arial" font-weight="700" font-size="${fs}" fill="#000" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(rgt)}</text>`;
+    s += `</g>`;
+  }
+  return s + (l.id ? `<title>Abschnittsgrenze ${esc((GRENZ_EBENEN.find(e => e[0] === l.ebene) || ['', ''])[1])} ${esc(l.links || '')} | ${esc(l.rechts || '')}</title>` : '') + '</g>';
+}
+/* Linienhafte taktische Signaturen (Regl 52.003 Ziff 3.3): Phasenlinie PhL, Ablauflinie AL, Feuerkoordinationslinie FKL; Kürzel + Name an beiden Enden unter der Linie */
+const LINIEN_TYP = [['grenze', 'Abschnittsgrenze'], ['phase', 'Phasenlinie (PhL)'], ['al', 'Ablauflinie (AL)'], ['fkl', 'Feuerkoordinationslinie (FKL)'], ['az', 'Angriffsziel (AZ)'], ['zz', 'Zwischenziel (ZZ)'], ['stp', 'Stützpunkt (Stp)'], ['sichern', 'Sichern (Raum)'], ['bewachen', 'Bewachen'], ['sperre', 'Sperre'], ['bek', 'Bekämpfen'], ['fu', 'Feuerunterstützung'], ['flot', 'Vordere Linie eigene Truppen (FLOT)'], ['flet', 'Vordere Linie gegnerische Truppen (FLET)'], ['pfeil', 'Angriffspfeil']];
+const LIN_ABBR = { phase: 'PhL', al: 'AL', fkl: 'FKL', az: 'AZ', zz: 'ZZ', stp: '', sperre: '', bek: '', fu: '', flot: '', flet: '', sichern: '', bewachen: '', pfeil: '' };
+// Regl 52.003 Ziff 3.3: FLOT = Bogenkette, FLET = doppelte Bogenkette (Bögen links der Zeichnungsrichtung, also Richtung Gegner zeichnen)
+const LIN_SCALLOP = { flot: { col: '#0b5cad', dbl: false }, flet: { col: '#d01c1c', dbl: true } }; // Stp/Sperre/Bek/FU: nur Zeichen, Text nur wenn ein Name erfasst ist
+const LIN_AREA = { az: 1, zz: 1, stp: 1, sichern: 1, bewachen: 1 };
+const LIN_TICKS = { stp: 1, sperre: 1, bewachen: 'kurz', sichern: 'zacken' }; // Regl S. 35: Bewachen = kurze Striche, Sichern = Zacken nach aussen // Striche: Stützpunkt nach aussen, Sperre links der Zeichnungsrichtung // Flächen (Regl 52.003 Ziff 3.3): immer geschlossen, Beschriftung innen
+function linieSVG(l, W, H, cell, sw, hl, draft) {
+  if (!l.typ || l.typ === 'grenze') return grenzeSVG(l, W, H, cell, sw, hl, draft);
+  const P = (l.pts || []).map(([x, y]) => [x * W, y * H]); if (!P.length) return '';
+  if (l.typ === 'pfeil') return pfeilSVG(l, P, cell, sw, hl, draft);
+  const area = LIN_AREA[l.typ] && P.length >= 3;
+  const lw = sw * 3.2, d = 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + (area ? 'Z' : '');
+  let s = `<g ${l.id ? `data-linie="${esc(l.id)}"` : ''} fill="none" stroke-linejoin="round" stroke-linecap="round">`;
+  if (hl) s += `<path d="${d}" stroke="#f0a400" stroke-width="${lw * 4}" stroke-opacity=".6"/>`;
+  const SC = LIN_SCALLOP[l.typ];
+  if (SC && P.length >= 2 && !draft) {
+    const step = lw * 8, Q = [P[0]]; let carry = 0;
+    for (let i = 1; i < P.length; i++) { const [x0, y0] = P[i - 1], dx = P[i][0] - x0, dy = P[i][1] - y0, L = Math.hypot(dx, dy); if (!L) continue; let u = step - carry; for (; u <= L; u += step) Q.push([x0 + dx * u / L, y0 + dy * u / L]); carry = L - (u - step); }
+    if (Math.hypot(Q[Q.length - 1][0] - P[P.length - 1][0], Q[Q.length - 1][1] - P[P.length - 1][1]) > step * .3) Q.push(P[P.length - 1]);
+    let a1 = 'M' + Q[0][0].toFixed(1) + ' ' + Q[0][1].toFixed(1), a2 = '';
+    for (let i = 1; i < Q.length; i++) { const [x0, y0] = Q[i - 1], [x1, y1] = Q[i], r = Math.hypot(x1 - x0, y1 - y0) / 2; if (!r) continue; a1 += `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      if (SC.dbl) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ux = (x1 - x0) / (2 * r), uy = (y1 - y0) / (2 * r), r2 = r * .5; a2 += `M${(cx - ux * r2).toFixed(1)} ${(cy - uy * r2).toFixed(1)}A${r2.toFixed(1)} ${r2.toFixed(1)} 0 0 1 ${(cx + ux * r2).toFixed(1)} ${(cy + uy * r2).toFixed(1)}`; } }
+    s += `<path d="${a1}${a2}" stroke="#fff" stroke-width="${lw * 2}" stroke-opacity=".8"/><path d="${a1}${a2}" stroke="${SC.col}" stroke-width="${lw * .8}"/>`;
+  } else s += `<path d="${d}" stroke="#fff" stroke-width="${lw * 2.2}" stroke-opacity=".8"/><path d="${d}" stroke="#000" stroke-width="${lw}"${draft ? ` stroke-dasharray="${lw * 3} ${lw * 2}"` : ''}/>`;
+  if (draft) { if (P.length >= 2) s += `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="${lw * 4}" fill="#f0a400" fill-opacity=".25" stroke="#f0a400" stroke-width="${sw * 1.5}" stroke-dasharray="${sw * 3} ${sw * 2}"/>`; P.forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="${lw * 1.6}" fill="#f0a400" stroke="#000" stroke-width="${sw}"/>`; }); }
+  if (LIN_TICKS[l.typ] && P.length >= 2) {
+    const R2 = area && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) > 1e-6 ? [...P, P[0]] : P;
+    let A = 0; for (let i = 1; i < R2.length; i++) A += R2[i - 1][0] * R2[i][1] - R2[i][0] * R2[i - 1][1];
+    const TK = LIN_TICKS[l.typ], sg = area ? (A >= 0 ? 1 : -1) : 1, step = TK === 'kurz' ? lw * 3.6 : TK === 'zacken' ? lw * 4.4 : lw * 5, len = TK === 'kurz' ? lw * 2.2 : TK === 'zacken' ? lw * 2.4 : lw * 3.2; let tk = '', carry = step / 2;
+    for (let i = 1; i < R2.length; i++) {
+      const [x0, y0] = R2[i - 1], dx = R2[i][0] - x0, dy = R2[i][1] - y0, L = Math.hypot(dx, dy); if (!L) continue;
+      const nx = sg * dy / L, ny = -sg * dx / L; let u = carry;
+      for (; u < L; u += step) { const x = x0 + dx * u / L, y = y0 + dy * u / L;
+        if (TK === 'zacken') { const bx = dx / L * len * .75, by = dy / L * len * .75; tk += `M${(x - bx).toFixed(1)} ${(y - by).toFixed(1)}L${(x + nx * len).toFixed(1)} ${(y + ny * len).toFixed(1)}L${(x + bx).toFixed(1)} ${(y + by).toFixed(1)}`; }
+        else tk += `M${x.toFixed(1)} ${y.toFixed(1)}l${(nx * len).toFixed(1)} ${(ny * len).toFixed(1)}`; }
+      carry = u - L;
+    }
+    s += `<path d="${tk}" stroke="#fff" stroke-width="${lw * 2}" stroke-opacity=".8"/><path d="${tk}" stroke="#000" stroke-width="${lw * .8}"/>`;
+  }
+  if ((l.typ === 'bek' || l.typ === 'fu') && P.length >= 2) {
+    const A0 = P[0], A1 = P[1], Z = P[P.length - 1], Z1 = P[P.length - 2], k = cell * 1.25 / 100, txt = (LIN_ABBR[l.typ] ? LIN_ABBR[l.typ] + ' ' : '') + (l.name || '');
+    const stk = (dd, w) => `<path d="${dd}" stroke="#fff" stroke-width="${w * 2.2}" stroke-opacity=".8"/><path d="${dd}" stroke="#000" stroke-width="${w}"/>`;
+    if (l.typ === 'bek') { // Regl 52.003 S. 32: Klammer beim eigenen Standort, Linie zum Ziel, Punkt am Ziel
+      const dx = A1[0] - A0[0], dy = A1[1] - A0[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux, h = lw * 5, b = lw * 2.5;
+      s += stk(`M${A0[0] - ux * b + nx * h * 1.5} ${A0[1] - uy * b + ny * h * 1.5}L${A0[0] + nx * h} ${A0[1] + ny * h}L${A0[0] - nx * h} ${A0[1] - ny * h}L${A0[0] - ux * b - nx * h * 1.5} ${A0[1] - uy * b - ny * h * 1.5}`, lw);
+      s += `<circle cx="${Z[0]}" cy="${Z[1]}" r="${lw * 2.4}" fill="#000" stroke="#fff" stroke-width="${sw * 1.5}"/>`;
+    } else { // Feuerunterstützung (nach NATO APP-6 «support by fire»): Basislinie = Stellung, zwei Pfeile Richtung Ziel (links der Zeichnungsrichtung)
+      const dx = Z[0] - A0[0], dy = Z[1] - A0[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = uy, ny = -ux, al = Math.max(L * .55, lw * 10), sp = L * .12, ah = lw * 2.6;
+      let dd = '';
+      [[A0, -1], [Z, 1]].forEach(([q, sgn]) => { const ex = q[0] + nx * al + ux * sp * sgn * -1, ey = q[1] + ny * al + uy * sp * sgn * -1; const vx = ex - q[0], vy = ey - q[1], vl = Math.hypot(vx, vy), wx = vx / vl, wy = vy / vl;
+        dd += `M${q[0]} ${q[1]}L${ex} ${ey}M${ex - wx * ah * 1.6 - wy * ah} ${ey - wy * ah * 1.6 + wx * ah}L${ex} ${ey}L${ex - wx * ah * 1.6 + wy * ah} ${ey - wy * ah * 1.6 - wx * ah}`; });
+      s += stk(dd, lw);
+    }
+    if (txt.trim()) { const m = [(A0[0] + Z[0]) / 2, (A0[1] + Z[1]) / 2]; s += `<g transform="translate(${m[0]} ${m[1]}) scale(${k})"><text x="0" y="${l.typ === 'fu' ? 46 : -16}" text-anchor="middle" font-family="Arial" font-weight="700" font-size="34" fill="#000" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(txt.trim())}</text></g>`; }
+  } else if (area && !draft) {
+    const Q = Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-6 ? P.slice(0, -1) : P;
+    const cx = Q.reduce((a, p) => a + p[0], 0) / Q.length, cy = Q.reduce((a, p) => a + p[1], 0) / Q.length, k = cell * 1.25 / 100;
+    s += `<g transform="translate(${cx} ${cy}) scale(${k})"><text x="0" y="13" text-anchor="middle" font-family="Arial" font-weight="700" font-size="38" fill="#000" stroke="#fff" stroke-width="9" paint-order="stroke">${esc((LIN_ABBR[l.typ] + (l.name ? ' ' + l.name : '')).trim())}</text></g>`;
+  } else if (P.length >= 2) {
+    const lbl = ((LIN_ABBR[l.typ] || '') + (l.name ? ' ' + l.name : '')).trim(), k = cell * 1.25 / 100, fs = 34;
+    const end = (a, b, atStart) => { // Beschriftung am Linienende, parallel zur Linie, darunter
+      let ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; const flip = ang > 90 || ang < -90; if (flip) ang += 180;
+      const anchor = flip ? 'end' : 'start'; // Text läuft vom Linienende entlang der Linie nach innen
+      return `<g transform="translate(${a[0]} ${a[1]}) rotate(${ang}) scale(${k})"><text x="${anchor === 'start' ? 10 : -10}" y="${fs + 10}" text-anchor="${anchor}" font-family="Arial" font-weight="700" font-size="${fs}" fill="#000" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(lbl)}</text></g>`;
+    };
+    const closed = P.length > 2 && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-6;
+    if (lbl) s += end(P[0], P[1], true) + (closed ? '' : end(P[P.length - 1], P[P.length - 2], false));
+  }
+  return s + (l.id ? `<title>${esc((LINIEN_TYP.find(e => e[0] === l.typ) || ['', ''])[1])} ${esc(l.name || '')}</title>` : '') + '</g>';
+}
+/* Angriffspfeil (Regl 52.003 S. 31): Punkt 1+2 = Ecken der Pfeilbasis (Breite), weitere Punkte = Verlauf, letzter = Spitze.
+   Pfeilspitze pm: haupt (doppelte Spitze), neben, schein (gestrichelte Spitze), abgebr (Zickzack), stellung (Zickzack + Klammer) */
+const PFEIL_PM = [['haupt', 'Hauptangriff'], ['neben', 'Nebenangriff'], ['schein', 'Scheinangriff'], ['abgebr', 'Abgebrochener Angriff'], ['stellung', 'Abgebrochen und in Stellung']];
+const pl0 = a => a.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+function pfeilSVG(l, P, cell, sw, hl, draft) {
+  const col = P_COL[l.partei] || P_COL.Blau, lw = sw * 2.6, f = v => v.toFixed(1);
+  let s = `<g ${l.id ? `data-linie="${esc(l.id)}"` : ''} fill="none" stroke-linejoin="miter" stroke-linecap="round">`;
+  const dots = () => draft ? P.slice(0, l.nReal ?? P.length).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="${lw * 1.8}" fill="#f0a400" stroke="#000" stroke-width="${sw}"/>`).join('') : '';
+  const v2 = l.v === 2 || draft;
+  if (P.length < (v2 ? 4 : 3)) { if (P.length >= 2) s += `<path d="M${pl0(P)}" stroke="${col}" stroke-width="${lw}" stroke-dasharray="${lw * 2} ${lw * 1.5}"/>`; return s + dots() + '</g>'; }
+  let T, N, hlen, hw, ax, B1 = null, B2 = null;
+  const dedup = a => a.filter((p, i, q) => !i || Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) > 1e-3);
+  if (v2) { // Klick 1 = Spitze, 2 = Hals (Länge der Spitze), 3 = Breite (Abstand zur Achse), 4 ff. = Verlauf bis zum Pfeilende
+    T = P[0]; N = P[1]; hlen = Math.hypot(T[0] - N[0], T[1] - N[1]) || lw * 4;
+    const ux = (T[0] - N[0]) / hlen, uy = (T[1] - N[1]) / hlen; hw = Math.max(Math.abs((P[2][0] - N[0]) * -uy + (P[2][1] - N[1]) * ux), lw * 2);
+    ax = dedup([...P.slice(3).reverse(), N]); if (ax.length < 2) return s + dots() + '</g>';
+  } else { // alte Einträge: Klick 1+2 = Basisecken, dann Verlauf, letzter = Spitze
+    B1 = P[0]; B2 = P[1]; const M = [(B1[0] + B2[0]) / 2, (B1[1] + B2[1]) / 2]; hw = Math.max(Math.hypot(B2[0] - B1[0], B2[1] - B1[1]) / 2, lw * 2);
+    const A = dedup([M, ...P.slice(2)]); if (A.length < 2) return s + dots() + '</g>';
+    T = A[A.length - 1]; let tot = 0; for (let i = 1; i < A.length; i++) tot += Math.hypot(A[i][0] - A[i - 1][0], A[i][1] - A[i - 1][1]);
+    hlen = Math.min(hw * 2.2, tot * .45);
+    let rest = hlen, k = A.length - 1; N = T;
+    while (k > 0) { const a = A[k - 1], b = A[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L >= rest) { N = [b[0] + (a[0] - b[0]) * rest / L, b[1] + (a[1] - b[1]) * rest / L]; break; } rest -= L; k--; }
+    ax = dedup([...A.slice(0, k), N]); if (ax.length < 2) ax.push(N);
+  }
+  const hh = hw * 1.9;
+  const nrm = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L]; };
+  const Lf = [], Rt = [];
+  for (let i = 0; i < ax.length; i++) {
+    let n; if (i === 0) n = nrm(ax[0], ax[1]); else if (i === ax.length - 1) n = nrm(ax[i - 1], ax[i]);
+    else { const n1 = nrm(ax[i - 1], ax[i]), n2 = nrm(ax[i], ax[i + 1]), d = 1 + n1[0] * n2[0] + n1[1] * n2[1]; n = d > .25 ? [(n1[0] + n2[0]) / d, (n1[1] + n2[1]) / d] : n1; }
+    Lf.push([ax[i][0] + n[0] * hw, ax[i][1] + n[1] * hw]); Rt.push([ax[i][0] - n[0] * hw, ax[i][1] - n[1] * hw]);
+  }
+  if (B1) { const n0 = nrm(ax[0], ax[1]), b1L = (B1[0] - ax[0][0]) * n0[0] + (B1[1] - ax[0][1]) * n0[1] >= 0; Lf[0] = b1L ? B1 : B2; Rt[0] = b1L ? B2 : B1; }
+  const u = (() => { const L = Math.hypot(T[0] - N[0], T[1] - N[1]) || 1; return [(T[0] - N[0]) / L, (T[1] - N[1]) / L]; })(), nh = [-u[1], u[0]];
+  const at = (base, du, dn) => [base[0] + u[0] * du + nh[0] * dn, base[1] + u[1] * du + nh[1] * dn];
+  const NL = at(N, 0, hh), NR = at(N, 0, -hh), pm = l.pm || 'haupt', zz = pm === 'abgebr' || pm === 'stellung';
+  const pl = a => a.map(p => f(p[0]) + ' ' + f(p[1])).join('L');
+  let head;
+  if (zz) { const x0 = hlen * .55, n = 4, pts = []; for (let i = 0; i <= n; i++) pts.push(at(N, x0 + (i % 2 ? hlen * .2 : 0), hh * .62 - i * hh * 1.24 / n)); head = [NL, ...pts, NR]; }
+  else head = [NL, T, NR];
+  const outline = 'M' + pl([...Lf.slice().reverse()].reverse()) + 'L' + pl(head) + 'L' + pl(Rt.slice().reverse());
+  const shaftL = 'M' + pl(Lf), shaftR = 'M' + pl(Rt);
+  const fillD = outline + 'Z';
+  if (hl) s += `<path d="${outline}" stroke="#f0a400" stroke-width="${lw * 5}" stroke-opacity=".6"/>`;
+  s += `<path d="${fillD}" fill="${col}" fill-opacity=".12" stroke="none"/>`;
+  s += `<path d="${outline}" stroke="#fff" stroke-width="${lw * 2.4}" stroke-opacity=".8"/>`;
+  const dash = draft ? ` stroke-dasharray="${lw * 3} ${lw * 2}"` : '';
+  if (pm === 'schein') s += `<path d="${shaftL}L${pl([NL])}M${pl([NR])}L${pl(Rt.slice().reverse())}" stroke="${col}" stroke-width="${lw}"${dash}/><path d="M${pl(head)}" stroke="${col}" stroke-width="${lw}" stroke-dasharray="${lw * 2.2} ${lw * 1.6}"/>`;
+  else s += `<path d="${outline}" stroke="${col}" stroke-width="${lw}"${dash}/>`;
+  const g = lw * 2.6;
+  if (pm === 'haupt' || pm === 'schein') { const off = (P0, sgn) => { const dx = T[0] - P0[0], dy = T[1] - P0[1], L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L; if ((nx * nh[0] + ny * nh[1]) * sgn < 0) { nx = -nx; ny = -ny; } return [P0[0] + nx * g, P0[1] + ny * g]; };
+    const sa = hh / Math.hypot(hh, hlen), o = [off(NL, 1), [T[0] + u[0] * g / sa, T[1] + u[1] * g / sa], off(NR, -1)]; s += `<path d="M${pl(o)}" stroke="#fff" stroke-width="${lw * 2.4}" stroke-opacity=".8"/><path d="M${pl(o)}" stroke="${col}" stroke-width="${lw}"${pm === 'schein' ? ` stroke-dasharray="${lw * 2.2} ${lw * 1.6}"` : ''}/>`; }
+  if (pm === 'stellung') { const x = hlen * 1.05, br = [at(N, x - g, hh * 1.05), at(N, x, hh * 1.05), at(N, x, -hh * 1.05), at(N, x - g, -hh * 1.05)]; s += `<path d="M${pl(br)}" stroke="${col}" stroke-width="${lw}"/>`; }
+  if (l.name && !draft) { const mi = Math.floor((ax.length - 1) / 2), a = ax[mi], b = ax[mi + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180; const kk = cell * 1.1 / 100;
+    s += `<g transform="translate(${f(m[0])} ${f(m[1])}) rotate(${f(ang)}) scale(${kk})"><text x="0" y="12" text-anchor="middle" font-family="Arial" font-weight="700" font-size="34" fill="${col}" stroke="#fff" stroke-width="8" paint-order="stroke">${esc(l.name)}</text></g>`; }
+  return s + dots() + (l.id ? `<title>${esc((PFEIL_PM.find(e => e[0] === pm) || ['', 'Angriffspfeil'])[1])} ${esc(l.name || '')}</title>` : '') + '</g>';
+}
+/* ===================== swisstopo (LV95 / EPSG:2056) ===================== */
+// D.geo = { e, n, w, h, layer }: Mitte (LV95), Breite/Höhe in m. Positionen bleiben Bruchteile des Rahmens -> Raster, Signaturen, Druck unverändert.
+function pfeilLivePts(pts, c, W, H) {
+  const px = p => [p[0] * W, p[1] * H], nf = p => [p[0] / W, p[1] / H];
+  if (pts.length >= 3) return [...pts, c];
+  const T = px(pts[0]), N = pts.length === 1 ? px(c) : px(pts[1]), dx = N[0] - T[0], dy = N[1] - T[1], L = Math.hypot(dx, dy);
+  if (L < 2) return pts;
+  const ux = dx / L, uy = dy / L, tail = [N[0] + ux * L * 3, N[1] + uy * L * 3];
+  const Wp = pts.length === 1 ? [N[0] - uy * L * .3, N[1] + ux * L * .3] : px(c);
+  return [pts[0], nf(N), nf(Wp), nf(tail)];
+}
+const linMin = typ => typ === 'pfeil' ? 4 : LIN_AREA[typ] ? 3 : 2;
+
 const STOFF_INF = [{"nr":1,"kat":"Sich schützen","titel":"Umgangsformen: Grüssen, Gradkenntnisse, Ruhn- & Achtungstellung, An- & Abmelden, Gefechtsmeldung","l":"1","regl":"51.019.01, Kap 1 (Ziff 1–6), Ziff 18"},{"nr":2,"kat":"Sich schützen","titel":"Rechtliche Grundlagen: Notwehr, Notwehrhilfe, Verhältnismässigkeit, Polizeibefugnisse VPA, ROE / ROB, KVR inkl Th Wachtdienst","l":"1","regl":""},{"nr":3,"kat":"Sich schützen","titel":"Initiale Materialvorbereitung inkl Materialkenntnisse","l":"4","regl":"53.096, Kap 3 (Ziff 43–46); 51.019.01, Kap 2.3, Anh 4"},{"nr":4,"kat":"Sich schützen","titel":"Einsatzvorbereitung","l":"1","regl":"51.019.01, Kap 2.2–2.3, Anh 3; 53.096, Kap 6.3"},{"nr":5,"kat":"Sich schützen","titel":"Leben im Feld (Notunterkunft)","l":"2","regl":"51.019.01, Anh 4"},{"nr":6,"kat":"Sich schützen","titel":"CUF: SATE, MAN DOWN, Self-Check","l":"1","regl":"59.005.02, Kap 3.1–3.2, 3.5; 59.003.04"},{"nr":7,"kat":"Sich schützen","titel":"CUF: Tourniquet SELF-AID, BUDDY-AID","l":"1","regl":"59.005.02, Kap 3.2, 4.1.6"},{"nr":8,"kat":"Sich schützen","titel":"CUF: Bergen, Tragarten, San Barre","l":"1","regl":"59.005.02, Kap 3.2; 53.008.01, Kap 7.9.1"},{"nr":9,"kat":"Sich schützen","titel":"TFC: MARCH","l":"1","regl":"59.005.02, Kap 3.3–3.4, 4; 59.003.04"},{"nr":10,"kat":"Sich schützen","titel":"TFC: Druck, Packing, Verband","l":"1","regl":"59.005.02, Kap 4.1.5–4.1.8"},{"nr":11,"kat":"Sich schützen","titel":"TFC: Atemwege frei, Seitenlage","l":"1","regl":"59.005.02, Kap 4.2"},{"nr":12,"kat":"Sich schützen","titel":"TFC: Okklusivverband Thorax","l":"1","regl":"59.005.02, Kap 4.3"},{"nr":13,"kat":"Sich schützen","titel":"TFC: Versteckte Blutung, Becken","l":"1","regl":"59.005.02, Kap 4.4"},{"nr":14,"kat":"Sich schützen","titel":"TFC: Augen, Wärmeerhalt, Combat-Pill-Pack, MIST-Report, Reassessment (AVPU)","l":"1","regl":"59.005.02, Kap 3.7, 4.5–4.7"},{"nr":15,"kat":"Sich schützen","titel":"Schutzmaske: Einstellen, Aufsetzen, Alarm, Dichtigkeit, Handeln, Reinigung","l":"2","regl":""},{"nr":16,"kat":"Sich schützen","titel":"Tarnung: Licht, Lärm, EM-Sigantur, Informationsraum (TOZZA)","l":"1","regl":"51.019.01, Kap 2.5.3.1, 2.5.3.6–2.5.3.9, Anh 7"},{"nr":17,"kat":"Sich schützen","titel":"Verhalten bei Nacht","l":"1","regl":"51.019.01, Kap 2.6; 53.008.01, Kap 10"},{"nr":18,"kat":"Sich schützen","titel":"Verhalten bei UAV / UGV","l":"1","regl":"51.019.01, Kap 2.5.3.3–2.5.3.5"},{"nr":19,"kat":"Sich schützen","titel":"Verhalten bei Explosive Hazards","l":"1","regl":"51.019.01, Ziff 69; 53.008.01, Kap 7.9.3, Anh 2–3"},{"nr":20,"kat":"Kommunizieren","titel":"Gefechtszeichen & Kurzkommandi","l":"1","regl":"51.019.01, Kap 2.4.1 (Ziff 12–15)"},{"nr":21,"kat":"Kommunizieren","titel":"HOK-Zeichen, -Kommandos, Fassaden, Öffnungen & Markierungen","l":"1","regl":"53.008.01, Kap 5.2–5.3, 6.2"},{"nr":22,"kat":"Kommunizieren","titel":"Melden nach AEIOU inkl Meldezettel","l":"1","regl":"51.019.01, Ziff 17–18"},{"nr":23,"kat":"Kommunizieren","titel":"Funkgerät laden & bedienen","l":"1","regl":"51.019.01, Ziff 80"},{"nr":24,"kat":"Kommunizieren","titel":"Sprechregeln inkl Buchstabiertabelle","l":"1","regl":"58.406; 51.019.01, Ziff 16"},{"nr":25,"kat":"Bewegen & Beobachten","titel":"Deckungsangepasster Stellungsbezug, -wechsel","l":"1","regl":"51.019.01, Kap 2.4.2 (Ziff 22–24), 2.4.3.3"},{"nr":26,"kat":"Bewegen & Beobachten","titel":"Geländeangepasstes Bewegen inkl Winkel öffnen","l":"1","regl":"51.019.01, Kap 2.4.2 (Ziff 19–21); 53.008.01, Kap 6.3"},{"nr":27,"kat":"Bewegen & Beobachten","titel":"Geländetaufe, Zifferblatt, Kroki","l":"1","regl":"51.019.01, Kap 2.5.1.2–2.5.1.3"},{"nr":28,"kat":"Bewegen & Beobachten","titel":"Karte, Bussole, Azimut","l":"1","regl":"51.019.01, Kap 2.5.1.1; 51.210"},{"nr":29,"kat":"Bewegen & Beobachten","titel":"Distanzen bestimmen, Ziele bezeichnen, Sektoren beobachten","l":"1","regl":"51.019.01, Kap 2.5.2, 2.5.4, 2.5.5, Ziff 51"},{"nr":30,"kat":"Bewegen & Beobachten","titel":"RLV: Montage & Bedienung","l":"1","regl":"53.156, Kap 2.1–2.7"},{"nr":31,"kat":"Bewegen & Beobachten","titel":"RLV: Bedienung bei Nacht (inkl Batteriewechsel)","l":"1","regl":"53.156, Kap 2.2–2.3, 3–4; 53.008.01, Kap 10.2"},{"nr":32,"kat":"Wachtdienst","titel":"Zwami: Grundstellung, Waffenschutz, Gleitschritt, Ausweisen","l":"1","regl":"51.047, Kap 3.3.1–3.3.4; 51.301, Kap 5.4–5.5"},{"nr":33,"kat":"Wachtdienst","titel":"Blöcke, Befreiung, Abwehr","l":"1","regl":"51.047, Kap 3.3.5–3.3.7; 51.301, Kap 5.10"},{"nr":34,"kat":"Wachtdienst","titel":"Überwältigen, Führen","l":"1","regl":"51.047, Kap 3.3.8–3.3.9"},{"nr":35,"kat":"Wachtdienst","titel":"Schliessen liegend","l":"1","regl":"51.047, Kap 4.1–4.3.2"},{"nr":36,"kat":"Wachtdienst","titel":"Schliessen stehend","l":"1","regl":"51.047, Kap 4.3.3–4.3.4"},{"nr":37,"kat":"Wachtdienst","titel":"Sicherheitsdurchsuchung inkl Beschlagnahmung","l":"1","regl":"51.301, Kap 5.6–5.9"},{"nr":38,"kat":"Wachtdienst","titel":"RSG 23: Sicherheit, Tragen, Einsatz, Hilfe","l":"1","regl":"51.047, Kap 5; 51.301, Kap 5.11.2, 7.2"},{"nr":39,"kat":"Wachtdienst","titel":"Personenkontrolle","l":"1","regl":"51.301, Kap 5.1–5.6; 51.019.01, Ziff 39, 105"},{"nr":40,"kat":"Wachtdienst","titel":"Fahrzeugkontrolle","l":"1","regl":"51.047, Kap 7.3.4–7.3.8; 51.301, Kap 5.7"},{"nr":41,"kat":"Wachtdienst","titel":"Entscheidungsdrill","l":"2","regl":"51.301, Kap 7, Anh 5"},{"nr":42,"kat":"Wachtdienst","titel":"WD-Schiessen Stgw","l":"2","regl":"51.301, Kap 4.4, 5.11.3, 6, Anh 3"},{"nr":43,"kat":"Wachtdienst","titel":"WD-Schiessen Pist","l":"2","regl":"51.301, Kap 5.11.3, 6, Anh 4"},{"nr":44,"kat":"Wachtdienst","titel":"Waffenwechsel: Stgw, Pist, RSG","l":"2","regl":"53.103, Kap 9.6; 53.096, Kap 11.9"},{"nr":45,"kat":"Sturmgewehr","titel":"Grundlagen & Sicherheitsvorschriften","l":"1","regl":"53.096, Kap 1, 5"},{"nr":46,"kat":"Sturmgewehr","titel":"5 Grundsätze des Schiessens & Schiesssequenz in 7 Schritten","l":"1","regl":"53.096, Kap 8.1–8.2"},{"nr":47,"kat":"Sturmgewehr","titel":"Proaktive Manipulationen","l":"1","regl":"53.096, Kap 4, 6.2–6.7, 10"},{"nr":48,"kat":"Sturmgewehr","titel":"Reaktive Manipulationen","l":"1","regl":"53.096, Kap 6.6, 6.8"},{"nr":49,"kat":"Sturmgewehr","titel":"Trockendrills","l":"1","regl":"53.096, Kap 7, 9, 11.7–11.8; 53.096.08"},{"nr":50,"kat":"Sturmgewehr","titel":"Einschiessen","l":"2","regl":"53.096, Kap 2.6, 3, 4.2, 11.2.1, Anh 1"},{"nr":51,"kat":"Sturmgewehr","titel":"Grundlagen (LN 1)","l":"1","regl":"53.096.08, Kap 4.2.4"},{"nr":52,"kat":"Sturmgewehr","titel":"Schiesstraining: Innerhalb der Gesprächsdistanz (LN 2 & 3)","l":"3","regl":"53.096.08, Kap 5 (5.8, 5.13); 53.096, Kap 11.10"},{"nr":53,"kat":"Sturmgewehr","titel":"Schiesstraining: Ausserhalb der Gesprächsdistanz (LN 4 & 5)","l":"3","regl":"53.096.08, Kap 6 (6.4, 6.6); 53.096, Kap 11.1–11.3"},{"nr":54,"kat":"Sturmgewehr","titel":"Wettschiessen 300m","l":"1","regl":""},{"nr":55,"kat":"Sturmgewehr","titel":"Parkdienst & Fubeko","l":"1","regl":"53.096, Kap 2"},{"nr":56,"kat":"Pistole","titel":"Grundlagen & Sicherheitsvorschriften","l":"1","regl":"53.103, Kap 1, 4"},{"nr":57,"kat":"Pistole","titel":"Proaktive Manipulationen","l":"1","regl":"53.103, Kap 5.1–5.3, 6"},{"nr":58,"kat":"Pistole","titel":"Reaktive Manipulationen","l":"1","regl":"53.103, Kap 5.4, 5.6"},{"nr":59,"kat":"Pistole","titel":"Präventive Manipulationen","l":"1","regl":"53.103, Kap 5.5, 5.6.2"},{"nr":60,"kat":"Pistole","titel":"Trockendrills","l":"1","regl":"53.103, Kap 7; 53.103.02, Kap 3.1.8–3.1.10, Beilage 4"},{"nr":61,"kat":"Pistole","titel":"5 Grundsätze des Schiessens inkl Einschiessen (LN 1)","l":"1","regl":"53.103, Kap 8; 53.103.02, Kap 3.2–3.3"},{"nr":62,"kat":"Pistole","titel":"Schiesstraining (LN 2-6)","l":"4","regl":"53.103.02, Kap 4.1, 5.1; 53.103, Kap 9.1–9.5"},{"nr":63,"kat":"Pistole","titel":"Wettschiessen 25m","l":"1","regl":""},{"nr":64,"kat":"Pistole","titel":"Parkdienst inkl Fubeko","l":"1","regl":"53.103, Kap 2–3"},{"nr":65,"kat":"Handmunition","titel":"Grundlagen, Sicherheitsvorschriften inkl Test, Gefahrentraining, Vorbereiten Mark HG","l":"2","regl":"53.104, Kap 1, Ziff 19–21, 27–28, Kap 4"},{"nr":66,"kat":"Handmunition","titel":"Handgranate: LN 1","l":"1","regl":"53.104, Ziff 16–18, 27, 34"},{"nr":67,"kat":"Handmunition","titel":"Handgranate: LN 2","l":"1","regl":"53.104, Ziff 16, 35"},{"nr":68,"kat":"Handmunition","titel":"EUHG 11 schulmässig","l":"1","regl":"53.104, Ziff 29, 31, 44, 46"},{"nr":69,"kat":"Handmunition","titel":"EUHG 11 gefechtsmässig","l":"1","regl":"53.104, Ziff 30, 32, 35; 53.008.01, Kap 9.2.6"},{"nr":70,"kat":"Handmunition","titel":"Einsatz der IK inkl schulmässig","l":"1","regl":"53.104, Kap 5–8; 53.008.01, Kap 9.2.5"},{"nr":71,"kat":"Handmunition","titel":"Einsatz Nebelkörper","l":"1","regl":"53.104, Kap 9; 53.008.01, Ziff 98–99"},{"nr":72,"kat":"Zusatzsysteme","titel":"LLM: Montage, Batterien, Test, Reset, Bedienung, Störung","l":"1","regl":"53.096.06, Kap 1–2, 4, 6.1"},{"nr":73,"kat":"Zusatzsysteme","titel":"LLM: Justieren, Einschiessen 10 m","l":"1","regl":"53.096.06, Kap 3, 6.1, Anh 1"},{"nr":74,"kat":"Zusatzsysteme","titel":"LLM: Schiessen mit Weisslicht","l":"1","regl":"53.096.06, Kap 2.4; 53.096, Kap 11.11.2; 53.008.01, Kap 10.6"},{"nr":75,"kat":"Zusatzsysteme","titel":"LLM: Schiessen mit Rotlaser","l":"1","regl":"53.096.06, Kap 2.4, 6.2–6.3"},{"nr":76,"kat":"Zusatzsysteme","titel":"LLM 9: Schiessen mit KD","l":"1","regl":"53.096.06, Kap 6, Anh 3; 53.156, Kap 2;"},{"nr":77,"kat":"Zusatzsysteme","titel":"LLM: Schiessen mit LD","l":"1","regl":"53.096.06, Kap 6, Anh 3; 53.156, Kap 2.3;"},{"nr":78,"kat":"Zusatzsysteme","titel":"GWA: Sicherheitsvorschriften, Montage, Manipulationen, Zielen, Schiessen, Parkdienst","l":"2","regl":"53.096.03, Kap 1–4; 53.008.01, Kap 9.2.3"},{"nr":79,"kat":"Kämpfen im Verband","titel":"Taktische Grundprinzipien","l":"1","regl":"53.008.01, Kap 4, 5.2, 6.1, 6.3; 51.019.01, Kap 2.4"},{"nr":80,"kat":"Kämpfen im Verband","titel":"Binom: Feuer & Bewegung","l":"1","regl":"51.019.01, Kap 3.3.1, Ziff 20, 26–27; 53.008.01, Kap 4.2"},{"nr":81,"kat":"Kämpfen im Verband","titel":"Binom: Eindringtechnik (Closed, Passing)","l":"1","regl":"53.008.01, Kap 7.6.3, 7.7.1–7.7.3"},{"nr":82,"kat":"Kämpfen im Verband","titel":"Trupp: Formationen, Sektoren, Zifferblatt, 360° Sicherung","l":"1","regl":"51.019.01, Kap 3.1–3.2, 3.5; 53.008.01, Kap 7.5"},{"nr":83,"kat":"Kämpfen im Verband","titel":"Trupp: Feuerüberfall","l":"1","regl":"51.019.01, Kap 3.4.3, 3.4.4.1, Ziff 26, 31"},{"nr":84,"kat":"Kämpfen im Verband","titel":"Trupp: Einbruch","l":"2","regl":"53.008.01, Kap 7.1–7.6, 7.8, 11.2"},{"nr":85,"kat":"Kämpfen im Verband","titel":"Trupp: Treppe / Korridor","l":"1","regl":"53.008.01, Kap 6.3.6, 7.7.4–7.7.5"},{"nr":86,"kat":"Kämpfen im Verband","titel":"Trupp: Verhalten bei gn Kontakt","l":"1","regl":"51.019.01, Kap 3.4, Ziff 17"}];
 </script>
 <script>
@@ -1078,11 +1249,16 @@ function sizeMark(sz, x, y) { const n = { trp: 1, gr: 2, zug: 3 }[sz];
   const m = { kp: 1, bat: 2 }[sz] || 0; return Array.from({ length: m }, (_, i) => `<line x1="${x + (i - (m - 1) / 2) * 5}" x2="${x + (i - (m - 1) / 2) * 5}" y1="${y - 4}" y2="${y + 4}" stroke="#1d1d1f" stroke-width="2"/>`).join(''); }
 const sigOf = u => { const g = normSig(u.sig || { fn: 'unit', mods: ['inf'], size: u.size }); return g; };
 const sizeOf = u => sigOf(u).size || u.size || '';
+/* Beschriftung wie im Raum: Formationsnummer links, vorgesetzte Stufe rechts (automatisch aus der Gliederung, wenn leer) */
+function labOf(u) { const g = sigOf(u); if (g.fn !== 'unit') return { bez: '', vgs: '' };
+  const p = u.parent && U(u.parent), sib = D.units.filter(x => x.side === u.side && (x.parent || null) === (u.parent || null) && sigOf(x).fn === 'unit');
+  const bez = g.bez || (p || u.side === 'R' ? String(sib.indexOf(u) + 1) : ''), pl = p ? labOf(p) : null;
+  return { bez, vgs: g.vgs || (pl ? [pl.bez, pl.vgs].filter(Boolean).join('/') : '') }; }
 function symSVG(u, st, px = 64) {
-  const P = u.side === 'R' ? 'Rot' : 'Blau', g = sigOf(u), unit = g.fn === 'unit';
+  const P = u.side === 'R' ? 'Rot' : 'Blau', g = Object.assign({}, sigOf(u), labOf(u)), unit = g.fn === 'unit';
   const amp = st && st.amp !== 'na' ? `<circle cx="${P === 'Rot' ? 52 : 75}" cy="${P === 'Rot' ? -52 : -50}" r="17" fill="${{ gruen: '#2e7d32', gelb: '#e0a000', rot: '#d32f2f' }[st.amp]}" stroke="#fff" stroke-width="6"/>` : '';
   const bar = P === 'Blau' && unit ? `<rect x="-75" y="52" width="150" height="13" fill="${colOf(u)}"/>` : '';
-  const nm = `<text x="0" y="${P === 'Rot' ? 112 : 104}" text-anchor="middle" font-family="-apple-system,Arial" font-weight="700" font-size="34" fill="#1d1d1f" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(String(u.name || '').slice(0, 16))}</text>`;
+  const nm = unit ? `<title>${esc(u.name || '')}</title>` : `<text x="0" y="${P === 'Rot' ? 112 : 104}" text-anchor="middle" font-family="-apple-system,Arial" font-weight="700" font-size="34" fill="#1d1d1f" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(String(u.name || '').slice(0, 16))}</text>`;
   return `<svg width="${px}" height="${px * 1.1}" viewBox="-95 -100 190 220" style="overflow:visible">${sigBody(g, P).body}${bar}${amp}${nm}</svg>`;
 }
 /* Signatur-Editor (Modifikatoren wie im Reiter Raum) */
@@ -1099,7 +1275,7 @@ function sigEditor(g, side) {
   }
   if (g.fn === 'unit' || g.fn === 'p-irr') h += `<div class="sg-k">Grösse</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}">${esc(x[1])}</button>`).join('')}</div>`;
   h += `<div class="sg-k">Zustand</div><div class="sg-chips">${SIG_ST.map(x => `<button class="chip${on(g.st || '', x[0])}" data-sgst="${x[0]}">${esc(x[1].split(' (')[0])}</button>`).join('')}</div>`;
-  if (g.fn === 'unit') h += `<div class="row"><label>Formationsnummer<input data-sgf="bez" value="${esc(g.bez || '')}" placeholder="z.B. 1"></label><label>Vorgesetzte Stufe<input data-sgf="vgs" value="${esc(g.vgs || '')}" placeholder="z.B. 14"></label></div>`;
+  if (g.fn === 'unit') h += `<div class="row"><label>Formationsnummer<input data-sgf="bez" value="${esc(g.bez || '')}" placeholder="auto"></label><label>Vorgesetzte Stufe<input data-sgf="vgs" value="${esc(g.vgs || '')}" placeholder="auto"></label></div>`;
   return `<div class="sg">${h}</div>`;
 }
 function sigApply(g, b) {
@@ -1115,9 +1291,9 @@ function sigApply(g, b) {
 }
 
 /* ---------------- Karte ---------------- */
-const map = L.map('map', { zoomControl: false, attributionControl: true }).setView([47.3556, 8.4430], 15);
+const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([47.3556, 8.4430], 15);
 L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg', { maxZoom: 19, maxNativeZoom: 18, attribution: '© swisstopo' }).addTo(map);
-L.control.zoom({ position: 'topleft' }).addTo(map); map.attributionControl.setPrefix(false);
+L.control.zoom({ position: 'topleft' }).addTo(map);
 const MK = {}, PINS = L.layerGroup().addTo(map); let ROUTE = null;
 function visibleOnMap(u, p) { if (!u.parent || u.side === 'R' || u.follow === false) return true; const pp = posAt(U(u.parent), nowAbs()); return p.own && (Math.abs(p.lat - pp.lat) > 1e-7 || Math.abs(p.lng - pp.lng) > 1e-7) || ui.sel === u.id; }
 function renderMap(full) {
@@ -1148,6 +1324,8 @@ function renderPins() {
     m.on('click', () => { ui.task = t.id; renderSheet(); }); });
 }
 map.on('click', ev => {
+  if (ui.mode === 'draw') { drawClick(ev.latlng); return; }
+  if (!ui.mode && (ui.drw || ui.drawPal)) { ui.drw = null; ui.drawPal = false; renderAll(); return; }
   if (ui.mode === 'B' || ui.mode === 'R') { const side = ui.mode, par = side === 'B' && ui.sel && U(ui.sel) && U(ui.sel).side === 'B' ? null : null;
     const n = D.units.filter(x => x.side === side).length + 1;
     const g = normSig(ui.tpl || { fn: 'unit', mods: ['inf'], size: 'zug' }); const u = { id: 'u' + uid(), name: ui.tplName || (side === 'R' ? 'Gegner ' + n : 'Verband ' + n), sig: g, side, size: g.size, parent: par, lat: ev.latlng.lat, lng: ev.latlng.lng, best: side === 'B' ? 10 : 0, ef: side === 'B' ? 10 : 0, sys: {}, bem: '', color: side === 'B' ? ZCOL[(n - 1) % ZCOL.length] : '' };
@@ -1155,19 +1333,80 @@ map.on('click', ev => {
   if (ui.mode === 'ort') { const t = D.tasks.find(x => x.id === ui.task); if (t) { t.lat = ev.latlng.lat; t.lng = ev.latlng.lng; } setMode(null); commit(); return; }
   if (!ui.mode && ui.sel) { ui.sel = null; ui.task = null; renderAll(); }
 });
-function setMode(m) { ui.mode = m; const h = $('#hint');
+function setMode(m) { ui.mode = m; const h = $('#hint'); if (m === 'draw') map.doubleClickZoom.disable(); else map.doubleClickZoom.enable();
   const txt = { B: 'Eigenen Verband: in die Karte tippen', R: 'Gegner: in die Karte tippen', ort: 'Ort des Auftrags: in die Karte tippen' }[m];
   h.innerHTML = m ? `<div class="hint">${txt}<button id="mode-x">Abbrechen</button></div>` : '';
-  $('#add-b').classList.toggle('on', m === 'B'); $('#add-r').classList.toggle('on', m === 'R'); map.getContainer().style.cursor = m ? 'crosshair' : ''; }
-$('#hint').addEventListener('click', ev => { if (ev.target.id === 'mode-x') { setMode(null); renderSheet(); } });
+  if (m === 'draw') { drawHint(); $('#add-d').classList.add('on'); } else $('#add-d').classList.remove('on');
+  $('#add-b').classList.toggle('on', m === 'B'); $('#add-r').classList.toggle('on', m === 'R'); map.getContainer().style.cursor = m ? 'crosshair' : ''; map.getContainer().classList.toggle('placing', !!m); }
+$('#hint').addEventListener('click', ev => { if (ev.target.id === 'mode-x') { ui.dr = null; setMode(null); renderSheet(); renderDraw(); } });
 $('#add-b').onclick = () => newPal('B');
 $('#add-r').onclick = () => newPal('R');
-function newPal(side) { setMode(null); ui.sel = null; ui.newSide = side; ui.tpl = ui.tpl && ui.tplSide === side ? ui.tpl : normSig({ fn: 'unit', mods: ['inf'], size: 'zug' }); ui.tplSide = side; renderAll(); }
+function newPal(side) { setMode(null); ui.drw = null; ui.drawPal = false; ui.sel = null; ui.newSide = side; ui.tpl = ui.tpl && ui.tplSide === side ? ui.tpl : normSig({ fn: 'unit', mods: ['inf'], size: 'zug' }); ui.tplSide = side; renderAll(); }
+
+/* ---------------- Zeichnungen: Linien, Räume, Pfeile, Text (ohne Zeitbezug) ---------------- */
+const DTYP = [...LINIEN_TYP, ['text', 'Textfeld']], dName = t => (DTYP.find(x => x[0] === t) || ['', t])[1];
+map.createPane('drw'); map.getPane('drw').style.zIndex = 450;
+const DRW = L.DomUtil.create('div', '', map.getPane('drw')); DRW.id = 'drw';
+const TXT = L.layerGroup().addTo(map);
+const D_SW = 1.2, D_CELL = 40;
+function drwPx(pts) { const z = map.getSize(); return pts.map(q => { const p = map.latLngToContainerPoint(q); return [p.x / z.x, p.y / z.y]; }); }
+function renderDraw() {
+  const z = map.getSize(), o = map.containerPointToLayerPoint([0, 0]); let s = '';
+  (D.draw || []).filter(d => d.typ !== 'text' && d.pts.length).forEach(d => { s += `<g data-dr="${d.id}">${linieSVG(Object.assign({}, d, { pts: drwPx(d.pts) }), z.x, z.y, D_CELL, D_SW, ui.drw === d.id, false)}</g>`; });
+  const dr = ui.mode === 'draw' && ui.dr;
+  if (dr && dr.typ !== 'text' && dr.pts.length) { let P = drwPx(dr.pts); if (dr.cur) { const c = drwPx([dr.cur])[0]; P = dr.typ === 'pfeil' ? pfeilLivePts(P, c, z.x, z.y) : [...P, c]; }
+    s += linieSVG({ typ: dr.typ, ebene: dr.ebene, name: dr.name, pm: dr.pm, partei: dr.partei, v: 2, nReal: dr.pts.length, pts: P, links: '', rechts: '' }, z.x, z.y, D_CELL, D_SW, false, true); }
+  DRW.classList.toggle('off', !!ui.mode);
+  DRW.innerHTML = `<svg width="${z.x}" height="${z.y}" style="position:absolute;left:${o.x}px;top:${o.y}px;overflow:visible">${s}</svg>`;
+  TXT.clearLayers();
+  (D.draw || []).filter(d => d.typ === 'text' && d.pts.length).forEach(d => {
+    const m = L.marker(d.pts[0], { draggable: true, icon: L.divIcon({ className: 'd-txt' + (ui.drw === d.id ? ' sel' : ''), html: `<div class="f${d.gr || 'm'}" style="color:${d.col || '#000'}">${esc(d.txt || 'Text')}</div>`, iconSize: [0, 0] }) }).addTo(TXT);
+    m.on('click', () => { if (ui.mode) return; openDraw(d.id); });
+    m.on('dragend', ev => { const ll = ev.target.getLatLng(); d.pts = [[ll.lat, ll.lng]]; commit(); }); });
+}
+map.on('zoomstart', () => { DRW.style.display = 'none'; });
+map.on('zoomend moveend resize viewreset', () => { DRW.style.display = ''; renderDraw(); });
+let drRaf = 0;
+map.on('mousemove', ev => { if (ui.mode !== 'draw' || !ui.dr || !ui.dr.pts.length) return; ui.dr.cur = [ev.latlng.lat, ev.latlng.lng]; if (!drRaf) drRaf = requestAnimationFrame(() => { drRaf = 0; renderDraw(); }); });
+map.on('dblclick', () => { if (ui.mode === 'draw') drawFinish(); });
+DRW.addEventListener('click', ev => { const g = ev.target.closest('[data-dr]'); if (!g || ui.mode) return; L.DomEvent.stop(ev); openDraw(g.dataset.dr); });
+L.DomEvent.disableClickPropagation(DRW);
+function openDraw(id) { ui.sel = null; ui.newSide = null; ui.drawPal = false; ui.task = null; ui.drw = id; renderAll(); }
+function drawPal() { setMode(null); ui.sel = null; ui.newSide = null; ui.drw = null; ui.drawPal = true; ui.dtpl = ui.dtpl || { typ: 'phase', ebene: 'zug', pm: 'haupt', partei: 'Blau', name: '' }; renderAll(); }
+function drawClick(ll) { const dr = ui.dr, p = [ll.lat, ll.lng];
+  if (dr.typ === 'text') { const d = { id: 'd' + uid(), typ: 'text', pts: [p], txt: dr.name || 'Text', gr: 'm', col: '#000' }; (D.draw = D.draw || []).push(d); setMode(null); ui.dr = null; ui.drw = d.id; commit(); setTimeout(() => { const i = $('#dr-txt'); if (i) { i.focus(); i.select(); } }, 50); return; }
+  if (dr.typ !== 'pfeil' && LIN_AREA[dr.typ] && dr.pts.length >= 3) { const a = map.latLngToContainerPoint(dr.pts[0]), b = map.latLngToContainerPoint(ll); if (a.distanceTo(b) < 18) { drawFinish(); return; } }
+  dr.pts.push(p); drawHint(); renderDraw(); }
+function drawFinish() { const dr = ui.dr; if (!dr) return;
+  if (dr.pts.length < linMin(dr.typ)) return;
+  const d = { id: 'd' + uid(), typ: dr.typ, v: 2, ebene: dr.ebene, pm: dr.pm, partei: dr.partei, name: dr.name || '', links: '', rechts: '', pts: dr.pts };
+  (D.draw = D.draw || []).push(d); ui.dr = null; ui.sel = null; setMode(null); ui.drw = d.id; commit(); }
+function drawHint() { const dr = ui.dr; if (!dr) return; const ok = dr.pts.length >= linMin(dr.typ);
+  $('#hint').innerHTML = `<div class="hint">${esc(dName(dr.typ))}: ${dr.typ === 'text' ? 'in die Karte tippen' : dr.typ === 'pfeil' ? 'Spitze, Hals, Breite, dann Verlauf' : 'Punkte setzen'}${dr.pts.length ? '<button id="mode-undo" title="Letzten Punkt entfernen">↶</button>' : ''}${dr.typ !== 'text' ? `<button id="mode-ok"${ok ? '' : ' disabled'}>Fertig</button>` : ''}<button id="mode-x">Abbrechen</button></div>`; }
+function drawSheet() { const d = (D.draw || []).find(x => x.id === ui.drw); if (!d) { ui.drw = null; return ''; }
+  let h = `<div class="sh-h">${d.typ === 'text' ? `<b style="flex:1">Textfeld</b>` : `<input data-d="name" value="${esc(d.name || '')}" placeholder="${esc(dName(d.typ))}">`}<button class="sh-x" id="dr-x">✕</button></div><div class="sh-b"><small style="color:var(--muted)">${esc(dName(d.typ))}</small>`;
+  if (d.typ === 'text') h += `<textarea id="dr-txt" data-d="txt" rows="3">${esc(d.txt || '')}</textarea><div class="row"><label>Grösse<select data-d="gr">${[['s', 'klein'], ['m', 'mittel'], ['l', 'gross']].map(([k, l]) => `<option value="${k}"${(d.gr || 'm') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Farbe<select data-d="col">${[['#000', 'schwarz'], ['#1565c0', 'blau'], ['#c62828', 'rot'], ['#2e7d32', 'grün']].map(([k, l]) => `<option value="${k}"${(d.col || '#000') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
+  if (d.typ === 'grenze') h += `<div class="row"><label>Links / oben<input data-d="links" value="${esc(d.links || '')}" placeholder="z.B. Ambos"></label><label>Rechts / unten<input data-d="rechts" value="${esc(d.rechts || '')}" placeholder="z.B. Bivio"></label></div><div class="row"><label>Stufe<select data-d="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${d.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
+  if (d.typ === 'pfeil') h += `<div class="row"><label>Art<select data-d="pm">${PFEIL_PM.map(([k, l]) => `<option value="${k}"${(d.pm || 'haupt') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Partei<select data-d="partei">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<option value="${k}"${(d.partei || 'Blau') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
+  return h + `<div class="row" style="justify-content:flex-end"><button class="small danger" id="dr-del">Löschen</button></div></div>`; }
+function drawPalSheet() { const t = ui.dtpl;
+  let h = `<div class="sh-h"><b style="flex:1">Zeichnen</b><button class="sh-x" id="dp-x">✕</button></div><div class="sh-b"><div class="chips">${DTYP.map(([k, l]) => `<button class="chip dchip${t.typ === k ? ' on' : ''}" data-dtyp="${k}">${esc(l)}</button>`).join('')}</div>`;
+  if (t.typ === 'grenze') h += `<div class="row"><label>Stufe<select data-dp="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${t.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
+  if (t.typ === 'pfeil') h += `<div class="row"><label>Art<select data-dp="pm">${PFEIL_PM.map(([k, l]) => `<option value="${k}"${t.pm === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Partei<select data-dp="partei">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<option value="${k}"${t.partei === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
+  if (t.typ !== 'grenze') h += `<label class="lbl">${t.typ === 'text' ? 'Text' : 'Name'}<input data-dp="name" value="${esc(t.name || '')}" placeholder="${t.typ === 'text' ? 'Text' : 'optional'}"></label>`;
+  return h + `<button class="ib" id="dp-go" style="height:44px;font-size:15px">In der Karte zeichnen</button></div>`; }
+$('#hint').addEventListener('click', ev => { const id = ev.target.id;
+  if (id === 'mode-ok') drawFinish();
+  if (id === 'mode-undo' && ui.dr) { ui.dr.pts.pop(); drawHint(); renderDraw(); } });
+$('#add-d').onclick = drawPal;
 
 /* ---------------- Blatt (Verband) ---------------- */
-function select(id) { ui.sel = id; ui.task = null; if (id) { let p = U(id); while (p && p.parent) { ui.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
+function select(id) { ui.sel = id; if (id) { ui.drw = null; ui.drawPal = false; } ui.task = null; if (id) { let p = U(id); while (p && p.parent) { ui.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
+const shut = n => (ui.shut || {})[n] ? ' shut' : '';
 function renderSheet() {
   const sh = $('#sheet'), u = ui.sel && U(ui.sel);
+  if (!u && ui.drw && !ui.mode) { const h = drawSheet(); if (h) { sh.hidden = false; sh.innerHTML = h; return; } }
+  if (!u && ui.drawPal && !ui.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
   if (!u && ui.newSide && !ui.mode) { sh.hidden = false; const R = ui.newSide === 'R';
     sh.innerHTML = `<div class="sh-h"><input id="np-name" value="${esc(ui.tplName || '')}" placeholder="${R ? 'Gegner' : 'Neuer Verband'}"><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(ui.tpl, ui.newSide)}<button class="ib ${R ? 'rot' : 'blau'}" id="np-go" style="height:44px;font-size:15px">In der Karte setzen</button></div>`; return; }
   if (!u) { sh.hidden = true; sh.innerHTML = ''; return; }
@@ -1177,26 +1416,33 @@ function renderSheet() {
   h += `<details class="sec sg-det"${ui.sgOpen ? ' open' : ''}><summary><h4><span>Signatur</span></h4><small>${esc(sigName(sigOf(u)))}</small></summary>${sigEditor(sigOf(u), u.side)}</details>`;
   h += `<div class="row">${u.side === 'B' ? `<label>Farbe<select data-u="color">${['', ...ZCOL].map(c => `<option value="${c}"${(u.color || '') === c ? ' selected' : ''}>${c ? ({ '#1d1d1f': 'schwarz', '#2e7d32': 'grün', '#f57c00': 'orange', '#f2c200': 'gelb', '#1e88e5': 'blau', '#8e24aa': 'violett' }[c]) : 'wie übergeordnet'}</option>`).join('')}</select></label>` : ''}</div>`;
   if (u.side === 'B') {
-    h += `<div class="sec"><h4><span>Status</span></h4><div class="big"><span class="amp amp-${st.amp}"></span><b>${st.ef}/${st.best}</b><small>einsatzfähig${Object.keys(st.sys).length ? ' · ' + esc(Object.entries(st.sys).map(([n, v]) => n + (v === 'ausgefallen' ? ' ✗' : ' !')).join(' · ')) : ''}</small></div>`;
+    h += `<div class="sec${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4><div class="big"><span class="amp amp-${st.amp}"></span><b>${st.ef}/${st.best}</b><small>einsatzfähig${Object.keys(st.sys).length ? ' · ' + esc(Object.entries(st.sys).map(([n, v]) => n + (v === 'ausgefallen' ? ' ✗' : ' !')).join(' · ')) : ''}</small></div>`;
     if (!k.length) h += `<div class="row"><label>Bestand<span class="step"><button data-step="best|-1">−</button><input data-u="best" value="${u.best}" inputmode="numeric"><button data-step="best|1">+</button></span></label><label>einsatzfähig<span class="step"><button data-step="ef|-1">−</button><input data-u="ef" value="${u.ef}" inputmode="numeric"><button data-step="ef|1">+</button></span></label></div>`;
     h += `<div class="chips">${SYS.map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div></div>`;
-    { const leaf = !k.length, d = leaf ? kompDone(u, T) : null, v = kompPct(u, T);
-      h += `<div class="sec"><h4><span>Kompetenz</span></h4><div class="big" title="${v}%">${kBar(v)}</div>${KATS.map(kt => { const L = STOFF_INF.filter(o => o.kat === kt), kv = kompPct(u, T, L);
-        return leaf ? `<details class="kd"${(ui.kOpen || {})[kt] ? ' open' : ''} data-kt="${esc(kt)}"><summary><span>${esc(kt)}</span>${kBar(kv)}</summary><div class="kc">${L.map(o => { const st = kompSt(u, o.nr, T, d); return `<button class="kci k-${st || 'off'}" data-komp="${o.nr}" title="${esc(o.nr + ' ' + o.titel)}"><i></i><span><b>${o.nr}</b> ${esc(o.titel)}</span></button>`; }).join('')}</div></details>` : `<div class="kr" title="${kv}%"><span>${esc(kt)}</span>${kBar(kv)}</div>`; }).join('')}</div>`; }
-    h += `<div class="sec"><h4><span>Gliederung</span></h4>${k.map(c => { const s = stat(c); return `<button class="li" data-sel="${c.id}"><span class="amp amp-${s.amp}"></span><span>${esc(c.name)}</span><small>${s.ef}/${s.best}</small></button>`; }).join('')}<button class="add" data-addkid="1">+ Unterstellter Verband</button></div>`;
+    h += `<div class="sec${shut('Gliederung')}"><h4 data-fold="Gliederung"><span>Gliederung</span></h4>${k.map(c => { const s = stat(c); return `<button class="li" data-sel="${c.id}"><span class="amp amp-${s.amp}"></span><span>${esc(c.name)}</span><small>${s.ef}/${s.best}</small></button>`; }).join('')}<button class="add" data-addkid="1">+ Unterstellter Verband</button></div>`;
     const ts = tasksOf(u.id).sort((a, b) => (a.day + a.von).localeCompare(b.day + b.von));
-    h += `<div class="sec"><h4><span>Aufträge</span></h4>${ts.map((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
+    h += `<div class="sec${shut('Aufträge')}"><h4 data-fold="Aufträge"><span>Aufträge</span></h4>${ts.map((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
       return `<div class="task${act ? ' act' : ''}" style="--c:${colOf(u)}"${ui.task === t.id ? ' id="task-sel"' : ''}><input data-t="${t.id}|title" value="${esc(t.title)}" placeholder="Auftrag"><div class="row"><input type="date" data-t="${t.id}|day" value="${esc(t.day)}" style="flex:1"><input type="time" data-t="${t.id}|von" value="${esc(t.von)}"><input type="time" data-t="${t.id}|bis" value="${esc(t.bis)}"></div><input data-t="${t.id}|komp" value="${esc(t.komp || '')}" placeholder="Kompetenzen Nr, z.B. 45, 46-48"><div class="row"><input data-t="${t.id}|ort" value="${esc(t.ort || '')}" placeholder="Ort" style="flex:1"><button class="small${t.lat == null ? ' dark' : ''}" data-ort="${t.id}">${t.lat == null ? '📍 Ort setzen' : '📍'}</button><button class="small" data-goto="${t.id}" title="Zeit auf Auftrag setzen">⏱</button><button class="small danger" data-deltask="${t.id}" title="Auftrag löschen">✕</button></div></div>`; }).join('')}<button class="add" data-addtask="1">+ Auftrag</button></div>`;
     if (['kp', 'bat'].includes(sizeOf(u))) { const S = (D.sel || []).filter(x => x.kp === u.id), lv = leaves(u), PR = ['1', '2', '3', '4'];
-      h += `<div class="sec"><h4><span>Selektion</span></h4><div class="chips">${PR.map(p => `<span class="chip pr${p}">Prio ${p}: <b>${S.filter(x => x.prio === p).length}</b></span>`).join('')}<span class="chip">${S.filter(x => x.gespr).length}/${S.length} gesprochen</span></div>
+      h += `<div class="sec${shut('Selektion')}"><h4 data-fold="Selektion"><span>Selektion</span></h4><div class="chips">${PR.map(p => `<span class="chip pr${p}">Prio ${p}: <b>${S.filter(x => x.prio === p).length}</b></span>`).join('')}<span class="chip">${S.filter(x => x.gespr).length}/${S.length} gesprochen</span></div>
       ${S.map(x => `<div class="selr pr${x.prio || '0'}"><input type="checkbox" data-s="${x.id}|gespr"${x.gespr ? ' checked' : ''} title="Gespräch geführt"><input data-s="${x.id}|name" value="${esc(x.name)}" placeholder="Grad Name"><select data-s="${x.id}|unit">${lv.map(l => `<option value="${l.id}"${x.unit === l.id ? ' selected' : ''}>${esc((U(l.parent) ? U(l.parent).name + ' ' : '') + l.name)}</option>`).join('')}</select><select data-s="${x.id}|art"><option value="uof"${x.art !== 'hk' ? ' selected' : ''}>Uof</option><option value="hk"${x.art === 'hk' ? ' selected' : ''}>Of/Hptfw/Four</option></select><select data-s="${x.id}|prio"><option value="">–</option>${PR.map(p => `<option${x.prio === p ? ' selected' : ''}>${p}</option>`).join('')}</select><button class="small danger" data-delsel="${x.id}">✕</button></div>`).join('')}<button class="add" data-addsel="1">+ Anwärter</button></div>`; }
-  } else h += `<div class="sec"><h4><span>Bemerkung</span></h4><textarea data-u="bem" rows="3">${esc(u.bem || '')}</textarea></div>`;
+    { const leaf = !k.length, d = leaf ? kompDone(u, T) : null, v = kompPct(u, T);
+      h += `<div class="sec${shut('Kompetenz')}"><h4 data-fold="Kompetenz"><span>Kompetenz</span></h4><div class="big" title="${v}%">${kBar(v)}</div>${KATS.map(kt => { const L = STOFF_INF.filter(o => o.kat === kt), kv = kompPct(u, T, L);
+        return leaf ? `<details class="kd"${(ui.kOpen || {})[kt] ? ' open' : ''} data-kt="${esc(kt)}"><summary><span>${esc(kt)}</span>${kBar(kv)}</summary><div class="kc">${L.map(o => { const st = kompSt(u, o.nr, T, d); return `<button class="kci k-${st || 'off'}" data-komp="${o.nr}" title="${esc(o.nr + ' ' + o.titel)}"><i></i><span><b>${o.nr}</b> ${esc(o.titel)}</span></button>`; }).join('')}</div></details>` : `<div class="kr" title="${kv}%"><span>${esc(kt)}</span>${kBar(kv)}</div>`; }).join('')}</div>`; }
+  } else h += `<div class="sec${shut('Bemerkung')}"><h4 data-fold="Bemerkung"><span>Bemerkung</span></h4><textarea data-u="bem" rows="3">${esc(u.bem || '')}</textarea></div>`;
   h += `<div class="row" style="justify-content:space-between"><span style="color:var(--muted);font-size:12px">${p.task ? 'jetzt: ' + esc(p.task.title) : p.moving ? 'in Verschiebung › ' + esc(p.moving.title) : ''}</span><button class="small danger" data-delunit="1">Verband löschen</button></div></div>`;
   sh.innerHTML = h;
   const ts = $('#task-sel'); if (ts) ts.scrollIntoView({ block: 'nearest' });
 }
 $('#sheet').addEventListener('click', ev => {
+  { const f = ev.target.closest('[data-fold]'); if (f) { ui.shut = ui.shut || {}; ui.shut[f.dataset.fold] = !ui.shut[f.dataset.fold]; f.parentNode.classList.toggle('shut'); return; } }
   const b = ev.target.closest('button'); if (!b) return;
+  if (!ui.sel && ui.drw) { const d = (D.draw || []).find(x => x.id === ui.drw);
+    if (b.id === 'dr-x') { ui.drw = null; renderAll(); return; }
+    if (b.id === 'dr-del' && d) { D.draw = D.draw.filter(x => x !== d); ui.drw = null; commit(); return; } return; }
+  if (!ui.sel && ui.drawPal) { if (b.id === 'dp-x') { ui.drawPal = false; renderSheet(); return; }
+    if (b.dataset.dtyp) { if (ui.dtpl.typ !== b.dataset.dtyp) ui.dtpl.name = ''; ui.dtpl.typ = b.dataset.dtyp; renderSheet(); return; }
+    if (b.id === 'dp-go') { const t = ui.dtpl; ui.drawPal = false; ui.dr = { typ: t.typ, ebene: t.ebene, pm: t.pm, partei: t.partei, name: t.name || '', pts: [] }; setMode('draw'); renderSheet(); renderDraw(); } return; }
   if (!ui.sel && ui.newSide) { if (b.id === 'np-x') { ui.newSide = null; renderSheet(); return; } if (b.id === 'np-go') { ui.tplName = ($('#np-name') || {}).value || ''; setMode(ui.newSide); renderSheet(); return; }
     const g = sigApply(ui.tpl, b); if (g) { ui.tplName = ($('#np-name') || {}).value || ''; ui.tpl = g; renderSheet(); } return; }
   const u = U(ui.sel); if (!u) return;
@@ -1220,6 +1466,8 @@ $('#sheet').addEventListener('click', ev => {
 });
 $('#sheet').addEventListener('toggle', ev => { const d = ev.target; if (d.dataset && d.dataset.kt) { ui.kOpen = ui.kOpen || {}; ui.kOpen[d.dataset.kt] = d.open; } if (d.classList && d.classList.contains('sg-det')) ui.sgOpen = d.open; }, true);
 $('#sheet').addEventListener('change', ev => { const t = ev.target;
+  if (!ui.sel && ui.drw && t.dataset.d) { const d = (D.draw || []).find(x => x.id === ui.drw); if (d) { d[t.dataset.d] = t.value; commit(); } return; }
+  if (!ui.sel && ui.drawPal && t.dataset.dp) { ui.dtpl[t.dataset.dp] = t.value; return; }
   if (!ui.sel && ui.newSide && t.dataset.sgf) { ui.tpl = normSig(Object.assign(ui.tpl, { [t.dataset.sgf]: t.value })); return; }
   const u = U(ui.sel); if (!u) return;
   if (t.dataset.s) { const [id, k] = t.dataset.s.split('|'), x = (D.sel || []).find(y => y.id === id); if (x) { x[k] = t.type === 'checkbox' ? t.checked : t.value; commit(); } return; }
@@ -1302,7 +1550,7 @@ document.addEventListener('click', ev => { const m = $('.menu'); if (m && !m.con
 function fit() { const pts = D.units.map(u => posAt(u, nowAbs())).map(p => [p.lat, p.lng]); if (pts.length) map.fitBounds(pts, { padding: [60, 60], maxZoom: 16 }); }
 
 function commit() { save(); renderAll(); }
-function renderAll() { renderTL(); renderSheet(); renderMap(); renderClock(); }
+function renderAll() { renderTL(); renderSheet(); renderMap(); renderDraw(); renderClock(); }
 { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); ui.t = D.day === todayISO() && m >= H0 * 60 && m <= H1 * 60 ? m : 9 * 60; }
 D.units.filter(u => kids(u.id).some(k => tasksOf(k.id).length || kids(k.id).some(g => tasksOf(g.id).length))).forEach(u => ui.exp[u.id] = true);
 D.units.filter(u => kids(u.id).some(k => tasksOf(k.id).length)).forEach(u => ui.exp[u.id] = true);
