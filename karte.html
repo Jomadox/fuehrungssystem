@@ -768,6 +768,18 @@ header img{height:30px}header .grow{flex:1}
  input,select,textarea{font-size:16px}
  .clock{font-size:18px;bottom:8px;left:8px}
 }
+/* Platzsparend: Kopf schwebt über der Karte, kompakte Zeitleiste */
+#app{grid-template-rows:minmax(0,1fr) auto!important}
+header{position:absolute;top:8px;right:8px;height:auto;padding:4px;gap:4px;border:0;border-radius:12px;background:#ffffffeb;box-shadow:0 2px 12px rgba(0,0,0,.14);z-index:1000;max-width:calc(100% - 16px)}
+header .grow{display:none}header img{height:22px;margin:0 2px 0 4px}header .ib{height:30px;min-width:30px}
+.leaflet-top.leaflet-left{top:0}
+#sheet{top:54px}
+#tl{max-height:32vh;min-height:0}
+.tl-bar{padding:2px 8px;gap:2px}.tl-bar .day{font-size:12.5px;font-weight:600;min-width:0;padding:0 4px}.tl-bar .ib{height:26px;min-width:26px;padding:0 6px}
+.tl-body{--lw:112px!important}.tl-row{min-height:24px}.tl-lbl{font-size:11.5px;padding:0 6px}.tl-head .tl-trk{height:15px}.tl-h{font-size:9.5px}
+.tl-t{top:2px;bottom:2px;font-size:10.5px;border-radius:4px}
+.clock{font-size:14px!important;padding:3px 8px;border-radius:8px;bottom:6px!important;left:6px!important}.clock small{display:none}
+@media (max-width:700px){header{top:6px;right:6px}#sheet{top:auto}#tl{max-height:30vh}}
 </style>
 </head>
 <body>
@@ -1286,11 +1298,12 @@ function labOf(u) { const g = sigOf(u); if (g.fn !== 'unit') return { bez: '', v
   const bez = g.bez || (p || u.side === 'R' ? String(sib.indexOf(u) + 1) : ''), pl = p ? labOf(p) : null;
   return { bez, vgs: g.vgs || (pl ? [pl.bez, pl.vgs].filter(Boolean).join('/') : '') }; }
 function symSVG(u, st, px = 64) {
-  const P = u.side === 'R' ? (u.partei || 'Rot') : 'Blau', g = Object.assign({}, sigOf(u), labOf(u)), unit = g.fn === 'unit';
+  const P = u.side === 'R' ? (u.partei || 'Rot') : 'Blau', lb = labOf(u), g = Object.assign({}, sigOf(u), { bez: '', vgs: '' }), unit = g.fn === 'unit';
+  const ltx = (x, anc, v) => v ? `<text x="${x}" y="${P === 'Blau' ? 50 : 62}" text-anchor="${anc}" font-family="Arial" font-weight="700" font-size="38" fill="#000" stroke="#fff" stroke-width="8" paint-order="stroke">${esc(v)}</text>` : '', lbl = unit ? ltx(P === 'Blau' ? -84 : -70, 'end', lb.bez) + ltx(P === 'Blau' ? 84 : 70, 'start', lb.vgs) : '';
   const amp = st && st.amp !== 'na' ? `<circle cx="${P === 'Rot' ? 52 : 75}" cy="${P === 'Rot' ? -52 : -50}" r="17" fill="${{ gruen: '#2e7d32', gelb: '#e0a000', rot: '#d32f2f' }[st.amp]}" stroke="#fff" stroke-width="6"/>` : '';
   const bar = P === 'Blau' && unit ? `<rect x="-75" y="52" width="150" height="13" fill="${colOf(u)}"/>` : '';
   const nm = unit ? `<title>${esc(u.name || '')}</title>` : `<text x="0" y="${P === 'Rot' ? 112 : 104}" text-anchor="middle" font-family="-apple-system,Arial" font-weight="700" font-size="34" fill="#1d1d1f" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(String(u.name || '').slice(0, 16))}</text>`;
-  return `<svg width="${px}" height="${px * 1.1}" viewBox="-95 -100 190 220" style="overflow:visible">${sigBody(g, P).body}${bar}${amp}${nm}</svg>`;
+  return `<svg width="${px}" height="${px * 1.1}" viewBox="-95 -100 190 220" style="overflow:visible">${sigBody(g, P).body}${bar}${amp}${lbl}${nm}</svg>`;
 }
 /* Signatur-Editor (Modifikatoren wie im Reiter Raum) */
 const PT_LIST = SIG_POINTS.filter(x => !SIG_PT_HIDDEN[x[0]] && x[0] !== 'p-text');
@@ -1674,7 +1687,7 @@ function renderTL() {
     const bars = ts.map(t => { const s = tAbs(t, 'von') - day0, e = tAbs(t, 'bis') - day0; if (e <= H0 * 60 || s >= H1 * 60) return '';
       return `<div class="tl-t${ui.task === t.id ? ' sel' : ''}" data-tt="${t.id}" style="--c:${c};left:${TX(Math.max(s, H0 * 60))}%;width:calc(${TX(Math.min(e, H1 * 60)) - TX(Math.max(s, H0 * 60))}% - 1px)" title="${esc(t.von + '–' + t.bis + ' ' + t.title + (t.ort ? ' · ' + t.ort : ''))}"><i class="rz l" data-rz="von"></i><span class="tt-x">${t.btr ? `<b class="btr" style="background:${btrCol(t.btr)}" title="Betreuung ${esc(t.btr)}"></b>` : ''}${t.kat && t.kat !== 'Ausbildung' ? `<b class="kat" style="background:${katCol(t.kat)}" title="${esc(t.kat)}"></b>` : ''}${esc(t.title || '…')}</span><i class="rz r" data-rz="bis"></i></div>`; }).join('');
     const mv = ts.filter(t => t.lat != null).sort((a, b) => toMin(a.von) - toMin(b.von)).map((t, i, A) => { const s = tAbs(t, 'von') - day0, pe = i ? tAbs(A[i - 1], 'bis') - day0 : s - 60, d = Math.min(60, s - pe); return d > 0 ? `<div class="tl-t mv" style="--c:${c};left:${TX(s - d)}%;width:${TX(s) - TX(s - d)}%"></div>` : ''; }).join('');
-    h += `<div class="tl-row"><div class="tl-lbl${ui.sel === u.id ? ' sel' : ''}" data-sel="${u.id}" style="padding-left:${8 + lv * 12}px">${k ? `<button class="tw" data-tw="${u.id}">${ui.exp[u.id] ? '▾' : '▸'}</button>` : '<span style="width:14px"></span>'}<span class="dot" style="background:${c}"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</span><span class="amp amp-${st.amp}" style="width:8px;height:8px;margin-left:auto"></span></div><div class="tl-trk" data-lane="${u.id}">${grid}${mv}${bars}<div class="tl-now" style="left:${TX(ui.t)}%"></div></div></div>`; });
+    h += `<div class="tl-row"><div class="tl-lbl${ui.sel === u.id ? ' sel' : ''}" data-sel="${u.id}" style="padding-left:${4 + lv * 8}px">${k ? `<button class="tw" data-tw="${u.id}">${ui.exp[u.id] ? '▾' : '▸'}</button>` : '<span style="width:14px"></span>'}<span class="dot" style="background:${c}"></span><span style="overflow:hidden;text-overflow:ellipsis">${esc(u.name)}</span><span class="amp amp-${st.amp}" style="width:8px;height:8px;margin-left:auto"></span></div><div class="tl-trk" data-lane="${u.id}">${grid}${mv}${bars}<div class="tl-now" style="left:${TX(ui.t)}%"></div></div></div>`; });
   tl.innerHTML = h + '</div>';
   const sel = tl.querySelector('.tl-lbl.sel'); if (sel) sel.scrollIntoView({ block: 'nearest' });
 }
