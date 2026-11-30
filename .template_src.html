@@ -2269,7 +2269,7 @@ function pagesWeek() {
 
 /* ===================== Oberfläche ===================== */
 const TABS = [
-  ['pend','Führung'],['karte','Karte'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Kompetenz'], ...(BM ? [['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
+  ['pend','Führung'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Kompetenz'], ...(BM ? [['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
 ];
 const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
 function syncTabs() {
@@ -2338,10 +2338,10 @@ function render() {
   try { syncAutoPend(); } catch (e) {}
   if (currentTab === 'kader' && !isBMr()) currentTab = 'pend';
   if (currentTab === 'systeme') { currentTab = 'verband'; ui.glMode = 'status'; }
-  if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage' || currentTab === 'karte');
+  if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage' || (currentTab === 'pend' && !ui.fuPend));
   renderTabs(); renderHeader();
   const v = $('#view');
-  const fn = { karte: () => '', 'p-zfhr': viewPrint, pend: viewFuehrung, start: viewStart, verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: viewLektionen, kader: viewKader, termine: viewTermine, auftraege: viewAuftraege, lage: viewLage, antraege: viewAntraege, 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
+  const fn = { 'p-zfhr': viewPrint, pend: () => ui.fuPend ? viewFuehrung() : '', start: viewStart, verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: viewLektionen, kader: viewKader, termine: viewTermine, auftraege: viewAuftraege, lage: viewLage, antraege: viewAntraege, 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
   v.innerHTML = fn();
   if (BM) titleRow(v);
@@ -2350,9 +2350,9 @@ function render() {
   if (currentTab.startsWith('p-')) { afterPrintRender(); updateMapScales(); }
   if (currentTab === 'lage') bindLageMap();
   // Verlinkung zur Karte (Lage + Status + Zeitleiste)
-  if (['verband', 'ausbildung', 'kader'].includes(currentTab)) { const h = v.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', `<button class="small fk-go" data-fkgo="" title="Auf der Karte mit Zeitleiste zeigen">${FK_IC}<span>Karte</span></button>`); }
+  if (['verband', 'ausbildung', 'kader'].includes(currentTab)) { const h = v.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', `<button class="small fk-go" data-fkgo="" title="Führung: Karte mit Status und Zeitleiste">${FK_IC}<span>Führung</span></button>`); }
   if (currentTab === 'lage') { const mt = v.querySelector('.map-tools'); if (mt) mt.insertAdjacentHTML('afterbegin', `<button class="map-ic" data-fkgo="" title="Karte mit Zeitleiste und Status">${FK_IC}</button><span class="map-sep"></span>`); }
-  try { FK.view(currentTab === 'karte'); } catch (e) { console.error(e); }
+  try { FK.view(currentTab === 'pend' && !ui.fuPend); } catch (e) { console.error(e); }
 }
 const FK_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M3 6l6-2 6 2 6-2v10M3 6v14l6-2 6 2M9 4v14M15 6v6"/><circle cx="18" cy="18" r="3.2"/><path d="M18 16.5V18l1 .8"/></svg>';
 
@@ -3278,7 +3278,7 @@ function calPanel(t) {
     <label>Betreuung${sel(t.betreuung || '', btrOpts(t.betreuung), a('betreuung'))}</label>
     <label>Abhängig von / Auslöser<input ${a('abhaengig')} value="${esc(t.abhaengig)}" placeholder="z.B. nach Mdg Bivio «Basis bezogen»"></label>
     <label>Bemerkung<textarea rows="2" ${a('bem')} placeholder="z.B. Gehörschutz obligatorisch">${esc(t.bem || '')}</textarea></label>
-    <div class="row-actions"><button class="primary" id="cal-close">Fertig</button><button data-fkgo="t:${esc(t.id)}" title="Auftrag auf der Karte zeigen">${FK_IC} Karte</button>${ro ? '' : `<button id="cal-dup">Duplizieren</button><button class="danger" data-del="termine" data-id="${esc(t.id)}">Löschen</button>`}</div>
+    <div class="row-actions"><button class="primary" id="cal-close">Fertig</button><button data-fkgo="t:${esc(t.id)}" title="Auftrag in der Führung auf der Karte zeigen">${FK_IC} Führung</button>${ro ? '' : `<button id="cal-dup">Duplizieren</button><button class="danger" data-del="termine" data-id="${esc(t.id)}">Löschen</button>`}</div>
 </div>`;
 }
 let calDrag = null;
@@ -4118,7 +4118,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.fkgo != null) { FK.open(b.dataset.fkgo); return; }
   if (b.dataset.pendtermin) { const tm = D.termine.find(x => x.id === b.dataset.pendtermin); if (tm) { currentTab = 'termine'; if (tm.datum) D.meta.tag = tm.datum; ui.editTermin = tm.id; render(); window.scrollTo(0, 0); } return; }
-  if (b.dataset.tab) { currentTab = b.dataset.tab; armedLage = null; ui.sel = []; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.tab) { currentTab = b.dataset.tab; ui.fuPend = false; armedLage = null; ui.sel = []; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.del) {
     const arr = TABLES[b.dataset.del](); const i = arr.findIndex(r => r.id === b.dataset.id);
     if (i >= 0 && !canEdit(b.dataset.del, arr[i])) return;
