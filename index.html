@@ -2039,6 +2039,14 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk .chk input{width:auto;height:auto}
 #fk .sysbem{margin-top:6px;width:100%}
 @media (min-width:701px){body.fk-on nav#tabs{display:none!important}body.fk-on #fk header{right:8px!important}}
+
+#fk .hlp{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid var(--line)}
+#fk .hlp b{font-size:14px}#fk .hlp span{font-size:13px;color:#444}
+@media (min-width:701px){#fk #sheet.mt{height:auto}}
+#fk .hint{top:72px;z-index:1050}
+@media (max-width:700px){#fk .hint{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}}
+@media (max-width:700px){#fk .hint{white-space:nowrap;font-size:13px;padding:8px 10px 8px 16px}}
+@media (max-width:700px){#fk #tl{display:none!important}}
 </style>
 </head>
 <body>
@@ -6643,17 +6651,28 @@ function rkMove(store, grp, pid, d, u) {
   const i = L.findIndex(x => x.p.id === pid), j = i + d; if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]];
   L.forEach((x, k) => { (isK ? kaR : hkR)(x.p.id).rang = k; }); commit(); }
 /* Einstellungen */
+function helpSheet() { const H = (t, x) => `<div class="hlp"><b>${t}</b><span>${x}</span></div>`;
+  return `<div class="sh-h"><b style="flex:1">Hilfe</b><button class="sh-x" id="help-x">✕</button></div><div class="sh-b">
+    ${H('Rolle', 'Beim Öffnen wählen. Wechseln unter ⋯ › Einstellungen.')}
+    ${H('Eigener Verband', 'Signatur oben links: aktueller Auftrag und Status der direkt Unterstellten.')}
+    ${H('Reiter', 'Status · Zeit (folgende Aufträge) · Kompetenz · Selektion (nur Kp).')}
+    ${H('Unterstellte', 'Signatur auf der Karte antippen: gleiche Reiter. ‹ führt zum übergeordneten Verband.')}
+    ${H('Einzeichnen', 'Blau = eigener/freundlicher Verband, Rot = Gegner, Stift = Linien, Räume, Textfelder.')}
+    ${H('Verschieben', 'Signatur auf der Karte ziehen. Bei eigenen Verbänden entsteht ein Auftrag mit Ort.')}
+    ${H('Lagebild', 'Export sichert alles als Datei, Import liest eine Datei ein. Keine Cloud.')}
+    ${H('Karte', 'Zoomen mit Scrollrad oder zwei Fingern.')}</div>`; }
 function setSheet() { const op = V.opac ?? 50;
   const ri = (v, u, l, on) => `<button class="li${on ? ' on' : ''}" data-role="${esc(v)}">${sigIcon(sigOf(u), 'Blau', 24)}<span>${esc(l)}</span></button>`;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">
     <div class="sec rolle"><h4><span>Rolle</span></h4>${ri(isBMr() ? 'bm' : 'kp', U('kp'), 'Kp Kdt', isKp())}${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => ri(z.id, U(z.id), 'Zfhr ' + (z.name || ''), ROLE === z.id)).join('')}${BM && isKp() ? `<button class="chip${isBMr() ? ' on' : ''}" data-role="${isBMr() ? 'kp' : 'bm'}">Kaderselektion</button>` : ''}<button class="add" data-role="__gr">Grfhr: Datei des Zfhr öffnen</button></div>
+    <div class="row"><button class="add" data-fklink="raum" style="flex:1">Kartenrahmen, Raster und Kartenausschnitte ›</button></div>
     <label class="lbl">Deckkraft der Karte: <b id="op-v">${op} %</b><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label>
     <div class="row"><label>Ampel gelb unter %<input type="number" data-set="gelb" value="${V.gelb ?? 85}"></label><label>Ampel rot unter %<input type="number" data-set="rot" value="${V.rot ?? 70}"></label></div>
     <label class="lbl">Systemtypen (mit Komma getrennt)<input data-set="sysT" value="${esc(sysT().join(', '))}"></label>
     <label class="lbl">Betreuung (Kürzel, mit Komma getrennt)<input data-set="btr" value="${esc(btrL().join(', '))}"></label></div>`; }
 
 /* ---------------- Blatt (Verband) ---------------- */
-function select(id) { if (id !== K.sel) K.kp = ''; K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
+function select(id) { if (id !== K.sel) K.kp = ''; K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
 const SHUT_DEF = { Personal: 1, Pendenzen: 1, Kompetenz: 1, Selektion: 1 }, isShut = n => (K.shut || {})[n] ?? !!SHUT_DEF[n], shut = n => isShut(n) ? ' shut' : '';
 const MOB = () => matchMedia('(max-width:700px)').matches;
 const MT_OF = { Status: 'st', Personal: 'st', Gliederung: 'st', 'Aufträge': 'zeit', Pendenzen: 'pend', Kompetenz: 'komp', Selektion: 'sel' };
@@ -6670,12 +6689,13 @@ function mzList(u) {
 function mzNow(u) { const T = nowAbs(), t = tasksOf(u.id).find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis'));
   return t ? `<div class="mznow">${mzRow(t, u, true, false)}</div>` : ''; }
 function mobTabs(sh, u) {
-  const mob = MOB() && u && u.side === 'B', tl = $('#tl');
+  const mob = u && u.side === 'B', tl = $('#tl');
   sh.classList.toggle('mt', !!mob);
   if (!mob) { if (tl.classList.contains('mhide')) { tl.classList.remove('mhide'); map.invalidateSize(); } return; }
   const b = sh.querySelector('.sh-b'), have = new Set(['info']);
-  { const fr = b.querySelector(':scope>.row [data-u="fhr"]'), st = b.querySelector(':scope>.sec>h4[data-fold="Status"]'); if (fr && st) { const row = fr.closest('.row'); row.classList.add('mt-st'); st.parentNode.after(row); } const dl = b.querySelector('[data-delunit]'); if (dl) dl.closest('.row').classList.add('mt-st'); }
-  [...b.children].forEach(el => { const f = el.querySelector(':scope>h4[data-fold]'); const k = f ? MT_OF[f.dataset.fold] || 'info' : el.classList.contains('mt-st') ? 'st' : 'info'; el.dataset.mt = k; have.add(k); if (f) el.classList.remove('shut'); });
+  { const sg = b.querySelector(':scope>.sg-det'); if (sg) { sg.classList.add('mt-st'); b.appendChild(sg); } const sw = b.querySelector(':scope>.swr'); if (sw) sw.remove(); }
+  { const fr = b.querySelector(':scope>.row [data-u="fhr"]'), st = b.querySelector(':scope>.sec>h4[data-fold="Status"]'); if (fr && st) { const row = fr.closest('.row'); row.classList.add('mt-st'); st.parentNode.after(row); } const dl = b.querySelector('[data-delunit]'); if (dl) { const r = dl.closest('.row'); r.classList.add('mt-st'); b.appendChild(r); } }
+  [...b.children].forEach(el => { const f = el.querySelector(':scope>h4[data-fold]'); const k = f ? MT_OF[f.dataset.fold] || 'info' : el.classList.contains('mt-st') ? 'st' : el.classList.contains('links') ? 'x' : 'info'; el.dataset.mt = k; have.add(k); if (f) el.classList.remove('shut'); });
   const T = [['st', 'Status'], ['zeit', 'Zeit'], ['komp', 'Kompetenz'], ['sel', 'Selektion']].filter(([k]) => have.has(k));
   if (!have.has(K.mt) || K.mt === 'pend' || K.mt === 'info') K.mt = 'st';
   if (K.task) K.mt = 'zeit';
@@ -6687,14 +6707,15 @@ function mobTabs(sh, u) {
   { const LK = { st: 'kraft', zeit: 'zeit', komp: 'komp', sel: 'sel' }[K.mt], lb = LK && b.querySelector(`.links [data-fklink="${LK}"]`); if (lb) { const d = document.createElement('div'); d.className = 'links'; d.dataset.mt = K.mt; d.appendChild(lb.cloneNode(true)); b.appendChild(d); } }
   [...b.children].forEach(el => el.classList.toggle('mt-on', el.dataset.mt === K.mt));
   sh.classList.toggle('tlm', K.mt === 'zeit' && !K.task);
-  FKR().classList.add('mfull'); FKR().classList.toggle('mzeit', K.mt === 'zeit');
-  const hide = true; if (tl.classList.contains('mhide') !== hide) { tl.classList.toggle('mhide', hide); map.invalidateSize(); }
+  if (MOB()) { FKR().classList.add('mfull'); FKR().classList.toggle('mzeit', K.mt === 'zeit'); }
+  const hide = MOB(); if (tl.classList.contains('mhide') !== hide) { tl.classList.toggle('mhide', hide); map.invalidateSize(); }
 }
 function renderSheet() {
   const sh = $('#sheet'), u = K.sel && U(K.sel);
   sh.classList.remove('mt'); { const f = FKR(), was = f.classList.contains('mfull') + f.classList.contains('mzeit'); f.classList.remove('mfull', 'mzeit'); if (was) setTimeout(() => map.invalidateSize(), 0); }
   if (!u && K.drw && !K.mode) { const h = drawSheet(); if (h) { sh.hidden = false; sh.innerHTML = h; return; } }
   if (!u && K.set) { sh.hidden = false; sh.innerHTML = setSheet(); return; }
+  if (!u && K.help) { sh.hidden = false; sh.innerHTML = helpSheet(); return; }
   if (!u && K.drawPal && !K.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
   if (!u && K.newSide && !K.mode) { sh.hidden = false; const R = K.newSide === 'R';
     sh.innerHTML = `<div class="sh-h"><input id="np-name" value="${esc(K.tplName || '')}" placeholder="${R ? 'Gegner' : 'Neuer Verband'}"><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide)}<button class="ib ${R ? 'rot' : 'blau'}" id="np-go" style="height:44px;font-size:15px">In der Karte setzen</button></div>`; return; }
@@ -6740,6 +6761,7 @@ $('#sheet').addEventListener('click', ev => {
   { const f = ev.target.closest('[data-fold]'); if (f) { K.shut = K.shut || {}; K.shut[f.dataset.fold] = !isShut(f.dataset.fold); f.parentNode.classList.toggle('shut'); return; } }
   const b = ev.target.closest('button'); if (!b) return;
   if (!K.sel && K.set && b.dataset.role) { setRole(b.dataset.role); return; }
+  if (!K.sel && K.help) { if (b.id === 'help-x') { K.help = false; renderSheet(); } return; }
   if (!K.sel && K.set) { if (b.id === 'set-x') { K.set = false; renderSheet(); } return; }
   if (!K.sel && K.drw) { const d = (V.draw || []).find(x => x.id === K.drw);
     if (b.id === 'dr-x') { K.drw = null; renderAll(); return; }
@@ -6879,11 +6901,12 @@ $('#btn-exp').onclick = () => document.getElementById('btn-export').click();
 $('#btn-imp').onclick = () => document.getElementById('btn-import').click();
 $('#fk-role').onclick = ev => { ev.stopPropagation(); const m = $('.menu'); if (m) m.remove(); K.mt = 'st'; select(roleUid()); };
 $('#fk-more').onclick = ev => { ev.stopPropagation(); const old = $('.menu'); if (old) { old.remove(); return; }
-  const m = document.createElement('div'); m.className = 'menu'; m.innerHTML = '<button id="m-set">Einstellungen</button><button id="m-fit">Alle Verbände zeigen</button><button id="m-now">Zeit auf jetzt</button><button id="m-pend">Pendenzen (alle)</button><button id="m-raum">Raum (Lagekarte)</button>'; $('#app').appendChild(m);
+  const m = document.createElement('div'); m.className = 'menu'; m.innerHTML = '<button id="m-set">Einstellungen</button><button id="m-help">Hilfe</button>'; $('#app').appendChild(m);
   m.onclick = e => { const id = e.target.id; m.remove();
     if (id === 'm-fit') fit();
     if (id === 'm-now') { V.day = todayISO(); const d = new Date(); K.t = d.getHours() * 60 + d.getMinutes(); renderAll(); }
-    if (id === 'm-set') { K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; K.set = true; renderAll(); }
+    if (id === 'm-set') { K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; K.help = false; K.set = true; renderAll(); }
+    if (id === 'm-help') { K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; K.set = false; K.help = true; renderAll(); }
     if (id === 'm-raum') { stopPlay(); link('raum'); return; }
     if (id === 'm-pend') { stopPlay(); ui.fuPend = true; currentTab = 'pend'; render(); window.scrollTo(0, 0); } }; };
 FKR().addEventListener('click', ev => { const m = $('.menu'); if (m && !m.contains(ev.target) && ev.target.id !== 'fk-more' && !ev.target.closest('#fk-role')) m.remove(); });
