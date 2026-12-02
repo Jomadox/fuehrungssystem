@@ -2033,6 +2033,12 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk .mzl .mtabs{padding:0 0 8px;margin:0 -2px}
 
 @media (max-width:700px){body.fk-on nav#tabs{display:none!important}body.fk-on #fk header{right:6px!important}body.fk-on #fk.mfull .sh-h{padding-right:12px}}
+
+#fk .u-ic.inakt{opacity:.4}
+#fk .chk{display:flex;align-items:center;gap:8px;font-size:13px;color:#333}
+#fk .chk input{width:auto;height:auto}
+#fk .sysbem{margin-top:6px;width:100%}
+@media (min-width:701px){body.fk-on nav#tabs{display:none!important}body.fk-on #fk header{right:8px!important}}
 </style>
 </head>
 <body>
@@ -6254,13 +6260,19 @@ function mkUnit(kind, z, g, i) {
   P('bem', () => kind === 'gr' ? (D.systeme[g.id] || {}).bem || '' : '', v => { if (kind === 'gr' && D.systeme[g.id]) { D.systeme[g.id].bem = v; stamp(D.systeme[g.id]); } });
   return o; }
 const lagePx = l => px(l, { name: 'bezeichnung', taet: 'taetigkeit' }, { get: { side: () => 'R', parent: () => null, size: o => normSig(o.sig).size || '', best: () => 0, ef: () => 0, follow: () => false, sys: () => ({}), pers: () => [], ak: () => ({}),
-    lat: o => fr2ll(o.x, o.y)[0], lng: o => fr2ll(o.x, o.y)[1] },
-  set: { lat: (o, v) => { o._pl = v; }, lng: (o, v) => { const [x, y] = ll2fr(o._pl, v); delete o._pl; o.x = x; o.y = y; o.feld = llFeld(fr2ll(x, y)[0], v); }, side: () => {}, parent: () => {}, size: () => {}, follow: () => {} } });
-const lageOn = l => l.aktiv !== false && !l.rahmen && l.x != null && l.y != null;
+    lat: o => fr2ll(...lageXY(o))[0], lng: o => fr2ll(...lageXY(o))[1] },
+  set: { lat: (o, v) => { o._pl = v; }, lng: (o, v) => { const [x, y] = ll2fr(o._pl, v); delete o._pl; o.feld = o.rahmen ? o.feld : llFeld(fr2ll(x, y)[0], v); lageSet(o, x, y); }, side: () => {}, parent: () => {}, size: () => {}, follow: () => {} } });
+function lageXY(l) { let xy = null; const F = l.rahmen ? (typeof zugFrame === 'function' ? zugFrame(l.rahmen) : null) : null;
+  if (l.rahmen && !F) return null;
+  if (l.x != null && l.y != null) xy = [l.x, l.y];
+  else if (l.feld) { const f = parseFeld(l.feld, F || undefined), nc = F ? F.cols : NC(), nr = F ? F.rows : NR(); if (f) xy = [(f.c + .5) / nc, (f.r + .5) / nr]; }
+  if (!xy) return null; if (!F) return xy; try { return convPt(F, kpFrame(), xy[0], xy[1]); } catch (e) { return null; } }
+function lageSet(l, x, y) { if (l.rahmen) { const F = zugFrame(l.rahmen); const r = F && convPt(kpFrame(), F, x, y); if (!r) return; [x, y] = r; } l.x = x; l.y = y; }
+const lageOn = l => !!lageXY(l);
 const isTxt = l => normSig(l.sig).fn === 'p-text';
 function build() {
   UL = [mkUnit('kp')]; D.zuege.forEach((z, i) => { UL.push(mkUnit('zug', z, null, i)); z.gruppen.forEach(g => UL.push(mkUnit('gr', z, g, i))); });
-  (D.lage || []).filter(l => lageOn(l) && !isTxt(l) && !(l.partei === 'Blau' && normSig(l.sig).fn === 'unit')).forEach(l => UL.push(lagePx(l)));
+  (D.lage || []).filter(l => lageOn(l) && !isTxt(l)).forEach(l => UL.push(lagePx(l)));
   UX = {}; UL.forEach(u => UX[u.id] = u);
   TL = D.termine.filter(t => UX[t.element] && t.datum && toMin(t.von) != null).map(taskPx);
   PL = (D.pend || []).map(pendPx);
@@ -6416,7 +6428,7 @@ function fanOut(T) { const G = {}, F = {}; V.units.forEach(u => { if (u.side !==
 function renderMap(full) {
   const T = nowAbs(), seen = new Set(), FAN = fanOut(T);
   V.units.forEach(u => { const p = posAt(u, T); if (!visibleOnMap(u, p)) return; seen.add(u.id);
-    const st = u.side === 'B' ? stat(u) : null, key = symSVG(u, st) + (K.sel === u.id ? 's' : '');
+    const st = u.side === 'B' ? stat(u) : null, key = symSVG(u, st) + (K.sel === u.id ? 's' : '') + (u.aktiv === false ? 'i' : '');
     let m = MK[u.id];
     if (!m) { m = L.marker([p.lat, p.lng], { draggable: true, zIndexOffset: ['kp', 'bat'].includes(sizeOf(u)) ? 0 : 100 }).addTo(map); m.uid = u.id; MK[u.id] = m;
       m.on('click', () => { if (K.mode) return; select(u.id); });
@@ -6427,7 +6439,7 @@ function renderMap(full) {
           if (!addTask(t)) { renderMap(); return; } uu.follow = false; K.sel = uu.id; K.task = t.id; K.drw = null; K.drawPal = false; K.newSide = null; K.shut = Object.assign(K.shut || {}, { 'Aufträge': false }); commit();
           setTimeout(() => { const i = document.querySelector(`[data-t="${t.id}|title"]`); if (i) i.focus(); }, 50); return; }
         commit(); }); }
-    if (m._k !== key) { m.setIcon(L.divIcon({ html: symSVG(u, st), className: 'u-ic' + (K.sel === u.id ? ' sel' : ''), iconSize: [64, 70], iconAnchor: [32, 32] })); m._k = key; }
+    if (m._k !== key) { m.setIcon(L.divIcon({ html: symSVG(u, st), className: 'u-ic' + (K.sel === u.id ? ' sel' : '') + (u.side === 'R' && u.aktiv === false ? ' inakt' : ''), iconSize: [64, 70], iconAnchor: [32, 32] })); m._k = key; }
     m.setLatLng(FAN[u.id] || [p.lat, p.lng]); });
   Object.keys(MK).forEach(id => { if (!seen.has(id)) { map.removeLayer(MK[id]); delete MK[id]; } });
   if (full !== false) renderPins();
@@ -6662,7 +6674,8 @@ function mobTabs(sh, u) {
   sh.classList.toggle('mt', !!mob);
   if (!mob) { if (tl.classList.contains('mhide')) { tl.classList.remove('mhide'); map.invalidateSize(); } return; }
   const b = sh.querySelector('.sh-b'), have = new Set(['info']);
-  [...b.children].forEach(el => { const f = el.querySelector(':scope>h4[data-fold]'); const k = f ? MT_OF[f.dataset.fold] || 'info' : 'info'; el.dataset.mt = k; have.add(k); if (f) el.classList.remove('shut'); });
+  { const fr = b.querySelector(':scope>.row [data-u="fhr"]'), st = b.querySelector(':scope>.sec>h4[data-fold="Status"]'); if (fr && st) { const row = fr.closest('.row'); row.classList.add('mt-st'); st.parentNode.after(row); } const dl = b.querySelector('[data-delunit]'); if (dl) dl.closest('.row').classList.add('mt-st'); }
+  [...b.children].forEach(el => { const f = el.querySelector(':scope>h4[data-fold]'); const k = f ? MT_OF[f.dataset.fold] || 'info' : el.classList.contains('mt-st') ? 'st' : 'info'; el.dataset.mt = k; have.add(k); if (f) el.classList.remove('shut'); });
   const T = [['st', 'Status'], ['zeit', 'Zeit'], ['komp', 'Kompetenz'], ['sel', 'Selektion']].filter(([k]) => have.has(k));
   if (!have.has(K.mt) || K.mt === 'pend' || K.mt === 'info') K.mt = 'st';
   if (K.task) K.mt = 'zeit';
@@ -6671,6 +6684,7 @@ function mobTabs(sh, u) {
   sh.insertBefore(bar, b);
   if (K.mt === 'st') { const s0 = b.querySelector('[data-mt="st"]'), up = s0 && s0.querySelector('.li.up'), h = mzNow(u); if (s0 && h) { const w = document.createElement('div'); w.innerHTML = h; s0.insertBefore(w.firstChild, up ? up.nextSibling : s0.querySelector('h4').nextSibling); } }
   if (K.mt === 'zeit' && !K.task) { const z = document.createElement('div'); z.className = 'mzl'; z.dataset.mt = 'zeit'; z.innerHTML = mzList(u); b.insertBefore(z, b.querySelector('[data-mt="zeit"]') || null); }
+  { const LK = { st: 'kraft', zeit: 'zeit', komp: 'komp', sel: 'sel' }[K.mt], lb = LK && b.querySelector(`.links [data-fklink="${LK}"]`); if (lb) { const d = document.createElement('div'); d.className = 'links'; d.dataset.mt = K.mt; d.appendChild(lb.cloneNode(true)); b.appendChild(d); } }
   [...b.children].forEach(el => el.classList.toggle('mt-on', el.dataset.mt === K.mt));
   sh.classList.toggle('tlm', K.mt === 'zeit' && !K.task);
   FKR().classList.add('mfull'); FKR().classList.toggle('mzeit', K.mt === 'zeit');
@@ -6691,27 +6705,29 @@ function renderSheet() {
   const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
   let h = `<div class="sh-h">${sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44)}<input id="sh-name" data-u="name" value="${esc(u.name)}"><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div><div class="sh-b">`;
   h += `<details class="sec sg-det"${K.sgOpen ? ' open' : ''}><summary><h4><span>Signatur</span></h4><small>${esc(sigName(sigOf(u)))}</small></summary>${sigEditor(sigOf(u), u.side)}</details>`;
-  h += `<div class="row">${u.side === 'B' && sigOf(u).fn === 'unit' ? `<label style="flex:2">${fhrLbl(u)}<input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${sizeOf(u) === 'kp' ? `<label style="flex:2">Kp Kdt Stv<input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}` : ''}</div>${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
+  h += `<div class="row">${u.side === 'B' && sigOf(u).fn === 'unit' ? `<label style="flex:2">${fhrLbl(u)}<input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${u.kind === 'kp' || u.kind === 'zug' ? `<label style="flex:2">${u.kind === 'kp' ? 'Kp Kdt Stv' : 'Zfhr ' + STV_LBL}<input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}` : ''}</div>${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
     h += `<div class="sec${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4>${u.parent && U(u.parent) ? `<button class="li up" data-sel="${u.parent}"><span>‹</span><span>${sigIcon(sigOf(U(u.parent)), 'Blau', 22)}</span><b>${esc(U(u.parent).name || '')}</b></button>` : ''}<div class="big"><span class="amp amp-${st.amp}"></span><b>${st.ef}/${st.best}</b><small>einsatzfähig${Object.keys(st.sys).length ? ' · ' + esc(Object.entries(st.sys).map(([n, v]) => n + (v === 'ausgefallen' ? ' ✗' : ' !')).join(' · ')) : ''}</small></div>`;
     h += persSum(u);
     if (false) h += `<div class="row"><label>Bestand<span class="step"><button data-step="best|-1">−</button><input data-u="best" value="${u.best}" inputmode="numeric"><button data-step="best|1">+</button></span></label><label>einsatzfähig<span class="step"><button data-step="ef|-1">−</button><input data-u="ef" value="${u.ef}" inputmode="numeric"><button data-step="ef|1">+</button></span></label></div>`;
-    if (u.kind === 'gr') h += `<div class="chips sysg">${sysT().map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : v === 'n/a' ? 'na' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div>`;
+    if (u.kind === 'gr') h += `<div class="chips sysg">${sysT().map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : v === 'n/a' ? 'na' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div><input class="sysbem" data-u="bem" value="${esc(u.bem || '')}" placeholder="Bemerkung Systeme">`;
     h += '</div>';
     if (u.kind === 'gr') h += persSec(u);
     if (u.kind !== 'gr') h += `<div class="sec${shut('Gliederung')}"><h4 data-fold="Gliederung"><span>Gliederung</span><small class="hdots">${k.map(c => `<i class="amp amp-${stat(c).amp}"></i>`).join('')}</small></h4>${k.map(c => { const s = stat(c); return `<button class="li" data-sel="${c.id}"><span class="amp amp-${s.amp}"></span><span>${esc(c.name)}</span><small>${s.ef}/${s.best}</small></button>`; }).join('')}${canU(u) ? `<button class="add" data-addkid="1">+ ${u.kind === 'kp' ? 'Zug' : 'Gruppe'}</button>` : ''}</div>`;
     const ts = tasksOf(u.id).sort((a, b) => (a.day + a.von).localeCompare(b.day + b.von));
     h += `<div class="sec${shut('Aufträge')}"><h4 data-fold="Aufträge"><span>Aufträge</span><small>${ts.length || ''}</small></h4>${ts.map((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
       if (K.task !== t.id) return `<button class="trow${act ? ' act' : ''}" style="--c:${colOf(u)}" data-tsel="${t.id}"><b>${esc(t.von)}–${esc(t.bis)}</b><span>${t.btr ? `<i class="btr" style="background:${btrCol(t.btr)}"></i>` : ''}${esc(t.title || 'Auftrag')}</span><small>${t.lat == null ? '📍?' : esc(t.ort || '')}</small></button>`;
-      return `<div class="task${act ? ' act' : ''}" style="--c:${colOf(u)}"${K.task === t.id ? ' id="task-sel"' : ''}><input data-t="${t.id}|title" value="${esc(t.title)}" placeholder="Auftrag"><div class="row"><input type="date" data-t="${t.id}|day" value="${esc(t.day)}" style="flex:1"><input type="time" data-t="${t.id}|von" value="${esc(t.von)}"><input type="time" data-t="${t.id}|bis" value="${esc(t.bis)}"></div><div class="row"><select data-t="${t.id}|kat" style="flex:1">${KAT.map(([k]) => `<option${(t.kat || 'Ausbildung') === k ? ' selected' : ''}>${k}</option>`).join('')}</select><select data-t="${t.id}|btr" title="Betreuung" style="width:86px">${[['', 'Betr. –'], ...btrL().map(b => [b, b])].map(([k, l]) => `<option value="${esc(k)}"${(t.btr || '') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div><input data-t="${t.id}|komp" value="${esc(t.komp || '')}" placeholder="Kompetenzen Nr, z.B. 45, 46-48"><input data-t="${t.id}|abh" value="${esc(t.abh || '')}" placeholder="Abhängig von / Auslöser"><input data-t="${t.id}|bem" value="${esc(t.bem || '')}" placeholder="Bemerkung"><div class="row"><input data-t="${t.id}|ort" value="${esc(t.ort || '')}" placeholder="Ort" style="flex:1"><button class="small${t.lat == null ? ' dark' : ''}" data-ort="${t.id}">${t.lat == null ? '📍 Ort setzen' : '📍'}</button><button class="small" data-duptask="${t.id}" title="Duplizieren">⧉</button><button class="small" data-fklink="zeit:${t.id}" title="Im Zeitplan öffnen">Zeit ›</button><button class="small danger" data-deltask="${t.id}" title="Auftrag löschen">✕</button></div></div>`; }).join('')}<button class="add" data-addtask="1">+ Auftrag</button></div>`;
+      return `<div class="task${act ? ' act' : ''}" style="--c:${colOf(u)}"${K.task === t.id ? ' id="task-sel"' : ''}><input data-t="${t.id}|title" value="${esc(t.title)}" placeholder="Auftrag"><div class="row"><input type="date" data-t="${t.id}|day" value="${esc(t.day)}" style="flex:1"><input type="time" data-t="${t.id}|von" value="${esc(t.von)}"><input type="time" data-t="${t.id}|bis" value="${esc(t.bis)}"></div><div class="row"><select data-t="${t.id}|kat" style="flex:1">${KAT.map(([k]) => `<option${(t.kat || 'Ausbildung') === k ? ' selected' : ''}>${k}</option>`).join('')}</select><select data-t="${t.id}|btr" title="Betreuung" style="width:86px">${[['', 'Betr. –'], ...btrL().map(b => [b, b])].map(([k, l]) => `<option value="${esc(k)}"${(t.btr || '') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div><div class="row"><label style="flex:1">Element${sel(t.unit, V.units.filter(x => x.side === 'B').map(x => [x.id, (x.kind === 'gr' ? U(x.parent).name + ' ' : '') + x.name]), `data-t="${t.id}|unit"`)}</label></div><label class="chk"><input type="checkbox" data-t="${t.id}|inBearb"${t.inBearb ? ' checked' : ''}> in Bearbeitung</label><input data-t="${t.id}|komp" value="${esc(t.komp || '')}" placeholder="Kompetenzen Nr, z.B. 45, 46-48"><input data-t="${t.id}|abh" value="${esc(t.abh || '')}" placeholder="Abhängig von / Auslöser"><input data-t="${t.id}|bem" value="${esc(t.bem || '')}" placeholder="Bemerkung"><div class="row"><input data-t="${t.id}|ort" value="${esc(t.ort || '')}" placeholder="Ort" style="flex:1"><button class="small${t.lat == null ? ' dark' : ''}" data-ort="${t.id}">${t.lat == null ? '📍 Ort setzen' : '📍'}</button><button class="small" data-duptask="${t.id}" title="Duplizieren">⧉</button><button class="small" data-fklink="zeit:${t.id}" title="Im Zeitplan öffnen">Zeit ›</button><button class="small danger" data-deltask="${t.id}" title="Auftrag löschen">✕</button></div></div>`; }).join('')}<button class="add" data-addtask="1">+ Auftrag</button></div>`;
     h += pendSec(u);
     if (u.kind === 'kp' && isBMr()) h += selSec(u);
     { const leaf = !k.length, d = leaf ? kompDone(u, T) : null, PA = leaf ? pers(u).filter(ausbP) : [], who = PA.find(p => p.id === K.kp), v = kompPct(u, T, STOFF_INF, who);
       const kst = o => { if (who) return [kompStP(u, who, o.nr, T, d), '']; if (!PA.length) return [kompSt(u, o.nr, T, d), '']; const S = PA.map(p => kompStP(u, p, o.nr, T, d)), np = S.filter(x => x === 'np').length, ok = S.filter(x => x === 'ok' || x === 'auto').length; return [np === S.length ? 'np' : ok && ok === S.length - np ? (S.includes('ok') ? 'ok' : 'auto') : ok ? 'part' : '', `${ok}/${S.length - np}`]; };
       h += `<div class="sec${shut('Kompetenz')}"><h4 data-fold="Kompetenz"><span>Kompetenz</span><small class="hbar">${kBar(v)}</small></h4><div class="big" title="${v}%">${kBar(v)}</div>${PA.length ? `<div class="chips"><button class="chip${!who ? ' on' : ''}" data-kpw="">ganze Gruppe</button>${PA.map(p => `<button class="chip${who === p ? ' on' : ''}" data-kpw="${p.id}">${esc(p.name ? p.name.split(' ')[0] : p.fkt || '–')} <small>${kompPct(u, T, STOFF_INF, p)}%</small></button>`).join('')}</div>` : ''}${KATS.map(kt => { const L = STOFF_INF.filter(o => o.kat === kt), kv = kompPct(u, T, L, who);
         return leaf ? `<details class="kd"${(K.kOpen || {})[kt] ? ' open' : ''} data-kt="${esc(kt)}"><summary><span>${esc(kt)}</span>${kBar(kv)}</summary><div class="kc">${L.map(o => { const [st, cnt] = kst(o); return `<button class="kci k-${st || 'off'}" data-komp="${o.nr}" title="${esc(o.nr + ' ' + o.titel)}"><i></i><span><b>${o.nr}</b> ${esc(o.titel)}</span>${cnt ? `<small class="kcnt">${cnt}</small>` : ''}</button>`; }).join('')}</div></details>` : `<div class="kr" title="${kv}%"><span>${esc(kt)}</span>${kBar(kv)}</div>`; }).join('')}</div>`; }
-  } else h += `<div class="sec${shut('Meldung')}"><h4 data-fold="Meldung"><span>Meldung</span></h4><div class="row"><label>Partei${sel(u.partei || 'Rot', [['Rot', 'Gegner'], ['Neutral', 'neutral'], ['Unbekannt', 'unbekannt']], 'data-u="partei"')}</label><label>Zeit<input type="datetime-local" data-u="zeit" value="${esc(u.zeit || '')}"></label></div>
+  } else h += `<div class="sec${shut('Meldung')}"><h4 data-fold="Meldung"><span>Meldung</span></h4><div class="row"><label>Partei${sel(u.partei || 'Rot', [['Rot', 'Gegner'], ['Blau', 'Freund'], ['Neutral', 'neutral'], ['Unbekannt', 'unbekannt']], 'data-u="partei"')}</label><label>Zeit<input type="datetime-local" data-u="zeit" value="${esc(u.zeit || '')}"></label></div>
+    <div class="row"><label>Anzahl<input data-u="anzahl" value="${esc(u.anzahl || '')}"></label><label>Mittel<input data-u="mittel" value="${esc(u.mittel || '')}"></label></div>
     <div class="row"><label>Tätigkeit<input data-u="taet" value="${esc(u.taet || '')}"></label><label>Quelle<input data-u="quelle" value="${esc(u.quelle || '')}"></label></div>
+    <label class="chk"><input type="checkbox" data-u="aktiv"${u.aktiv === false ? '' : ' checked'}> aktiv (auf der Lagekarte)</label>
     <label class="lbl">Bemerkungen<textarea data-u="bem" rows="3" placeholder="Absicht, Beobachtung, Stärke">${esc(u.bem || '')}</textarea></label></div>`;
   h += `<div class="links">${u.side === 'R' ? `<button data-fklink="raum">Raum ›</button>` : `<button data-fklink="kraft">Kraft ›</button><button data-fklink="zeit">Zeit ›</button><button data-fklink="komp">Kompetenz ›</button>${u.kind === 'kp' && isBMr() ? '<button data-fklink="sel">Selektion ›</button>' : ''}`}</div>`;
   h += `<div class="row" style="justify-content:space-between"><span style="color:var(--muted);font-size:12px">${p.task ? 'jetzt: ' + esc(p.task.title) : p.moving ? 'in Verschiebung › ' + esc(p.moving.title) : ''}</span>${u.kind === 'kp' || (u.side === 'B' && !canU(u)) ? '' : '<button class="small danger" data-delunit="1">' + (u.side === 'R' ? 'Löschen' : 'Verband löschen') + '</button>'}</div></div>`;
@@ -6787,8 +6803,8 @@ $('#sheet').addEventListener('change', ev => { const t = ev.target;
   if (t.dataset.hkf) { const [pid, k] = t.dataset.hkf.split('|'); hkR(pid)[k] = t.value; commit(); return; }
   if (t.dataset.kagr) { K.kaGr = t.checked; renderSheet(); return; }
   if (t.dataset.sgf) { const g = sigOf(u); g[t.dataset.sgf] = t.value; u.sig = normSig(g); commit(); return; }
-  if (t.dataset.u) { let v = t.value; if (t.dataset.u === 'best' || t.dataset.u === 'ef') { v = Math.max(0, parseInt(v) || 0); } u[t.dataset.u] = v; if (u.ef > u.best) u.ef = u.best; commit(); return; }
-  if (t.dataset.t) { const [id, k] = t.dataset.t.split('|'), tk = V.tasks.find(x => x.id === id); if (tk) { tk[k] = t.value; if (k === 'day' && t.value) V.day = t.value; commit(); } } });
+  if (t.dataset.u) { let v = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.u === 'best' || t.dataset.u === 'ef') { v = Math.max(0, parseInt(v) || 0); } u[t.dataset.u] = v; if (u.ef > u.best) u.ef = u.best; commit(); return; }
+  if (t.dataset.t) { const [id, k] = t.dataset.t.split('|'), tk = V.tasks.find(x => x.id === id); if (tk) { tk[k] = t.type === 'checkbox' ? t.checked : t.value; if (k === 'day' && t.value) V.day = t.value; if (k === 'unit' && U(t.value)) K.sel = t.value; commit(); } } });
 
 /* ---------------- Zeitleiste ---------------- */
 function lanes() { const u = K.sel && U(K.sel); if (!u || u.side !== 'B') return [];
