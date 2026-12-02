@@ -2145,6 +2145,10 @@ body.fk-full h1:has(>#fk-full-x),body.fk-full h2:has(>#fk-full-x){display:flex;a
 #fk header .clock .ck-d{font-size:14px;font-weight:600;opacity:.6}
 #fk header .clock .ck-t{font-size:17px;font-weight:700}
 @media (max-width:700px){#fk header .clock{gap:5px!important;padding:0 8px!important;line-height:32px}#fk header .clock .ck-d{font-size:12px}#fk header .clock .ck-t{font-size:15px}}
+/*print*/
+body.fk-full.fk-print header.app-head{display:none!important}
+body.fk-print .toolbar #fk-full-x{margin-right:8px}
+body.fk-print .toolbar .hint{display:none!important}
 </style>
 </head>
 <body>
@@ -2195,7 +2199,7 @@ body.fk-full h1:has(>#fk-full-x),body.fk-full h2:has(>#fk-full-x){display:flex;a
 <nav id="gr-tabs" class="gr-only noprint"></nav><button id="gr-burger" class="gr-only noprint" title="Menü" aria-label="Menü">☰</button>
 <div id="qr-modal" class="qr-modal noprint" hidden><div class="qr-box"><div class="qr-h"><b id="qr-title"></b><button id="qr-close" class="small" title="Schliessen">✕</button></div><div id="qr-body"></div></div></div>
 <main id="view"></main>
-<div id="fk" hidden><div id="app"> <button id="fk-role" title="Rolle"></button><header> <div class="grow"></div> <button class="ib blau" id="add-b" title="Eigenen Verband einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="1"/><path d="M12 10v5M9.5 12.5h5"/></svg><span class="tx">Verband</span></button> <button class="ib rot" id="add-r" title="Gegner einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 9.5v5M9.5 12h5"/></svg><span class="tx">Gegner</span></button> <button class="ib" id="add-d" title="Linien, Räume, Pfeile und Text einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span class="tx">Zeichnen</span></button> <button class="ib" id="btn-exp" title="Exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button> <button class="ib" id="btn-imp" title="Importieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg></button> <button class="ib" id="fk-set" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button> <button class="ib" id="fk-help" title="Hilfe" style="font-weight:700;font-size:16px">?</button> </header> <div id="mapwrap"><div id="map"></div><div id="hint"></div><div class="clock" id="clock"></div><div id="sheet" hidden></div></div> <div id="tl"></div> </div></div>
+<div id="fk" hidden><div id="app"> <button id="fk-role" title="Rolle"></button><header> <div class="grow"></div> <button class="ib blau" id="add-b" title="Eigenen Verband einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="1"/><path d="M12 10v5M9.5 12.5h5"/></svg><span class="tx">Verband</span></button> <button class="ib rot" id="add-r" title="Gegner einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 9.5v5M9.5 12h5"/></svg><span class="tx">Gegner</span></button> <button class="ib" id="add-d" title="Linien, Räume, Pfeile und Text einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span class="tx">Zeichnen</span></button> <button class="ib" id="btn-exp" title="Exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button> <button class="ib" id="btn-imp" title="Importieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg></button> <button class="ib" id="fk-print" title="Drucken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button> <button class="ib" id="fk-set" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button> <button class="ib" id="fk-help" title="Hilfe" style="font-weight:700;font-size:16px">?</button> </header> <div id="mapwrap"><div id="map"></div><div id="hint"></div><div class="clock" id="clock"></div><div id="sheet" hidden></div></div> <div id="tl"></div> </div></div>
 
 
 <script>/* @preserve
@@ -6326,7 +6330,7 @@ function sizeMark(sz, x, y) { const n = { trp: 1, gr: 2, zug: 3 }[sz];
 const sigOf = u => { const g = normSig(u.sig || { fn: 'unit', mods: ['inf'], size: u.size }); return g; };
 const sizeOf = u => sigOf(u).size || u.size || '';
 /* Beschriftung wie im Raum: Formationsnummer links, vorgesetzte Stufe rechts (automatisch aus der Gliederung, wenn leer) */
-function labOf(u) { const g = sigOf(u); if (g.fn !== 'unit') return { bez: '', vgs: '' };
+function labOf(u) { const g = sigOf(u); if (g.fn !== 'unit' || u.side === 'R') return { bez: '', vgs: '' };
   if (u.kind === 'kp' && !u.__child) { const mm = String(u.name || '').match(/(\d+(?:-\d+)?)\s*\/\s*(\d+)\s*$/) || String(u.name || '').match(/(\d+(?:-\d+)?)\s*$/); return { bez: g.bez || (mm ? (mm[2] ? mm[2] : '') : ''), vgs: g.vgs || (mm ? (mm[2] ? mm[1] : mm[1]) : '') }; } if (u.side === 'R') return { bez: g.bez || String(u.nr || ''), vgs: g.vgs || '' };
   const p = u.parent && U(u.parent), sib = V.units.filter(x => x.side === u.side && (x.parent || null) === (u.parent || null) && sigOf(x).fn === 'unit');
   const bez = g.bez || (p || u.side === 'R' ? String(sib.indexOf(u) + 1) : ''), pl = p && p.kind !== 'kp' ? labOf(p) : null;
@@ -6352,7 +6356,7 @@ function sigEditor(g, side) {
     if (g.fn === 'p-fix') h += `<div class="sg-k">Kappe</div><div class="sg-chips">${FIX_CAP.map(c => `<button class="chip${on(g.cap || '', c[0])}" data-sgcap="${c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
   }
   if (g.fn === 'unit' || g.fn === 'p-irr') h += `<div class="sg-k">Grösse</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}" title="${esc(x[0] ? x[1].replace(/ \S+$/, '') : 'keine')}">${esc(x[0] ? x[1].split(' ').pop() : '-')}</button>`).join('')}</div>`;
-  if (g.fn === 'unit') h += `<div class="row"><label>Formationsnummer<input data-sgf="bez" value="${esc(g.bez || '')}" placeholder="auto"></label><label>Vorgesetzte Stufe<input data-sgf="vgs" value="${esc(g.vgs || '')}" placeholder="auto"></label></div>`;
+  if (g.fn === 'unit' && side !== 'R') h += `<div class="row"><label>Formationsnummer<input data-sgf="bez" value="${esc(g.bez || '')}" placeholder="auto"></label><label>Vorgesetzte Stufe<input data-sgf="vgs" value="${esc(g.vgs || '')}" placeholder="auto"></label></div>`;
   return `<div class="sg">${h}</div>`;
 }
 function sigApply(g, b) {
@@ -6631,7 +6635,7 @@ function rkMove(store, grp, pid, d, u) {
 /* Einstellungen */
 function helpSheet() { const H = (t, x) => `<div class="hlp"><b>${t}</b><span>${x}</span></div>`;
   return `<div class="sh-h"><b style="flex:1">Hilfe</b><button class="sh-x" id="help-x">✕</button></div><div class="sh-b">
-    ${H('Rolle', 'Beim Öffnen wählen. Wechseln unter ⋯ › Einstellungen.')}
+    ${H('Rolle', 'Beim Öffnen wählen. Wechseln in den Einstellungen.')}
     ${H('Eigener Verband', 'Signatur oben links: aktueller Auftrag und Status der direkt Unterstellten.')}
     ${H('Reiter', 'Status · Zeit (folgende Aufträge) · Kompetenz · Selektion (nur Kp).')}
     ${H('Unterstellte', 'Signatur auf der Karte antippen: gleiche Reiter. ‹ führt zum übergeordneten Verband.')}
@@ -6639,7 +6643,32 @@ function helpSheet() { const H = (t, x) => `<div class="hlp"><b>${t}</b><span>${
     ${H('Verschieben', 'Signatur auf der Karte ziehen. Bei eigenen Verbänden entsteht ein Auftrag mit Ort.')}
     ${H('Linien und Räume', 'Anklicken: Punkte ziehen, Zwischenpunkt ziehen fügt Punkt ein, Doppelklick auf Punkt löscht ihn, Mitte ziehen verschiebt alles.')}
     ${H('Lagebild', 'Export sichert alles als Datei, Import liest eine Datei ein. Keine Cloud.')}
+    ${H('Drucken', 'Produkt und Massstab wählen, Karte unter dem roten Rahmen verschieben, dann Drucken.')}
     ${H('Karte', 'Zoomen mit Scrollrad oder zwei Fingern.')}</div>`; }
+/* Drucken: Produkt wählen, Kartenbereich als Rechteck auf der Karte (Mitte = Kartenmitte), Massstab */
+const PR_PROD = () => isKp() ? [['p-kp', 'Tagesbefehl', 1], ['p-woche', 'Wochenarbeitsplan', 0]] : [['p-zfhr', 'Zfhr-Dokument', 1]];
+const PR_SC = [5000, 10000, 15000, 25000, 50000, 100000], prW = () => isKp() ? MAP_PRINT_W : MAP_PRINT_W_GR;
+const prDims = () => { const kp = isKp(), c = kp ? (D.meta.rasterCols || 20) : 10, r = kp ? (D.meta.rasterRows || 20) : 10, w = K.print.sc * prW(); return { w, h: w * r / c }; };
+let PRR = null;
+function prRect() { if (PRR) { map.removeLayer(PRR); PRR = null; } if (!K.print || !(PR_PROD().find(p => p[0] === K.print.prod) || [])[2]) return;
+  const c = map.getCenter(), [E, N] = ll2lv(c.lat, c.lng), { w, h } = prDims();
+  PRR = L.rectangle([lv2ll(E - w / 2, N - h / 2), lv2ll(E + w / 2, N + h / 2)], { color: '#ff3b30', weight: 2, dashArray: '6 4', fillColor: '#ff3b30', fillOpacity: .06, interactive: false }).addTo(map); }
+map.on('move', () => { if (PRR) prRect(); });
+function printOpen() { setMode(null); K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; K.set = false; K.help = false;
+  const g = D.geo || BM_GEO_DEF(); let sc = PR_SC.find(s => s * prW() >= g.w - 1) || 25000; K.print = K.print || { prod: PR_PROD()[0][0], sc };
+  if (!PR_PROD().some(p => p[0] === K.print.prod)) K.print.prod = PR_PROD()[0][0];
+  renderAll(); const z = isKp() ? null : zugOf(ROLE), gg = z && z.rahmen && z.rahmen.geo ? z.rahmen.geo : g; map.panTo(lv2ll(gg.e, gg.n)); }
+function printClose() { K.print = null; if (PRR) { map.removeLayer(PRR); PRR = null; } }
+function printGo() { const P = PR_PROD().find(p => p[0] === K.print.prod), prod = K.print.prod;
+  if (P && P[2]) { const c = map.getCenter(), [E, N] = ll2lv(c.lat, c.lng), { w } = prDims(), lay = (D.geo || BM_GEO_DEF()).layer;
+    if (isKp()) { if (!D.geo) D.geo = BM_GEO_DEF(); setGeo({ e: Math.round(E), n: Math.round(N), w: Math.round(w), h: Math.round(w * D.meta.rasterRows / D.meta.rasterCols), layer: lay }); }
+    else { const z = zugOf(ROLE); if (z) zrSet(z, { cols: 10, rows: 10, geo: { e: Math.round(E), n: Math.round(N), w: Math.round(w), layer: lay } }); } }
+  printClose(); stopPlay(); K.full = { sel: null, mt: 'st' }; document.body.classList.add('fk-full'); currentTab = prod; ui.editTermin = null; render(); window.scrollTo(0, 0); }
+function printSheet() { const P = PR_PROD(), cur = P.find(p => p[0] === K.print.prod) || P[0];
+  return `<div class="sh-h"><b style="flex:1">Drucken</b><button class="sh-x" id="pr-x">✕</button></div><div class="sh-b">
+    ${P.length > 1 ? `<div class="mtabs" style="margin:0">${P.map(([k, l]) => `<button class="${k === cur[0] ? 'on' : ''}" data-prprod="${k}">${l}</button>`).join('')}</div>` : ''}
+    ${cur[2] ? `<div class="sg-k">Massstab</div><div class="sg-chips">${PR_SC.map(s => `<button class="chip${K.print.sc === s ? ' on' : ''}" data-prsc="${s}">1:${s.toLocaleString('de-CH')}</button>`).join('')}</div>` : ''}
+    <button class="ib" id="pr-go" style="height:44px;font-size:15px;margin-top:8px">Drucken</button></div>`; }
 function setSheet() { const op = V.opac ?? 50;
   const ri = (v, u, l, on) => `<button class="li${on ? ' on' : ''}" data-role="${esc(v)}">${sigIcon(sigOf(u), 'Blau', 24)}<span>${esc(l)}</span></button>`;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">
@@ -6652,7 +6681,7 @@ function setSheet() { const op = V.opac ?? 50;
     <div class="btrm">${btrL().map((k, i) => `<div class="btr-r"><input data-bk="${i}" value="${esc(k)}" placeholder="Kürzel"><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"><button class="small danger" data-bdel="${i}" title="Entfernen">✕</button></div>`).join('')}${K.btrNew ? `<div class="btr-r"><input data-bk="new" value="" placeholder="Kürzel"><input type="email" disabled placeholder="E-Mail"><span style="width:30px"></span></div>` : ''}<button class="add" data-badd="1">+ Betreuer</button></div></div>`; }
 
 /* ---------------- Blatt (Verband) ---------------- */
-function select(id) { if (id !== K.sel) { K.kp = ''; K.sgOpen = false; } K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
+function select(id) { if (id) printClose(); if (id !== K.sel) { K.kp = ''; K.sgOpen = false; } K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
 const SHUT_DEF = { Personal: 1, Pendenzen: 1, Kompetenz: 1, Selektion: 1 }, isShut = n => (K.shut || {})[n] ?? !!SHUT_DEF[n], shut = n => isShut(n) ? ' shut' : '';
 const MOB = () => matchMedia('(max-width:700px)').matches;
 const MT_OF = { Status: 'st', Personal: 'st', Gliederung: 'st', 'Aufträge': 'zeit', Pendenzen: 'st', Kompetenz: 'komp', Selektion: 'sel' };
@@ -6694,6 +6723,7 @@ function renderSheet() {
   const sh = $('#sheet'), u = K.sel && U(K.sel);
   sh.classList.remove('mt'); { const f = FKR(), was = f.classList.contains('mfull') + f.classList.contains('mzeit'); f.classList.remove('mfull', 'mzeit'); if (was) setTimeout(() => map.invalidateSize(), 0); }
   if (!u && K.drw && !K.mode) { const h = drawSheet(); if (h) { sh.hidden = false; sh.innerHTML = h; return; } }
+  if (!u && K.print) { sh.hidden = false; sh.innerHTML = printSheet(); prRect(); return; }
   if (!u && K.set) { sh.hidden = false; sh.innerHTML = setSheet(); return; }
   if (!u && K.help) { sh.hidden = false; sh.innerHTML = helpSheet(); return; }
   if (!u && K.drawPal && !K.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
@@ -6740,6 +6770,10 @@ $('#sheet').addEventListener('click', ev => {
   { const f = ev.target.closest('[data-fold]'); if (f) { K.shut = K.shut || {}; K.shut[f.dataset.fold] = !isShut(f.dataset.fold); f.parentNode.classList.toggle('shut'); return; } }
   const b = ev.target.closest('button'); if (!b) return;
   if (!K.sel && K.set && b.dataset.role) { setRole(b.dataset.role); return; }
+  if (!K.sel && K.print) { if (b.id === 'pr-x') { printClose(); renderSheet(); return; }
+    if (b.dataset.prprod) { K.print.prod = b.dataset.prprod; renderSheet(); return; }
+    if (b.dataset.prsc) { K.print.sc = +b.dataset.prsc; renderSheet(); return; }
+    if (b.id === 'pr-go') { printGo(); } return; }
   if (!K.sel && K.help) { if (b.id === 'help-x') { K.help = false; renderSheet(); } return; }
   if (!K.sel && K.set) { if (b.id === 'set-x') { K.set = false; renderSheet(); return; }
     if (b.dataset.badd) { K.btrNew = true; renderSheet(); setTimeout(() => { const e = document.querySelector('#fk [data-bk="new"]'); if (e) e.focus(); }, 30); return; }
@@ -6900,8 +6934,9 @@ $('#btn-exp').onclick = () => document.getElementById('btn-export').click();
 $('#btn-imp').onclick = () => document.getElementById('btn-import').click();
 $('#fk-role').onclick = ev => { ev.stopPropagation(); const m = $('.menu'); if (m) m.remove(); K.mt = 'st'; select(roleUid()); };
 { const off = () => { K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; };
-  $('#fk-set').onclick = ev => { ev.stopPropagation(); off(); K.help = false; K.set = !K.set; renderAll(); };
-  $('#fk-help').onclick = ev => { ev.stopPropagation(); off(); K.set = false; K.help = !K.help; renderAll(); }; }
+  $('#fk-print').onclick = ev => { ev.stopPropagation(); if (K.print) { printClose(); renderSheet(); } else printOpen(); };
+  $('#fk-set').onclick = ev => { ev.stopPropagation(); off(); printClose(); K.help = false; K.set = !K.set; renderAll(); };
+  $('#fk-help').onclick = ev => { ev.stopPropagation(); off(); printClose(); K.set = false; K.help = !K.help; renderAll(); }; }
 FKR().addEventListener('click', ev => { const m = $('.menu'); if (m && !m.contains(ev.target) && !ev.target.closest('#fk-role')) m.remove(); });
 function fit(keepZoom) { const T = nowAbs(), pts = V.units.filter(u => u.side === 'B').map(u => { const p = posAt(u, T); return visibleOnMap(u, p) ? [p.lat, p.lng] : null; }).filter(Boolean);
   if (!pts.length) { map.fitBounds([fr2ll(0, 0), fr2ll(1, 1)]); return; }
@@ -6951,9 +6986,11 @@ FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklin
 /* Vollbild: Kopfknöpfe in die Titelzeile der Seite */
 const FX = document.createElement('button'); FX.id = 'fk-full-x';
 function placeHdr() { const hd = document.querySelector('header.app-head'); if (!hd) return;
-  if (!document.body.classList.contains('fk-full')) { const x = FX; if (x && x.parentElement !== document.body) document.body.appendChild(x); hd.style.removeProperty('top'); hd.style.removeProperty('right'); return; }
+  if (!document.body.classList.contains('fk-full')) { document.body.classList.remove('fk-print'); const x = FX; if (x && x.parentElement !== document.body) document.body.appendChild(x); hd.style.removeProperty('top'); hd.style.removeProperty('right'); return; }
   const v = document.getElementById('view'); if (!v) return;
   const g = [...v.querySelectorAll('.pg-tools')].find(e => e.offsetParent), h2 = [...v.querySelectorAll('h1,h2')].filter(e => e.offsetParent && !e.closest('#help-pop')).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0], W = document.documentElement.clientWidth;
+  document.body.classList.toggle('fk-print', /^p-/.test(currentTab || ''));
+  { const tb = v.querySelector('.toolbar.noprint'); if (FX && tb && /^p-/.test(currentTab || '')) { if (tb.firstElementChild !== FX) tb.prepend(FX); return; } }
   { const x = FX; if (x && h2) { const row = h2.parentElement, nav = /flex/.test(getComputedStyle(row).display) && h2.previousElementSibling && h2.previousElementSibling !== x && h2.previousElementSibling.tagName === 'BUTTON';
     if (nav) { if (row.firstElementChild !== x) row.prepend(x); } else if (h2.firstChild !== x) h2.prepend(x); } }
   if (!g && !h2) return; const hb = hd.getBoundingClientRect();
