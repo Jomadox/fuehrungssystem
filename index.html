@@ -2112,6 +2112,9 @@ body.fk-full header.app-head .hdr-icons{align-self:center!important;flex-wrap:no
 #fk .sh-del{border:0;background:transparent;color:var(--muted);width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;padding:0;cursor:pointer}
 #fk .sh-del:hover{color:#ff3b30;background:rgba(255,59,48,.1)}
 #fk .sg-ed{padding:0 12px 8px;max-height:45vh;overflow:auto;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
+/*punkt*/
+#fk .d-pt{position:relative}#fk .d-pt svg{display:block}#fk .d-pt.sel svg{filter:drop-shadow(0 0 3px #0a84ff)}
+#fk .d-pt b{position:absolute;left:44px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;font-weight:600;color:#1d1d1f;text-shadow:0 0 3px #fff,0 0 3px #fff}
 </style>
 </head>
 <body>
@@ -2762,7 +2765,7 @@ const SIG_POINTS = [
   ['p-pers', 'Person', (c, p, n, s) => modOf('p-pers', s.pm)[2](c)],
   ['p-waffe', 'Waffe', (c, p, n, s) => modOf('p-waffe', s.pm)[2](c, s.wt)],
   ['p-pzfz', 'Gepanzertes Fahrzeug', (c, p, n, s) => modOf('p-pzfz', s.pm)[2](c)],
-  ['p-fz', 'Fahrzeug (nicht gepanzert)', (c, p, n, s) => modOf('p-fz', s.pm)[2](c)],
+  ['p-fz', 'Fahrzeug', (c, p, n, s) => modOf('p-fz', s.pm)[2](c)],
   ['p-einr', 'Einrichtung / Waffe', (c, p, n, s) => CIRC(c) + modOf('p-einr', s.pm)[2](c)],
   ['p-hind', 'Hindernis', (c, p, n, s) => modOf('p-hind', s.pm)[2](c)],
   ['p-sperre', 'Sperre / Flankenschutz / Brückenkopf', c => `<path d="M63.6 1.6A90 90 0 0 1 -63.6 1.6M63.6 1.6L50.9 -11.1M50.0 12.8L40.0 -2.1M34.4 21.1L27.6 4.5M17.6 26.3L14.0 8.6M0.0 28.0L0.0 10.0M-17.6 26.3L-14.0 8.6M-34.4 21.1L-27.6 4.5M-50.0 12.8L-40.0 -2.1M-63.6 1.6L-50.9 -11.1" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`],
@@ -4732,7 +4735,7 @@ function sigPalette() {
     ${!isPt ? (() => { const sub = ui.sigSub || '', v = cur.sig;
       const val = { tg: (v.mods || []).map(m => SIG_ABBR[m] || m).join(', '), gr: v.size ? (SIG_SIZES.find(m => m[0] === v.size) || ['', ''])[1].replace(/^\S+ /, '') : '', bez: [v.bez, v.vgs].filter(Boolean).join(' / '), zs: ((SIG_ST.find(m => m[0] === (v.st || '')) || ['', ''])[1] || '').replace(/ \(.*\)/, '') };
       const bodies = { tg: `<div class="sigchips">${SIG_UNITS.filter(u => u[0] !== 'irr').map(u => `<button class="sigchip${!isPt && cur.sig.mods.includes(u[0]) ? ' on' : ''}" data-sigmod="${u[0]}" title="${esc(u[1].replace(/ \(.*\)/, ''))}">${esc(SIG_ABBR[u[0]] || u[1])}</button>`).join('')}</div>`, gr: `<div class="sigchips">${SIG_SIZES.map(m => `<button class="sigchip${(cur.sig.size || '') === m[0] ? ' on' : ''}" data-sigsize="${m[0] || '-'}" title="${esc(m[1])}">${esc(m[0] ? m[1].replace(/^\S+ /, '') : '–')}</button>`).join('')}</div>`, bez: `<div class="sigrow" style="gap:8px"><label class="hint" style="margin:0">Formationsnummer (links) <input id="sig-bez" style="width:80px" placeholder="z.B. 1" value="${esc(cur.sig.bez || '')}"></label><label class="hint" style="margin:0">vorgesetzte Stufe (rechts) <input id="sig-vgs" style="width:90px" placeholder="z.B. 14" value="${esc(cur.sig.vgs || '')}"></label></div>`, zs: `<div class="sigchips">${SIG_ST.map(m => `<button class="sigchip${(cur.sig.st || '') === m[0] ? ' on' : ''}" data-sigst="${m[0] || '-'}" title="${esc(m[1])}">${esc(m[1].replace(/ \(.*\)/, ''))}</button>`).join('')}</div>` };
-      return `<div class="siglbl2">Modifikatoren</div><div class="sigsubs">${[['tg', 'Truppengattung'], ['gr', 'Grösse'], ['bez', 'Bezeichnung'], ['zs', 'Zustand']].map(([k, l]) => `<button class="sigsub${sub === k ? ' on' : ''}" data-sigsub="${k}"><span>${l} ${sub === k ? '▾' : '▸'}</span><small>${esc(val[k] || '–')}</small></button>`).join('')}</div>${bodies[sub] ? `<div class="sigsub-body">${bodies[sub]}</div>` : ''}`; })() : ''}
+      return `<div class="siglbl2">Modifikatoren</div><div class="sigsubs">${[['tg', 'Truppengattung'], ['gr', 'Grösse'], ['bez', 'Bezeichnung']].map(([k, l]) => `<button class="sigsub${sub === k ? ' on' : ''}" data-sigsub="${k}"><span>${l} ${sub === k ? '▾' : '▸'}</span><small>${esc(val[k] || '–')}</small></button>`).join('')}</div>${bodies[sub] ? `<div class="sigsub-body">${bodies[sub]}</div>` : ''}`; })() : ''}
     ${cur.sig.fn === 'p-posten' || cur.sig.fn === 'p-einr' ? `<div class="siglbl2">Posten / Einrichtung</div><div class="sigchips">${[['p-posten', POST_MODS], ['p-einr', EINR_MODS]].map(([fn, ms]) => ms.map(m => `<button class="sigchip${cur.sig.fn === fn && (cur.sig.pm || '') === m[0] ? ' on' : ''}" data-sigfn="${fn}" data-sigpm="${m[0] || '-'}" title="${esc(m[1])}">${esc((PT_ABBR[fn] || {})[m[0]] || m[1])}</button>`).join('')).join('')}</div>` : PT_MODS[cur.sig.fn] ? `<div class="siglbl2">Ergänzung zu «${esc(SIG_POINT_MAP[cur.sig.fn][1])}»</div><div class="sigchips">${PT_MODS[cur.sig.fn].map(m => `<button class="sigchip${(cur.sig.pm || '') === m[0] ? ' on' : ''}" data-sigpm="${m[0] || '-'}" title="${esc(m[1])}">${esc((PT_ABBR[cur.sig.fn] || {})[m[0]] || m[1])}</button>`).join('')}</div>` : ''}
     ${cur.sig.fn === 'p-text' ? `<div class="siglbl2">Text</div><input id="sig-txt" style="width:100%;max-width:320px" placeholder="z.B. Schlüsselgelände, Brücke gesprengt" value="${esc(cur.sig.txt || '')}">` : ''}
     ${cur.sig.fn === 'p-waffe' ? `<div class="siglbl2">Gewicht</div><div class="sigchips">${WAFF_WT.map(m => `<button class="sigchip${(cur.sig.wt || '') === m[0] ? ' on' : ''}" data-sigwt="${m[0] || '-'}">${esc(m[1])}</button>`).join('')}</div>` : ''}
@@ -6190,7 +6193,8 @@ function lageXY(l) { let xy = null; const F = l.rahmen ? (typeof zugFrame === 'f
   if (!xy) return null; if (!F) return xy; try { return convPt(F, kpFrame(), xy[0], xy[1]); } catch (e) { return null; } }
 function lageSet(l, x, y) { if (l.rahmen) { const F = zugFrame(l.rahmen); const r = F && convPt(kpFrame(), F, x, y); if (!r) return; [x, y] = r; } l.x = x; l.y = y; }
 const lageOn = l => !!lageXY(l);
-const isTxt = l => normSig(l.sig).fn === 'p-text';
+const PTD = { 'p-fix': 1, 'p-posten': 1, 'p-einr': 1 }, PTD_L = [['p-fix', 'Fixpunkt'], ['p-posten', 'Posten'], ['p-einr', 'Einrichtung']];
+const isTxt = l => { const f = normSig(l.sig).fn; return f === 'p-text' || !!PTD[f]; };
 function build() {
   UL = [mkUnit('kp')]; D.zuege.forEach((z, i) => { UL.push(mkUnit('zug', z, null, i)); z.gruppen.forEach(g => UL.push(mkUnit('gr', z, g, i))); });
   (D.lage || []).filter(l => lageOn(l) && !isTxt(l)).forEach(l => UL.push(lagePx(l)));
@@ -6224,10 +6228,12 @@ const pendPx = r => px(r, { txt: 'text', unit: 'element' }, { get: { termin: o =
   set: { termin: (o, v) => { const [d, t] = String(v || '').split('T'); o.bis = d || ''; o.von = t && t !== '00:00' ? t : ''; try { pendTermin(o); } catch (e) {} }, st: (o, v) => { o.erledigt = v === 'erledigt'; o.inBearb = v === 'in Bearbeitung'; } } });
 /* Zeichnungen */
 const linPx = l => px(l, {}, { get: { pts: o => o.pts.map(([x, y]) => fr2ll(x, y)) }, set: { pts: (o, v) => { o.pts = v.map(([la, ln]) => ll2fr(la, ln)); } } });
-const txtPx = l => px(l, { gr: 'tgr', col: 'tcol' }, { get: { typ: () => 'text', pts: o => [fr2ll(o.x, o.y)], txt: o => normSig(o.sig).txt || '' },
+const txtPx = l => px(l, { gr: 'tgr', col: 'tcol', name: 'bezeichnung' }, { get: { typ: o => PTD[normSig(o.sig).fn] ? 'punkt' : 'text', sig: o => normSig(o.sig), pts: o => [fr2ll(o.x, o.y)], txt: o => normSig(o.sig).txt || '' },
   set: { pts: (o, v) => { const [x, y] = ll2fr(v[0][0], v[0][1]); o.x = x; o.y = y; o.feld = llFeld(v[0][0], v[0][1]); }, txt: (o, v) => { o.sig = normSig(Object.assign(normSig(o.sig), { txt: v })); }, typ: () => {} } });
 function addDraw(d) {
-  if (d.typ === 'text') { const [la, ln] = d.pts[0], [x, y] = ll2fr(la, ln);
+  if (d.typ === 'punkt') { const [la, ln] = d.pts[0], [x, y] = ll2fr(la, ln), pa = d.partei || 'Blau';
+    D.lage.push(NEW({ id: d.id, partei: pa, nr: nextNr(pa), feld: llFeld(la, ln), bezeichnung: d.name || '', anzahl: '', mittel: '', taetigkeit: '', zeit: nowLocal(), quelle: myEl(), betrifft: isKp() ? 'kp' : ROLE, aktiv: true, x, y, sig: normSig(d.sig) })); }
+  else if (d.typ === 'text') { const [la, ln] = d.pts[0], [x, y] = ll2fr(la, ln);
     D.lage.push(NEW({ id: d.id, partei: 'Blau', nr: nextNr('Blau'), feld: llFeld(la, ln), bezeichnung: '', anzahl: '', mittel: '', taetigkeit: '', zeit: nowLocal(), quelle: myEl(), betrifft: isKp() ? 'kp' : ROLE, aktiv: true, x, y, sig: normSig({ fn: 'p-text', txt: d.txt || 'Text' }), tgr: d.gr || 'm', tcol: d.col || '#000' })); }
   else { const o = { id: d.id, typ: d.typ, name: d.name || '', pts: d.pts.map(([la, ln]) => ll2fr(la, ln)), quelle: myEl() };
     if (d.typ === 'grenze') Object.assign(o, { ebene: d.ebene, links: '', rechts: '' }); if (d.typ === 'pfeil') Object.assign(o, { v: 2, pm: d.pm, partei: d.partei });
@@ -6309,7 +6315,7 @@ function symSVG(u, st, px = 64) {
   return `<svg width="${px}" height="${px * 1.1}" viewBox="-95 -100 190 220" style="overflow:visible">${sigBody(g, P).body}${bar}${amp}${lbl}${nm}</svg>`;
 }
 /* Signatur-Editor (Modifikatoren wie im Reiter Raum) */
-const PT_LIST = SIG_POINTS.filter(x => !SIG_PT_HIDDEN[x[0]] && x[0] !== 'p-text');
+const PT_LIST = SIG_POINTS.filter(x => !SIG_PT_HIDDEN[x[0]] && x[0] !== 'p-text' && !PTD[x[0]]);
 function sigEditor(g, side) {
   g = normSig(g); const P = side === 'R' ? 'Rot' : 'Blau', on = (a, b) => a === b ? ' on' : '';
   let h = `<div class="sg-prev">${sigIcon(g, P, 92)}<div><b>${esc(sigName(g))}</b></div></div>`;
@@ -6321,7 +6327,6 @@ function sigEditor(g, side) {
     if (g.fn === 'p-fix') h += `<div class="sg-k">Kappe</div><div class="sg-chips">${FIX_CAP.map(c => `<button class="chip${on(g.cap || '', c[0])}" data-sgcap="${c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
   }
   if (g.fn === 'unit' || g.fn === 'p-irr') h += `<div class="sg-k">Grösse</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}" title="${esc(x[0] ? x[1].replace(/ \S+$/, '') : 'keine')}">${esc(x[0] ? x[1].split(' ').pop() : '-')}</button>`).join('')}</div>`;
-  h += `<div class="sg-k">Zustand</div><div class="sg-chips">${SIG_ST.map(x => `<button class="chip${on(g.st || '', x[0])}" data-sgst="${x[0]}">${esc(x[1].split(' (')[0])}</button>`).join('')}</div>`;
   if (g.fn === 'unit') h += `<div class="row"><label>Formationsnummer<input data-sgf="bez" value="${esc(g.bez || '')}" placeholder="auto"></label><label>Vorgesetzte Stufe<input data-sgf="vgs" value="${esc(g.vgs || '')}" placeholder="auto"></label></div>`;
   return `<div class="sg">${h}</div>`;
 }
@@ -6398,7 +6403,7 @@ $('#add-r').onclick = () => newPal('R');
 function newPal(side) { setMode(null); K.drw = null; K.drawPal = false; K.sel = null; K.newSide = side; K.tpl = K.tpl && K.tplSide === side ? K.tpl : normSig({ fn: 'unit', mods: ['inf'], size: 'zug' }); K.tplSide = side; renderAll(); }
 
 /* ---------------- Zeichnungen: Linien, Räume, Pfeile, Text (ohne Zeitbezug) ---------------- */
-const DTYP = [...LINIEN_TYP, ['text', 'Textfeld']], dName = t => (DTYP.find(x => x[0] === t) || ['', t])[1];
+const DTYP = [...LINIEN_TYP, ['punkt', 'Punkt'], ['text', 'Textfeld']], dName = t => (DTYP.find(x => x[0] === t) || ['', t])[1];
 map.createPane('drw'); map.getPane('drw').style.zIndex = 450;
 const DRW = L.DomUtil.create('div', '', map.getPane('drw')); DRW.id = 'drw';
 const TXT = L.layerGroup().addTo(map);
@@ -6406,21 +6411,25 @@ const D_SW = 1.2, D_CELL = 40;
 function drwPx(pts) { const z = map.getSize(); return pts.map(q => { const p = map.latLngToContainerPoint(q); return [p.x / z.x, p.y / z.y]; }); }
 function renderDraw() {
   const z = map.getSize(), o = map.containerPointToLayerPoint([0, 0]); let s = '';
-  (V.draw || []).filter(d => d.typ !== 'text' && d.pts.length).forEach(d => { s += `<g data-dr="${d.id}">${linieSVG(Object.assign({}, d, { pts: drwPx(d.pts) }), z.x, z.y, D_CELL, D_SW, K.drw === d.id, false)}</g>`; });
+  (V.draw || []).filter(d => d.typ !== 'text' && d.typ !== 'punkt' && d.pts.length).forEach(d => { s += `<g data-dr="${d.id}">${linieSVG(Object.assign({}, d, { pts: drwPx(d.pts) }), z.x, z.y, D_CELL, D_SW, K.drw === d.id, false)}</g>`; });
   const dr = K.mode === 'draw' && K.dr;
-  if (dr && dr.typ !== 'text' && dr.pts.length) { let P = drwPx(dr.pts); if (dr.cur) { const c = drwPx([dr.cur])[0]; P = dr.typ === 'pfeil' ? pfeilLivePts(P, c, z.x, z.y) : [...P, c]; }
+  if (dr && dr.typ !== 'text' && dr.typ !== 'punkt' && dr.pts.length) { let P = drwPx(dr.pts); if (dr.cur) { const c = drwPx([dr.cur])[0]; P = dr.typ === 'pfeil' ? pfeilLivePts(P, c, z.x, z.y) : [...P, c]; }
     s += linieSVG({ typ: dr.typ, ebene: dr.ebene, name: dr.name, pm: dr.pm, partei: dr.partei, v: 2, nReal: dr.pts.length, pts: P, links: '', rechts: '' }, z.x, z.y, D_CELL, D_SW, false, true); }
   DRW.classList.toggle('off', !!K.mode);
   DRW.innerHTML = `<svg width="${z.x}" height="${z.y}" style="position:absolute;left:${o.x}px;top:${o.y}px;overflow:visible">${s}</svg>`;
   drawHandles();
   TXT.clearLayers();
+  (V.draw || []).filter(d => d.typ === 'punkt' && d.pts.length).forEach(d => {
+    const m = L.marker(d.pts[0], { draggable: true, icon: L.divIcon({ className: 'd-pt' + (K.drw === d.id ? ' sel' : ''), html: sigIcon(d.sig, d.partei || 'Blau', 40) + (d.name ? `<b>${esc(d.name)}</b>` : ''), iconSize: [40, 40], iconAnchor: [20, 20] }) }).addTo(TXT);
+    m.on('click', () => { if (K.mode) return; openDraw(d.id); });
+    m.on('dragend', ev => { const ll = ev.target.getLatLng(); d.pts = [[ll.lat, ll.lng]]; commit(); }); });
   (V.draw || []).filter(d => d.typ === 'text' && d.pts.length).forEach(d => {
     const m = L.marker(d.pts[0], { draggable: true, icon: L.divIcon({ className: 'd-txt' + (K.drw === d.id ? ' sel' : ''), html: `<div class="f${d.gr || 'm'}" style="color:${d.col || '#000'}">${esc(d.txt || 'Text')}</div>`, iconSize: [0, 0] }) }).addTo(TXT);
     m.on('click', () => { if (K.mode) return; openDraw(d.id); });
     m.on('dragend', ev => { const ll = ev.target.getLatLng(); d.pts = [[ll.lat, ll.lng]]; commit(); }); });
 }
 const EDH = L.layerGroup().addTo(map);
-function drawSel() { const d = (V.draw || []).find(x => x.id === K.drw); return d && d.typ !== 'text' && d.pts.length ? d : null; }
+function drawSel() { const d = (V.draw || []).find(x => x.id === K.drw); return d && d.typ !== 'text' && d.typ !== 'punkt' && d.pts.length ? d : null; }
 function redrawSel(d) { const g = DRW.querySelector(`[data-dr="${d.id}"]`), z = map.getSize(); if (g) g.innerHTML = linieSVG(Object.assign({}, d, { pts: drwPx(d.pts) }), z.x, z.y, D_CELL, D_SW, true, false); }
 function edIcon(c) { const k = matchMedia('(pointer:coarse)').matches ? 1.4 : 1, s = Math.round((c === 'mv' ? 26 : c === 'mid' ? 12 : 16) * k); return L.divIcon({ className: 'd-ed ' + c, iconSize: [s, s] }); }
 function drawHandles() { EDH.clearLayers(); const d = K.mode ? null : drawSel(); if (!d) return;
@@ -6453,6 +6462,7 @@ L.DomEvent.disableClickPropagation(DRW);
 function openDraw(id) { K.sel = null; K.newSide = null; K.drawPal = false; K.task = null; K.drw = id; renderAll(); }
 function drawPal() { setMode(null); K.sel = null; K.newSide = null; K.drw = null; K.drawPal = true; K.dtpl = K.dtpl || { typ: 'phase', ebene: 'zug', pm: 'haupt', partei: 'Blau', name: '' }; renderAll(); }
 function drawClick(ll) { const dr = K.dr, p = [ll.lat, ll.lng];
+  if (dr.typ === 'punkt') { const d = { id: 'd' + uid(), typ: 'punkt', pts: [p], sig: dr.sig, partei: dr.partei || 'Blau', name: dr.name || '' }; addDraw(d); setMode(null); K.dr = null; K.drw = d.id; commit(); return; }
   if (dr.typ === 'text') { const d = { id: 'd' + uid(), typ: 'text', pts: [p], txt: dr.name || 'Text', gr: 'm', col: '#000' }; addDraw(d); setMode(null); K.dr = null; K.drw = d.id; commit(); setTimeout(() => { const i = $('#dr-txt'); if (i) { i.focus(); i.select(); } }, 50); return; }
   if (dr.typ !== 'pfeil' && LIN_AREA[dr.typ] && dr.pts.length >= 3) { const a = map.latLngToContainerPoint(dr.pts[0]), b = map.latLngToContainerPoint(ll); if (a.distanceTo(b) < 18) { drawFinish(); return; } }
   dr.pts.push(p); drawHint(); renderDraw(); }
@@ -6461,17 +6471,24 @@ function drawFinish() { const dr = K.dr; if (!dr) return;
   const d = { id: 'd' + uid(), typ: dr.typ, v: 2, ebene: dr.ebene, pm: dr.pm, partei: dr.partei, name: dr.name || '', links: '', rechts: '', pts: dr.pts };
   addDraw(d); K.dr = null; K.sel = null; setMode(null); K.drw = d.id; commit(); }
 function drawHint() { const dr = K.dr; if (!dr) return; const ok = dr.pts.length >= linMin(dr.typ);
-  $('#hint').innerHTML = `<div class="hint">${esc(dName(dr.typ))}: ${dr.typ === 'text' ? 'in die Karte tippen' : dr.typ === 'pfeil' ? 'Spitze, Hals, Breite, dann Verlauf' : 'Punkte setzen'}${dr.pts.length ? '<button id="mode-undo" title="Letzten Punkt entfernen">↶</button>' : ''}${dr.typ !== 'text' ? `<button id="mode-ok"${ok ? '' : ' disabled'}>Fertig</button>` : ''}<button id="mode-x">Abbrechen</button></div>`; }
+  $('#hint').innerHTML = `<div class="hint">${esc(dName(dr.typ))}: ${dr.typ === 'text' || dr.typ === 'punkt' ? 'in die Karte tippen' : dr.typ === 'pfeil' ? 'Spitze, Hals, Breite, dann Verlauf' : 'Punkte setzen'}${dr.pts.length ? '<button id="mode-undo" title="Letzten Punkt entfernen">↶</button>' : ''}${dr.typ !== 'text' && dr.typ !== 'punkt' ? `<button id="mode-ok"${ok ? '' : ' disabled'}>Fertig</button>` : ''}<button id="mode-x">Abbrechen</button></div>`; }
 function drawSheet() { const d = (V.draw || []).find(x => x.id === K.drw); if (!d) { K.drw = null; return ''; }
   let h = `<div class="sh-h">${d.typ === 'text' ? `<b style="flex:1">Textfeld</b>` : `<input data-d="name" value="${esc(d.name || '')}" placeholder="${esc(dName(d.typ))}">`}<button class="sh-x" id="dr-x">✕</button></div><div class="sh-b"><small style="color:var(--muted)">${esc(dName(d.typ))}</small>`;
+  if (d.typ === 'punkt') h += ptEd(d.sig, d.partei || 'Blau');
   if (d.typ === 'text') h += `<textarea id="dr-txt" data-d="txt" rows="3">${esc(d.txt || '')}</textarea><div class="row"><label>Grösse<select data-d="gr">${[['s', 'klein'], ['m', 'mittel'], ['l', 'gross']].map(([k, l]) => `<option value="${k}"${(d.gr || 'm') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Farbe<select data-d="col">${[['#000', 'schwarz'], ['#1565c0', 'blau'], ['#c62828', 'rot'], ['#2e7d32', 'grün']].map(([k, l]) => `<option value="${k}"${(d.col || '#000') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   if (d.typ === 'grenze') h += `<div class="row"><label>Links / oben<input data-d="links" value="${esc(d.links || '')}" placeholder="z.B. Ambos"></label><label>Rechts / unten<input data-d="rechts" value="${esc(d.rechts || '')}" placeholder="z.B. Bivio"></label></div><div class="row"><label>Stufe<select data-d="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${d.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   if (d.typ === 'pfeil') h += `<div class="row"><label>Art<select data-d="pm">${PFEIL_PM.map(([k, l]) => `<option value="${k}"${(d.pm || 'haupt') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Partei<select data-d="partei">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<option value="${k}"${(d.partei || 'Blau') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   return h + `<div class="row" style="justify-content:flex-end"><button class="small danger" id="dr-del">Löschen</button></div></div>`; }
-function drawPalSheet() { const t = K.dtpl;
+function ptEd(g, pa) { g = normSig(g); const on = (a, b) => a === b ? ' on' : '';
+  let h = `<div class="sg"><div class="sg-grid">${PTD_L.map(([k, l]) => `<button class="sg-b${on(g.fn, k)}" data-sgfn="${k}">${sigIcon({ fn: k }, pa, 34)}<span>${l}</span></button>`).join('')}</div>`;
+  if (PT_MODS[g.fn]) h += `<div class="sg-k">Typ</div><div class="sg-grid">${PT_MODS[g.fn].map(m => `<button class="sg-b${on(g.pm || '', m[0])}" data-sgpm="${m[0]}">${sigIcon({ fn: g.fn, pm: m[0] }, pa, 34)}<span>${esc(m[1])}</span></button>`).join('')}</div>`;
+  if (g.fn === 'p-fix') h += `<div class="sg-k">Kappe</div><div class="sg-chips">${FIX_CAP.map(c => `<button class="chip${on(g.cap || '', c[0])}" data-sgcap="${c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
+  return h + `<div class="sg-k">Partei</div><div class="sg-chips">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${on(pa, k)}" data-ptpa="${k}">${l}</button>`).join('')}</div></div>`; }
+function drawPalSheet() { const t = K.dtpl; if (t.typ === 'punkt' && !t.sig) t.sig = normSig({ fn: 'p-fix' });
   let h = `<div class="sh-h"><b style="flex:1">Zeichnen</b><button class="sh-x" id="dp-x">✕</button></div><div class="sh-b"><div class="chips">${DTYP.map(([k, l]) => `<button class="chip dchip${t.typ === k ? ' on' : ''}" data-dtyp="${k}">${esc(l)}</button>`).join('')}</div>`;
   if (t.typ === 'grenze') h += `<div class="row"><label>Stufe<select data-dp="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${t.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   if (t.typ === 'pfeil') h += `<div class="row"><label>Art<select data-dp="pm">${PFEIL_PM.map(([k, l]) => `<option value="${k}"${t.pm === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Partei<select data-dp="partei">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<option value="${k}"${t.partei === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
+  if (t.typ === 'punkt') h += ptEd(t.sig, t.partei || 'Blau');
   if (t.typ !== 'grenze') h += `<label class="lbl">${t.typ === 'text' ? 'Text' : 'Name'}<input data-dp="name" value="${esc(t.name || '')}" placeholder="${t.typ === 'text' ? 'Text' : 'optional'}"></label>`;
   return h + `<button class="ib" id="dp-go" style="height:44px;font-size:15px">In der Karte zeichnen</button></div>`; }
 $('#hint').addEventListener('click', ev => { const id = ev.target.id;
@@ -6702,10 +6719,13 @@ $('#sheet').addEventListener('click', ev => {
   if (!K.sel && K.set) { if (b.id === 'set-x') { K.set = false; renderSheet(); } return; }
   if (!K.sel && K.drw) { const d = (V.draw || []).find(x => x.id === K.drw);
     if (b.id === 'dr-x') { K.drw = null; renderAll(); return; }
-    if (b.id === 'dr-del' && d) { delDraw(d.id); K.drw = null; commit(); return; } return; }
+    if (b.id === 'dr-del' && d) { delDraw(d.id); K.drw = null; commit(); return; }
+    if (d && d.typ === 'punkt') { if (b.dataset.ptpa) { d.partei = b.dataset.ptpa; commit(); return; } const g = sigApply(d.sig, b); if (g) { d.sig = g; commit(); } } return; }
   if (!K.sel && K.drawPal) { if (b.id === 'dp-x') { K.drawPal = false; renderSheet(); return; }
     if (b.dataset.dtyp) { if (K.dtpl.typ !== b.dataset.dtyp) K.dtpl.name = ''; K.dtpl.typ = b.dataset.dtyp; renderSheet(); return; }
-    if (b.id === 'dp-go') { const t = K.dtpl; K.drawPal = false; K.dr = { typ: t.typ, ebene: t.ebene, pm: t.pm, partei: t.partei, name: t.name || '', pts: [] }; setMode('draw'); renderSheet(); renderDraw(); } return; }
+    if (b.dataset.ptpa) { K.dtpl.partei = b.dataset.ptpa; renderSheet(); return; }
+    { const g = K.dtpl.typ === 'punkt' && sigApply(K.dtpl.sig, b); if (g) { K.dtpl.sig = g; renderSheet(); return; } }
+    if (b.id === 'dp-go') { const t = K.dtpl; K.drawPal = false; K.dr = { typ: t.typ, ebene: t.ebene, pm: t.pm, partei: t.partei, name: t.name || '', sig: t.sig, pts: [] }; setMode('draw'); renderSheet(); renderDraw(); } return; }
   if (!K.sel && K.newSide) { if (b.id === 'np-x') { K.newSide = null; renderSheet(); return; } if (b.id === 'np-go') { K.tplName = ($('#np-name') || {}).value || ''; setMode(K.newSide); renderSheet(); return; }
     const g = sigApply(K.tpl, b); if (g) { K.tplName = ($('#np-name') || {}).value || ''; K.tpl = g; renderSheet(); } return; }
   const u = U(K.sel); if (!u) return;
