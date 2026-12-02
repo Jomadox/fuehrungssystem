@@ -2086,7 +2086,7 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk #sheet>.mtabs .mt-full:hover{color:#1d1d1f}
 #fk-full-x{display:none}
 body.fk-full nav#tabs,body.fk-full #gr-burger{display:none!important}
-body.fk-full #fk-full-x{display:inline-flex;align-items:center;justify-content:center}
+body.fk-full #fk-full-x{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;min-width:0;padding:0;margin-right:6px;border:0;border-radius:50%;background:var(--soft,#f2f2f7);color:#1d1d1f;cursor:pointer;vertical-align:middle;order:-1}body.fk-full #fk-full-x:hover{background:#e5e5ea}body.fk-full #fk-full-x.fl{float:left;margin:4px 10px 0 0}
 /*edit*/
 #fk .d-ed{border-radius:50%;box-sizing:border-box}
 #fk .d-ed.node{background:#fff;border:2.5px solid #0a84ff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:grab}
@@ -2115,6 +2115,11 @@ body.fk-full header.app-head .hdr-icons{align-self:center!important;flex-wrap:no
 /*punkt*/
 #fk .d-pt{position:relative}#fk .d-pt svg{display:block}#fk .d-pt.sel svg{filter:drop-shadow(0 0 3px #0a84ff)}
 #fk .d-pt b{position:absolute;left:44px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;font-weight:600;color:#1d1d1f;text-shadow:0 0 3px #fff,0 0 3px #fff}
+/*back2*/
+body.fk-full h1>#fk-full-x,body.fk-full h2>#fk-full-x{margin:0 10px 0 0;position:relative;top:-2px}
+@media (max-width:700px){body.fk-full #fk-full-x{width:30px;height:30px;margin-right:4px}body.fk-full #fk-full-x svg{width:18px;height:18px}body.fk-full #view h2.cal-tit{font-size:24px!important}}
+body.fk-full h1:has(>#fk-full-x),body.fk-full h2:has(>#fk-full-x){display:flex;align-items:center}body.fk-full h2>#fk-full-x{top:0}
+@media (max-width:700px){body.fk-full #view h2:has(>#fk-full-x):not(.cal-tit){font-size:22px!important}}
 </style>
 </head>
 <body>
@@ -2165,7 +2170,7 @@ body.fk-full header.app-head .hdr-icons{align-self:center!important;flex-wrap:no
 <nav id="gr-tabs" class="gr-only noprint"></nav><button id="gr-burger" class="gr-only noprint" title="Menü" aria-label="Menü">☰</button>
 <div id="qr-modal" class="qr-modal noprint" hidden><div class="qr-box"><div class="qr-h"><b id="qr-title"></b><button id="qr-close" class="small" title="Schliessen">✕</button></div><div id="qr-body"></div></div></div>
 <main id="view"></main>
-<div id="fk" hidden><div id="app"> <button id="fk-role" title="Rolle"></button><header> <div class="grow"></div> <button class="ib blau" id="add-b" title="Eigenen Verband einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="1"/><path d="M12 10v5M9.5 12.5h5"/></svg><span class="tx">Verband</span></button> <button class="ib rot" id="add-r" title="Gegner einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 9.5v5M9.5 12h5"/></svg><span class="tx">Gegner</span></button> <button class="ib" id="add-d" title="Linien, Räume, Pfeile und Text einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span class="tx">Zeichnen</span></button> <button class="ib" id="btn-exp" title="Exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button> <button class="ib" id="btn-imp" title="Importieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg></button> <button class="ib" id="fk-more" title="Mehr">···</button> </header> <div id="mapwrap"><div id="map"></div><div id="hint"></div><div class="clock" id="clock"></div><div id="sheet" hidden></div></div> <div id="tl"></div> </div></div>
+<div id="fk" hidden><div id="app"> <button id="fk-role" title="Rolle"></button><header> <div class="grow"></div> <button class="ib blau" id="add-b" title="Eigenen Verband einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="11" rx="1"/><path d="M12 10v5M9.5 12.5h5"/></svg><span class="tx">Verband</span></button> <button class="ib rot" id="add-r" title="Gegner einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 9-9 9-9-9z"/><path d="M12 9.5v5M9.5 12h5"/></svg><span class="tx">Gegner</span></button> <button class="ib" id="add-d" title="Linien, Räume, Pfeile und Text einzeichnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span class="tx">Zeichnen</span></button> <button class="ib" id="btn-exp" title="Exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button> <button class="ib" id="btn-imp" title="Importieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg></button> <button class="ib" id="fk-set" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button> <button class="ib" id="fk-help" title="Hilfe" style="font-weight:700;font-size:16px">?</button> </header> <div id="mapwrap"><div id="map"></div><div id="hint"></div><div class="clock" id="clock"></div><div id="sheet" hidden></div></div> <div id="tl"></div> </div></div>
 
 
 <script>/* @preserve
@@ -6864,16 +6869,10 @@ function togglePlay() { if (K.play) { clearInterval(K.play); K.play = null; rend
 $('#btn-exp').onclick = () => document.getElementById('btn-export').click();
 $('#btn-imp').onclick = () => document.getElementById('btn-import').click();
 $('#fk-role').onclick = ev => { ev.stopPropagation(); const m = $('.menu'); if (m) m.remove(); K.mt = 'st'; select(roleUid()); };
-$('#fk-more').onclick = ev => { ev.stopPropagation(); const old = $('.menu'); if (old) { old.remove(); return; }
-  const m = document.createElement('div'); m.className = 'menu'; m.innerHTML = '<button id="m-set">Einstellungen</button><button id="m-help">Hilfe</button>'; $('#app').appendChild(m);
-  m.onclick = e => { const id = e.target.id; m.remove();
-    if (id === 'm-fit') fit();
-    if (id === 'm-now') { V.day = todayISO(); const d = new Date(); K.t = d.getHours() * 60 + d.getMinutes(); renderAll(); }
-    if (id === 'm-set') { K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; K.help = false; K.set = true; renderAll(); }
-    if (id === 'm-help') { K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; K.set = false; K.help = true; renderAll(); }
-    if (id === 'm-raum') { stopPlay(); link('raum'); return; }
-    if (id === 'm-pend') { stopPlay(); ui.fuPend = true; currentTab = 'pend'; render(); window.scrollTo(0, 0); } }; };
-FKR().addEventListener('click', ev => { const m = $('.menu'); if (m && !m.contains(ev.target) && ev.target.id !== 'fk-more' && !ev.target.closest('#fk-role')) m.remove(); });
+{ const off = () => { K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; };
+  $('#fk-set').onclick = ev => { ev.stopPropagation(); off(); K.help = false; K.set = !K.set; renderAll(); };
+  $('#fk-help').onclick = ev => { ev.stopPropagation(); off(); K.set = false; K.help = !K.help; renderAll(); }; }
+FKR().addEventListener('click', ev => { const m = $('.menu'); if (m && !m.contains(ev.target) && !ev.target.closest('#fk-role')) m.remove(); });
 function fit(keepZoom) { const T = nowAbs(), pts = V.units.filter(u => u.side === 'B').map(u => { const p = posAt(u, T); return visibleOnMap(u, p) ? [p.lat, p.lng] : null; }).filter(Boolean);
   if (!pts.length) { map.fitBounds([fr2ll(0, 0), fr2ll(1, 1)]); return; }
   const c = [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length]; let z = map.getZoom();
@@ -6920,10 +6919,13 @@ function link(k) { const [w, id] = k.split(':'), u = K.sel && U(K.sel), t = id &
   render(); window.scrollTo(0, 0); if (w === 'zeit' && t) try { focusPanel(); } catch (e) {} }
 FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklink]'); if (b) { ev.preventDefault(); link(b.dataset.fklink); } });
 /* Vollbild: Kopfknöpfe in die Titelzeile der Seite */
+const FX = document.createElement('button'); FX.id = 'fk-full-x';
 function placeHdr() { const hd = document.querySelector('header.app-head'); if (!hd) return;
-  if (!document.body.classList.contains('fk-full')) { hd.style.removeProperty('top'); hd.style.removeProperty('right'); return; }
+  if (!document.body.classList.contains('fk-full')) { const x = FX; if (x && x.parentElement !== document.body) document.body.appendChild(x); hd.style.removeProperty('top'); hd.style.removeProperty('right'); return; }
   const v = document.getElementById('view'); if (!v) return;
   const g = [...v.querySelectorAll('.pg-tools')].find(e => e.offsetParent), h2 = [...v.querySelectorAll('h1,h2')].filter(e => e.offsetParent && !e.closest('#help-pop')).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0], W = document.documentElement.clientWidth;
+  { const x = FX; if (x && h2) { const row = h2.parentElement, nav = /flex/.test(getComputedStyle(row).display) && h2.previousElementSibling && h2.previousElementSibling !== x && h2.previousElementSibling.tagName === 'BUTTON';
+    if (nav) { if (row.firstElementChild !== x) row.prepend(x); } else if (h2.firstChild !== x) h2.prepend(x); } }
   if (!g && !h2) return; const hb = hd.getBoundingClientRect();
   let ph = v.querySelector('.hdr-ph'); if (!ph) { ph = document.createElement('span'); ph.className = 'hdr-ph'; }
   if (g) { if (ph.nextSibling !== g) g.before(ph); } else if (!/flex/.test(getComputedStyle(h2.parentElement).display)) { if (h2.previousSibling !== ph) h2.before(ph); ph.classList.add('fl'); } else if (ph.parentElement !== h2.parentElement || ph.nextSibling) h2.parentElement.appendChild(ph);
@@ -6933,7 +6935,7 @@ function placeHdr() { const hd = document.querySelector('header.app-head'); if (
   const v = document.getElementById('view'); if (v) new MutationObserver(sch).observe(v, { childList: true, subtree: true });
   new MutationObserver(sch).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', sch); }
 FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-full]'); if (!b) return; ev.preventDefault(); K.full = { sel: K.sel, mt: K.mt }; document.body.classList.add('fk-full'); link(b.dataset.full); });
-{ const x = document.createElement('button'); x.id = 'fk-full-x'; x.className = 'ico'; x.title = 'Zurück zur Karte'; x.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>'; const hi = document.querySelector('header.app-head .hdr-icons'); if (hi) hi.prepend(x); else document.body.appendChild(x);
+{ const x = FX; x.className = 'ico'; x.title = 'Zurück zur Karte'; x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>'; document.body.appendChild(x);
   x.addEventListener('click', ev => { ev.stopPropagation(); currentTab = 'pend'; ui.fuPend = false; ui.editTermin = null; render(); window.scrollTo(0, 0); }); }
 ['click', 'dblclick', 'change', 'input', 'keydown'].forEach(e => FKR().addEventListener(e, ev => ev.stopPropagation()));
 map.on('zoomend', () => renderMap(false));
