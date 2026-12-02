@@ -2029,6 +2029,8 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 
 #fk #fk-role{padding:6px 22px 4px 26px!important;height:auto!important}
 #fk #fk-role>svg{height:62px!important;width:56px!important;overflow:visible}@media (max-width:700px){#fk #fk-role>svg{height:50px!important;width:46px!important}}
+
+#fk .mzl .mtabs{padding:0 0 8px;margin:0 -2px}
 </style>
 </head>
 <body>
@@ -6645,11 +6647,11 @@ const mzRow = (t, x, act, who) => `<button class="trow${act ? ' act' : ''}" styl
 function mzList(u) {
   const ch = kids(u.id), all = [u, ...ch, ...ch.flatMap(c => kids(c.id))];
   if (K.mzu !== u.id) { K.mzu = u.id; K.mzf = ''; }
-  const sel = K.mzf && U(K.mzf) ? [U(K.mzf)] : all, T = nowAbs();
+  const fu = K.mzf && U(K.mzf), sel = fu ? [fu, ...kids(fu.id)] : all, T = nowAbs();
   const ts = sel.flatMap(x => tasksOf(x.id).filter(t => tAbs(t, 'von') > T).map(t => [t, x])).sort((a, b) => tAbs(a[0], 'von') - tAbs(b[0], 'von') || all.indexOf(a[1]) - all.indexOf(b[1]));
-  const chip = (id, n) => `<button class="chip${K.mzf === id ? ' on' : ''}" data-mzf="${id}">${esc(n)}</button>`;
+  const chip = (id, n) => `<button class="${K.mzf === id ? 'on' : ''}" data-mzf="${id}">${esc(n)}</button>`;
   let d0 = '';
-  return `<div class="chips mzf">${chip('', 'Alle')}${chip(u.id, u.name || '')}${ch.map(c => chip(c.id, c.name || '')).join('')}</div>
+  return `<div class="mtabs mzf">${chip('', 'Alle')}${ch.filter(c => !/servizio/i.test(c.name || '')).map(c => chip(c.id, c.name || '')).join('')}</div>
   ${ts.length ? ts.map(([t, x]) => { const hd = t.day !== d0 ? `<div class="mzh">${fmtDay(t.day)}</div>` : ''; d0 = t.day; return hd + mzRow(t, x, false, sel.length > 1); }).join('') : '<div class="mz0">–</div>'}`; }
 function mzNow(u) { const T = nowAbs(), t = tasksOf(u.id).find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis'));
   return t ? `<div class="mznow">${mzRow(t, u, true, false)}</div>` : ''; }
