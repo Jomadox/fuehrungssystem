@@ -1965,6 +1965,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @media (max-width:700px){#fk header{right:58px!important;top:max(8px,env(safe-area-inset-top))!important}#fk #sheet{max-height:55%}#fk #tl{max-height:30vh}}
 button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:none;white-space:nowrap;vertical-align:middle}
 @media (max-width:700px){button.fk-go span{display:none}}
+
+#fk .mtabs{display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;border-bottom:1px solid var(--line)}
+#fk .mtabs::-webkit-scrollbar{display:none}
+#fk .mtabs button{flex:0 0 auto;height:32px;padding:0 12px;border-radius:16px;border:0;background:#f0f0f2;color:#333;font-size:13px;font-weight:600}
+#fk .mtabs button.on{background:#111;color:#fff}
+#fk #sheet.mt .sh-b>[data-mt]:not(.mt-on){display:none!important}
+#fk #sheet.mt .sh-b>.sec>h4[data-fold]{display:none}
+#fk #sheet.mt{height:55%}
+#fk #tl.mhide{display:none!important}
+#fk #sheet.mt.tlm{height:auto}
+#fk #sheet.tlm .sh-b>.sec>:not([data-addtask]){display:none!important}
+#fk #sheet.tlm [data-addtask]{width:100%}
 </style>
 </head>
 <body>
@@ -6568,13 +6580,34 @@ function setSheet() { const op = V.opac ?? 50;
 /* ---------------- Blatt (Verband) ---------------- */
 function select(id) { if (id !== K.sel) K.kp = ''; K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
 const SHUT_DEF = { Personal: 1, Pendenzen: 1, Kompetenz: 1, Selektion: 1 }, isShut = n => (K.shut || {})[n] ?? !!SHUT_DEF[n], shut = n => isShut(n) ? ' shut' : '';
+const MOB = () => matchMedia('(max-width:700px)').matches;
+const MT_OF = { Status: 'st', Personal: 'st', Gliederung: 'st', 'Aufträge': 'zeit', Pendenzen: 'pend', Kompetenz: 'komp', Selektion: 'sel' };
+function mobTabs(sh, u) {
+  const mob = MOB() && u && u.side === 'B', tl = $('#tl');
+  sh.classList.toggle('mt', !!mob);
+  if (!mob) { if (tl.classList.contains('mhide')) { tl.classList.remove('mhide'); map.invalidateSize(); } return; }
+  const b = sh.querySelector('.sh-b'), have = new Set(['info']);
+  [...b.children].forEach(el => { const f = el.querySelector(':scope>h4[data-fold]'); const k = f ? MT_OF[f.dataset.fold] || 'info' : 'info'; el.dataset.mt = k; have.add(k); if (f) el.classList.remove('shut'); });
+  const T = [['st', 'Status'], ['zeit', 'Zeit'], ['pend', 'Pendenzen'], ['komp', 'Kompetenz'], ['sel', 'Selektion'], ['info', 'Info']].filter(([k]) => have.has(k));
+  if (!have.has(K.mt)) K.mt = 'st';
+  if (K.task) K.mt = 'zeit';
+  const bar = document.createElement('div'); bar.className = 'mtabs';
+  bar.innerHTML = T.map(([k, n]) => `<button data-mt="${k}" class="${k === K.mt ? 'on' : ''}">${n}</button>`).join('');
+  sh.insertBefore(bar, b);
+  [...b.children].forEach(el => el.classList.toggle('mt-on', el.dataset.mt === K.mt));
+  sh.classList.toggle('tlm', K.mt === 'zeit' && !K.task);
+  const hide = K.mt !== 'zeit'; if (tl.classList.contains('mhide') !== hide) { tl.classList.toggle('mhide', hide); map.invalidateSize(); }
+}
 function renderSheet() {
   const sh = $('#sheet'), u = K.sel && U(K.sel);
+  sh.classList.remove('mt');
   if (!u && K.drw && !K.mode) { const h = drawSheet(); if (h) { sh.hidden = false; sh.innerHTML = h; return; } }
   if (!u && K.set) { sh.hidden = false; sh.innerHTML = setSheet(); return; }
   if (!u && K.drawPal && !K.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
   if (!u && K.newSide && !K.mode) { sh.hidden = false; const R = K.newSide === 'R';
     sh.innerHTML = `<div class="sh-h"><input id="np-name" value="${esc(K.tplName || '')}" placeholder="${R ? 'Gegner' : 'Neuer Verband'}"><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide)}<button class="ib ${R ? 'rot' : 'blau'}" id="np-go" style="height:44px;font-size:15px">In der Karte setzen</button></div>`; return; }
+  if (!u && $('#tl').classList.contains('mhide')) { $('#tl').classList.remove('mhide'); setTimeout(() => map.invalidateSize(), 0); }
+  if (u && u.side !== 'B') mobTabs(sh, null);
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }
   sh.hidden = false;
   const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
@@ -6604,7 +6637,7 @@ function renderSheet() {
     <label class="lbl">Bemerkungen<textarea data-u="bem" rows="3" placeholder="Absicht, Beobachtung, Stärke">${esc(u.bem || '')}</textarea></label></div>`;
   h += `<div class="links">${u.side === 'R' ? `<button data-fklink="raum">Raum ›</button>` : `<button data-fklink="kraft">Kraft ›</button><button data-fklink="zeit">Zeit ›</button><button data-fklink="komp">Kompetenz ›</button>${u.kind === 'kp' && isBMr() ? '<button data-fklink="sel">Selektion ›</button>' : ''}`}</div>`;
   h += `<div class="row" style="justify-content:space-between"><span style="color:var(--muted);font-size:12px">${p.task ? 'jetzt: ' + esc(p.task.title) : p.moving ? 'in Verschiebung › ' + esc(p.moving.title) : ''}</span>${u.kind === 'kp' || (u.side === 'B' && !canU(u)) ? '' : '<button class="small danger" data-delunit="1">' + (u.side === 'R' ? 'Löschen' : 'Verband löschen') + '</button>'}</div></div>`;
-  sh.innerHTML = h; document.body.classList.add('shopen');
+  sh.innerHTML = h; document.body.classList.add('shopen'); mobTabs(sh, u);
   const ts = $('#task-sel'); if (ts) ts.scrollIntoView({ block: 'nearest' });
 }
 $('#sheet').addEventListener('click', ev => {
@@ -6622,6 +6655,7 @@ $('#sheet').addEventListener('click', ev => {
   if (!K.sel && K.newSide) { if (b.id === 'np-x') { K.newSide = null; renderSheet(); return; } if (b.id === 'np-go') { K.tplName = ($('#np-name') || {}).value || ''; setMode(K.newSide); renderSheet(); return; }
     const g = sigApply(K.tpl, b); if (g) { K.tplName = ($('#np-name') || {}).value || ''; K.tpl = g; renderSheet(); } return; }
   const u = U(K.sel); if (!u) return;
+  if (b.dataset.mt) { K.mt = b.dataset.mt; K.task = null; renderSheet(); $('#sheet .sh-b').scrollTop = 0; return; }
   if (b.id === 'sh-x') { K.sel = null; renderAll(); return; }
   { const g = sigApply(sigOf(u), b); if (g) { u.sig = g; u.size = g.size; K.sgOpen = true; commit(); return; } }
   if (b.dataset.step) { const [k, d] = b.dataset.step.split('|'); u[k] = Math.max(0, (+u[k] || 0) + +d); if (k === 'best' && u.ef > u.best) u.ef = u.best; if (k === 'ef' && u.ef > u.best) u.ef = u.best; commit(); return; }
@@ -6788,7 +6822,7 @@ function link(k) { const [w, id] = k.split(':'), u = K.sel && U(K.sel), t = id &
   render(); window.scrollTo(0, 0); if (w === 'zeit' && t) try { focusPanel(); } catch (e) {} }
 FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklink]'); if (b) { ev.preventDefault(); link(b.dataset.fklink); } });
 ['click', 'dblclick', 'change', 'input', 'keydown'].forEach(e => FKR().addEventListener(e, ev => ev.stopPropagation()));
-window.addEventListener('resize', () => { if (!FKR().hidden) map.invalidateSize(); });
+window.addEventListener('resize', () => { if (!FKR().hidden) { map.invalidateSize(); if (K.sel && MOB() !== $('#sheet').classList.contains('mt')) renderSheet(); } });
 
 { const lg = document.querySelector('.hdr-logo img'), im = $('header img'); if (lg && im) im.src = lg.src; }
 if (currentTab === 'pend' && !ui.fuPend) view(true);
