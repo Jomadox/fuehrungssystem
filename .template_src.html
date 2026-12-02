@@ -3049,7 +3049,7 @@ function viewSystemeMob() {
 }
 /* BM PC: Matrix mit Verbänden oben (Zug › Gruppe) und Mitteln links */
 function viewSystemeMx() {
-  const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id)), grs = zs.flatMap(z => z.gruppen.map(g => ({ z, g, s: grStatus(g.id) })));
+  const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id) && (!ui.statZug || z.id === ui.statZug || !zugOf(ui.statZug))), grs = zs.flatMap(z => z.gruppen.map(g => ({ z, g, s: grStatus(g.id) })));
   const selG = ui.statSel && grs.find(x => x.g.id === ui.statSel) ? ui.statSel : null;
   const zl = z => z.gruppen.length, zS = z => sumStatus(z.gruppen.map(g => grStatus(g.id)));
   const ampTxt = a => a === 'na' ? '–' : a;

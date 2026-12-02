@@ -2165,6 +2165,9 @@ body.fk-print .toolbar .hint{display:none!important}
 @media (max-width:700px){#fk header{gap:3px!important;padding:3px!important;max-width:calc(100% - 12px)!important}#fk header .ib:not(.clock){min-width:32px!important;width:32px;padding:0!important;justify-content:center}#fk header .clock{padding:0 6px!important;gap:4px!important}#fk header .clock .ck-d{font-size:11px}#fk header .clock .ck-t{font-size:14px}}
 @media (max-width:430px){#fk header .clock .ck-wd{display:none}}
 @media (max-width:430px){#fk header{gap:2px!important}#fk header .ib:not(.clock){min-width:30px!important;width:30px}#fk header .ib:not(.clock) svg{width:17px;height:17px}#fk header .clock{padding:0 5px!important;gap:3px!important}#fk header .clock .ck-d{font-size:10.5px}#fk header .clock .ck-t{font-size:13.5px}}
+/*prv*/
+#fk .pr-prv{flex:none;position:relative;overflow:hidden;width:100%;min-height:60px;background:#e5e5ea;border-radius:10px}
+#fk .pr-prv .prv-in{zoom:1!important;transform-origin:0 0;position:absolute;left:0;top:0;gap:12px;padding:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -4232,7 +4235,7 @@ function viewSystemeMob() {
 }
 /* BM PC: Matrix mit Verbänden oben (Zug › Gruppe) und Mitteln links */
 function viewSystemeMx() {
-  const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id)), grs = zs.flatMap(z => z.gruppen.map(g => ({ z, g, s: grStatus(g.id) })));
+  const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id) && (!ui.statZug || z.id === ui.statZug || !zugOf(ui.statZug))), grs = zs.flatMap(z => z.gruppen.map(g => ({ z, g, s: grStatus(g.id) })));
   const selG = ui.statSel && grs.find(x => x.g.id === ui.statSel) ? ui.statSel : null;
   const zl = z => z.gruppen.length, zS = z => sumStatus(z.gruppen.map(g => grStatus(g.id)));
   const ampTxt = a => a === 'na' ? '–' : a;
@@ -6684,7 +6687,7 @@ function helpSheet() { const H = (t, x) => `<div class="hlp"><b>${t}</b><span>${
     ${H('Karte', 'Zoomen mit Scrollrad oder zwei Fingern.')}</div>`; }
 /* Drucken: Produkt wählen, Kartenbereich als Rechteck auf der Karte (Mitte = Kartenmitte), Massstab */
 const PR_PROD = () => isKp() ? [['p-kp', 'Tagesbefehl', 1], ['p-woche', 'Wochenarbeitsplan', 0]] : [['p-zfhr', 'Zfhr-Dokument', 1]];
-const PR_SC = [5000, 10000, 15000, 25000, 50000, 100000], prW = () => isKp() ? MAP_PRINT_W : MAP_PRINT_W_GR;
+const PR_SC = [5000, 10000, 15000, 25000, 50000, 100000], prW = () => MAP_PRINT_W;
 const prDims = () => { const kp = isKp(), c = kp ? (D.meta.rasterCols || 20) : 10, r = kp ? (D.meta.rasterRows || 20) : 10, w = K.print.sc * prW(); return { w, h: w * r / c }; };
 let PRR = null;
 function prRect() { if (PRR) { map.removeLayer(PRR); PRR = null; } if (!K.print || !(PR_PROD().find(p => p[0] === K.print.prod) || [])[2]) return;
@@ -6695,6 +6698,22 @@ function printOpen() { setMode(null); K.sel = null; K.drw = null; K.drawPal = fa
   const g = D.geo || BM_GEO_DEF(); let sc = PR_SC.find(s => s * prW() >= g.w - 1) || 25000; K.print = K.print || { prod: PR_PROD()[0][0], sc };
   if (!PR_PROD().some(p => p[0] === K.print.prod)) K.print.prod = PR_PROD()[0][0];
   renderAll(); const z = isKp() ? null : zugOf(ROLE), gg = z && z.rahmen && z.rahmen.geo ? z.rahmen.geo : g; map.panTo(lv2ll(gg.e, gg.n)); }
+function geoRebase(ng) { const old = D.geo || BM_GEO_DEF(), ob = geoBox(old), nb = geoBox(ng), C = D.meta.rasterCols, R = D.meta.rasterRows;
+  const conv = (fx, fy) => { const E = ob.emin + fx * old.w, N = ob.nmax - fy * old.h; return [(E - nb.emin) / ng.w, (nb.nmax - N) / ng.h]; };
+  D.lage.forEach(l => { if (l.rahmen) return; let fx = l.x, fy = l.y; if (fx == null || fy == null) { const p = parseFeld(l.feld); if (!p) return; fx = (p.c + .5) / C; fy = (p.r + .5) / R; }
+    const [x, y] = conv(fx, fy); l.x = x; l.y = y; l.feld = x >= 0 && x < 1 && y >= 0 && y < 1 ? colLetter(Math.floor(x * C)) + (Math.floor(y * R) + 1) : ''; });
+  (D.linien || []).forEach(l => { if (!l.rahmen) l.pts = (l.pts || []).map(([x, y]) => conv(x, y)); }); D.geo = ng; }
+function prPreview() { const box = $('#pr-prv'); if (!box || !K.print) return; const prod = K.print.prod, P = PR_PROD().find(p => p[0] === prod), S = D; let html = '';
+  try { D = JSON.parse(JSON.stringify(S)); _elCache = null;
+    if (P && P[2]) { const c = map.getCenter(), [E, N] = ll2lv(c.lat, c.lng), { w } = prDims(), lay = (S.geo || BM_GEO_DEF()).layer;
+      if (isKp()) geoRebase({ e: E, n: N, w, h: w * D.meta.rasterRows / D.meta.rasterCols, layer: lay });
+      else { const z = zugOf(ROLE); if (z) { z.rahmen = Object.assign({}, z.rahmen || {}, { cols: 10, rows: 10, geo: { e: E, n: N, w, h: w, layer: lay } }); z.kmode = 'eigen'; } } }
+    html = prod === 'p-kp' ? pagesKp() : prod === 'p-woche' ? pagesWeek() : (() => { const z = roleZug() || D.zuege[0]; return z ? pagesZug(z) : ''; })();
+  } catch (e) { html = ''; } finally { D = S; _elCache = null; }
+  box.innerHTML = `<div class="pages prv-in">${html}</div>`; const inn = box.firstChild, s = box.clientWidth / Math.max(1, inn.scrollWidth);
+  inn.style.transform = `scale(${s})`; box.style.height = Math.ceil(inn.getBoundingClientRect().height) + 'px'; }
+let prT = 0; const prLater = () => { clearTimeout(prT); prT = setTimeout(prPreview, 250); };
+map.on('moveend', () => { if (K.print) prLater(); });
 function printClose() { K.print = null; if (PRR) { map.removeLayer(PRR); PRR = null; } }
 function printGo() { const P = PR_PROD().find(p => p[0] === K.print.prod), prod = K.print.prod;
   if (P && P[2]) { const c = map.getCenter(), [E, N] = ll2lv(c.lat, c.lng), { w } = prDims(), lay = (D.geo || BM_GEO_DEF()).layer;
@@ -6705,7 +6724,8 @@ function printSheet() { const P = PR_PROD(), cur = P.find(p => p[0] === K.print.
   return `<div class="sh-h"><b style="flex:1">Drucken</b><button class="sh-x" id="pr-x">✕</button></div><div class="sh-b">
     ${P.length > 1 ? `<div class="mtabs" style="margin:0">${P.map(([k, l]) => `<button class="${k === cur[0] ? 'on' : ''}" data-prprod="${k}">${l}</button>`).join('')}</div>` : ''}
     ${cur[2] ? `<div class="sg-k">Massstab</div><div class="sg-chips">${PR_SC.map(s => `<button class="chip${K.print.sc === s ? ' on' : ''}" data-prsc="${s}">1:${s.toLocaleString('de-CH')}</button>`).join('')}</div>` : ''}
-    <button class="ib" id="pr-go" style="height:44px;font-size:15px;margin-top:8px">Drucken</button></div>`; }
+    <button class="ib" id="pr-go" style="height:44px;font-size:15px;margin-top:8px">Drucken</button>
+    <div class="sg-k">Vorschau</div><div id="pr-prv" class="pr-prv"></div></div>`; }
 function setSheet() { const op = V.opac ?? 50;
   const ri = (v, u, l, on) => `<button class="li${on ? ' on' : ''}" data-role="${esc(v)}">${sigIcon(sigOf(u), 'Blau', 24)}<span>${esc(l)}</span></button>`;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">
@@ -6760,7 +6780,7 @@ function renderSheet() {
   const sh = $('#sheet'), u = K.sel && U(K.sel);
   sh.classList.remove('mt'); { const f = FKR(), was = f.classList.contains('mfull') + f.classList.contains('mzeit'); f.classList.remove('mfull', 'mzeit'); if (was) setTimeout(() => map.invalidateSize(), 0); }
   if (!u && K.drw && !K.mode) { const h = drawSheet(); if (h) { sh.hidden = false; sh.innerHTML = h; return; } }
-  if (!u && K.print) { sh.hidden = false; sh.innerHTML = printSheet(); prRect(); return; }
+  if (!u && K.print) { sh.hidden = false; sh.innerHTML = printSheet(); prRect(); prLater(); return; }
   if (!u && K.set) { sh.hidden = false; sh.innerHTML = setSheet(); return; }
   if (!u && K.help) { sh.hidden = false; sh.innerHTML = helpSheet(); return; }
   if (!u && K.drawPal && !K.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
@@ -6920,6 +6940,7 @@ function renderClock() { const fd = fmtDay(V.day), sp = fd.indexOf(' '); $('#clo
   ck.classList.add('ib'); hd.insertBefore(ck, $('#add-b'));
   const place = () => { const a = $('#app').getBoundingClientRect(), c = ck.getBoundingClientRect(), h = hd.getBoundingClientRect(), t = pop.classList.contains('ck-t'); pop.style.top = Math.round(h.bottom - a.top + 6) + 'px'; pop.style.left = Math.round((t ? h.left : c.left) - a.left) + 'px'; pop.style.width = t ? Math.round(h.width) + 'px' : ''; };
   addEventListener('resize', () => { if (FKR().classList.contains('tlo')) place(); });
+  map.on('click', () => { const f = FKR(); if (!f.classList.contains('tlo')) return; f.classList.remove('tlo'); pop.classList.remove('ck-d', 'ck-t'); ck.dataset.m = ''; stopPlay(); toNow(); map.invalidateSize(); renderTL(); });
   ck.addEventListener('click', ev => { ev.stopPropagation(); const f = FKR(), md = ev.target.closest('.ck-d') ? 'd' : 't', open = f.classList.contains('tlo'), same = pop.classList.contains('ck-' + md);
     if (open && same) { f.classList.remove('tlo'); pop.classList.remove('ck-d', 'ck-t'); ck.dataset.m = ''; stopPlay(); toNow(); }
     else { f.classList.add('tlo'); pop.classList.remove('ck-d', 'ck-t'); pop.classList.add('ck-' + md); ck.dataset.m = md; place(); }
@@ -7005,7 +7026,7 @@ let first = true;
 function view(on) { const f = FKR(); if (!f) return; document.body.classList.toggle('fk-on', !!on);
   if (!on) { if (!f.hidden) { f.hidden = true; stopPlay(); $('.menu') && $('.menu').remove(); } return; }
   f.hidden = false;
-  if (document.body.classList.contains('fk-full')) { document.body.classList.remove('fk-full'); if (K.full) { if (U(K.full.sel)) { K.sel = K.full.sel; K.mt = /^(zeit|komp|sel)$/.test(K.full.mt) ? 'st' : K.full.mt; } K.full = null; } }
+  if (document.body.classList.contains('fk-full')) { ui.statZug = null; document.body.classList.remove('fk-full'); if (K.full) { if (U(K.full.sel)) { K.sel = K.full.sel; K.mt = /^(zeit|komp|sel)$/.test(K.full.mt) ? 'st' : K.full.mt; } K.full = null; } }
   if (first || K.t == null || (!f.classList.contains('tlo') && !K.keepT)) toNow(true); K.keepT = false;
   map.invalidateSize(); renderAll(); if (first || K.refit) { fit(); first = false; K.refit = false; } else if (!K.sel) fit(true); requestAnimationFrame(() => { map.invalidateSize(); renderDraw(); }); }
 /* Sprung aus anderen Seiten: «t:<Termin>» oder «u:<Verband>» */
@@ -7016,7 +7037,7 @@ function open(spec) { const [w, id] = String(spec || '').split(':'); build();
   if (K.sel && U(K.sel)) { const p = posAt(U(K.sel), nowAbs()); map.panTo([p.lat, p.lng]); } }
 /* Verweise auf die übrigen Seiten */
 function link(k) { const [w, id] = k.split(':'), u = K.sel && U(K.sel), t = id && D.termine.find(x => x.id === id); stopPlay();
-  if (w === 'kraft') { currentTab = 'verband'; ui.glMode = 'status'; if (u && u.kind === 'gr') ui.persGr = u.id; }
+  if (w === 'kraft') { currentTab = 'verband'; ui.glMode = 'status'; ui.statZug = u && u.side === 'B' && u.kind !== 'kp' ? u.z.id : null; ui.statSel = u && u.kind === 'gr' ? u.id : null; ui.stM = u && u.side === 'B' && u.kind !== 'kp' ? { z: u.z.id, g: u.kind === 'gr' ? u.id : null } : {}; if (u && u.kind === 'gr') ui.persGr = u.id; }
   else if (w === 'zeit') { currentTab = 'termine'; if (t) { D.meta.tag = t.datum || D.meta.tag; ui.editTermin = t.id; } else { ui.editTermin = null; if (u && u.side === 'B' && isKp()) ui.calFilter = u.kind === 'kp' ? 'all' : u.z.id; } }
   else if (w === 'komp') { currentTab = 'ausbildung'; if (u && u.side === 'B' && isKp()) ui.ausbZug = u.kind === 'kp' ? 'all' : u.z.id; if (u && u.side === 'B') ui.ausbGr = u.kind === 'gr' ? u.id : 'all'; }
   else if (w === 'sel') currentTab = 'kader';
