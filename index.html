@@ -2031,6 +2031,8 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk #fk-role>svg{height:62px!important;width:56px!important;overflow:visible}@media (max-width:700px){#fk #fk-role>svg{height:50px!important;width:46px!important}}
 
 #fk .mzl .mtabs{padding:0 0 8px;margin:0 -2px}
+
+@media (max-width:700px){body.fk-on nav#tabs{display:none!important}body.fk-on #fk header{right:6px!important}body.fk-on #fk.mfull .sh-h{padding-right:12px}}
 </style>
 </head>
 <body>
@@ -6861,11 +6863,12 @@ $('#btn-exp').onclick = () => document.getElementById('btn-export').click();
 $('#btn-imp').onclick = () => document.getElementById('btn-import').click();
 $('#fk-role').onclick = ev => { ev.stopPropagation(); const m = $('.menu'); if (m) m.remove(); K.mt = 'st'; select(roleUid()); };
 $('#fk-more').onclick = ev => { ev.stopPropagation(); const old = $('.menu'); if (old) { old.remove(); return; }
-  const m = document.createElement('div'); m.className = 'menu'; m.innerHTML = '<button id="m-set">Einstellungen</button><button id="m-fit">Alle Verbände zeigen</button><button id="m-now">Zeit auf jetzt</button><button id="m-pend">Pendenzen (alle)</button>'; $('#app').appendChild(m);
+  const m = document.createElement('div'); m.className = 'menu'; m.innerHTML = '<button id="m-set">Einstellungen</button><button id="m-fit">Alle Verbände zeigen</button><button id="m-now">Zeit auf jetzt</button><button id="m-pend">Pendenzen (alle)</button><button id="m-raum">Raum (Lagekarte)</button>'; $('#app').appendChild(m);
   m.onclick = e => { const id = e.target.id; m.remove();
     if (id === 'm-fit') fit();
     if (id === 'm-now') { V.day = todayISO(); const d = new Date(); K.t = d.getHours() * 60 + d.getMinutes(); renderAll(); }
     if (id === 'm-set') { K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; K.set = true; renderAll(); }
+    if (id === 'm-raum') { stopPlay(); link('raum'); return; }
     if (id === 'm-pend') { stopPlay(); ui.fuPend = true; currentTab = 'pend'; render(); window.scrollTo(0, 0); } }; };
 FKR().addEventListener('click', ev => { const m = $('.menu'); if (m && !m.contains(ev.target) && ev.target.id !== 'fk-more' && !ev.target.closest('#fk-role')) m.remove(); });
 function fit(keepZoom) { const T = nowAbs(), pts = V.units.filter(u => u.side === 'B').map(u => { const p = posAt(u, T); return visibleOnMap(u, p) ? [p.lat, p.lng] : null; }).filter(Boolean);
@@ -6892,7 +6895,7 @@ function roleMenu() { const old = $('.menu'); if (old) { old.remove(); if (old.c
 function renderAll() { if (K.role !== ROLE) { if (K.role != null) { K.sel = null; K.task = null; K.refit = true; } K.role = ROLE; } build(); renderRole(); if (K.sel && !U(K.sel)) K.sel = null; TILE.setOpacity(V.opac / 100); renderTL(); renderSheet(); renderMap(); renderDraw(); renderClock(); }
 /* Sichtbar machen / verbergen (Aufruf aus render() des Führungssystems) */
 let first = true;
-function view(on) { const f = FKR(); if (!f) return;
+function view(on) { const f = FKR(); if (!f) return; document.body.classList.toggle('fk-on', !!on);
   if (!on) { if (!f.hidden) { f.hidden = true; stopPlay(); $('.menu') && $('.menu').remove(); } return; }
   f.hidden = false;
   if (first || K.t == null) { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); K.t = V.day === todayISO() && m >= H0 * 60 && m <= H1 * 60 ? m : 9 * 60; }
