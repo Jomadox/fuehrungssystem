@@ -6845,7 +6845,7 @@ function togglePlay() { if (K.play) { clearInterval(K.play); K.play = null; rend
 /* ---------------- Export / Import / Menü ---------------- */
 $('#btn-exp').onclick = () => document.getElementById('btn-export').click();
 $('#btn-imp').onclick = () => document.getElementById('btn-import').click();
-$('#fk-role').onclick = ev => { ev.stopPropagation(); roleMenu(); };
+$('#fk-role').onclick = ev => { ev.stopPropagation(); const m = $('.menu'); if (m) m.remove(); K.mt = 'st'; select(roleUid()); };
 $('#fk-more').onclick = ev => { ev.stopPropagation(); const old = $('.menu'); if (old) { old.remove(); return; }
   const m = document.createElement('div'); m.className = 'menu'; m.innerHTML = '<button id="m-set">Einstellungen</button><button id="m-fit">Alle Verbände zeigen</button><button id="m-now">Zeit auf jetzt</button><button id="m-pend">Pendenzen (alle)</button>'; $('#app').appendChild(m);
   m.onclick = e => { const id = e.target.id; m.remove();
