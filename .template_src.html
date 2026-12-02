@@ -1097,10 +1097,11 @@ const ROLE_KEY = UOS ? 'fuehrungssystem_uos_rolle_v1' : 'fuehrungssystem_rolle_v
 let ROLE = (() => { try { return localStorage.getItem(ROLE_KEY) || 'kp'; } catch (e) { return 'kp'; } })();
 const isKp = () => !UOS && (ROLE === 'kp' || ROLE === 'bm'); // BM und Kp Kdt bearbeiten alles
 const isBMr = () => BM && ROLE === 'bm';
+if (BM && ROLE === 'kp') ROLE = 'bm'; // Kp Kdt hat im Gesamtsystem immer die Selektion
 const isAdm = () => isKp() || UOS; // darf alles bearbeiten (Kp Kdt, in der UOS der Klassenlehrer)
 const uosRole = () => { if (UOS && D && D.zuege && D.zuege[0]) ROLE = D.zuege[0].id; };
 const roleZug = () => isKp() ? null : (D.zuege.find(z => z.id === ROLE) || null);
-const roleName = () => isBMr() ? 'BM' : isKp() ? 'Kp Kdt' : 'Zfhr ' + (roleZug() ? roleZug().name : '(Zug fehlt)');
+const roleName = () => isKp() ? 'Kp Kdt' : 'Zfhr ' + (roleZug() ? roleZug().name : '(Zug fehlt)');
 const nowISO = () => new Date().toISOString();
 const NEW = r => { r.upd = nowISO(); r.by = ROLE; return r; };
 const stamp = r => { if (r) { r.upd = nowISO(); r.by = ROLE; } };
@@ -4570,13 +4571,13 @@ function qrClose() { if (shareRes) { const r = shareRes; shareRes = null; r('abg
 function roleDlg(first) {
   const b = (v, l, on) => `<button data-setrole="${esc(v)}"${on ? ' class="primary"' : ''}>${esc(l)}</button>`;
   qrOpen(first ? 'Wer benutzt dieses Gerät?' : 'Rolle', `<div class="role-dlg">
-    <div class="qr-row">${b('kp', 'Kp Kdt', isKp())}${BM ? `<label class="role-kd"><input type="checkbox" id="role-kader"${isBMr() ? ' checked' : ''}> Kaderselektion</label>` : ''}</div>
+    <div class="qr-row">${b('kp', 'Kp Kdt', isKp())}</div>
     <div class="qr-row">${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => b(z.id, 'Zfhr ' + z.name, ROLE === z.id)).join('')}</div>
     <div class="qr-row"><button data-setrole="__gr">Grfhr: Datei des Zfhr öffnen</button></div></div>`);
 }
 function setRole(nv, keep) {
   if (nv === '__gr') { qrClose(); ui.grImport = true; $('#file-import').click(); return; }
-  if (nv === 'kp' && BM && ($('#role-kader') || {}).checked) nv = 'bm';
+  if (nv === 'kp' && BM) nv = 'bm';
   try { localStorage.setItem(ROLE_KEY, nv); } catch (e) {}
   if (!keep) qrClose(); if (nv === ROLE) return;
   ROLE = nv; ui.calFilter = isKp() ? 'all' : ROLE; ui.persGr = null; ui.editTermin = null;

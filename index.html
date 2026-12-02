@@ -2086,7 +2086,7 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk #sheet>.mtabs .mt-full:hover{color:#1d1d1f}
 #fk-full-x{display:none}
 body.fk-full nav#tabs,body.fk-full #gr-burger{display:none!important}
-body.fk-full #fk-full-x{display:flex;position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));right:20px;z-index:2000;width:48px;height:48px;min-width:0;border-radius:50%!important;border:0;background:#1d1d1f;color:#fff;font-size:17px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;padding:0}
+body.fk-full #fk-full-x{display:inline-flex;align-items:center;justify-content:center}
 /*edit*/
 #fk .d-ed{border-radius:50%;box-sizing:border-box}
 #fk .d-ed.node{background:#fff;border:2.5px solid #0a84ff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:grab}
@@ -2227,10 +2227,11 @@ const ROLE_KEY = UOS ? 'fuehrungssystem_uos_rolle_v1' : 'fuehrungssystem_rolle_v
 let ROLE = (() => { try { return localStorage.getItem(ROLE_KEY) || 'kp'; } catch (e) { return 'kp'; } })();
 const isKp = () => !UOS && (ROLE === 'kp' || ROLE === 'bm'); // BM und Kp Kdt bearbeiten alles
 const isBMr = () => BM && ROLE === 'bm';
+if (BM && ROLE === 'kp') ROLE = 'bm'; // Kp Kdt hat im Gesamtsystem immer die Selektion
 const isAdm = () => isKp() || UOS; // darf alles bearbeiten (Kp Kdt, in der UOS der Klassenlehrer)
 const uosRole = () => { if (UOS && D && D.zuege && D.zuege[0]) ROLE = D.zuege[0].id; };
 const roleZug = () => isKp() ? null : (D.zuege.find(z => z.id === ROLE) || null);
-const roleName = () => isBMr() ? 'BM' : isKp() ? 'Kp Kdt' : 'Zfhr ' + (roleZug() ? roleZug().name : '(Zug fehlt)');
+const roleName = () => isKp() ? 'Kp Kdt' : 'Zfhr ' + (roleZug() ? roleZug().name : '(Zug fehlt)');
 const nowISO = () => new Date().toISOString();
 const NEW = r => { r.upd = nowISO(); r.by = ROLE; return r; };
 const stamp = r => { if (r) { r.upd = nowISO(); r.by = ROLE; } };
@@ -5700,13 +5701,13 @@ function qrClose() { if (shareRes) { const r = shareRes; shareRes = null; r('abg
 function roleDlg(first) {
   const b = (v, l, on) => `<button data-setrole="${esc(v)}"${on ? ' class="primary"' : ''}>${esc(l)}</button>`;
   qrOpen(first ? 'Wer benutzt dieses Gerät?' : 'Rolle', `<div class="role-dlg">
-    <div class="qr-row">${b('kp', 'Kp Kdt', isKp())}${BM ? `<label class="role-kd"><input type="checkbox" id="role-kader"${isBMr() ? ' checked' : ''}> Kaderselektion</label>` : ''}</div>
+    <div class="qr-row">${b('kp', 'Kp Kdt', isKp())}</div>
     <div class="qr-row">${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => b(z.id, 'Zfhr ' + z.name, ROLE === z.id)).join('')}</div>
     <div class="qr-row"><button data-setrole="__gr">Grfhr: Datei des Zfhr öffnen</button></div></div>`);
 }
 function setRole(nv, keep) {
   if (nv === '__gr') { qrClose(); ui.grImport = true; $('#file-import').click(); return; }
-  if (nv === 'kp' && BM && ($('#role-kader') || {}).checked) nv = 'bm';
+  if (nv === 'kp' && BM) nv = 'bm';
   try { localStorage.setItem(ROLE_KEY, nv); } catch (e) {}
   if (!keep) qrClose(); if (nv === ROLE) return;
   ROLE = nv; ui.calFilter = isKp() ? 'all' : ROLE; ui.persGr = null; ui.editTermin = null;
@@ -6319,7 +6320,7 @@ function sigEditor(g, side) {
     h += `<div class="sg-k">Typ</div><div class="sg-grid">${PT_MODS[g.fn].map(m => `<button class="sg-b${on(g.pm || '', m[0])}" data-sgpm="${m[0]}">${sigIcon({ fn: g.fn, pm: m[0] }, P, 34)}<span>${esc(m[1])}</span></button>`).join('')}</div>`;
     if (g.fn === 'p-fix') h += `<div class="sg-k">Kappe</div><div class="sg-chips">${FIX_CAP.map(c => `<button class="chip${on(g.cap || '', c[0])}" data-sgcap="${c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
   }
-  if (g.fn === 'unit' || g.fn === 'p-irr') h += `<div class="sg-k">Grösse</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}">${esc(x[1])}</button>`).join('')}</div>`;
+  if (g.fn === 'unit' || g.fn === 'p-irr') h += `<div class="sg-k">Grösse</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}" title="${esc(x[0] ? x[1].replace(/ \S+$/, '') : 'keine')}">${esc(x[0] ? x[1].split(' ').pop() : '-')}</button>`).join('')}</div>`;
   h += `<div class="sg-k">Zustand</div><div class="sg-chips">${SIG_ST.map(x => `<button class="chip${on(g.st || '', x[0])}" data-sgst="${x[0]}">${esc(x[1].split(' (')[0])}</button>`).join('')}</div>`;
   if (g.fn === 'unit') h += `<div class="row"><label>Formationsnummer<input data-sgf="bez" value="${esc(g.bez || '')}" placeholder="auto"></label><label>Vorgesetzte Stufe<input data-sgf="vgs" value="${esc(g.vgs || '')}" placeholder="auto"></label></div>`;
   return `<div class="sg">${h}</div>`;
@@ -6612,7 +6613,7 @@ function setSheet() { const op = V.opac ?? 50;
 function select(id) { if (id !== K.sel) { K.kp = ''; K.sgOpen = false; } K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
 const SHUT_DEF = { Personal: 1, Pendenzen: 1, Kompetenz: 1, Selektion: 1 }, isShut = n => (K.shut || {})[n] ?? !!SHUT_DEF[n], shut = n => isShut(n) ? ' shut' : '';
 const MOB = () => matchMedia('(max-width:700px)').matches;
-const MT_OF = { Status: 'st', Personal: 'st', Gliederung: 'st', 'Aufträge': 'zeit', Pendenzen: 'zeit', Kompetenz: 'komp', Selektion: 'sel' };
+const MT_OF = { Status: 'st', Personal: 'st', Gliederung: 'st', 'Aufträge': 'zeit', Pendenzen: 'st', Kompetenz: 'komp', Selektion: 'sel' };
 const mzRow = (t, x, act, who) => `<button class="trow${act ? ' act' : ''}" style="--c:${colOf(x)}" data-tsel="${t.id}"><b>${esc(t.von)}–${esc(t.bis)}</b><span>${esc(t.title || 'Auftrag')}${who ? `<em>${esc(x.name || '')}</em>` : ''}</span><small>${t.lat == null ? '' : esc(t.ort || '')}</small></button>`;
 function mzList(u) {
   const ch = kids(u.id), all = [u, ...ch, ...ch.flatMap(c => kids(c.id))];
@@ -6677,7 +6678,7 @@ function renderSheet() {
       if (K.task !== t.id) return `<button class="trow${act ? ' act' : ''}" style="--c:${colOf(u)}" data-tsel="${t.id}"><b>${esc(t.von)}–${esc(t.bis)}</b><span>${t.btr ? `<i class="btr" style="background:${btrCol(t.btr)}"></i>` : ''}${esc(t.title || 'Auftrag')}</span><small>${t.lat == null ? '📍?' : esc(t.ort || '')}</small></button>`;
       return `<div class="task${act ? ' act' : ''}" style="--c:${colOf(u)}"${K.task === t.id ? ' id="task-sel"' : ''}><input data-t="${t.id}|title" value="${esc(t.title)}" placeholder="Auftrag"><div class="row"><input type="date" data-t="${t.id}|day" value="${esc(t.day)}" style="flex:1"><input type="time" data-t="${t.id}|von" value="${esc(t.von)}"><input type="time" data-t="${t.id}|bis" value="${esc(t.bis)}"></div><div class="row"><select data-t="${t.id}|kat" style="flex:1">${KAT.map(([k]) => `<option${(t.kat || 'Ausbildung') === k ? ' selected' : ''}>${k}</option>`).join('')}</select><select data-t="${t.id}|btr" title="Betreuung" style="width:86px">${[['', 'Betr. –'], ...btrL().map(b => [b, b])].map(([k, l]) => `<option value="${esc(k)}"${(t.btr || '') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>${t.btr ? `<button class="small" data-inv="${t.id}" title="Einladung an ${esc(t.btr)}">✉</button>` : ''}</div><div class="row"><label style="flex:1">Element${sel(t.unit, V.units.filter(x => x.side === 'B').map(x => [x.id, (x.kind === 'gr' ? U(x.parent).name + ' ' : '') + x.name]), `data-t="${t.id}|unit"`)}</label></div><label class="chk"><input type="checkbox" data-t="${t.id}|inBearb"${t.inBearb ? ' checked' : ''}> in Bearbeitung</label><input data-t="${t.id}|komp" value="${esc(t.komp || '')}" placeholder="Kompetenzen Nr, z.B. 45, 46-48"><input data-t="${t.id}|abh" value="${esc(t.abh || '')}" placeholder="Abhängig von / Auslöser"><input data-t="${t.id}|bem" value="${esc(t.bem || '')}" placeholder="Bemerkung"><div class="row"><input data-t="${t.id}|ort" value="${esc(t.ort || '')}" placeholder="Ort" style="flex:1"><button class="small${t.lat == null ? ' dark' : ''}" data-ort="${t.id}">${t.lat == null ? '📍 Ort setzen' : '📍'}</button><button class="small" data-duptask="${t.id}" title="Duplizieren">⧉</button><button class="small danger" data-deltask="${t.id}" title="Auftrag löschen">✕</button></div></div>`; }).join('')}<button class="add" data-addtask="1">+ Auftrag</button></div>`;
     h += pendSec(u);
-    if (u.kind === 'kp' && isBMr()) h += selSec(u);
+    if (u.side === 'B' && isBMr()) h += selSec(u);
     { const leaf = !k.length, d = leaf ? kompDone(u, T) : null, PA = leaf ? pers(u).filter(ausbP) : [], who = PA.find(p => p.id === K.kp), v = kompPct(u, T, STOFF_INF, who);
       const kst = o => { if (who) return [kompStP(u, who, o.nr, T, d), '']; if (!PA.length) return [kompSt(u, o.nr, T, d), '']; const S = PA.map(p => kompStP(u, p, o.nr, T, d)), np = S.filter(x => x === 'np').length, ok = S.filter(x => x === 'ok' || x === 'auto').length; return [np === S.length ? 'np' : ok && ok === S.length - np ? (S.includes('ok') ? 'ok' : 'auto') : ok ? 'part' : '', `${ok}/${S.length - np}`]; };
       h += `<div class="sec${shut('Kompetenz')}"><h4 data-fold="Kompetenz"><span>Kompetenz</span><small class="hbar">${kBar(v)}</small></h4><div class="big" title="${v}%">${kBar(v)}</div>${PA.length ? `<div class="chips"><button class="chip${!who ? ' on' : ''}" data-kpw="">ganze Gruppe</button>${PA.map(p => `<button class="chip${who === p ? ' on' : ''}" data-kpw="${p.id}">${esc(p.name ? p.name.split(' ')[0] : p.fkt || '–')} <small>${kompPct(u, T, STOFF_INF, p)}%</small></button>`).join('')}</div>` : ''}${KATS.map(kt => { const L = STOFF_INF.filter(o => o.kat === kt), kv = kompPct(u, T, L, who);
@@ -6710,6 +6711,7 @@ $('#sheet').addEventListener('click', ev => {
   const u = U(K.sel); if (!u) return;
   if (b.dataset.mzf != null) { K.mzf = b.dataset.mzf; renderSheet(); return; }
   if (b.dataset.mzd) { V.day = addDays(V.day, +b.dataset.mzd); renderAll(); return; }
+  if (b.dataset.mt && !K.task && /^(zeit|komp|sel)$/.test(b.dataset.mt)) { K.full = { sel: K.sel, mt: 'st' }; document.body.classList.add('fk-full'); link(b.dataset.mt); return; }
   if (b.dataset.mt) { K.mt = b.dataset.mt; K.task = null; renderSheet(); $('#sheet .sh-b').scrollTop = 0; return; }
   if (b.id === 'sh-x') { K.sel = null; renderAll(); return; }
   if (b.dataset.sgtog) { K.sgOpen = !K.sgOpen; renderSheet(); return; }
@@ -6868,7 +6870,7 @@ function roleMenu() { const old = $('.menu'); if (old) { old.remove(); if (old.c
   const it = (v, u, l, on) => `<button data-role="${esc(v)}" class="${on ? 'on' : ''}">${sigIcon(sigOf(u), 'Blau', 26)}<span>${esc(l)}</span></button>`;
   const m = document.createElement('div'); m.className = 'menu rmenu';
   m.innerHTML = it('kp', U('kp'), 'Kp Kdt', isKp()) + D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => it(z.id, U(z.id), 'Zfhr ' + (z.name || ''), ROLE === z.id)).join('')
-    + (BM && isKp() ? `<label class="rk"><input type="checkbox" id="fk-kader"${isBMr() ? ' checked' : ''}> Kaderselektion</label>` : '')
+    + ''
     + '<button data-role="__gr" class="gr"><span>Grfhr: Datei des Zfhr öffnen</span></button>';
   $('#app').appendChild(m);
   m.onclick = ev => { const b = ev.target.closest('[data-role]'); if (!b) return; ev.stopPropagation(); m.remove(); setRole(b.dataset.role === 'kp' && isBMr() ? 'bm' : b.dataset.role); };
@@ -6879,7 +6881,7 @@ let first = true;
 function view(on) { const f = FKR(); if (!f) return; document.body.classList.toggle('fk-on', !!on);
   if (!on) { if (!f.hidden) { f.hidden = true; stopPlay(); $('.menu') && $('.menu').remove(); } return; }
   f.hidden = false;
-  if (document.body.classList.contains('fk-full')) { document.body.classList.remove('fk-full'); if (K.full) { if (U(K.full.sel)) { K.sel = K.full.sel; K.mt = K.full.mt; } K.full = null; } }
+  if (document.body.classList.contains('fk-full')) { document.body.classList.remove('fk-full'); if (K.full) { if (U(K.full.sel)) { K.sel = K.full.sel; K.mt = /^(zeit|komp|sel)$/.test(K.full.mt) ? 'st' : K.full.mt; } K.full = null; } }
   if (first || K.t == null || (!f.classList.contains('tlo') && !K.keepT)) toNow(true); K.keepT = false;
   map.invalidateSize(); renderAll(); if (first || K.refit) { fit(); first = false; K.refit = false; } else if (!K.sel) fit(true); requestAnimationFrame(() => { map.invalidateSize(); renderDraw(); }); }
 /* Sprung aus anderen Seiten: «t:<Termin>» oder «u:<Verband>» */
@@ -6911,7 +6913,7 @@ function placeHdr() { const hd = document.querySelector('header.app-head'); if (
   const v = document.getElementById('view'); if (v) new MutationObserver(sch).observe(v, { childList: true, subtree: true });
   new MutationObserver(sch).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', sch); }
 FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-full]'); if (!b) return; ev.preventDefault(); K.full = { sel: K.sel, mt: K.mt }; document.body.classList.add('fk-full'); link(b.dataset.full); });
-{ const x = document.createElement('button'); x.id = 'fk-full-x'; x.title = 'Zurück zur Karte'; x.textContent = '✕'; document.body.appendChild(x);
+{ const x = document.createElement('button'); x.id = 'fk-full-x'; x.className = 'ico'; x.title = 'Zurück zur Karte'; x.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>'; const hi = document.querySelector('header.app-head .hdr-icons'); if (hi) hi.prepend(x); else document.body.appendChild(x);
   x.addEventListener('click', ev => { ev.stopPropagation(); currentTab = 'pend'; ui.fuPend = false; ui.editTermin = null; render(); window.scrollTo(0, 0); }); }
 ['click', 'dblclick', 'change', 'input', 'keydown'].forEach(e => FKR().addEventListener(e, ev => ev.stopPropagation()));
 map.on('zoomend', () => renderMap(false));
