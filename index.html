@@ -6481,8 +6481,7 @@ const map = L.map($('#map'), { zoomControl: false, attributionControl: false }).
 const TILE = L.tileLayer('https://wmts.geo.admin.ch/1.0.0/' + (GEO().layer || 'ch.swisstopo.pixelkarte-farbe') + '/default/current/3857/{z}/{x}/{y}.jpeg', { maxZoom: 19, maxNativeZoom: 18, opacity: (V.opac ?? 50) / 100 }).addTo(map);
 const MK = {}, PINS = L.layerGroup().addTo(map); let ROUTE = null;
 const roleUid = () => isKp() ? 'kp' : (UX[ROLE] ? ROLE : 'kp');
-function visibleOnMap(u, p) { if (u.side === 'R') return true; return K.sel === u.id || u.parent === roleUid(); }
-function visibleOnMapAlt(u, p) { if (u.side === 'R') return true; if (!(p.task || p.moving || p.after)) return K.sel === u.id; if (!u.parent || u.follow === false) return true; const pp = posAt(U(u.parent), nowAbs()); return p.own && (Math.abs(p.lat - pp.lat) > 1e-7 || Math.abs(p.lng - pp.lng) > 1e-7) || K.sel === u.id; }
+function visibleOnMap(u, p) { if (u.side === 'R') return true; if (u.id === roleUid()) return false; return K.sel === u.id || u.parent === roleUid(); }
 function fanOut(T) { const G = {}, F = {}; V.units.forEach(u => { if (u.side !== 'B') return; const p = posAt(u, T); if (!visibleOnMap(u, p)) return; const k = p.lat.toFixed(6) + ',' + p.lng.toFixed(6); (G[k] = G[k] || []).push([u, p]); });
   Object.values(G).forEach(L1 => { if (L1.length < 2) return; L1.forEach(([u, p], i) => { const pt = map.latLngToLayerPoint([p.lat, p.lng]), dx = (i - (L1.length - 1) / 2) * 62, ll = map.layerPointToLatLng([pt.x + dx, pt.y]); F[u.id] = [ll.lat, ll.lng]; }); }); return F; }
 function renderMap(full) {
@@ -6828,7 +6827,7 @@ function renderSheet() {
     <div class="row"><label>Tätigkeit<input data-u="taet" value="${esc(u.taet || '')}"></label><label>Quelle<input data-u="quelle" value="${esc(u.quelle || '')}"></label></div>
     <label class="chk"><input type="checkbox" data-u="aktiv"${u.aktiv === false ? '' : ' checked'}> aktiv (auf der Lagekarte)</label>
     <label class="lbl">Bemerkungen<textarea data-u="bem" rows="3" placeholder="Absicht, Beobachtung, Stärke">${esc(u.bem || '')}</textarea></label></div>`;
-  h += `<div class="row" style="justify-content:space-between"><span style="color:var(--muted);font-size:12px">${p.task ? 'jetzt: ' + esc(p.task.title) : p.moving ? 'in Verschiebung › ' + esc(p.moving.title) : ''}</span>${u.kind === 'kp' || (u.side === 'B' && !canU(u)) ? '' : '<button class="small danger" data-delunit="1">' + (u.side === 'R' ? 'Löschen' : 'Verband löschen') + '</button>'}</div></div>`;
+  h += `<div class="row" style="justify-content:flex-end">${u.kind === 'kp' || (u.side === 'B' && !canU(u)) ? '' : '<button class="small danger" data-delunit="1">' + (u.side === 'R' ? 'Löschen' : 'Verband löschen') + '</button>'}</div></div>`;
   sh.innerHTML = h; document.body.classList.add('shopen'); mobTabs(sh, u);
   const ts = $('#task-sel'); if (ts) ts.scrollIntoView({ block: 'nearest' });
 }
