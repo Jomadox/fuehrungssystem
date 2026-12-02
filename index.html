@@ -1997,6 +1997,19 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk.mzeit #map{display:none}
 #fk.mzeit #sheet.mt{position:relative;max-height:60vh}
 #fk.mzeit #tl{max-height:none!important;min-height:0}}
+
+#fk .mzl{display:flex;flex-direction:column;gap:8px}
+#fk .mzl .mzf{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#fk .mzl .mzf .chip{flex:0 0 auto}
+#fk .mzl .mzd{display:flex;align-items:center;justify-content:space-between;padding:2px 0}
+#fk .mzl .mzd button{border:0;background:var(--soft);border-radius:10px;width:44px;height:36px;font-size:20px}
+#fk .mzl .mzd b{font-size:15px}
+#fk .mzl .trow{grid-template-columns:96px minmax(0,1fr) auto;padding:10px 12px;font-size:14px}
+#fk .mzl .trow span{display:flex;flex-direction:column}
+#fk .mzl .trow em{font-style:normal;font-size:12px;color:var(--muted)}
+#fk .mzl .mz0{color:var(--muted);text-align:center;padding:24px}
+@media (max-width:700px){#fk.mzeit #app{grid-template-rows:minmax(0,1fr) auto!important}#fk.mzeit #map{display:block}#fk.mzeit #sheet.mt{position:absolute;max-height:none}}
+@media (max-width:700px){#fk.mfull .sh-b{overflow-x:hidden}#fk.mfull .task .row{flex-wrap:wrap}#fk.mfull .task input,#fk.mfull .task select{min-width:0}#fk.mfull .task input[type=date]{flex:1 1 100%!important}#fk.mfull .task input[type=time]{flex:1 1 40%;width:auto}#fk.mfull .task [data-t$="|ort"]{flex:1 1 100%!important}}
 </style>
 </head>
 <body>
@@ -6606,6 +6619,15 @@ function select(id) { if (id !== K.sel) K.kp = ''; K.sel = id; if (id) { K.drw =
 const SHUT_DEF = { Personal: 1, Pendenzen: 1, Kompetenz: 1, Selektion: 1 }, isShut = n => (K.shut || {})[n] ?? !!SHUT_DEF[n], shut = n => isShut(n) ? ' shut' : '';
 const MOB = () => matchMedia('(max-width:700px)').matches;
 const MT_OF = { Status: 'st', Personal: 'st', Gliederung: 'st', 'Aufträge': 'zeit', Pendenzen: 'pend', Kompetenz: 'komp', Selektion: 'sel' };
+function mzList(u) {
+  const ch = kids(u.id), all = [u, ...ch, ...ch.flatMap(c => kids(c.id))];
+  if (K.mzu !== u.id) { K.mzu = u.id; K.mzf = ''; }
+  const sel = K.mzf && U(K.mzf) ? [U(K.mzf)] : all, T = nowAbs();
+  const ts = sel.flatMap(x => tasksOf(x.id).filter(t => t.day === V.day).map(t => [t, x])).sort((a, b) => a[0].von.localeCompare(b[0].von) || all.indexOf(a[1]) - all.indexOf(b[1]));
+  const chip = (id, n) => `<button class="chip${K.mzf === id ? ' on' : ''}" data-mzf="${id}">${esc(n)}</button>`;
+  return `<div class="chips mzf">${chip('', 'Alle')}${chip(u.id, u.name || '')}${ch.map(c => chip(c.id, c.name || '')).join('')}</div>
+  <div class="mzd"><button data-mzd="-1">‹</button><b>${fmtDay(V.day)}</b><button data-mzd="1">›</button></div>
+  ${ts.length ? ts.map(([t, x]) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis'); return `<button class="trow${act ? ' act' : ''}" style="--c:${colOf(x)}" data-tsel="${t.id}"><b>${esc(t.von)}–${esc(t.bis)}</b><span>${esc(t.title || 'Auftrag')}${sel.length > 1 ? `<em>${esc(x.name || '')}</em>` : ''}</span><small>${t.lat == null ? '' : esc(t.ort || '')}</small></button>`; }).join('') : '<div class="mz0">–</div>'}`; }
 function mobTabs(sh, u) {
   const mob = MOB() && u && u.side === 'B', tl = $('#tl');
   sh.classList.toggle('mt', !!mob);
@@ -6618,10 +6640,11 @@ function mobTabs(sh, u) {
   const bar = document.createElement('div'); bar.className = 'mtabs';
   bar.innerHTML = T.map(([k, n]) => `<button data-mt="${k}" class="${k === K.mt ? 'on' : ''}">${n}</button>`).join('');
   sh.insertBefore(bar, b);
+  if (K.mt === 'zeit' && !K.task) { const z = document.createElement('div'); z.className = 'mzl'; z.dataset.mt = 'zeit'; z.innerHTML = mzList(u); b.insertBefore(z, b.querySelector('[data-mt="zeit"]') || null); }
   [...b.children].forEach(el => el.classList.toggle('mt-on', el.dataset.mt === K.mt));
   sh.classList.toggle('tlm', K.mt === 'zeit' && !K.task);
   FKR().classList.add('mfull'); FKR().classList.toggle('mzeit', K.mt === 'zeit');
-  const hide = K.mt !== 'zeit'; if (tl.classList.contains('mhide') !== hide) { tl.classList.toggle('mhide', hide); map.invalidateSize(); }
+  const hide = true; if (tl.classList.contains('mhide') !== hide) { tl.classList.toggle('mhide', hide); map.invalidateSize(); }
 }
 function renderSheet() {
   const sh = $('#sheet'), u = K.sel && U(K.sel);
@@ -6680,6 +6703,8 @@ $('#sheet').addEventListener('click', ev => {
   if (!K.sel && K.newSide) { if (b.id === 'np-x') { K.newSide = null; renderSheet(); return; } if (b.id === 'np-go') { K.tplName = ($('#np-name') || {}).value || ''; setMode(K.newSide); renderSheet(); return; }
     const g = sigApply(K.tpl, b); if (g) { K.tplName = ($('#np-name') || {}).value || ''; K.tpl = g; renderSheet(); } return; }
   const u = U(K.sel); if (!u) return;
+  if (b.dataset.mzf != null) { K.mzf = b.dataset.mzf; renderSheet(); return; }
+  if (b.dataset.mzd) { V.day = addDays(V.day, +b.dataset.mzd); renderAll(); return; }
   if (b.dataset.mt) { K.mt = b.dataset.mt; K.task = null; renderSheet(); $('#sheet .sh-b').scrollTop = 0; return; }
   if (b.id === 'sh-x') { K.sel = null; renderAll(); return; }
   { const g = sigApply(sigOf(u), b); if (g) { u.sig = g; u.size = g.size; K.sgOpen = true; commit(); return; } }
