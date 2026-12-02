@@ -4380,14 +4380,9 @@ function doPrint(fmt) {
 function exportObj() { return Object.assign({}, D, { _from: ROLE, _fromName: roleName() }); }
 function exportData(ziel) {
   const d = new Date();
-  // BM: Ziel wählen. «Für Kp Kdt» ohne Kaderselektion (Anwärtergespräche bleiben bei den BM), «Für BM» alles
-  if (BM && !ziel) { qrOpen('Export für …', `<p>Für welche Masterdatei soll exportiert werden?</p>
-    <div class="qr-row" style="flex-direction:column;align-items:stretch;gap:8px"><button class="primary" data-bmexp="kp">Für Kp Kdt<br><small>alles ausser Kaderselektion</small></button>
-    <button data-bmexp="bm">Für BM<br><small>alles, inkl. Kaderselektion (${(D.kader || []).length + (D.hkader || []).length} Einträge)</small></button></div>`); return; }
-  const o = exportObj(); if (BM && ziel === 'kp') { o.kader = []; o.hkader = []; }
-  return shareFile(o, `Fuehrung_${roleFileBase()}${BM ? (ziel === 'kp' ? '_fuer_KpKdt' : '_fuer_BM') : ''}_${D.meta.tag}_${pad(d.getHours())}${pad(d.getMinutes())}.json`);
+  const o = exportObj();
+  return shareFile(o, `Fuehrung_${roleFileBase()}_${D.meta.tag}_${pad(d.getHours())}${pad(d.getMinutes())}.json`);
 }
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-bmexp]'); if (!b) return; const z = b.dataset.bmexp; qrClose(); exportData(z); });
 function exportTermine() {
   const d = new Date();
   const name = prompt('Bezeichnung (z.B. «Synchromatrix KW 48» oder «Variante Schiessen»):', 'Synchromatrix ' + D.meta.tag.split('-').reverse().join('.'));
@@ -4547,7 +4542,7 @@ function safeRender() {
 }
 document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (pendingRender && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) { pendingRender = false; render(); } }, 150));
 
-const roleFileBase = () => isKp() ? (isBMr() ? 'BM' : 'Kp') : (UOS ? 'Klasse_' : 'Zug_') + ((roleZug() || {}).name || ROLE).replace(/[^A-Za-z0-9ÄÖÜäöü_-]/g, '_');
+const roleFileBase = () => isKp() ? 'Kp' : (UOS ? 'Klasse_' : 'Zug_') + ((roleZug() || {}).name || ROLE).replace(/[^A-Za-z0-9ÄÖÜäöü_-]/g, '_');
 const roleFile = () => 'Fuehrung_' + roleFileBase() + '.json';
 /* Ordner-Abgleich entfernt (29.11.): Austausch nur über Export/Import */
 
