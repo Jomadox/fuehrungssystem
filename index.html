@@ -2026,6 +2026,9 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk .sec.rolle .li svg{height:22px;width:auto;flex:0 0 auto}
 #fk .sec.rolle .li.on{background:var(--ink);color:#fff}
 #fk .sec.rolle .chip{align-self:flex-start}
+
+#fk #fk-role{padding:6px 22px 4px 26px!important;height:auto!important}
+#fk #fk-role>svg{height:62px!important;width:56px!important;overflow:visible}@media (max-width:700px){#fk #fk-role>svg{height:50px!important;width:46px!important}}
 </style>
 </head>
 <body>
@@ -6355,9 +6358,10 @@ function sizeMark(sz, x, y) { const n = { trp: 1, gr: 2, zug: 3 }[sz];
 const sigOf = u => { const g = normSig(u.sig || { fn: 'unit', mods: ['inf'], size: u.size }); return g; };
 const sizeOf = u => sigOf(u).size || u.size || '';
 /* Beschriftung wie im Raum: Formationsnummer links, vorgesetzte Stufe rechts (automatisch aus der Gliederung, wenn leer) */
-function labOf(u) { const g = sigOf(u); if (g.fn !== 'unit') return { bez: '', vgs: '' }; if (u.side === 'R') return { bez: g.bez || String(u.nr || ''), vgs: g.vgs || '' };
+function labOf(u) { const g = sigOf(u); if (g.fn !== 'unit') return { bez: '', vgs: '' };
+  if (u.kind === 'kp' && !u.__child) { const mm = String(u.name || '').match(/(\d+(?:-\d+)?)\s*\/\s*(\d+)\s*$/) || String(u.name || '').match(/(\d+(?:-\d+)?)\s*$/); return { bez: g.bez || (mm ? (mm[2] ? mm[2] : '') : ''), vgs: g.vgs || (mm ? (mm[2] ? mm[1] : mm[1]) : '') }; } if (u.side === 'R') return { bez: g.bez || String(u.nr || ''), vgs: g.vgs || '' };
   const p = u.parent && U(u.parent), sib = V.units.filter(x => x.side === u.side && (x.parent || null) === (u.parent || null) && sigOf(x).fn === 'unit');
-  const bez = g.bez || (p || u.side === 'R' ? String(sib.indexOf(u) + 1) : ''), pl = p ? labOf(p) : null;
+  const bez = g.bez || (p || u.side === 'R' ? String(sib.indexOf(u) + 1) : ''), pl = p && p.kind !== 'kp' ? labOf(p) : null;
   return { bez, vgs: g.vgs || (pl ? [pl.bez, pl.vgs].filter(Boolean).join('/') : '') }; }
 function symSVG(u, st, px = 64) {
   const P = u.side === 'R' ? (u.partei || 'Rot') : 'Blau', lb = labOf(u), g = Object.assign({}, sigOf(u), { bez: '', vgs: '' }), unit = g.fn === 'unit';
@@ -6873,7 +6877,7 @@ function fit(keepZoom) { const T = nowAbs(), pts = V.units.filter(u => u.side ==
 function commit() { save(); renderAll(); }
 function stopPlay() { if (K.play) { clearInterval(K.play); K.play = null; } }
 function renderRole() { const b = $('#fk-role'); if (!b) return; const u = U(roleUid()); if (!u) return;
-  b.innerHTML = `${sigIcon(sigOf(u), 'Blau', 30)}<span><small>${isKp() ? 'Kp Kdt' : 'Zfhr'}</small><b>${esc(u.name || '')}</b></span>`; }
+  b.innerHTML = symSVG(u, stat(u), 46); b.title = (isKp() ? 'Kp Kdt' : 'Zfhr') + ' · ' + (u.name || ''); }
 function roleMenu() { const old = $('.menu'); if (old) { old.remove(); if (old.classList.contains('rmenu')) return; }
   const it = (v, u, l, on) => `<button data-role="${esc(v)}" class="${on ? 'on' : ''}">${sigIcon(sigOf(u), 'Blau', 26)}<span>${esc(l)}</span></button>`;
   const m = document.createElement('div'); m.className = 'menu rmenu';
