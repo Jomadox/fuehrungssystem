@@ -2104,6 +2104,14 @@ body.fk-full header.app-head .hdr-icons{align-self:center!important;flex-wrap:no
 #fk .sec.offen{margin-top:4px}#fk .sec.offen .pend{border-left:3px solid #ff9500;padding-left:8px}
 /*btrm*/
 #fk .btrm{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}#fk .btrm label{display:flex;align-items:center;gap:8px}#fk .btrm b{width:44px;font-size:12px}#fk .btrm input{flex:1}
+/*hdrico*/
+#fk .sh-h{gap:6px}#fk .sh-h input{margin-left:4px}
+#fk .sh-sg{position:relative;border:0;background:transparent;padding:2px;border-radius:10px;flex:none;line-height:0;cursor:pointer}
+#fk .sh-sg:hover,#fk .sh-sg.on{background:var(--soft)}
+#fk .sh-sg i{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:10px;line-height:16px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);color:#1d1d1f}
+#fk .sh-del{border:0;background:transparent;color:var(--muted);width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;padding:0;cursor:pointer}
+#fk .sh-del:hover{color:#ff3b30;background:rgba(255,59,48,.1)}
+#fk .sg-ed{padding:0 12px 8px;max-height:45vh;overflow:auto;border-bottom:1px solid var(--line,rgba(0,0,0,.08))}
 </style>
 </head>
 <body>
@@ -6601,7 +6609,7 @@ function setSheet() { const op = V.opac ?? 50;
     <div class="btrm">${btrL().map(k => `<label><b>${esc(k)}</b><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"></label>`).join('')}</div></div>`; }
 
 /* ---------------- Blatt (Verband) ---------------- */
-function select(id) { if (id !== K.sel) K.kp = ''; K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
+function select(id) { if (id !== K.sel) { K.kp = ''; K.sgOpen = false; } K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
 const SHUT_DEF = { Personal: 1, Pendenzen: 1, Kompetenz: 1, Selektion: 1 }, isShut = n => (K.shut || {})[n] ?? !!SHUT_DEF[n], shut = n => isShut(n) ? ' shut' : '';
 const MOB = () => matchMedia('(max-width:700px)').matches;
 const MT_OF = { Status: 'st', Personal: 'st', Gliederung: 'st', 'Aufträge': 'zeit', Pendenzen: 'zeit', Kompetenz: 'komp', Selektion: 'sel' };
@@ -6622,7 +6630,7 @@ function mobTabs(sh, u) {
   sh.classList.toggle('mt', !!mob);
   if (!mob) { if (tl.classList.contains('mhide')) { tl.classList.remove('mhide'); map.invalidateSize(); } return; }
   const b = sh.querySelector('.sh-b'), have = new Set(['info']);
-  { const sg = b.querySelector(':scope>.sg-det'); if (sg) { sg.classList.add('mt-st'); b.appendChild(sg); } const sw = b.querySelector(':scope>.swr'); if (sw) sw.remove(); }
+  { const sw = b.querySelector(':scope>.swr'); if (sw) sw.remove(); }
   { const fr = b.querySelector(':scope>.row [data-u="fhr"]'), st = b.querySelector(':scope>.sec>h4[data-fold="Status"]'); if (fr && st) { const row = fr.closest('.row'); row.classList.add('mt-st'); st.parentNode.after(row); } const dl = b.querySelector('[data-delunit]'); if (dl) { const r = dl.closest('.row'); r.classList.add('mt-st'); b.appendChild(r); } }
   [...b.children].forEach(el => { const f = el.querySelector(':scope>h4[data-fold]'); const k = f ? MT_OF[f.dataset.fold] || 'info' : el.classList.contains('mt-st') ? 'st' : el.classList.contains('links') ? 'x' : 'info'; el.dataset.mt = k; have.add(k); if (f) el.classList.remove('shut'); });
   const T = [['st', 'Status'], ['zeit', 'Zeit'], ['komp', 'Kompetenz'], ['sel', 'Selektion']].filter(([k]) => have.has(k));
@@ -6653,8 +6661,8 @@ function renderSheet() {
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }
   sh.hidden = false;
   const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
-  let h = `<div class="sh-h">${sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44)}<input id="sh-name" data-u="name" value="${esc(u.name)}"><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div><div class="sh-b">`;
-  if (u.id !== roleUid()) h += `<details class="sec sg-det"${K.sgOpen ? ' open' : ''}><summary><h4><span>Signatur</span></h4><small>${esc(sigName(sigOf(u)))}</small></summary>${sigEditor(sigOf(u), u.side)}</details>`;
+  const own = u.id === roleUid(), canDel = !(u.kind === 'kp' || (u.side === 'B' && !canU(u))), ico = sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44);
+  let h = `<div class="sh-h">${own ? ico : `<button class="sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten">${ico}<i>✎</i></button>`}${canDel ? `<button class="sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<input id="sh-name" data-u="name" value="${esc(u.name)}"><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side)}</div>` : ''}<div class="sh-b">`;
   h += `<div class="row">${u.side === 'B' && sigOf(u).fn === 'unit' ? `<label style="flex:2">${fhrLbl(u)}<input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${u.kind === 'kp' || u.kind === 'zug' ? `<label style="flex:2">${u.kind === 'kp' ? 'Kp Kdt Stv' : 'Zfhr ' + STV_LBL}<input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}` : ''}</div>${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
     h += `<div class="sec${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4>${u.parent && U(u.parent) ? `<button class="li up" data-sel="${u.parent}"><span>‹</span><span>${sigIcon(sigOf(U(u.parent)), 'Blau', 22)}</span><b>${esc(U(u.parent).name || '')}</b></button>` : ''}<div class="big"><span class="amp amp-${st.amp}"></span><b>${st.ef}/${st.best}</b><small>einsatzfähig${Object.keys(st.sys).length ? ' · ' + esc(Object.entries(st.sys).map(([n, v]) => n + (v === 'ausgefallen' ? ' ✗' : ' !')).join(' · ')) : ''}</small></div>`;
@@ -6679,7 +6687,7 @@ function renderSheet() {
     <div class="row"><label>Tätigkeit<input data-u="taet" value="${esc(u.taet || '')}"></label><label>Quelle<input data-u="quelle" value="${esc(u.quelle || '')}"></label></div>
     <label class="chk"><input type="checkbox" data-u="aktiv"${u.aktiv === false ? '' : ' checked'}> aktiv (auf der Lagekarte)</label>
     <label class="lbl">Bemerkungen<textarea data-u="bem" rows="3" placeholder="Absicht, Beobachtung, Stärke">${esc(u.bem || '')}</textarea></label></div>`;
-  h += `<div class="row" style="justify-content:flex-end">${u.kind === 'kp' || (u.side === 'B' && !canU(u)) ? '' : '<button class="small danger" data-delunit="1">' + (u.side === 'R' ? 'Löschen' : 'Verband löschen') + '</button>'}</div></div>`;
+  h += `</div>`;
   sh.innerHTML = h; document.body.classList.add('shopen'); mobTabs(sh, u);
   const ts = $('#task-sel'); if (ts) ts.scrollIntoView({ block: 'nearest' });
 }
@@ -6704,6 +6712,7 @@ $('#sheet').addEventListener('click', ev => {
   if (b.dataset.mzd) { V.day = addDays(V.day, +b.dataset.mzd); renderAll(); return; }
   if (b.dataset.mt) { K.mt = b.dataset.mt; K.task = null; renderSheet(); $('#sheet .sh-b').scrollTop = 0; return; }
   if (b.id === 'sh-x') { K.sel = null; renderAll(); return; }
+  if (b.dataset.sgtog) { K.sgOpen = !K.sgOpen; renderSheet(); return; }
   { const g = sigApply(sigOf(u), b); if (g) { u.sig = g; u.size = g.size; K.sgOpen = true; commit(); return; } }
   if (b.dataset.step) { const [k, d] = b.dataset.step.split('|'); u[k] = Math.max(0, (+u[k] || 0) + +d); if (k === 'best' && u.ef > u.best) u.ef = u.best; if (k === 'ef' && u.ef > u.best) u.ef = u.best; commit(); return; }
   if (b.dataset.sys) { const n = b.dataset.sys, cyc = ['ok', 'eingeschränkt', 'ausgefallen', 'n/a']; u.sys = u.sys || {}; u.sys[n] = cyc[(cyc.indexOf(u.sys[n] || 'ok') + 1) % 4]; commit(); return; }
