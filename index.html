@@ -2124,6 +2124,22 @@ body.fk-full h1:has(>#fk-full-x),body.fk-full h2:has(>#fk-full-x){display:flex;a
 #fk #sheet .sh-b{position:relative}
 #fk #sheet .sh-b>.mt-full{position:absolute;top:8px;right:10px;z-index:3;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
 #fk #sheet .sh-b>.mt-full:hover{background:var(--soft);color:#1d1d1f}
+/*ckbar*/
+#fk header .clock{position:static!important;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:0;height:30px;padding:0 10px!important;margin:0;border-radius:8px!important;background:#f2f2f7!important;box-shadow:none!important;color:#1d1d1f;cursor:pointer;line-height:1.05;font-variant-numeric:tabular-nums;flex:none;font-size:inherit!important}
+#fk header .clock .ck-d{font-size:10px;font-weight:500;opacity:.65}
+#fk header .clock .ck-t{font-size:13px;font-weight:700}
+#fk.tlo header .clock{background:#1d1d1f!important;color:#fff}
+#fk .ckpop{position:absolute;z-index:1001}
+#fk .ckpop #tl{position:static!important;border:0!important;border-radius:12px!important;background:#ffffffeb;box-shadow:0 2px 8px rgba(0,0,0,.12);min-height:0!important;max-height:none!important;width:160px!important;overflow:hidden}
+#fk .ckpop #tl .tl-bar{flex-direction:column;align-items:stretch;height:auto!important;padding:6px 10px!important;gap:4px!important;border:0!important;min-height:0!important}
+#fk .ckpop #tl .tl-bar .ib,#fk .ckpop #tl .tl-bar .day{display:none!important}
+#fk .ckpop #tl #d-pick{border:0;background:#f2f2f7;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px;color:#1d1d1f;min-height:0;width:100%;box-sizing:border-box}
+#fk .ckpop #tl input[type=range]{margin:0;width:100%;height:18px;min-width:0}
+#fk.mfull .ckpop{display:none!important}
+@media (max-width:700px){#fk header .clock{height:32px;padding:0 7px!important}#fk header .clock .ck-d{font-size:9px}#fk header .clock .ck-t{font-size:12px}#fk .ckpop #tl{width:150px!important}}
+/*btrrows*/
+#fk .btrm .btr-r{display:flex;gap:6px;align-items:center}#fk .btrm .btr-r input[data-bk]{width:72px;flex:none;text-transform:uppercase;font-weight:600}#fk .btrm .btr-r input[type=email]{flex:1;min-width:0}#fk .btrm .add{margin-top:2px}
+#fk .btrm .btr-r{min-width:0}#fk .btrm .btr-r input[type=email]{width:auto!important}#fk .btrm .btr-r button{flex:none;width:30px;padding:0}
 </style>
 </head>
 <body>
@@ -6632,8 +6648,8 @@ function setSheet() { const op = V.opac ?? 50;
     <label class="lbl">Deckkraft der Karte: <b id="op-v">${op} %</b><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label>
     <div class="row"><label>Ampel gelb unter %<input type="number" data-set="gelb" value="${V.gelb ?? 85}"></label><label>Ampel rot unter %<input type="number" data-set="rot" value="${V.rot ?? 70}"></label></div>
     <label class="lbl">Systemtypen (mit Komma getrennt)<input data-set="sysT" value="${esc(sysT().join(', '))}"></label>
-    <label class="lbl">Betreuung (Kürzel, mit Komma getrennt)<input data-set="btr" value="${esc(btrL().join(', '))}"></label>
-    <div class="btrm">${btrL().map(k => `<label><b>${esc(k)}</b><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"></label>`).join('')}</div></div>`; }
+    <div class="lbl">Betreuung</div>
+    <div class="btrm">${btrL().map((k, i) => `<div class="btr-r"><input data-bk="${i}" value="${esc(k)}" placeholder="Kürzel"><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"><button class="small danger" data-bdel="${i}" title="Entfernen">✕</button></div>`).join('')}${K.btrNew ? `<div class="btr-r"><input data-bk="new" value="" placeholder="Kürzel"><input type="email" disabled placeholder="E-Mail"><span style="width:30px"></span></div>` : ''}<button class="add" data-badd="1">+ Betreuer</button></div></div>`; }
 
 /* ---------------- Blatt (Verband) ---------------- */
 function select(id) { if (id !== K.sel) { K.kp = ''; K.sgOpen = false; } K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
@@ -6725,7 +6741,9 @@ $('#sheet').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (!K.sel && K.set && b.dataset.role) { setRole(b.dataset.role); return; }
   if (!K.sel && K.help) { if (b.id === 'help-x') { K.help = false; renderSheet(); } return; }
-  if (!K.sel && K.set) { if (b.id === 'set-x') { K.set = false; renderSheet(); } return; }
+  if (!K.sel && K.set) { if (b.id === 'set-x') { K.set = false; renderSheet(); return; }
+    if (b.dataset.badd) { K.btrNew = true; renderSheet(); setTimeout(() => { const e = document.querySelector('#fk [data-bk="new"]'); if (e) e.focus(); }, 30); return; }
+    if (b.dataset.bdel != null) { const L = btrL().slice(), k = L[+b.dataset.bdel]; if (k && confirm('Betreuer «' + k + '» entfernen?')) { L.splice(+b.dataset.bdel, 1); V.btr = L; commit(); } return; } return; }
   if (!K.sel && K.drw) { const d = (V.draw || []).find(x => x.id === K.drw);
     if (b.id === 'dr-x') { K.drw = null; renderAll(); return; }
     if (b.id === 'dr-del' && d) { delDraw(d.id); K.drw = null; commit(); return; }
@@ -6782,6 +6800,10 @@ $('#sheet').addEventListener('toggle', ev => { const d = ev.target;
 $('#sheet').addEventListener('change', ev => { const t = ev.target;
   if (!K.sel && K.drw && t.dataset.d) { const d = (V.draw || []).find(x => x.id === K.drw); if (d) { d[t.dataset.d] = t.value; commit(); } return; }
   if (!K.sel && K.drawPal && t.dataset.dp) { K.dtpl[t.dataset.dp] = t.value; return; }
+  if (t.dataset.bk != null) { const L = btrL().slice(), v = t.value.trim().toUpperCase(), M = Object.assign({}, D.meta.btrMail || {});
+    if (t.dataset.bk === 'new') { K.btrNew = false; if (v && !L.includes(v)) L.push(v); }
+    else { const i = +t.dataset.bk, o = L[i]; if (!v) L.splice(i, 1); else if (!L.includes(v)) { L[i] = v; if (M[o]) { M[v] = M[o]; delete M[o]; } } }
+    V.btr = L; D.meta.btrMail = M; D.meta.upd = new Date().toISOString(); commit(); if (t.dataset.bk === 'new' && v) setTimeout(() => { const e = document.querySelector(`#fk [data-bm="${v}"]`); if (e) e.focus(); }, 30); return; }
   if (t.dataset.bm) { D.meta.btrMail = Object.assign({}, D.meta.btrMail || {}, { [t.dataset.bm]: t.value.trim() }); D.meta.upd = new Date().toISOString(); commit(); return; }
   if (!K.sel && K.set && t.dataset.set) { const k = t.dataset.set; if (k === 'sysT' || k === 'btr') V[k] = t.value.split(',').map(x => x.trim()).filter(Boolean); else V[k] = +t.value; if (k === 'opac') TILE.setOpacity(V.opac / 100); commit(); return; }
   if (!K.sel && K.newSide && t.dataset.sgf) { K.tpl = normSig(Object.assign(K.tpl, { [t.dataset.sgf]: t.value })); return; }
@@ -6822,8 +6844,12 @@ function setT(m, light) { K.t = Math.max(H0 * 60, Math.min(H1 * 60, Math.round(m
 function toNow(quiet) { const d = new Date(); if (V.day !== todayISO()) V.day = todayISO(); K.t = d.getHours() * 60 + d.getMinutes(); if (!quiet) renderAll(); }
 setInterval(() => { const f = FKR(); if (!f || f.hidden || f.classList.contains('tlo') || K.play || V.day !== todayISO()) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m !== K.t) { K.t = m; renderClock(); renderMap(); } }, 30000);
 function renderClock() { $('#clock').innerHTML = `<span class="ck-d">${fmtDay(V.day).slice(0, 9)}</span><span class="ck-t">${fmtMin(K.t)}</span>`; }
-{ const tl = document.createElement('div'); tl.className = 'topleft'; $('#app').appendChild(tl); tl.append($('#fk-role'), $('#clock'), $('#tl'));
-  $('#clock').addEventListener('click', ev => { ev.stopPropagation(); const f = FKR(); f.classList.toggle('tlo'); if (!f.classList.contains('tlo')) { stopPlay(); toNow(); } map.invalidateSize(); renderTL(); }); }
+{ const tl = document.createElement('div'); tl.className = 'topleft'; $('#app').appendChild(tl); tl.append($('#fk-role'));
+  const ck = $('#clock'), hd = $('#app>header'), pop = document.createElement('div'); pop.className = 'ckpop'; $('#app').appendChild(pop); pop.append($('#tl'));
+  ck.classList.add('ib'); hd.insertBefore(ck, $('#add-b'));
+  const place = () => { const a = $('#app').getBoundingClientRect(), c = ck.getBoundingClientRect(), h = hd.getBoundingClientRect(); pop.style.top = Math.round(h.bottom - a.top + 6) + 'px'; pop.style.left = Math.round(c.left - a.left) + 'px'; };
+  addEventListener('resize', () => { if (FKR().classList.contains('tlo')) place(); });
+  ck.addEventListener('click', ev => { ev.stopPropagation(); const f = FKR(); f.classList.toggle('tlo'); if (!f.classList.contains('tlo')) { stopPlay(); toNow(); } else place(); map.invalidateSize(); renderTL(); }); }
 $('#tl').addEventListener('input', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value, true); });
 $('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value); if (ev.target.id === 'd-pick' && ev.target.value) { V.day = ev.target.value; save(); renderAll(); fit(true); } });
 $('#tl').addEventListener('click', ev => {
