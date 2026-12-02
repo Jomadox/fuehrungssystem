@@ -2067,6 +2067,20 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 /*tlmini2*/
 #fk .topleft #tl .tl-bar{height:30px;min-height:0!important;box-sizing:border-box}
 @media (max-width:700px){#fk .topleft #tl{width:200px}}
+/*ck2*/
+#fk .topleft .clock{display:flex!important;flex-direction:column;align-items:flex-start;gap:0;border-radius:10px!important;padding:4px 10px!important;line-height:1.2}
+#fk .topleft .clock .ck-d{font-size:11px;font-weight:500;opacity:.7}
+#fk .topleft .clock .ck-t{font-size:15px;font-weight:700}
+#fk .topleft #tl{width:150px!important;border-radius:999px}
+#fk .topleft #tl .tl-bar{height:24px!important;padding:0 10px!important}
+#fk .topleft #tl .tl-bar .ib{display:none!important}
+#fk .topleft #tl .tl-bar input[type=range]{margin:0;width:100%}
+@media (max-width:700px){#fk .topleft #tl{width:150px!important}}
+/*day*/
+#fk .topleft #tl{border-radius:12px!important;width:160px!important}
+#fk .topleft #tl .tl-bar{flex-direction:column;align-items:stretch;height:auto!important;padding:6px 10px!important;gap:4px!important}
+#fk .topleft #tl #d-pick{border:0;background:#f2f2f7;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px;color:#1d1d1f;min-height:0;width:100%;box-sizing:border-box}
+#fk .topleft #tl input[type=range]{height:18px}
 </style>
 </head>
 <body>
@@ -6856,7 +6870,7 @@ const TX = m => (m - H0 * 60) / ((H1 - H0) * 60) * 100;
 function renderTL() {
   const tl = $('#tl'), day0 = Date.parse(V.day + 'T00:00') / 60000;
   let hrs = '', grid = ''; for (let h = H0; h < H1; h++) { hrs += `<div class="tl-h" style="left:${TX(h * 60)}%">${h % 2 ? '' : pad(h)}</div>`; grid += `<div class="tl-h" style="left:${TX(h * 60)}%"></div>`; }
-  let h = `<div class="tl-bar"><button class="ib" id="d-prev">‹</button><div class="day">${innerWidth < 700 ? fmtDay(V.day).slice(0, 9) : fmtDay(V.day)}</div><button class="ib" id="d-next">›</button><button class="ib" id="play" title="Abspielen">${K.play ? '❚❚' : '▶'}</button><input type="range" id="t-rng" min="${H0 * 60}" max="${H1 * 60}" step="5" value="${K.t}"></div>`;
+  let h = `<div class="tl-bar"><button class="ib" id="d-prev">‹</button><div class="day">${innerWidth < 700 ? fmtDay(V.day).slice(0, 9) : fmtDay(V.day)}</div><button class="ib" id="d-next">›</button><input type="date" id="d-pick" value="${V.day}"><button class="ib" id="play" title="Abspielen">${K.play ? '❚❚' : '▶'}</button><input type="range" id="t-rng" min="${H0 * 60}" max="${H1 * 60}" step="5" value="${K.t}"></div>`;
   h += `<div class="tl-body"><div class="tl-row tl-head"><div class="tl-lbl"></div><div class="tl-trk" id="t-ruler">${hrs}<div class="tl-now" style="left:${TX(K.t)}%"></div></div></div>`;
   const LN = lanes(); h += LN.length ? '' : '<div class="tl-empty"></div>'; $('#tl').classList.toggle('bare', !LN.length);
   LN.forEach(({ u, lv }) => { const k = kids(u.id).length, st = stat(u), c = colOf(u);
@@ -6872,11 +6886,11 @@ function setT(m, light) { K.t = Math.max(H0 * 60, Math.min(H1 * 60, Math.round(m
   document.querySelectorAll('.tl-now').forEach(n => n.style.left = TX(K.t) + '%'); renderClock(); renderMap(!light); if (!light) renderSheet(); }
 function toNow(quiet) { const d = new Date(); if (V.day !== todayISO()) V.day = todayISO(); K.t = d.getHours() * 60 + d.getMinutes(); if (!quiet) renderAll(); }
 setInterval(() => { const f = FKR(); if (!f || f.hidden || f.classList.contains('tlo') || K.play || V.day !== todayISO()) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m !== K.t) { K.t = m; renderClock(); renderMap(); } }, 30000);
-function renderClock() { $('#clock').innerHTML = `${fmtDay(V.day).slice(0, 9)} ${fmtMin(K.t)}`; }
+function renderClock() { $('#clock').innerHTML = `<span class="ck-d">${fmtDay(V.day).slice(0, 9)}</span><span class="ck-t">${fmtMin(K.t)}</span>`; }
 { const tl = document.createElement('div'); tl.className = 'topleft'; $('#app').appendChild(tl); tl.append($('#fk-role'), $('#clock'), $('#tl'));
   $('#clock').addEventListener('click', ev => { ev.stopPropagation(); const f = FKR(); f.classList.toggle('tlo'); if (!f.classList.contains('tlo')) { stopPlay(); toNow(); } map.invalidateSize(); renderTL(); }); }
 $('#tl').addEventListener('input', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value, true); });
-$('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value); });
+$('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value); if (ev.target.id === 'd-pick' && ev.target.value) { V.day = ev.target.value; save(); renderAll(); fit(true); } });
 $('#tl').addEventListener('click', ev => {
   const b = ev.target.closest('button,[data-tt],[data-sel]'); if (!b) return;
   if (b.id === 'd-prev' || b.id === 'd-next') { V.day = addDays(V.day, b.id === 'd-prev' ? -1 : 1); save(); renderAll(); fit(true); return; }
@@ -6961,11 +6975,11 @@ let first = true;
 function view(on) { const f = FKR(); if (!f) return; document.body.classList.toggle('fk-on', !!on);
   if (!on) { if (!f.hidden) { f.hidden = true; stopPlay(); $('.menu') && $('.menu').remove(); } return; }
   f.hidden = false;
-  if (first || K.t == null) toNow(true);
+  if (first || K.t == null || (!f.classList.contains('tlo') && !K.keepT)) toNow(true); K.keepT = false;
   map.invalidateSize(); renderAll(); if (first || K.refit) { fit(); first = false; K.refit = false; } else if (!K.sel) fit(true); requestAnimationFrame(() => { map.invalidateSize(); renderDraw(); }); }
 /* Sprung aus anderen Seiten: «t:<Termin>» oder «u:<Verband>» */
 function open(spec) { const [w, id] = String(spec || '').split(':'); build();
-  if (w === 't') { const t = D.termine.find(x => x.id === id); if (t) { if (t.datum) D.meta.tag = t.datum; K.sel = t.element; K.task = t.id; K.drw = null; K.drawPal = false; K.newSide = null; K.set = false; K.t = toMin(t.von); } }
+  if (w === 't') { const t = D.termine.find(x => x.id === id); if (t) { if (t.datum) D.meta.tag = t.datum; K.keepT = true; K.sel = t.element; K.task = t.id; K.drw = null; K.drawPal = false; K.newSide = null; K.set = false; K.t = toMin(t.von); } }
   if (w === 'u' && id) { K.sel = id; K.task = null; }
   currentTab = 'pend'; ui.fuPend = false; ui.editTermin = null; render(); window.scrollTo(0, 0);
   if (K.sel && U(K.sel)) { const p = posAt(U(K.sel), nowAbs()); map.panTo([p.lat, p.lng]); } }
