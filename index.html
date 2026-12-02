@@ -2017,6 +2017,10 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk .li.up{width:auto;align-self:flex-start}#fk .li.up>*{flex:0 0 auto!important}
 #fk .chips.sysg{align-self:stretch;width:100%}
 #fk details.pr{align-self:stretch}
+
+#fk .mzl .mzh{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:6px 2px 0}
+#fk .mznow .trow{grid-template-columns:96px minmax(0,1fr) auto;padding:10px 12px;font-size:14px;width:100%}
+#fk .mznow{align-self:stretch}
 </style>
 </head>
 <body>
@@ -6354,7 +6358,7 @@ function symSVG(u, st, px = 64) {
   const P = u.side === 'R' ? (u.partei || 'Rot') : 'Blau', lb = labOf(u), g = Object.assign({}, sigOf(u), { bez: '', vgs: '' }), unit = g.fn === 'unit';
   const ltx = (x, anc, v) => v ? `<text x="${x}" y="${P === 'Blau' ? 50 : 62}" text-anchor="${anc}" font-family="Arial" font-weight="700" font-size="38" fill="#000" stroke="#fff" stroke-width="8" paint-order="stroke">${esc(v)}</text>` : '', lbl = unit ? ltx(P === 'Blau' ? -84 : -70, 'end', lb.bez) + ltx(P === 'Blau' ? 84 : 70, 'start', lb.vgs) : '';
   const amp = st && st.amp !== 'na' ? `<circle cx="${P === 'Rot' ? 52 : 75}" cy="${P === 'Rot' ? -52 : -50}" r="17" fill="${{ gruen: '#2e7d32', gelb: '#e0a000', rot: '#d32f2f' }[st.amp]}" stroke="#fff" stroke-width="6"/>` : '';
-  const bar = P === 'Blau' && unit ? `<rect x="-75" y="52" width="150" height="13" fill="${colOf(u)}"/>` : '';
+  const bar = '';
   const nm = unit ? `<title>${esc(u.name || '')}</title>` : `<text x="0" y="${P === 'Rot' ? 112 : 104}" text-anchor="middle" font-family="-apple-system,Arial" font-weight="700" font-size="34" fill="#1d1d1f" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(String(u.name || '').slice(0, 16))}</text>`;
   return `<svg width="${px}" height="${px * 1.1}" viewBox="-95 -100 190 220" style="overflow:visible">${sigBody(g, P).body}${bar}${amp}${lbl}${nm}</svg>`;
 }
@@ -6421,7 +6425,7 @@ function renderPins() {
   const ts = tasksOf(u.id).filter(t => t.lat != null && t.day === V.day).sort((a, b) => toMin(a.von) - toMin(b.von)), T = nowAbs();
   if (!ts.length) return;
   const p0 = posAt(u, tAbs(ts[0], 'von') - 61);
-  ROUTE = L.polyline([[p0.lat, p0.lng], ...ts.map(t => [t.lat, t.lng])], { color: colOf(u), weight: 3, dashArray: '6 6', opacity: .9 }).addTo(map);
+  ROUTE = L.polyline([[p0.lat, p0.lng], ...ts.map(t => [t.lat, t.lng])], { color: '#1d1d1f', weight: 3, dashArray: '6 6', opacity: .7 }).addTo(map);
   ts.forEach((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
     const m = L.marker([t.lat, t.lng], { draggable: true, icon: L.divIcon({ className: 't-pin' + (act ? ' act' : ''), html: `<div><b>${i + 1}</b>${esc(t.von)} ${esc(t.title || '')}</div>`, iconSize: [0, 0] }) }).addTo(PINS);
     m.on('dragend', ev => { const ll = ev.target.getLatLng(); t.lat = ll.lat; t.lng = ll.lng; commit(); });
@@ -6626,27 +6630,31 @@ function select(id) { if (id !== K.sel) K.kp = ''; K.sel = id; if (id) { K.drw =
 const SHUT_DEF = { Personal: 1, Pendenzen: 1, Kompetenz: 1, Selektion: 1 }, isShut = n => (K.shut || {})[n] ?? !!SHUT_DEF[n], shut = n => isShut(n) ? ' shut' : '';
 const MOB = () => matchMedia('(max-width:700px)').matches;
 const MT_OF = { Status: 'st', Personal: 'st', Gliederung: 'st', 'Aufträge': 'zeit', Pendenzen: 'pend', Kompetenz: 'komp', Selektion: 'sel' };
+const mzRow = (t, x, act, who) => `<button class="trow${act ? ' act' : ''}" style="--c:${colOf(x)}" data-tsel="${t.id}"><b>${esc(t.von)}–${esc(t.bis)}</b><span>${esc(t.title || 'Auftrag')}${who ? `<em>${esc(x.name || '')}</em>` : ''}</span><small>${t.lat == null ? '' : esc(t.ort || '')}</small></button>`;
 function mzList(u) {
   const ch = kids(u.id), all = [u, ...ch, ...ch.flatMap(c => kids(c.id))];
   if (K.mzu !== u.id) { K.mzu = u.id; K.mzf = ''; }
   const sel = K.mzf && U(K.mzf) ? [U(K.mzf)] : all, T = nowAbs();
-  const ts = sel.flatMap(x => tasksOf(x.id).filter(t => t.day === V.day).map(t => [t, x])).sort((a, b) => a[0].von.localeCompare(b[0].von) || all.indexOf(a[1]) - all.indexOf(b[1]));
+  const ts = sel.flatMap(x => tasksOf(x.id).filter(t => tAbs(t, 'von') > T).map(t => [t, x])).sort((a, b) => tAbs(a[0], 'von') - tAbs(b[0], 'von') || all.indexOf(a[1]) - all.indexOf(b[1]));
   const chip = (id, n) => `<button class="chip${K.mzf === id ? ' on' : ''}" data-mzf="${id}">${esc(n)}</button>`;
+  let d0 = '';
   return `<div class="chips mzf">${chip('', 'Alle')}${chip(u.id, u.name || '')}${ch.map(c => chip(c.id, c.name || '')).join('')}</div>
-  <div class="mzd"><button data-mzd="-1">‹</button><b>${fmtDay(V.day)}</b><button data-mzd="1">›</button></div>
-  ${ts.length ? ts.map(([t, x]) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis'); return `<button class="trow${act ? ' act' : ''}" style="--c:${colOf(x)}" data-tsel="${t.id}"><b>${esc(t.von)}–${esc(t.bis)}</b><span>${esc(t.title || 'Auftrag')}${sel.length > 1 ? `<em>${esc(x.name || '')}</em>` : ''}</span><small>${t.lat == null ? '' : esc(t.ort || '')}</small></button>`; }).join('') : '<div class="mz0">–</div>'}`; }
+  ${ts.length ? ts.map(([t, x]) => { const hd = t.day !== d0 ? `<div class="mzh">${fmtDay(t.day)}</div>` : ''; d0 = t.day; return hd + mzRow(t, x, false, sel.length > 1); }).join('') : '<div class="mz0">–</div>'}`; }
+function mzNow(u) { const T = nowAbs(), t = tasksOf(u.id).find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis'));
+  return t ? `<div class="mznow">${mzRow(t, u, true, false)}</div>` : ''; }
 function mobTabs(sh, u) {
   const mob = MOB() && u && u.side === 'B', tl = $('#tl');
   sh.classList.toggle('mt', !!mob);
   if (!mob) { if (tl.classList.contains('mhide')) { tl.classList.remove('mhide'); map.invalidateSize(); } return; }
   const b = sh.querySelector('.sh-b'), have = new Set(['info']);
   [...b.children].forEach(el => { const f = el.querySelector(':scope>h4[data-fold]'); const k = f ? MT_OF[f.dataset.fold] || 'info' : 'info'; el.dataset.mt = k; have.add(k); if (f) el.classList.remove('shut'); });
-  const T = [['st', 'Status'], ['zeit', 'Zeit'], ['pend', 'Pendenzen'], ['komp', 'Kompetenz'], ['sel', 'Selektion'], ['info', 'Info']].filter(([k]) => have.has(k));
-  if (!have.has(K.mt)) K.mt = 'st';
+  const T = [['st', 'Status'], ['zeit', 'Zeit'], ['komp', 'Kompetenz'], ['sel', 'Selektion']].filter(([k]) => have.has(k));
+  if (!have.has(K.mt) || K.mt === 'pend' || K.mt === 'info') K.mt = 'st';
   if (K.task) K.mt = 'zeit';
   const bar = document.createElement('div'); bar.className = 'mtabs';
   bar.innerHTML = T.map(([k, n]) => `<button data-mt="${k}" class="${k === K.mt ? 'on' : ''}">${n}</button>`).join('');
   sh.insertBefore(bar, b);
+  if (K.mt === 'st') { const s0 = b.querySelector('[data-mt="st"]'), up = s0 && s0.querySelector('.li.up'), h = mzNow(u); if (s0 && h) { const w = document.createElement('div'); w.innerHTML = h; s0.insertBefore(w.firstChild, up ? up.nextSibling : s0.querySelector('h4').nextSibling); } }
   if (K.mt === 'zeit' && !K.task) { const z = document.createElement('div'); z.className = 'mzl'; z.dataset.mt = 'zeit'; z.innerHTML = mzList(u); b.insertBefore(z, b.querySelector('[data-mt="zeit"]') || null); }
   [...b.children].forEach(el => el.classList.toggle('mt-on', el.dataset.mt === K.mt));
   sh.classList.toggle('tlm', K.mt === 'zeit' && !K.task);
