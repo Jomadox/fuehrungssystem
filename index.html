@@ -2057,6 +2057,16 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk.tlo #tl .tl-body,#fk.tlo #tl .tl-empty{display:none!important}
 #fk.tlo #tl{min-height:0!important;max-height:none!important}
 @media (max-width:700px){#fk .topleft{top:calc(max(8px,env(safe-area-inset-top)) + 60px);left:6px}#fk.mfull .topleft,#fk.mfull #tl{display:none!important}}
+
+/*tlmini*/
+#fk .topleft #tl{position:static!important;border:0!important;border-radius:12px;background:#ffffffeb;box-shadow:0 2px 8px rgba(0,0,0,.12);min-height:0!important;max-height:none!important;width:240px;overflow:hidden}
+#fk .topleft #tl .tl-bar{padding:2px 6px!important;gap:2px!important;border:0!important}
+#fk .topleft #tl .tl-bar .day{display:none}
+#fk .topleft #tl .tl-bar .ib{height:24px!important;min-width:22px!important;padding:0 4px!important;font-size:12px}
+#fk .topleft #tl .tl-bar input[type=range]{min-width:0;height:16px;margin:0 4px}
+/*tlmini2*/
+#fk .topleft #tl .tl-bar{height:30px;min-height:0!important;box-sizing:border-box}
+@media (max-width:700px){#fk .topleft #tl{width:200px}}
 </style>
 </head>
 <body>
@@ -6863,7 +6873,7 @@ function setT(m, light) { K.t = Math.max(H0 * 60, Math.min(H1 * 60, Math.round(m
 function toNow(quiet) { const d = new Date(); if (V.day !== todayISO()) V.day = todayISO(); K.t = d.getHours() * 60 + d.getMinutes(); if (!quiet) renderAll(); }
 setInterval(() => { const f = FKR(); if (!f || f.hidden || f.classList.contains('tlo') || K.play || V.day !== todayISO()) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m !== K.t) { K.t = m; renderClock(); renderMap(); } }, 30000);
 function renderClock() { $('#clock').innerHTML = `${fmtDay(V.day).slice(0, 9)} ${fmtMin(K.t)}`; }
-{ const tl = document.createElement('div'); tl.className = 'topleft'; $('#app').appendChild(tl); tl.append($('#fk-role'), $('#clock'));
+{ const tl = document.createElement('div'); tl.className = 'topleft'; $('#app').appendChild(tl); tl.append($('#fk-role'), $('#clock'), $('#tl'));
   $('#clock').addEventListener('click', ev => { ev.stopPropagation(); const f = FKR(); f.classList.toggle('tlo'); if (!f.classList.contains('tlo')) { stopPlay(); toNow(); } map.invalidateSize(); renderTL(); }); }
 $('#tl').addEventListener('input', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value, true); });
 $('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value); });
