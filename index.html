@@ -2163,6 +2163,8 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk header .clock .ck-d,#fk header .clock .ck-t{border-radius:6px;padding:0 4px;margin:0 -4px}
 #fk header .clock[data-m="d"] .ck-d,#fk header .clock[data-m="t"] .ck-t{background:#1d1d1f;color:#fff;opacity:1}
 @media (max-width:700px){#fk header{gap:3px!important;padding:3px!important;max-width:calc(100% - 12px)!important}#fk header .ib:not(.clock){min-width:32px!important;width:32px;padding:0!important;justify-content:center}#fk header .clock{padding:0 6px!important;gap:4px!important}#fk header .clock .ck-d{font-size:11px}#fk header .clock .ck-t{font-size:14px}}
+@media (max-width:430px){#fk header .clock .ck-wd{display:none}}
+@media (max-width:430px){#fk header{gap:2px!important}#fk header .ib:not(.clock){min-width:30px!important;width:30px}#fk header .ib:not(.clock) svg{width:17px;height:17px}#fk header .clock{padding:0 5px!important;gap:3px!important}#fk header .clock .ck-d{font-size:10.5px}#fk header .clock .ck-t{font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -6912,7 +6914,7 @@ function setT(m, light) { K.t = Math.max(H0 * 60, Math.min(H1 * 60, Math.round(m
   document.querySelectorAll('.tl-now').forEach(n => n.style.left = TX(K.t) + '%'); renderClock(); renderMap(!light); if (!light) renderSheet(); }
 function toNow(quiet) { const d = new Date(); if (V.day !== todayISO()) V.day = todayISO(); K.t = d.getHours() * 60 + d.getMinutes(); if (!quiet) renderAll(); }
 setInterval(() => { const f = FKR(); if (!f || f.hidden || f.classList.contains('tlo') || K.play || V.day !== todayISO()) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m !== K.t) { K.t = m; renderClock(); renderMap(); } }, 30000);
-function renderClock() { $('#clock').innerHTML = `<span class="ck-d">${fmtDay(V.day).slice(0, 9)}</span><span class="ck-t">${fmtMin(K.t)}</span>`; }
+function renderClock() { const fd = fmtDay(V.day), sp = fd.indexOf(' '); $('#clock').innerHTML = `<span class="ck-d"><span class="ck-wd">${fd.slice(0, sp + 1)}</span>${fd.slice(sp + 1)}</span><span class="ck-t">${fmtMin(K.t)}</span>`; }
 { const tl = document.createElement('div'); tl.className = 'topleft'; $('#app').appendChild(tl); tl.append($('#fk-role'));
   const ck = $('#clock'), hd = $('#app>header'), pop = document.createElement('div'); pop.className = 'ckpop'; $('#app').appendChild(pop); pop.append($('#tl'));
   ck.classList.add('ib'); hd.insertBefore(ck, $('#add-b'));
