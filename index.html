@@ -2087,6 +2087,12 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk-full-x{display:none}
 body.fk-full nav#tabs,body.fk-full #gr-burger{display:none!important}
 body.fk-full #fk-full-x{display:flex;position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));right:20px;z-index:2000;width:48px;height:48px;min-width:0;border-radius:50%!important;border:0;background:#1d1d1f;color:#fff;font-size:17px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;padding:0}
+/*edit*/
+#fk .d-ed{border-radius:50%;box-sizing:border-box}
+#fk .d-ed.node{background:#fff;border:2.5px solid #0a84ff;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:grab}
+#fk .d-ed.mid{background:#0a84ff;opacity:.45;border:2px solid #fff;cursor:copy}
+#fk .d-ed.mid:hover{opacity:.9}
+#fk .d-ed.mv{background:#0a84ff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:move;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'/%3E%3C/svg%3E");background-size:18px;background-position:center;background-repeat:no-repeat}
 </style>
 </head>
 <body>
@@ -6540,12 +6546,37 @@ function renderDraw() {
     s += linieSVG({ typ: dr.typ, ebene: dr.ebene, name: dr.name, pm: dr.pm, partei: dr.partei, v: 2, nReal: dr.pts.length, pts: P, links: '', rechts: '' }, z.x, z.y, D_CELL, D_SW, false, true); }
   DRW.classList.toggle('off', !!K.mode);
   DRW.innerHTML = `<svg width="${z.x}" height="${z.y}" style="position:absolute;left:${o.x}px;top:${o.y}px;overflow:visible">${s}</svg>`;
+  drawHandles();
   TXT.clearLayers();
   (V.draw || []).filter(d => d.typ === 'text' && d.pts.length).forEach(d => {
     const m = L.marker(d.pts[0], { draggable: true, icon: L.divIcon({ className: 'd-txt' + (K.drw === d.id ? ' sel' : ''), html: `<div class="f${d.gr || 'm'}" style="color:${d.col || '#000'}">${esc(d.txt || 'Text')}</div>`, iconSize: [0, 0] }) }).addTo(TXT);
     m.on('click', () => { if (K.mode) return; openDraw(d.id); });
     m.on('dragend', ev => { const ll = ev.target.getLatLng(); d.pts = [[ll.lat, ll.lng]]; commit(); }); });
 }
+const EDH = L.layerGroup().addTo(map);
+function drawSel() { const d = (V.draw || []).find(x => x.id === K.drw); return d && d.typ !== 'text' && d.pts.length ? d : null; }
+function redrawSel(d) { const g = DRW.querySelector(`[data-dr="${d.id}"]`), z = map.getSize(); if (g) g.innerHTML = linieSVG(Object.assign({}, d, { pts: drwPx(d.pts) }), z.x, z.y, D_CELL, D_SW, true, false); }
+function edIcon(c) { const k = matchMedia('(pointer:coarse)').matches ? 1.4 : 1, s = Math.round((c === 'mv' ? 26 : c === 'mid' ? 12 : 16) * k); return L.divIcon({ className: 'd-ed ' + c, iconSize: [s, s] }); }
+function drawHandles() { EDH.clearLayers(); const d = K.mode ? null : drawSel(); if (!d) return;
+  const area = d.typ !== 'pfeil' && LIN_AREA[d.typ], P = d.pts.map(p => p.slice()), done = () => { d.pts = P.map(p => p.slice()); commit(); };
+  const live = () => { d.pts = P.map(p => p.slice()); redrawSel(d); };
+  const nodes = P.map((p, i) => { const m = L.marker(p, { draggable: true, icon: edIcon('node'), zIndexOffset: 1000 }).addTo(EDH);
+    m.on('drag', ev => { const ll = ev.target.getLatLng(); P[i] = [ll.lat, ll.lng]; live(); });
+    m.on('dragend', done);
+    const del = () => { if (P.length <= linMin(d.typ)) return; P.splice(i, 1); done(); }; let t0 = 0;
+    m.on('click', ev => { L.DomEvent.stop(ev); const t = Date.now(); if (t - t0 < 400) del(); t0 = t; });
+    m.on('contextmenu', ev => { L.DomEvent.stop(ev); del(); });
+    return m; });
+  if (d.typ !== 'pfeil') { const n = P.length, segs = area ? n : n - 1;
+    for (let i = 0; i < segs; i++) { const a = P[i], b = P[(i + 1) % n]; let ins = false;
+      const m = L.marker([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { draggable: true, icon: edIcon('mid') }).addTo(EDH);
+      m.on('drag', ev => { const ll = ev.target.getLatLng(); if (!ins) { P.splice(i + 1, 0, [ll.lat, ll.lng]); ins = true; } else P[i + 1] = [ll.lat, ll.lng]; live(); });
+      m.on('dragend', done); } }
+  const c = P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]);
+  const mv = L.marker(c, { draggable: true, icon: edIcon('mv'), zIndexOffset: 900, title: 'Verschieben' }).addTo(EDH); let c0 = null, P0 = null;
+  mv.on('dragstart', () => { c0 = mv.getLatLng(); P0 = P.map(p => p.slice()); EDH.eachLayer(l => { if (l !== mv) l.setOpacity(0); }); });
+  mv.on('drag', ev => { const ll = ev.target.getLatLng(), dy = ll.lat - c0.lat, dx = ll.lng - c0.lng; P0.forEach((p, i) => { P[i] = [p[0] + dy, p[1] + dx]; }); live(); });
+  mv.on('dragend', done); }
 map.on('zoomstart', () => { DRW.style.display = 'none'; });
 map.on('zoomend moveend resize viewreset', () => { DRW.style.display = ''; renderDraw(); });
 let drRaf = 0;
@@ -6699,6 +6730,7 @@ function helpSheet() { const H = (t, x) => `<div class="hlp"><b>${t}</b><span>${
     ${H('Unterstellte', 'Signatur auf der Karte antippen: gleiche Reiter. ‹ führt zum übergeordneten Verband.')}
     ${H('Einzeichnen', 'Blau = eigener/freundlicher Verband, Rot = Gegner, Stift = Linien, Räume, Textfelder.')}
     ${H('Verschieben', 'Signatur auf der Karte ziehen. Bei eigenen Verbänden entsteht ein Auftrag mit Ort.')}
+    ${H('Linien und Räume', 'Anklicken: Punkte ziehen, Zwischenpunkt ziehen fügt Punkt ein, Doppelklick auf Punkt löscht ihn, Mitte ziehen verschiebt alles.')}
     ${H('Lagebild', 'Export sichert alles als Datei, Import liest eine Datei ein. Keine Cloud.')}
     ${H('Karte', 'Zoomen mit Scrollrad oder zwei Fingern.')}</div>`; }
 function setSheet() { const op = V.opac ?? 50;
