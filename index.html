@@ -2120,6 +2120,10 @@ body.fk-full h1>#fk-full-x,body.fk-full h2>#fk-full-x{margin:0 10px 0 0;position
 @media (max-width:700px){body.fk-full #fk-full-x{width:30px;height:30px;margin-right:4px}body.fk-full #fk-full-x svg{width:18px;height:18px}body.fk-full #view h2.cal-tit{font-size:24px!important}}
 body.fk-full h1:has(>#fk-full-x),body.fk-full h2:has(>#fk-full-x){display:flex;align-items:center}body.fk-full h2>#fk-full-x{top:0}
 @media (max-width:700px){body.fk-full #view h2:has(>#fk-full-x):not(.cal-tit){font-size:22px!important}}
+/*fullpos*/
+#fk #sheet .sh-b{position:relative}
+#fk #sheet .sh-b>.mt-full{position:absolute;top:8px;right:10px;z-index:3;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+#fk #sheet .sh-b>.mt-full:hover{background:var(--soft);color:#1d1d1f}
 </style>
 </head>
 <body>
@@ -6661,7 +6665,7 @@ function mobTabs(sh, u) {
   if (K.task) K.mt = 'zeit';
   const bar = document.createElement('div'); bar.className = 'mtabs';
   bar.innerHTML = T.map(([k, n]) => `<button data-mt="${k}" class="${k === K.mt ? 'on' : ''}">${n}</button>`).join('');
-  { const LK = { st: 'kraft', zeit: 'zeit', komp: 'komp', sel: 'sel' }[K.mt]; if (LK) bar.insertAdjacentHTML('beforeend', `<button class="mt-full" data-full="${LK}" title="Ganze Seite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`); }
+  { const LK = K.mt === 'st' && !K.task ? 'kraft' : ''; if (LK) b.insertAdjacentHTML('afterbegin', `<button class="mt-full" data-full="${LK}" title="Ganze Seite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`); }
   sh.insertBefore(bar, b);
   if (K.mt === 'st') { const s0 = b.querySelector('[data-mt="st"]'), up = s0 && s0.querySelector('.li.up'), h = mzNow(u); if (s0 && h) { const w = document.createElement('div'); w.innerHTML = h; s0.insertBefore(w.firstChild, up ? up.nextSibling : s0.querySelector('h4').nextSibling); } }
   if (K.mt === 'zeit' && !K.task) { const z = document.createElement('div'); z.className = 'mzl'; z.dataset.mt = 'zeit'; z.innerHTML = mzList(u); b.insertBefore(z, b.querySelector('[data-mt="zeit"]') || null); const of = b.querySelector(':scope>.sec.offen'); if (of) { const f = z.querySelector('.mzf'); if (f) f.after(of); else z.prepend(of); } }
