@@ -2081,6 +2081,12 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk .topleft #tl .tl-bar{flex-direction:column;align-items:stretch;height:auto!important;padding:6px 10px!important;gap:4px!important}
 #fk .topleft #tl #d-pick{border:0;background:#f2f2f7;border-radius:8px;padding:3px 6px;font:inherit;font-size:12px;color:#1d1d1f;min-height:0;width:100%;box-sizing:border-box}
 #fk .topleft #tl input[type=range]{height:18px}
+/*full*/
+#fk #sheet>.mtabs .mt-full{margin-left:auto;flex:none;padding:0 8px;color:var(--muted);background:transparent}
+#fk #sheet>.mtabs .mt-full:hover{color:#1d1d1f}
+#fk-full-x{display:none}
+body.fk-full nav#tabs,body.fk-full #gr-burger{display:none!important}
+body.fk-full #fk-full-x{display:flex;position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));right:20px;z-index:2000;width:48px;height:48px;min-width:0;border-radius:50%!important;border:0;background:#1d1d1f;color:#fff;font-size:17px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -6735,6 +6741,7 @@ function mobTabs(sh, u) {
   if (K.task) K.mt = 'zeit';
   const bar = document.createElement('div'); bar.className = 'mtabs';
   bar.innerHTML = T.map(([k, n]) => `<button data-mt="${k}" class="${k === K.mt ? 'on' : ''}">${n}</button>`).join('');
+  { const LK = { st: 'kraft', zeit: 'zeit', komp: 'komp', sel: 'sel' }[K.mt]; if (LK && b.querySelector(`.links [data-fklink="${LK}"]`)) bar.insertAdjacentHTML('beforeend', `<button class="mt-full" data-full="${LK}" title="Ganze Seite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`); }
   sh.insertBefore(bar, b);
   if (K.mt === 'st') { const s0 = b.querySelector('[data-mt="st"]'), up = s0 && s0.querySelector('.li.up'), h = mzNow(u); if (s0 && h) { const w = document.createElement('div'); w.innerHTML = h; s0.insertBefore(w.firstChild, up ? up.nextSibling : s0.querySelector('h4').nextSibling); } }
   if (K.mt === 'zeit' && !K.task) { const z = document.createElement('div'); z.className = 'mzl'; z.dataset.mt = 'zeit'; z.innerHTML = mzList(u); b.insertBefore(z, b.querySelector('[data-mt="zeit"]') || null); }
@@ -6975,6 +6982,7 @@ let first = true;
 function view(on) { const f = FKR(); if (!f) return; document.body.classList.toggle('fk-on', !!on);
   if (!on) { if (!f.hidden) { f.hidden = true; stopPlay(); $('.menu') && $('.menu').remove(); } return; }
   f.hidden = false;
+  if (document.body.classList.contains('fk-full')) { document.body.classList.remove('fk-full'); if (K.full) { if (U(K.full.sel)) { K.sel = K.full.sel; K.mt = K.full.mt; } K.full = null; } }
   if (first || K.t == null || (!f.classList.contains('tlo') && !K.keepT)) toNow(true); K.keepT = false;
   map.invalidateSize(); renderAll(); if (first || K.refit) { fit(); first = false; K.refit = false; } else if (!K.sel) fit(true); requestAnimationFrame(() => { map.invalidateSize(); renderDraw(); }); }
 /* Sprung aus anderen Seiten: «t:<Termin>» oder «u:<Verband>» */
@@ -6992,6 +7000,9 @@ function link(k) { const [w, id] = k.split(':'), u = K.sel && U(K.sel), t = id &
   else if (w === 'raum') { currentTab = 'lage'; ui.sel = u && u.side === 'R' ? [u.id] : []; ui.draw = null; ui.sigTarget = null; }
   render(); window.scrollTo(0, 0); if (w === 'zeit' && t) try { focusPanel(); } catch (e) {} }
 FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklink]'); if (b) { ev.preventDefault(); link(b.dataset.fklink); } });
+FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-full]'); if (!b) return; ev.preventDefault(); K.full = { sel: K.sel, mt: K.mt }; document.body.classList.add('fk-full'); link(b.dataset.full); });
+{ const x = document.createElement('button'); x.id = 'fk-full-x'; x.title = 'Zurück zur Karte'; x.textContent = '✕'; document.body.appendChild(x);
+  x.addEventListener('click', ev => { ev.stopPropagation(); currentTab = 'pend'; ui.fuPend = false; ui.editTermin = null; render(); window.scrollTo(0, 0); }); }
 ['click', 'dblclick', 'change', 'input', 'keydown'].forEach(e => FKR().addEventListener(e, ev => ev.stopPropagation()));
 map.on('zoomend', () => renderMap(false));
 window.addEventListener('resize', () => { if (!FKR().hidden) { map.invalidateSize(); if (K.sel && MOB() !== $('#sheet').classList.contains('mt')) renderSheet(); } });
