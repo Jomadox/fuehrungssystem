@@ -2010,6 +2010,13 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 #fk .mzl .mz0{color:var(--muted);text-align:center;padding:24px}
 @media (max-width:700px){#fk.mzeit #app{grid-template-rows:minmax(0,1fr) auto!important}#fk.mzeit #map{display:block}#fk.mzeit #sheet.mt{position:absolute;max-height:none}}
 @media (max-width:700px){#fk.mfull .sh-b{overflow-x:hidden}#fk.mfull .task .row{flex-wrap:wrap}#fk.mfull .task input,#fk.mfull .task select{min-width:0}#fk.mfull .task input[type=date]{flex:1 1 100%!important}#fk.mfull .task input[type=time]{flex:1 1 40%;width:auto}#fk.mfull .task [data-t$="|ort"]{flex:1 1 100%!important}}
+
+#fk .li.up{display:flex;align-items:center;gap:8px;justify-content:flex-start;background:none;padding:4px 2px;color:var(--ink)}
+#fk .li.up svg{height:20px;width:auto;display:block}
+#fk .li.up>span:first-child{font-size:20px;color:var(--muted)}
+#fk .li.up{width:auto;align-self:flex-start}#fk .li.up>*{flex:0 0 auto!important}
+#fk .chips.sysg{align-self:stretch;width:100%}
+#fk details.pr{align-self:stretch}
 </style>
 </head>
 <body>
@@ -6663,7 +6670,7 @@ function renderSheet() {
   h += `<details class="sec sg-det"${K.sgOpen ? ' open' : ''}><summary><h4><span>Signatur</span></h4><small>${esc(sigName(sigOf(u)))}</small></summary>${sigEditor(sigOf(u), u.side)}</details>`;
   h += `<div class="row">${u.side === 'B' && sigOf(u).fn === 'unit' ? `<label style="flex:2">${fhrLbl(u)}<input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${sizeOf(u) === 'kp' ? `<label style="flex:2">Kp Kdt Stv<input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}` : ''}</div>${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
-    h += `<div class="sec${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4><div class="big"><span class="amp amp-${st.amp}"></span><b>${st.ef}/${st.best}</b><small>einsatzfähig${Object.keys(st.sys).length ? ' · ' + esc(Object.entries(st.sys).map(([n, v]) => n + (v === 'ausgefallen' ? ' ✗' : ' !')).join(' · ')) : ''}</small></div>`;
+    h += `<div class="sec${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4>${u.parent && U(u.parent) ? `<button class="li up" data-sel="${u.parent}"><span>‹</span><span>${sigIcon(sigOf(U(u.parent)), 'Blau', 22)}</span><b>${esc(U(u.parent).name || '')}</b></button>` : ''}<div class="big"><span class="amp amp-${st.amp}"></span><b>${st.ef}/${st.best}</b><small>einsatzfähig${Object.keys(st.sys).length ? ' · ' + esc(Object.entries(st.sys).map(([n, v]) => n + (v === 'ausgefallen' ? ' ✗' : ' !')).join(' · ')) : ''}</small></div>`;
     h += persSum(u);
     if (false) h += `<div class="row"><label>Bestand<span class="step"><button data-step="best|-1">−</button><input data-u="best" value="${u.best}" inputmode="numeric"><button data-step="best|1">+</button></span></label><label>einsatzfähig<span class="step"><button data-step="ef|-1">−</button><input data-u="ef" value="${u.ef}" inputmode="numeric"><button data-step="ef|1">+</button></span></label></div>`;
     if (u.kind === 'gr') h += `<div class="chips sysg">${sysT().map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : v === 'n/a' ? 'na' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div>`;
