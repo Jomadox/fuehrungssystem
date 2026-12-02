@@ -6730,7 +6730,6 @@ function setSheet() { const op = V.opac ?? 50;
   const ri = (v, u, l, on) => `<button class="li${on ? ' on' : ''}" data-role="${esc(v)}">${sigIcon(sigOf(u), 'Blau', 24)}<span>${esc(l)}</span></button>`;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">
     <div class="sec rolle"><h4><span>Rolle</span></h4>${ri(isBMr() ? 'bm' : 'kp', U('kp'), 'Kp Kdt', isKp())}${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => ri(z.id, U(z.id), 'Zfhr ' + (z.name || ''), ROLE === z.id)).join('')}<button class="add" data-role="__gr">Grfhr: Datei des Zfhr öffnen</button></div>
-    <div class="row"><button class="add" data-fklink="raum" style="flex:1">Kartenrahmen, Raster und Kartenausschnitte ›</button></div>
     <label class="lbl">Deckkraft der Karte: <b id="op-v">${op} %</b><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label>
     <div class="row"><label>Ampel gelb unter %<input type="number" data-set="gelb" value="${V.gelb ?? 85}"></label><label>Ampel rot unter %<input type="number" data-set="rot" value="${V.rot ?? 70}"></label></div>
     <label class="lbl">Systemtypen (mit Komma getrennt)<input data-set="sysT" value="${esc(sysT().join(', '))}"></label>
