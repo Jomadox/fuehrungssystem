@@ -6554,7 +6554,6 @@ function drawPalSheet() { const t = K.dtpl; if (t.typ === 'punkt' && !t.sig) t.s
   if (t.typ === 'grenze') h += `<div class="row"><label>Stufe<select data-dp="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${t.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   if (t.typ === 'pfeil') h += `<div class="sg"><div class="sg-k">Partei</div><div class="sg-chips">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${(t.partei || 'Blau') === k ? ' on' : ''}" data-ptpa="${k}">${l}</button>`).join('')}</div></div>`;
   if (t.typ === 'punkt') h += ptEd(t.sig, t.partei || 'Blau', true);
-  if (t.typ !== 'grenze') h += `<label class="lbl">${t.typ === 'text' ? 'Text' : 'Name'}<input data-dp="name" value="${esc(t.name || '')}" placeholder="${t.typ === 'text' ? 'Text' : 'optional'}"></label>`;
   return h + `<button class="ib" id="dp-go" style="height:44px;font-size:15px">In der Karte zeichnen</button></div>`; }
 $('#hint').addEventListener('click', ev => { const id = ev.target.id;
   if (id === 'mode-ok') drawFinish();
@@ -6822,7 +6821,7 @@ $('#sheet').addEventListener('click', ev => {
     if (b.dataset.dpi) { const [k, sub] = b.dataset.dpi.split('|'); if (K.dtpl.typ !== k) K.dtpl.name = ''; K.dtpl.typ = k; if (k === 'pfeil') K.dtpl.pm = sub; if (k === 'punkt') K.dtpl.sig = normSig({ fn: sub }); renderSheet(); return; }
     if (b.dataset.ptpa) { K.dtpl.partei = b.dataset.ptpa; renderSheet(); return; }
     { const g = K.dtpl.typ === 'punkt' && sigApply(K.dtpl.sig, b); if (g) { K.dtpl.sig = g; renderSheet(); return; } }
-    if (b.id === 'dp-go') { const t = K.dtpl; K.drawPal = false; K.dr = { typ: t.typ, ebene: t.ebene, pm: t.pm, partei: t.partei, name: t.name || '', sig: t.sig, pts: [] }; setMode('draw'); renderSheet(); renderDraw(); } return; }
+    if (b.id === 'dp-go') { const t = K.dtpl; K.drawPal = false; K.dr = { typ: t.typ, ebene: t.ebene, pm: t.pm, partei: t.partei, name: '', sig: t.sig, pts: [] }; setMode('draw'); renderSheet(); renderDraw(); } return; }
   if (!K.sel && K.newSide) { if (b.id === 'np-x') { K.newSide = null; renderSheet(); return; } if (b.id === 'np-go') { K.tplName = ($('#np-name') || {}).value || ''; setMode(K.newSide); renderSheet(); return; }
     const g = sigApply(K.tpl, b); if (g) { K.tplName = ($('#np-name') || {}).value || ''; K.tpl = g; renderSheet(); } return; }
   const u = U(K.sel); if (!u) return;
