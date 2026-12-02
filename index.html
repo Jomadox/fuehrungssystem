@@ -2149,6 +2149,20 @@ body.fk-full h1:has(>#fk-full-x),body.fk-full h2:has(>#fk-full-x){display:flex;a
 body.fk-full.fk-print header.app-head{display:none!important}
 body.fk-print .toolbar #fk-full-x{margin-right:8px}
 body.fk-print .toolbar .hint{display:none!important}
+/*dpal*/
+#fk .dp-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))!important}
+#fk .dp-b svg{display:block;margin:0 auto 2px}#fk .dp-b span{font-size:11px;line-height:1.2}
+#fk .dp-b span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:normal;hyphens:manual}
+/*ck3*/
+#fk .ckpop.ck-d #tl input[type=range]{display:none!important}
+#fk .ckpop.ck-t #tl #d-pick{display:none!important}
+#fk .ckpop.ck-t #tl{width:100%!important;border-radius:12px!important}
+#fk .ckpop.ck-t #tl .tl-bar{padding:10px 14px!important}
+#fk .ckpop.ck-t #tl input[type=range]{height:22px}
+#fk.tlo header .clock{background:#f2f2f7!important;color:#1d1d1f}
+#fk header .clock .ck-d,#fk header .clock .ck-t{border-radius:6px;padding:0 4px;margin:0 -4px}
+#fk header .clock[data-m="d"] .ck-d,#fk header .clock[data-m="t"] .ck-t{background:#1d1d1f;color:#fff;opacity:1}
+@media (max-width:700px){#fk header{gap:3px!important;padding:3px!important;max-width:calc(100% - 12px)!important}#fk header .ib:not(.clock){min-width:32px!important;width:32px;padding:0!important;justify-content:center}#fk header .clock{padding:0 6px!important;gap:4px!important}#fk header .clock .ck-d{font-size:11px}#fk header .clock .ck-t{font-size:14px}}
 </style>
 </head>
 <body>
@@ -6461,11 +6475,19 @@ const EDH = L.layerGroup().addTo(map);
 function drawSel() { const d = (V.draw || []).find(x => x.id === K.drw); return d && d.typ !== 'text' && d.typ !== 'punkt' && d.pts.length ? d : null; }
 function redrawSel(d) { const g = DRW.querySelector(`[data-dr="${d.id}"]`), z = map.getSize(); if (g) g.innerHTML = linieSVG(Object.assign({}, d, { pts: drwPx(d.pts) }), z.x, z.y, D_CELL, D_SW, true, false); }
 function edIcon(c) { const k = matchMedia('(pointer:coarse)').matches ? 1.4 : 1, s = Math.round((c === 'mv' ? 26 : c === 'mid' ? 12 : 16) * k); return L.divIcon({ className: 'd-ed ' + c, iconSize: [s, s] }); }
+function snapLL(ll, exId, own) { const q = map.latLngToContainerPoint(ll), N = [], S = [];
+  (V.draw || []).filter(d => d.id !== exId && d.typ !== 'text' && d.typ !== 'punkt' && d.typ !== 'pfeil' && d.pts && d.pts.length).forEach(d => { const P = d.pts.map(p => map.latLngToContainerPoint(p)); P.forEach(p => N.push(p));
+    const n = P.length, segs = LIN_AREA[d.typ] ? n : n - 1; for (let i = 0; i < segs; i++) S.push([P[i], P[(i + 1) % n]]); });
+  (own || []).forEach(p => N.push(map.latLngToContainerPoint(p)));
+  let best = null, bd = 18; N.forEach(p => { const dd = p.distanceTo(q); if (dd < bd) { bd = dd; best = p; } });
+  if (!best) { bd = 12; S.forEach(([a, b]) => { const dx = b.x - a.x, dy = b.y - a.y, L2 = dx * dx + dy * dy; if (!L2) return; const t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / L2)), p = L.point(a.x + t * dx, a.y + t * dy), dd = p.distanceTo(q); if (dd < bd) { bd = dd; best = p; } }); }
+  return best ? map.containerPointToLatLng(best) : ll; }
 function drawHandles() { EDH.clearLayers(); const d = K.mode ? null : drawSel(); if (!d) return;
   const area = d.typ !== 'pfeil' && LIN_AREA[d.typ], P = d.pts.map(p => p.slice()), done = () => { d.pts = P.map(p => p.slice()); commit(); };
   const live = () => { d.pts = P.map(p => p.slice()); redrawSel(d); };
   const nodes = P.map((p, i) => { const m = L.marker(p, { draggable: true, icon: edIcon('node'), zIndexOffset: 1000 }).addTo(EDH);
-    m.on('drag', ev => { const ll = ev.target.getLatLng(); P[i] = [ll.lat, ll.lng]; live(); });
+    m.on('drag', ev => { const ll = snapLL(ev.target.getLatLng(), d.id, P.filter((_, k) => k !== i)); P[i] = [ll.lat, ll.lng]; live(); });
+    m.on('dragend', () => m.setLatLng(P[i]));
     m.on('dragend', done);
     const del = () => { if (P.length <= linMin(d.typ)) return; P.splice(i, 1); done(); }; let t0 = 0;
     m.on('click', ev => { L.DomEvent.stop(ev); const t = Date.now(); if (t - t0 < 400) del(); t0 = t; });
@@ -6474,7 +6496,7 @@ function drawHandles() { EDH.clearLayers(); const d = K.mode ? null : drawSel();
   if (d.typ !== 'pfeil') { const n = P.length, segs = area ? n : n - 1;
     for (let i = 0; i < segs; i++) { const a = P[i], b = P[(i + 1) % n]; let ins = false;
       const m = L.marker([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], { draggable: true, icon: edIcon('mid') }).addTo(EDH);
-      m.on('drag', ev => { const ll = ev.target.getLatLng(); if (!ins) { P.splice(i + 1, 0, [ll.lat, ll.lng]); ins = true; } else P[i + 1] = [ll.lat, ll.lng]; live(); });
+      m.on('drag', ev => { const ll = snapLL(ev.target.getLatLng(), d.id, P); if (!ins) { P.splice(i + 1, 0, [ll.lat, ll.lng]); ins = true; } else P[i + 1] = [ll.lat, ll.lng]; live(); });
       m.on('dragend', done); } }
   const c = P.reduce((s, p) => [s[0] + p[0] / P.length, s[1] + p[1] / P.length], [0, 0]);
   const mv = L.marker(c, { draggable: true, icon: edIcon('mv'), zIndexOffset: 900, title: 'Verschieben' }).addTo(EDH); let c0 = null, P0 = null;
@@ -6484,13 +6506,13 @@ function drawHandles() { EDH.clearLayers(); const d = K.mode ? null : drawSel();
 map.on('zoomstart', () => { DRW.style.display = 'none'; });
 map.on('zoomend moveend resize viewreset', () => { DRW.style.display = ''; renderDraw(); });
 let drRaf = 0;
-map.on('mousemove', ev => { if (K.mode !== 'draw' || !K.dr || !K.dr.pts.length) return; K.dr.cur = [ev.latlng.lat, ev.latlng.lng]; if (!drRaf) drRaf = requestAnimationFrame(() => { drRaf = 0; renderDraw(); }); });
+map.on('mousemove', ev => { if (K.mode !== 'draw' || !K.dr || !K.dr.pts.length) return; const s = snapLL(ev.latlng, null, K.dr.typ === 'pfeil' ? [] : K.dr.pts); K.dr.cur = [s.lat, s.lng]; if (!drRaf) drRaf = requestAnimationFrame(() => { drRaf = 0; renderDraw(); }); });
 map.on('dblclick', () => { if (K.mode === 'draw') drawFinish(); });
 DRW.addEventListener('click', ev => { const g = ev.target.closest('[data-dr]'); if (!g || K.mode) return; L.DomEvent.stop(ev); openDraw(g.dataset.dr); });
 L.DomEvent.disableClickPropagation(DRW);
 function openDraw(id) { K.sel = null; K.newSide = null; K.drawPal = false; K.task = null; K.drw = id; renderAll(); }
 function drawPal() { setMode(null); K.sel = null; K.newSide = null; K.drw = null; K.drawPal = true; K.dtpl = K.dtpl || { typ: 'phase', ebene: 'zug', pm: 'haupt', partei: 'Blau', name: '' }; renderAll(); }
-function drawClick(ll) { const dr = K.dr, p = [ll.lat, ll.lng];
+function drawClick(ll) { const dr = K.dr; if (dr.typ !== 'pfeil' && dr.typ !== 'text' && dr.typ !== 'punkt') ll = snapLL(ll, null, LIN_AREA[dr.typ] ? [] : dr.pts.slice(0, 1)); const p = [ll.lat, ll.lng];
   if (dr.typ === 'punkt') { const d = { id: 'd' + uid(), typ: 'punkt', pts: [p], sig: dr.sig, partei: dr.partei || 'Blau', name: dr.name || '' }; addDraw(d); setMode(null); K.dr = null; K.drw = d.id; commit(); return; }
   if (dr.typ === 'text') { const d = { id: 'd' + uid(), typ: 'text', pts: [p], txt: dr.name || 'Text', gr: 'm', col: '#000' }; addDraw(d); setMode(null); K.dr = null; K.drw = d.id; commit(); setTimeout(() => { const i = $('#dr-txt'); if (i) { i.focus(); i.select(); } }, 50); return; }
   if (dr.typ !== 'pfeil' && LIN_AREA[dr.typ] && dr.pts.length >= 3) { const a = map.latLngToContainerPoint(dr.pts[0]), b = map.latLngToContainerPoint(ll); if (a.distanceTo(b) < 18) { drawFinish(); return; } }
@@ -6508,16 +6530,30 @@ function drawSheet() { const d = (V.draw || []).find(x => x.id === K.drw); if (!
   if (d.typ === 'grenze') h += `<div class="row"><label>Links / oben<input data-d="links" value="${esc(d.links || '')}" placeholder="z.B. Ambos"></label><label>Rechts / unten<input data-d="rechts" value="${esc(d.rechts || '')}" placeholder="z.B. Bivio"></label></div><div class="row"><label>Stufe<select data-d="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${d.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   if (d.typ === 'pfeil') h += `<div class="row"><label>Art<select data-d="pm">${PFEIL_PM.map(([k, l]) => `<option value="${k}"${(d.pm || 'haupt') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Partei<select data-d="partei">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<option value="${k}"${(d.partei || 'Blau') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   return h + `<div class="row" style="justify-content:flex-end"><button class="small danger" id="dr-del">Löschen</button></div></div>`; }
-function ptEd(g, pa) { g = normSig(g); const on = (a, b) => a === b ? ' on' : '';
-  let h = `<div class="sg"><div class="sg-grid">${PTD_L.map(([k, l]) => `<button class="sg-b${on(g.fn, k)}" data-sgfn="${k}">${sigIcon({ fn: k }, pa, 34)}<span>${l}</span></button>`).join('')}</div>`;
+function ptEd(g, pa, noArt) { g = normSig(g); const on = (a, b) => a === b ? ' on' : '';
+  let h = noArt ? '<div class="sg">' : `<div class="sg"><div class="sg-grid">${PTD_L.map(([k, l]) => `<button class="sg-b${on(g.fn, k)}" data-sgfn="${k}">${sigIcon({ fn: k }, pa, 34)}<span>${l}</span></button>`).join('')}</div>`;
   if (PT_MODS[g.fn]) h += `<div class="sg-k">Typ</div><div class="sg-grid">${PT_MODS[g.fn].map(m => `<button class="sg-b${on(g.pm || '', m[0])}" data-sgpm="${m[0]}">${sigIcon({ fn: g.fn, pm: m[0] }, pa, 34)}<span>${esc(m[1])}</span></button>`).join('')}</div>`;
   if (g.fn === 'p-fix') h += `<div class="sg-k">Kappe</div><div class="sg-chips">${FIX_CAP.map(c => `<button class="chip${on(g.cap || '', c[0])}" data-sgcap="${c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
   return h + `<div class="sg-k">Partei</div><div class="sg-chips">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${on(pa, k)}" data-ptpa="${k}">${l}</button>`).join('')}</div></div>`; }
+const DP_SEC = [['Linien', ['grenze', 'phase', 'al', 'fkl', 'sperre', 'bek', 'fu', 'flot', 'flet']], ['Räume', ['az', 'zz', 'stp', 'sichern', 'bewachen']]];
+const dpShort = l => l.replace(/ \(.*\)$/, '').replace('Vordere Linie eigene Truppen', 'FLOT').replace('Vordere Linie gegnerische Truppen', 'FLET').replace('Feuerkoordinationslinie', 'FKL').replace('Feuerunterstützung', 'Feuerunterst.').replace('Abschnittsgrenze', 'Abschnitts\u00adgrenze');
+function dpPrev(typ, pm) { const W = 120, H = 70, area = LIN_AREA[typ];
+  const pts = typ === 'pfeil' ? [[.9, .5], [.7, .5], [.7, .25], [.1, .5]] : area ? [[.14, .3], [.62, .12], [.88, .55], [.5, .88], [.18, .72]] : [[.06, .62], [.36, .38], [.66, .6], [.94, .36]];
+  const l = { typ, pts, ebene: 'zug', name: '', v: 2, pm: pm || 'haupt', partei: 'Blau', links: '', rechts: '' };
+  return `<svg viewBox="0 0 ${W} ${H}" width="60" height="35" style="overflow:visible">${linieSVG(l, W, H, 14, .8, false, false)}</svg>`; }
 function drawPalSheet() { const t = K.dtpl; if (t.typ === 'punkt' && !t.sig) t.sig = normSig({ fn: 'p-fix' });
-  let h = `<div class="sh-h"><b style="flex:1">Zeichnen</b><button class="sh-x" id="dp-x">✕</button></div><div class="sh-b"><div class="chips">${DTYP.map(([k, l]) => `<button class="chip dchip${t.typ === k ? ' on' : ''}" data-dtyp="${k}">${esc(l)}</button>`).join('')}</div>`;
+  const on = (k, sub) => t.typ === k && (sub == null || (k === 'pfeil' ? t.pm === sub : k === 'punkt' ? normSig(t.sig).fn === sub : true)) ? ' on' : '';
+  const it = (key, img, lbl, k, sub) => `<button class="sg-b dp-b${on(k, sub)}" data-dpi="${key}">${img}<span>${esc(lbl)}</span></button>`;
+  const sec = (n, items) => `<div class="sg-k">${n}</div><div class="sg-grid dp-grid">${items}</div>`;
+  let h = `<div class="sh-h"><b style="flex:1">Zeichnen</b><button class="sh-x" id="dp-x">✕</button></div><div class="sh-b"><div class="sg">`;
+  DP_SEC.forEach(([n, L]) => { h += sec(n, L.map(k => it(k, dpPrev(k), dpShort(dName(k)), k)).join('')); });
+  h += sec('Pfeile', PFEIL_PM.map(([k, l]) => it('pfeil|' + k, dpPrev('pfeil', k), l.replace('Abgebrochener Angriff', 'Abgebrochen').replace('Abgebrochen und in Stellung', 'In Stellung'), 'pfeil', k)).join(''));
+  h += sec('Punkte', PTD_L.map(([k, l]) => it('punkt|' + k, sigIcon({ fn: k }, t.partei || 'Blau', 34), l, 'punkt', k)).join(''));
+  h += sec('Text', it('text', '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>', 'Textfeld', 'text'));
+  h += `</div>`;
   if (t.typ === 'grenze') h += `<div class="row"><label>Stufe<select data-dp="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${t.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
-  if (t.typ === 'pfeil') h += `<div class="row"><label>Art<select data-dp="pm">${PFEIL_PM.map(([k, l]) => `<option value="${k}"${t.pm === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Partei<select data-dp="partei">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<option value="${k}"${t.partei === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
-  if (t.typ === 'punkt') h += ptEd(t.sig, t.partei || 'Blau');
+  if (t.typ === 'pfeil') h += `<div class="sg"><div class="sg-k">Partei</div><div class="sg-chips">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${(t.partei || 'Blau') === k ? ' on' : ''}" data-ptpa="${k}">${l}</button>`).join('')}</div></div>`;
+  if (t.typ === 'punkt') h += ptEd(t.sig, t.partei || 'Blau', true);
   if (t.typ !== 'grenze') h += `<label class="lbl">${t.typ === 'text' ? 'Text' : 'Name'}<input data-dp="name" value="${esc(t.name || '')}" placeholder="${t.typ === 'text' ? 'Text' : 'optional'}"></label>`;
   return h + `<button class="ib" id="dp-go" style="height:44px;font-size:15px">In der Karte zeichnen</button></div>`; }
 $('#hint').addEventListener('click', ev => { const id = ev.target.id;
@@ -6783,7 +6819,7 @@ $('#sheet').addEventListener('click', ev => {
     if (b.id === 'dr-del' && d) { delDraw(d.id); K.drw = null; commit(); return; }
     if (d && d.typ === 'punkt') { if (b.dataset.ptpa) { d.partei = b.dataset.ptpa; commit(); return; } const g = sigApply(d.sig, b); if (g) { d.sig = g; commit(); } } return; }
   if (!K.sel && K.drawPal) { if (b.id === 'dp-x') { K.drawPal = false; renderSheet(); return; }
-    if (b.dataset.dtyp) { if (K.dtpl.typ !== b.dataset.dtyp) K.dtpl.name = ''; K.dtpl.typ = b.dataset.dtyp; renderSheet(); return; }
+    if (b.dataset.dpi) { const [k, sub] = b.dataset.dpi.split('|'); if (K.dtpl.typ !== k) K.dtpl.name = ''; K.dtpl.typ = k; if (k === 'pfeil') K.dtpl.pm = sub; if (k === 'punkt') K.dtpl.sig = normSig({ fn: sub }); renderSheet(); return; }
     if (b.dataset.ptpa) { K.dtpl.partei = b.dataset.ptpa; renderSheet(); return; }
     { const g = K.dtpl.typ === 'punkt' && sigApply(K.dtpl.sig, b); if (g) { K.dtpl.sig = g; renderSheet(); return; } }
     if (b.id === 'dp-go') { const t = K.dtpl; K.drawPal = false; K.dr = { typ: t.typ, ebene: t.ebene, pm: t.pm, partei: t.partei, name: t.name || '', sig: t.sig, pts: [] }; setMode('draw'); renderSheet(); renderDraw(); } return; }
@@ -6881,9 +6917,12 @@ function renderClock() { $('#clock').innerHTML = `<span class="ck-d">${fmtDay(V.
 { const tl = document.createElement('div'); tl.className = 'topleft'; $('#app').appendChild(tl); tl.append($('#fk-role'));
   const ck = $('#clock'), hd = $('#app>header'), pop = document.createElement('div'); pop.className = 'ckpop'; $('#app').appendChild(pop); pop.append($('#tl'));
   ck.classList.add('ib'); hd.insertBefore(ck, $('#add-b'));
-  const place = () => { const a = $('#app').getBoundingClientRect(), c = ck.getBoundingClientRect(), h = hd.getBoundingClientRect(); pop.style.top = Math.round(h.bottom - a.top + 6) + 'px'; pop.style.left = Math.round(c.left - a.left) + 'px'; };
+  const place = () => { const a = $('#app').getBoundingClientRect(), c = ck.getBoundingClientRect(), h = hd.getBoundingClientRect(), t = pop.classList.contains('ck-t'); pop.style.top = Math.round(h.bottom - a.top + 6) + 'px'; pop.style.left = Math.round((t ? h.left : c.left) - a.left) + 'px'; pop.style.width = t ? Math.round(h.width) + 'px' : ''; };
   addEventListener('resize', () => { if (FKR().classList.contains('tlo')) place(); });
-  ck.addEventListener('click', ev => { ev.stopPropagation(); const f = FKR(); f.classList.toggle('tlo'); if (!f.classList.contains('tlo')) { stopPlay(); toNow(); } else place(); map.invalidateSize(); renderTL(); }); }
+  ck.addEventListener('click', ev => { ev.stopPropagation(); const f = FKR(), md = ev.target.closest('.ck-d') ? 'd' : 't', open = f.classList.contains('tlo'), same = pop.classList.contains('ck-' + md);
+    if (open && same) { f.classList.remove('tlo'); pop.classList.remove('ck-d', 'ck-t'); ck.dataset.m = ''; stopPlay(); toNow(); }
+    else { f.classList.add('tlo'); pop.classList.remove('ck-d', 'ck-t'); pop.classList.add('ck-' + md); ck.dataset.m = md; place(); }
+    map.invalidateSize(); renderTL(); }); }
 $('#tl').addEventListener('input', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value, true); });
 $('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value); if (ev.target.id === 'd-pick' && ev.target.value) { V.day = ev.target.value; save(); renderAll(); fit(true); } });
 $('#tl').addEventListener('click', ev => {
