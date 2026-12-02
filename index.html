@@ -2047,6 +2047,16 @@ button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:no
 @media (max-width:700px){#fk .hint{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));max-width:calc(100% - 24px)}}
 @media (max-width:700px){#fk .hint{white-space:nowrap;font-size:13px;padding:8px 10px 8px 16px}}
 @media (max-width:700px){#fk #tl{display:none!important}}
+
+#fk .topleft{position:absolute;top:8px;left:8px;z-index:1000;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#fk .topleft #fk-role{position:static!important}
+#fk .topleft .clock{position:static!important;font-size:12px!important;font-weight:600;padding:4px 10px!important;border-radius:999px!important;background:#ffffffeb;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;color:#1d1d1f;font-variant-numeric:tabular-nums;white-space:nowrap}
+#fk.tlo .topleft .clock{background:#1d1d1f;color:#fff}
+#fk #tl{display:none!important}
+#fk.tlo #tl{display:flex!important}
+#fk.tlo #tl .tl-body,#fk.tlo #tl .tl-empty{display:none!important}
+#fk.tlo #tl{min-height:0!important;max-height:none!important}
+@media (max-width:700px){#fk .topleft{top:calc(max(8px,env(safe-area-inset-top)) + 60px);left:6px}#fk.mfull .topleft,#fk.mfull #tl{display:none!important}}
 </style>
 </head>
 <body>
@@ -6850,7 +6860,11 @@ function renderTL() {
 }
 function setT(m, light) { K.t = Math.max(H0 * 60, Math.min(H1 * 60, Math.round(m))); const r = $('#t-rng'); if (r && +r.value !== K.t) r.value = K.t;
   document.querySelectorAll('.tl-now').forEach(n => n.style.left = TX(K.t) + '%'); renderClock(); renderMap(!light); if (!light) renderSheet(); }
-function renderClock() { $('#clock').innerHTML = `${fmtMin(K.t)}<small>${fmtDay(V.day)}</small>`; }
+function toNow(quiet) { const d = new Date(); if (V.day !== todayISO()) V.day = todayISO(); K.t = d.getHours() * 60 + d.getMinutes(); if (!quiet) renderAll(); }
+setInterval(() => { const f = FKR(); if (!f || f.hidden || f.classList.contains('tlo') || K.play || V.day !== todayISO()) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m !== K.t) { K.t = m; renderClock(); renderMap(); } }, 30000);
+function renderClock() { $('#clock').innerHTML = `${fmtDay(V.day).slice(0, 9)} ${fmtMin(K.t)}`; }
+{ const tl = document.createElement('div'); tl.className = 'topleft'; $('#app').appendChild(tl); tl.append($('#fk-role'), $('#clock'));
+  $('#clock').addEventListener('click', ev => { ev.stopPropagation(); const f = FKR(); f.classList.toggle('tlo'); if (!f.classList.contains('tlo')) { stopPlay(); toNow(); } map.invalidateSize(); renderTL(); }); }
 $('#tl').addEventListener('input', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value, true); });
 $('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value); });
 $('#tl').addEventListener('click', ev => {
@@ -6937,7 +6951,7 @@ let first = true;
 function view(on) { const f = FKR(); if (!f) return; document.body.classList.toggle('fk-on', !!on);
   if (!on) { if (!f.hidden) { f.hidden = true; stopPlay(); $('.menu') && $('.menu').remove(); } return; }
   f.hidden = false;
-  if (first || K.t == null) { const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); K.t = V.day === todayISO() && m >= H0 * 60 && m <= H1 * 60 ? m : 9 * 60; }
+  if (first || K.t == null) toNow(true);
   map.invalidateSize(); renderAll(); if (first || K.refit) { fit(); first = false; K.refit = false; } else if (!K.sel) fit(true); requestAnimationFrame(() => { map.invalidateSize(); renderDraw(); }); }
 /* Sprung aus anderen Seiten: «t:<Termin>» oder «u:<Verband>» */
 function open(spec) { const [w, id] = String(spec || '').split(':'); build();
