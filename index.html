@@ -4488,7 +4488,7 @@ function viewKalender(seg) {
   const t = ui.editTermin && D.termine.find(x => x.id === ui.editTermin);
   const panel = t ? calPanel(t) : '';
   const all = calDays(), mo = all[0], so = all[6];
-  return setPanel('sync', 'Einstellungen Synchromatrix', `Zeitraster ${String(D.meta.startH).padStart(2, '0')}–${String(D.meta.endH).padStart(2, '0')} Uhr · Betreuung ${(D.meta.betreuer || []).join(', ')}`, (BM ? `<label>Tage${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>` + (UOS ? '' : `<label>Verband${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`) : '') + metaF('startH', 'Zeitraster von', 'number', 'min="0" max="23" title="Stunde"') + metaF('endH', 'Zeitraster bis', 'number', 'min="1" max="30" title="Stunde, max. 30 = 06:00 Folgetag"') + metaL('betreuer', 'Betreuung (Kürzel)').replace('<label>', '<label class="gf-w">') + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-clear-ops">Alle Termine löschen</button></div>' : '')) + `<div class="card">${BM ? '' : `<h2>Synchromatrix: Woche ${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}</h2>`}
+  return setPanel('sync', 'Einstellungen Synchromatrix', `Zeitraster ${String(D.meta.startH).padStart(2, '0')}–${String(D.meta.endH).padStart(2, '0')} Uhr · Betreuung ${(D.meta.betreuer || []).join(', ')}`, (BM ? `<label>Tage${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>` + (UOS ? '' : `<label>Verband${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`) : '') + metaF('startH', 'Zeitraster von', 'number', 'min="0" max="23" title="Stunde"') + metaF('endH', 'Zeitraster bis', 'number', 'min="1" max="30" title="Stunde, max. 30 = 06:00 Folgetag"') + (BM ? '' : metaL('betreuer', 'Betreuung (Kürzel)').replace('<label>', '<label class="gf-w">')) + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-clear-ops">Alle Termine löschen</button></div>' : '')) + `<div class="card">${BM ? '' : `<h2>Synchromatrix: Woche ${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}</h2>`}
     
     <div class="toolbar">${seg}${isMob() ? '<button id="cal-add" class="cal-addb" title="Neuer Termin">+</button>' : ''}${BM ? '' : '<button id="cal-prev" class="small">◂ Woche</button><button id="cal-next" class="small">Woche ▸</button>'}
       ${BM ? '' : `<label>Tage ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>`}
@@ -6870,6 +6870,12 @@ function ovOpen() { const v = document.getElementById('view'), sh = $('#sheet');
   K.sel = null; K.drw = null; K.newSide = null; K.drawPal = false; K.help = false; K.set = true; renderSheet(); }
 function ovClose() { if (!document.body.classList.contains('fk-setov')) return; document.body.classList.remove('fk-setov'); const sh = document.getElementById('sheet'); if (SH0 && sh) SH0.p.insertBefore(sh, SH0.n && SH0.n.parentNode === SH0.p ? SH0.n : null); if (OV) OV.remove(); }
 function ovKeep() { if (!document.body.classList.contains('fk-setov') || !OV) return; const v = document.getElementById('view'); if (v && !v.contains(OV)) { v.appendChild(OV); if (K.set) renderSheet(); } }
+/* Verlauf: Vollbild = eigener Eintrag; Zurück im Browser schliesst ihn */
+{ let was = false; new MutationObserver(() => { const on = document.body.classList.contains('fk-full');
+    if (on && !was) { try { if (!(history.state && history.state.fkfull)) history.pushState({ fkfull: 1 }, ''); } catch (e) {} }
+    if (!on && was) { try { if (history.state && history.state.fkfull) history.back(); } catch (e) {} }
+    was = on; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('popstate', () => { if (document.body.classList.contains('fk-full')) { const x = document.getElementById('fk-full-x'); if (x) x.click(); } }); }
 function pgSecs() { if (!document.body.classList.contains('fk-full') || typeof _pgSet === 'undefined') return '';
   const ks = [...new Set([...document.querySelectorAll('#view [data-pgset]')].filter(b => !b.closest('#fk-ov')).map(b => b.dataset.pgset))].filter(k => _pgSet[k]);
   return ks.map(k => `<div class="sec pgsec"><h4><span>${esc(_pgSet[k].title)}</span></h4><div class="grid-form">${_pgSet[k].inner}</div></div>`).join(''); }
