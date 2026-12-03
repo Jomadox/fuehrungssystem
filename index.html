@@ -2242,6 +2242,8 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .sgp-go.blau{background:#e3f1fb;color:#0b4f8a}#fk .sgp-go.rot{background:#fde6e6;color:#a11}
 #fk .sgp-n{font-size:12px;font-weight:600;color:var(--muted);padding:0 4px}
 @media (max-width:700px){#fk .sgp input{font-size:16px;height:28px;transform:scale(.75);transform-origin:left center;width:133%}#fk .sgp-l input{transform-origin:right center;margin-left:-33%}}
+#fk .sgp{grid-template-columns:74px minmax(0,1fr) 74px;gap:4px;padding:6px}#fk .sgp.np{grid-template-columns:130px minmax(0,1fr)}#fk .sgp-c svg{width:130px;height:130px}#fk .sgp input{height:19px;font-size:10px;padding:0 4px;border-radius:5px}#fk .sgp-l,#fk .sgp-r{gap:2px}
+@media (max-width:700px){#fk .sgp{grid-template-columns:80px minmax(0,1fr) 80px}#fk .sgp input{height:26px}}
 </style>
 </head>
 <body>
@@ -6484,7 +6486,7 @@ function sigEditor(g, side, go) {
   g = normSig(g); const P = side === 'R' ? 'Rot' : 'Blau', on = (a, b) => a === b ? ' on' : '';
   const fo = g.fn === 'unit', f = (k, ph) => `<input data-sgf="${k}" value="${esc(g[k] || '')}" placeholder="${ph}" title="${ph}">`;
   const L = fo ? [f('dtg', 'Datum/Zeit'), f('ort', 'Ort'), f('typ', 'Typ/Kaliber'), side !== 'R' ? f('bez', 'Fo Nr') : ''] : [], R = fo ? [f('vv', '+ / –'), f('bem', 'Bemerkung'), f('spr', 'Sprache'), side !== 'R' ? f('vgs', 'Vorg. Stufe') : ''] : [];
-  const pv = sigIcon(Object.assign({}, g, { bez: '', vgs: '', dtg: '', ort: '', typ: '', vv: '', bem: '', spr: '' }), P, 76);
+  const pv = sigIcon(Object.assign({}, g, { bez: '', vgs: '', dtg: '', ort: '', typ: '', vv: '', bem: '', spr: '' }), P, 130);
   let h = `<div class="sg-prev sgp${fo ? '' : ' np'}">${fo ? `<div class="sgp-l">${L.join('')}</div>` : ''}<div class="sgp-c">${pv}</div>${fo ? `<div class="sgp-r">${R.join('')}</div>` : `<b class="sgp-n">${esc(sigName(g))}</b>`}${go ? `<button class="sgp-go ${side === 'R' ? 'rot' : 'blau'}" id="${go}" title="In der Karte setzen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M12 7v6M9 10h6"/></svg></button>` : ''}</div>${fo ? `<div class="sgp-n">${esc(sigName(Object.assign({}, g, { bez: '', vgs: '' })))}</div>` : ''}`;
   h += `<div class="sg-k">Art</div><div class="sg-grid sg-art"><button class="sg-b${on(g.fn, 'unit')}" data-sgfn="unit">${sigIcon({ fn: 'unit', mods: [] }, P, 34)}<span>Formation</span></button>${PT_LIST.map(x => `<button class="sg-b${on(g.fn, x[0])}" data-sgfn="${x[0]}">${sigIcon({ fn: x[0] }, P, 34)}<span>${esc(x[1].split(' / ')[0])}</span></button>`).join('')}</div>`;
   const stk = `<div class="sg-k">Stärke</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}" title="${esc(x[0] ? x[1].replace(/ \S+$/, '') : 'keine')}">${esc(x[0] ? x[1].split(' ').pop() : '-')}</button>`).join('')}</div>`;
