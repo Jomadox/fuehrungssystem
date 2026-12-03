@@ -3043,11 +3043,11 @@ function grenzeSVG(l, W, H, cell, sw, hl, draft) {
   return s + (l.id ? `<title>Abschnittsgrenze ${esc((GRENZ_EBENEN.find(e => e[0] === l.ebene) || ['', ''])[1])} ${esc(l.links || '')} | ${esc(l.rechts || '')}</title>` : '') + '</g>';
 }
 /* Linienhafte taktische Signaturen (Regl 52.003 Ziff 3.3): Phasenlinie PhL, Ablauflinie AL, Feuerkoordinationslinie FKL; Kürzel + Name an beiden Enden unter der Linie */
-const LINIEN_TYP = [['grenze', 'Abschnittsgrenze'], ['phase', 'Phasenlinie (PhL)'], ['al', 'Ablauflinie (AL)'], ['fkl', 'Feuerkoordinationslinie (FKL)'], ['az', 'Angriffsziel (AZ)'], ['zz', 'Zwischenziel (ZZ)'], ['stp', 'Stützpunkt (Stp)'], ['sichern', 'Sichern (Raum)'], ['bewachen', 'Bewachen'], ['sperre', 'Sperre'], ['bek', 'Bekämpfen'], ['fu', 'Feuerunterstützung'], ['flot', 'Vordere Linie eigene Truppen (FLOT)'], ['flet', 'Vordere Linie gegnerische Truppen (FLET)'], ['pfeil', 'Angriffspfeil']];
-const LIN_ABBR = { phase: 'PhL', al: 'AL', fkl: 'FKL', az: 'AZ', zz: 'ZZ', stp: '', sperre: '', bek: '', fu: '', flot: '', flet: '', sichern: '', bewachen: '', pfeil: '' };
+const LINIEN_TYP = [['grenze', 'Abschnittsgrenze'], ['phase', 'Phasenlinie (PhL)'], ['al', 'Ablauflinie (AL)'], ['fkl', 'Feuerkoordinationslinie (FKL)'], ['az', 'Angriffsziel (AZ)'], ['zz', 'Zwischenziel (ZZ)'], ['stp', 'Stützpunkt (Stp)'], ['sichern', 'Sichern (Raum)'], ['bewachen', 'Bewachen'], ['feuerg', 'Feuerraum geplant'], ['feuers', 'Feuerraum geschossen'], ['sperre', 'Sperre'], ['bek', 'Bekämpfen'], ['fu', 'Feuerunterstützung'], ['flot', 'Vordere Linie eigene Truppen (FLOT)'], ['flet', 'Vordere Linie gegnerische Truppen (FLET)'], ['pfeil', 'Angriffspfeil']];
+const LIN_ABBR = { phase: 'PhL', al: 'AL', fkl: 'FKL', az: 'AZ', zz: 'ZZ', stp: '', sperre: '', bek: '', fu: '', flot: '', flet: '', sichern: '', bewachen: '', feuerg: '', feuers: '', pfeil: '' };
 // Regl 52.003 Ziff 3.3: FLOT = Bogenkette, FLET = doppelte Bogenkette (Bögen links der Zeichnungsrichtung, also Richtung Gegner zeichnen)
 const LIN_SCALLOP = { flot: { col: '#0b5cad', dbl: false }, flet: { col: '#d01c1c', dbl: true } }; // Stp/Sperre/Bek/FU: nur Zeichen, Text nur wenn ein Name erfasst ist
-const LIN_AREA = { az: 1, zz: 1, stp: 1, sichern: 1, bewachen: 1 };
+const LIN_AREA = { az: 1, zz: 1, stp: 1, sichern: 1, bewachen: 1, feuerg: 1, feuers: 1 };
 const LIN_TICKS = { stp: 1, sperre: 1, bewachen: 'kurz', sichern: 'zacken' }; // Regl S. 35: Bewachen = kurze Striche, Sichern = Zacken nach aussen // Striche: Stützpunkt nach aussen, Sperre links der Zeichnungsrichtung // Flächen (Regl 52.003 Ziff 3.3): immer geschlossen, Beschriftung innen
 function linieSVG(l, W, H, cell, sw, hl, draft) {
   if (!l.typ || l.typ === 'grenze') return grenzeSVG(l, W, H, cell, sw, hl, draft);
@@ -3066,7 +3066,13 @@ function linieSVG(l, W, H, cell, sw, hl, draft) {
     for (let i = 1; i < Q.length; i++) { const [x0, y0] = Q[i - 1], [x1, y1] = Q[i], r = Math.hypot(x1 - x0, y1 - y0) / 2; if (!r) continue; a1 += `A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
       if (SC.dbl) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ux = (x1 - x0) / (2 * r), uy = (y1 - y0) / (2 * r), r2 = r * .5; a2 += `M${(cx - ux * r2).toFixed(1)} ${(cy - uy * r2).toFixed(1)}A${r2.toFixed(1)} ${r2.toFixed(1)} 0 0 1 ${(cx + ux * r2).toFixed(1)} ${(cy + uy * r2).toFixed(1)}`; } }
     s += `<path d="${a1}${a2}" stroke="#fff" stroke-width="${lw * 2}" stroke-opacity=".8"/><path d="${a1}${a2}" stroke="${SC.col}" stroke-width="${lw * .8}"/>`;
-  } else s += `<path d="${d}" stroke="#fff" stroke-width="${lw * 2.2}" stroke-opacity=".8"/><path d="${d}" stroke="#000" stroke-width="${lw}"${draft ? ` stroke-dasharray="${lw * 3} ${lw * 2}"` : ''}/>`;
+  } else s += `<path d="${d}" stroke="#fff" stroke-width="${lw * 2.2}" stroke-opacity=".8"/><path d="${d}" stroke="#000" stroke-width="${lw}"${draft ? ` stroke-dasharray="${lw * 3} ${lw * 2}"` : l.typ === 'feuerg' ? ` stroke-dasharray="${lw * 2.6} ${lw * 1.8}"` : ''}/>`;
+  if ((l.typ === 'feuerg' || l.typ === 'feuers') && area && !draft) { // Regl 52.003 S. 34: Bogenfeuer = Raum mit Kreuzkreisen
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), r = lw * 1.9, st = r * 3.4, k = r * .62;
+    const inP = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    const dSeg = (x, y) => { let m = 1e9; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [ax, ay] = P[j], [bx, by] = P[i], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, q = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)); m = Math.min(m, Math.hypot(x - ax - q * dx, y - ay - q * dy)); } return m; };
+    let cc = ''; for (let y = y0 + st / 2, row = 0; y < y1; y += st * .87, row++) for (let x = x0 + st / 2 + (row % 2 ? st / 2 : 0); x < x1; x += st) if (inP(x, y) && dSeg(x, y) > r * 1.6) cc += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/><path d="M${(x - k).toFixed(1)} ${(y - k).toFixed(1)}l${(2 * k).toFixed(1)} ${(2 * k).toFixed(1)}M${(x + k).toFixed(1)} ${(y - k).toFixed(1)}l${(-2 * k).toFixed(1)} ${(2 * k).toFixed(1)}"/>`;
+    s += `<g stroke="#000" stroke-width="${lw * .55}" fill="#fff" fill-opacity=".6">${cc}</g>`; }
   if (draft) { if (P.length >= 2) s += `<circle cx="${P[0][0]}" cy="${P[0][1]}" r="${lw * 4}" fill="#f0a400" fill-opacity=".25" stroke="#f0a400" stroke-width="${sw * 1.5}" stroke-dasharray="${sw * 3} ${sw * 2}"/>`; P.forEach(p => { s += `<circle cx="${p[0]}" cy="${p[1]}" r="${lw * 1.6}" fill="#f0a400" stroke="#000" stroke-width="${sw}"/>`; }); }
   if (LIN_TICKS[l.typ] && P.length >= 2) {
     const R2 = area && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) > 1e-6 ? [...P, P[0]] : P;
@@ -3129,6 +3135,7 @@ function pfeilSVG(l, P, cell, sw, hl, draft) {
     T = P[0]; N = P[1]; hlen = Math.hypot(T[0] - N[0], T[1] - N[1]) || lw * 4;
     const ux = (T[0] - N[0]) / hlen, uy = (T[1] - N[1]) / hlen; hw = Math.max(Math.abs((P[2][0] - N[0]) * -uy + (P[2][1] - N[1]) * ux), lw * 2);
     ax = dedup([...P.slice(3).reverse(), N]); if (ax.length < 2) return s + dots() + '</g>';
+    hlen = hw * 1.9;
     { const Q = ax[ax.length - 2], Lq = Math.hypot(T[0] - Q[0], T[1] - Q[1]); if (Lq > hlen * 1.05) { N = [T[0] - (T[0] - Q[0]) / Lq * hlen, T[1] - (T[1] - Q[1]) / Lq * hlen]; ax[ax.length - 1] = N; } } // Kopf in Schaftrichtung: immer symmetrisch
   } else { // alte Einträge: Klick 1+2 = Basisecken, dann Verlauf, letzter = Spitze
     B1 = P[0]; B2 = P[1]; const M = [(B1[0] + B2[0]) / 2, (B1[1] + B2[1]) / 2]; hw = Math.max(Math.hypot(B2[0] - B1[0], B2[1] - B1[1]) / 2, lw * 2);
@@ -3160,14 +3167,13 @@ function pfeilSVG(l, P, cell, sw, hl, draft) {
   const shaftL = 'M' + pl(Lf), shaftR = 'M' + pl(Rt);
   const fillD = outline + 'Z';
   if (hl) s += `<path d="${outline}" stroke="#f0a400" stroke-width="${lw * 5}" stroke-opacity=".6"/>`;
-  s += `<path d="${fillD}" fill="${col}" fill-opacity=".12" stroke="none"/>`;
   s += `<path d="${outline}" stroke="#fff" stroke-width="${lw * 2.4}" stroke-opacity=".8"/>`;
   const dash = draft ? ` stroke-dasharray="${lw * 3} ${lw * 2}"` : '';
-  if (pm === 'schein') s += `<path d="${shaftL}L${pl([NL])}M${pl([NR])}L${pl(Rt.slice().reverse())}" stroke="${col}" stroke-width="${lw}"${dash}/><path d="M${pl(head)}" stroke="${col}" stroke-width="${lw}" stroke-dasharray="${lw * 2.2} ${lw * 1.6}"/>`;
-  else s += `<path d="${outline}" stroke="${col}" stroke-width="${lw}"${dash}/>`;
+  s += `<path d="${outline}" stroke="${col}" stroke-width="${lw}"${dash}/>`;
   const g = lw * 2.6;
-  if (pm === 'haupt' || pm === 'schein') { const off = (P0, sgn) => { const dx = T[0] - P0[0], dy = T[1] - P0[1], L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L; if ((nx * nh[0] + ny * nh[1]) * sgn < 0) { nx = -nx; ny = -ny; } return [P0[0] + nx * g, P0[1] + ny * g]; };
-    const sa = hh / Math.hypot(hh, hlen), o = [off(NL, 1), [T[0] + u[0] * g / sa, T[1] + u[1] * g / sa], off(NR, -1)]; s += `<path d="M${pl(o)}" stroke="#fff" stroke-width="${lw * 2.4}" stroke-opacity=".8"/><path d="M${pl(o)}" stroke="${col}" stroke-width="${lw}"${pm === 'schein' ? ` stroke-dasharray="${lw * 2.2} ${lw * 1.6}"` : ''}/>`; }
+  if (pm === 'haupt') { const ap = at(N, hlen * (1 - hw / hh) + lw * 1.2, 0), o = [Lf[Lf.length - 1], ap, Rt[Rt.length - 1]]; s += `<path d="M${pl(o)}" stroke="${col}" stroke-width="${lw}"/>`; }
+  if (pm === 'schein') { const off = (P0, sgn) => { const dx = T[0] - P0[0], dy = T[1] - P0[1], L = Math.hypot(dx, dy) || 1; let nx = -dy / L, ny = dx / L; if ((nx * nh[0] + ny * nh[1]) * sgn < 0) { nx = -nx; ny = -ny; } return [P0[0] + nx * g, P0[1] + ny * g]; };
+    const sa = hh / Math.hypot(hh, hlen), o = [off(NL, 1), [T[0] + u[0] * g / sa, T[1] + u[1] * g / sa], off(NR, -1)]; s += `<path d="M${pl(o)}" stroke="${col}" stroke-width="${lw}" stroke-dasharray="${lw * 2.2} ${lw * 1.6}"/>`; }
   if (pm === 'stellung') { const x = hlen * 1.05, br = [at(N, x - g, hh * 1.05), at(N, x, hh * 1.05), at(N, x, -hh * 1.05), at(N, x - g, -hh * 1.05)]; s += `<path d="M${pl(br)}" stroke="${col}" stroke-width="${lw}"/>`; }
   if (l.name && !draft) { const mi = Math.floor((ax.length - 1) / 2), a = ax[mi], b = ax[mi + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180; const kk = cell * 1.1 / 100;
     s += `<g transform="translate(${f(m[0])} ${f(m[1])}) rotate(${f(ang)}) scale(${kk})"><text x="0" y="12" text-anchor="middle" font-family="Arial" font-weight="700" font-size="34" fill="${col}" stroke="#fff" stroke-width="8" paint-order="stroke">${esc(l.name)}</text></g>`; }
@@ -6208,7 +6214,7 @@ function ptEd(g, pa, noArt) { g = normSig(g); const on = (a, b) => a === b ? ' o
   if (PT_MODS[g.fn]) h += `<div class="sg-k">Typ</div><div class="sg-grid">${PT_MODS[g.fn].map(m => `<button class="sg-b${on(g.pm || '', m[0])}" data-sgpm="${m[0]}">${sigIcon({ fn: g.fn, pm: m[0] }, pa, 34)}<span>${esc(m[1])}</span></button>`).join('')}</div>`;
   if (g.fn === 'p-fix') h += `<div class="sg-k">Kappe</div><div class="sg-chips">${FIX_CAP.map(c => `<button class="chip${on(g.cap || '', c[0])}" data-sgcap="${c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
   return h + `<div class="sg-k">Partei</div><div class="sg-chips">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${on(pa, k)}" data-ptpa="${k}">${l}</button>`).join('')}</div></div>`; }
-const DP_SEC = [['Linien', ['grenze', 'phase', 'al', 'fkl', 'sperre', 'bek', 'fu', 'flot', 'flet']], ['Räume', ['az', 'zz', 'stp', 'sichern', 'bewachen']]];
+const DP_SEC = [['Linien', ['grenze', 'phase', 'al', 'fkl', 'sperre', 'bek', 'fu', 'flot', 'flet']], ['Räume', ['az', 'zz', 'stp', 'sichern', 'bewachen', 'feuerg', 'feuers']]];
 const dpShort = l => l.replace(/ \(.*\)$/, '').replace('Vordere Linie eigene Truppen', 'FLOT').replace('Vordere Linie gegnerische Truppen', 'FLET').replace('Feuerkoordinationslinie', 'FKL').replace('Feuerunterstützung', 'Feuerunterst.').replace('Abschnittsgrenze', 'Abschnitts\u00adgrenze');
 function dpPrev(typ, pm, pa) { const W = 120, H = 70, area = LIN_AREA[typ];
   const pts = typ === 'pfeil' ? [[.9, .5], [.7, .5], [.7, .25], [.1, .5]] : area ? [[.14, .3], [.62, .12], [.88, .55], [.5, .88], [.18, .72]] : [[.06, .62], [.36, .38], [.66, .6], [.94, .36]];
@@ -6218,12 +6224,12 @@ function drawPalSheet() { const t = K.dtpl; if (t.typ === 'punkt' && !t.sig) t.s
   const on = (k, sub) => t.typ === k && (sub == null || (k === 'pfeil' ? t.pm === sub : k === 'punkt' ? normSig(t.sig).fn === sub : true)) ? ' on' : '';
   const it = (key, img, lbl, k, sub) => `<button class="sg-b dp-b${on(k, sub)}" data-dpi="${key}">${img}<span>${esc(lbl)}</span></button>`;
   const sec = (n, items) => `${n ? `<div class="sg-k">${n}</div>` : ''}<div class="sg-grid dp-grid">${items}</div>`;
-  let h = `<div class="sh-h"><b style="flex:1">Zeichnen</b><button class="sh-x" id="dp-x">✕</button></div><div class="sh-b"><button class="ib go-top" id="dp-go">In der Karte zeichnen</button><div class="sg">`;
+  let h = `<div class="sh-h"><span style="flex:1"></span><button class="sh-x" id="dp-x">✕</button></div><div class="sh-b"><button class="ib go-top" id="dp-go">In der Karte zeichnen</button><div class="sg">`;
+  h += sec('Text', it('text', '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>', 'Textfeld', 'text'));
   DP_SEC.forEach(([n, L]) => { h += sec(n, L.map(k => it(k, dpPrev(k), dpShort(dName(k)), k)).join('')); });
   { const pa = t.partei || 'Blau'; h += `<div class="sg-k dp-kh"><span>Pfeile</span><span class="sg-chips dp-pa">${[['Blau', 'Freund'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${pa === k ? ' on' : ''} pa-${k}" data-ptpa="${k}">${l}</button>`).join('')}</span></div>`; }
   h += sec('', PFEIL_PM.map(([k, l]) => it('pfeil|' + k, dpPrev('pfeil', k, t.partei), l.replace('Abgebrochener Angriff', 'Abgebrochen').replace('Abgebrochen und in Stellung', 'In Stellung'), 'pfeil', k)).join(''));
   h += sec('Punkte', PTD_L.map(([k, l]) => it('punkt|' + k, sigIcon({ fn: k }, t.partei || 'Blau', 34), l, 'punkt', k)).join(''));
-  h += sec('Text', it('text', '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>', 'Textfeld', 'text'));
   h += `</div>`;
   if (t.typ === 'grenze') h += `<div class="row"><label>Stufe<select data-dp="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${t.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   if (t.typ === 'punkt') h += ptEd(t.sig, t.partei || 'Blau', true);
@@ -6483,14 +6489,14 @@ function renderSheet() {
   if (!u && K.help) { sh.hidden = false; sh.innerHTML = helpSheet(); return; }
   if (!u && K.drawPal && !K.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
   if (!u && K.newSide && !K.mode) { sh.hidden = false; const R = K.newSide === 'R';
-    sh.innerHTML = `<div class="sh-h"><b style="flex:1">${R ? 'Gegner' : 'Freund'}</b><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide)}</div>`; return; }
+    sh.innerHTML = `<div class="sh-h"><span style="flex:1"></span><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide)}</div>`; return; }
   if (!u && $('#tl').classList.contains('mhide')) { $('#tl').classList.remove('mhide'); setTimeout(() => map.invalidateSize(), 0); }
   if (u && u.side !== 'B') mobTabs(sh, null);
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }
   sh.hidden = false;
   const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
   const own = u.id === roleUid(), canDel = !(u.kind === 'kp' || (u.side === 'B' && !canU(u))), ico = sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44);
-  let h = `<div class="sh-h">${own ? ico : `<button class="sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten">${ico}<i>✎</i></button>`}${canDel ? `<button class="sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<div class="sh-nm">${u.side === 'B' ? `<b class="sh-nmt" id="sh-name">${esc(u.name)}</b>` : ''}${u.side === 'B' && sigOf(u).fn === 'unit' ? `<div class="sh-fs"><label><small>${fhrLbl(u)}</small><input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${u.kind === 'kp' || u.kind === 'zug' ? `<label><small>Stv</small><input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}</div>` : ''}</div><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
+  let h = `<div class="sh-h">${own ? ico : `<button class="sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten">${ico}<i>✎</i></button>`}${canDel ? `<button class="sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<div class="sh-nm">${u.side === 'B' ? `<b class="sh-nmt" id="sh-name">${esc(u.name)}</b>` : ''}</div><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
   h += `${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
     { const tl = tasksOf(u.id).slice().sort((x, y) => tAbs(x, 'von') - tAbs(y, 'von')), tn = tl.find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis')), tx = tl.find(t => tAbs(t, 'von') > T);
