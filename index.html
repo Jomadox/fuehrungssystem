@@ -2228,14 +2228,20 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk #sheet .go-top{position:sticky;top:0;z-index:5;flex:none;width:100%;height:44px;font-size:15px;box-shadow:0 6px 10px -6px rgba(0,0,0,.18)}#fk #sheet .go-top:not(.blau):not(.rot){background:#1d1d1f;color:#fff}
 #fk .sg{gap:4px}#fk .sg-prev{padding:4px 10px;gap:10px}#fk .sg-prev svg{height:40px;width:auto}
 #fk .sg-k{margin-top:2px;font-size:10.5px}
-#fk .sg-grid:not(.dp-grid){grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px}
-#fk .sg-grid:not(.dp-grid) .sg-b{min-height:0;padding:3px 2px;gap:1px;font-size:10px;border-radius:8px}
-#fk .sg-grid:not(.dp-grid) .sg-b span{white-space:nowrap;line-height:1.2}
-#fk .sg-grid:not(.dp-grid) .sg-b svg{height:20px;width:auto}
 #fk #sheet .go-top{height:38px}
 @media (min-width:701px){#fk .sg-ed{max-height:calc(100vh - 230px)}}
 #fk .sg-ed{flex-shrink:0}
 #fk .add{width:auto;align-self:flex-start;text-align:left;padding:7px 14px}
+#fk .sgp{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px;box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
+#fk .sgp.np{grid-template-columns:92px minmax(0,1fr) auto}
+#fk .sgp-c{display:flex;justify-content:center}
+#fk .sgp-l,#fk .sgp-r{display:flex;flex-direction:column;gap:3px}
+#fk .sgp input{height:22px;min-height:0;padding:0 6px;font-size:11px;border-radius:6px;border:1px solid var(--line);background:#fff;width:100%;box-sizing:border-box}
+#fk .sgp-l input{text-align:right}
+#fk .sgp-go{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;padding:0;cursor:pointer;align-self:center}
+#fk .sgp-go.blau{background:#e3f1fb;color:#0b4f8a}#fk .sgp-go.rot{background:#fde6e6;color:#a11}
+#fk .sgp-n{font-size:12px;font-weight:600;color:var(--muted);padding:0 4px}
+@media (max-width:700px){#fk .sgp input{font-size:16px;height:28px;transform:scale(.75);transform-origin:left center;width:133%}#fk .sgp-l input{transform-origin:right center;margin-left:-33%}}
 </style>
 </head>
 <body>
@@ -2956,9 +2962,10 @@ function sigBody(sg, partei, nr) {
   const sy = ax[1] + 55;
   const staff = s.mods.includes('kpfix') ? `<path d="M${ax[0]} ${ax[1]}V${sy}"/><circle cx="${ax[0]}" cy="${sy + 3}" r="8" fill="#000" stroke="none"/>` : s.mods.includes('kpmob') ? `<path d="M${ax[0]} ${ax[1]}V${sy}M${ax[0] - 9} ${sy - 9}L${ax[0] + 9} ${sy + 9}M${ax[0] - 9} ${sy + 9}L${ax[0] + 9} ${sy - 9}"/>` : '';
   // Bezeichnung (Ziff 2.1): Formationsnummer links, vorgesetzte Stufe rechts der Grundform
-  const tx = (x, anc, v) => `<text x="${x}" y="15" text-anchor="${anc}" font-family="Arial" font-weight="700" font-size="42" fill="#000" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(v)}</text>`;
-  const desig = (s.bez ? tx(-right - 8, 'end', s.bez) : '') + (s.vgs ? tx(right + 8, 'start', s.vgs) : '');
-  const rightX = s.vgs ? right + 14 + String(s.vgs).length * 25 : right;
+  const tx = (x, anc, v, y = 56, fs = 42) => `<text x="${x}" y="${y}" text-anchor="${anc}" font-family="Arial" font-weight="700" font-size="${fs}" fill="#000" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(v)}</text>`;
+  const LAB = [['dtg', 'L', -42], ['ort', 'L', -8], ['typ', 'L', 26], ['bez', 'L', 60], ['vv', 'R', -42], ['bem', 'R', -8], ['spr', 'R', 26], ['vgs', 'R', 60]];
+  const desig = LAB.map(([k, sd, y]) => s[k] ? tx(sd === 'L' ? -right - 8 : right + 8, sd === 'L' ? 'end' : 'start', s[k], y, k === 'bez' || k === 'vgs' ? 40 : 32) : '').join('');
+  const rightX = right + Math.max(0, ...LAB.filter(x => x[1] === 'R' && s[x[0]]).map(x => 14 + String(s[x[0]]).length * (x[0] === 'vgs' ? 24 : 19)));
   return { body: `${desig}<g stroke="#000" stroke-width="5" fill="none" stroke-linejoin="round">${frame}${icon}${staff}${echelon(s.size, top - (partei === 'Rot' || partei === 'Unbekannt' ? 12 : 6))}</g>${stOverlay(s.st, Math.min(right, 70))}`, right: rightX };
 }
 // fertige Signatur an Position x,y mit Grösse k (Pixel pro 100 Entwurfseinheiten), Beschriftung rechts
@@ -6473,9 +6480,12 @@ function symSVG(u, st, px = 64) {
 }
 /* Signatur-Editor (Modifikatoren wie im Reiter Raum) */
 const PT_LIST = SIG_POINTS.filter(x => !SIG_PT_HIDDEN[x[0]] && x[0] !== 'p-text' && !PTD[x[0]]);
-function sigEditor(g, side) {
+function sigEditor(g, side, go) {
   g = normSig(g); const P = side === 'R' ? 'Rot' : 'Blau', on = (a, b) => a === b ? ' on' : '';
-  let h = `<div class="sg-prev">${sigIcon(g, P, 92)}<div><b>${esc(sigName(g))}</b></div></div>`;
+  const fo = g.fn === 'unit', f = (k, ph) => `<input data-sgf="${k}" value="${esc(g[k] || '')}" placeholder="${ph}" title="${ph}">`;
+  const L = fo ? [f('dtg', 'Datum/Zeit'), f('ort', 'Ort'), f('typ', 'Typ/Kaliber'), side !== 'R' ? f('bez', 'Fo Nr') : ''] : [], R = fo ? [f('vv', '+ / –'), f('bem', 'Bemerkung'), f('spr', 'Sprache'), side !== 'R' ? f('vgs', 'Vorg. Stufe') : ''] : [];
+  const pv = sigIcon(Object.assign({}, g, { bez: '', vgs: '', dtg: '', ort: '', typ: '', vv: '', bem: '', spr: '' }), P, 76);
+  let h = `<div class="sg-prev sgp${fo ? '' : ' np'}">${fo ? `<div class="sgp-l">${L.join('')}</div>` : ''}<div class="sgp-c">${pv}</div>${fo ? `<div class="sgp-r">${R.join('')}</div>` : `<b class="sgp-n">${esc(sigName(g))}</b>`}${go ? `<button class="sgp-go ${side === 'R' ? 'rot' : 'blau'}" id="${go}" title="In der Karte setzen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M12 7v6M9 10h6"/></svg></button>` : ''}</div>${fo ? `<div class="sgp-n">${esc(sigName(Object.assign({}, g, { bez: '', vgs: '' })))}</div>` : ''}`;
   h += `<div class="sg-k">Art</div><div class="sg-grid sg-art"><button class="sg-b${on(g.fn, 'unit')}" data-sgfn="unit">${sigIcon({ fn: 'unit', mods: [] }, P, 34)}<span>Formation</span></button>${PT_LIST.map(x => `<button class="sg-b${on(g.fn, x[0])}" data-sgfn="${x[0]}">${sigIcon({ fn: x[0] }, P, 34)}<span>${esc(x[1].split(' / ')[0])}</span></button>`).join('')}</div>`;
   if (g.fn === 'unit') {
     h += `<div class="sg-k">Truppengattung</div><div class="sg-grid">${SIG_UNITS.filter(x => x[0] !== 'irr').map(x => `<button class="sg-b${g.mods.includes(x[0]) ? ' on' : ''}" data-sgmod="${x[0]}" title="${esc(x[1])}">${sigIcon({ fn: 'unit', mods: [x[0]] }, P, 34)}<span>${esc(SIG_ABBR[x[0]] || x[1])}</span></button>`).join('')}</div>`;
@@ -6484,7 +6494,6 @@ function sigEditor(g, side) {
     if (g.fn === 'p-fix') h += `<div class="sg-k">Kappe</div><div class="sg-chips">${FIX_CAP.map(c => `<button class="chip${on(g.cap || '', c[0])}" data-sgcap="${c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
   }
   if (g.fn === 'unit' || g.fn === 'p-irr') h += `<div class="sg-k">Grösse</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}" title="${esc(x[0] ? x[1].replace(/ \S+$/, '') : 'keine')}">${esc(x[0] ? x[1].split(' ').pop() : '-')}</button>`).join('')}</div>`;
-  if (g.fn === 'unit' && side !== 'R') h += `<div class="row"><label>Formationsnummer<input data-sgf="bez" value="${esc(g.bez || '')}" placeholder="auto"></label><label>Vorgesetzte Stufe<input data-sgf="vgs" value="${esc(g.vgs || '')}" placeholder="auto"></label></div>`;
   return `<div class="sg">${h}</div>`;
 }
 function sigApply(g, b) {
@@ -6899,7 +6908,7 @@ function renderSheet() {
   if (!u && K.help) { sh.hidden = false; sh.innerHTML = helpSheet(); return; }
   if (!u && K.drawPal && !K.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
   if (!u && K.newSide && !K.mode) { sh.hidden = false; const R = K.newSide === 'R';
-    sh.innerHTML = `<div class="sh-h"><input id="np-name" value="${esc(K.tplName || '')}" placeholder="${R ? 'Gegner' : 'Neuer Verband'}"><button class="sh-x" id="np-x">✕</button></div><div class="sh-b"><button class="ib go-top ${R ? 'rot' : 'blau'}" id="np-go">In der Karte setzen</button>${sigEditor(K.tpl, K.newSide)}</div>`; return; }
+    sh.innerHTML = `<div class="sh-h"><input id="np-name" value="${esc(K.tplName || '')}" placeholder="${R ? 'Gegner' : 'Neuer Verband'}"><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide, 'np-go')}</div>`; return; }
   if (!u && $('#tl').classList.contains('mhide')) { $('#tl').classList.remove('mhide'); setTimeout(() => map.invalidateSize(), 0); }
   if (u && u.side !== 'B') mobTabs(sh, null);
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }

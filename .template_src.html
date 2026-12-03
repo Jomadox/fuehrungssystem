@@ -1723,9 +1723,10 @@ function sigBody(sg, partei, nr) {
   const sy = ax[1] + 55;
   const staff = s.mods.includes('kpfix') ? `<path d="M${ax[0]} ${ax[1]}V${sy}"/><circle cx="${ax[0]}" cy="${sy + 3}" r="8" fill="#000" stroke="none"/>` : s.mods.includes('kpmob') ? `<path d="M${ax[0]} ${ax[1]}V${sy}M${ax[0] - 9} ${sy - 9}L${ax[0] + 9} ${sy + 9}M${ax[0] - 9} ${sy + 9}L${ax[0] + 9} ${sy - 9}"/>` : '';
   // Bezeichnung (Ziff 2.1): Formationsnummer links, vorgesetzte Stufe rechts der Grundform
-  const tx = (x, anc, v) => `<text x="${x}" y="15" text-anchor="${anc}" font-family="Arial" font-weight="700" font-size="42" fill="#000" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(v)}</text>`;
-  const desig = (s.bez ? tx(-right - 8, 'end', s.bez) : '') + (s.vgs ? tx(right + 8, 'start', s.vgs) : '');
-  const rightX = s.vgs ? right + 14 + String(s.vgs).length * 25 : right;
+  const tx = (x, anc, v, y = 56, fs = 42) => `<text x="${x}" y="${y}" text-anchor="${anc}" font-family="Arial" font-weight="700" font-size="${fs}" fill="#000" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(v)}</text>`;
+  const LAB = [['dtg', 'L', -42], ['ort', 'L', -8], ['typ', 'L', 26], ['bez', 'L', 60], ['vv', 'R', -42], ['bem', 'R', -8], ['spr', 'R', 26], ['vgs', 'R', 60]];
+  const desig = LAB.map(([k, sd, y]) => s[k] ? tx(sd === 'L' ? -right - 8 : right + 8, sd === 'L' ? 'end' : 'start', s[k], y, k === 'bez' || k === 'vgs' ? 40 : 32) : '').join('');
+  const rightX = right + Math.max(0, ...LAB.filter(x => x[1] === 'R' && s[x[0]]).map(x => 14 + String(s[x[0]]).length * (x[0] === 'vgs' ? 24 : 19)));
   return { body: `${desig}<g stroke="#000" stroke-width="5" fill="none" stroke-linejoin="round">${frame}${icon}${staff}${echelon(s.size, top - (partei === 'Rot' || partei === 'Unbekannt' ? 12 : 6))}</g>${stOverlay(s.st, Math.min(right, 70))}`, right: rightX };
 }
 // fertige Signatur an Position x,y mit Grösse k (Pixel pro 100 Entwurfseinheiten), Beschriftung rechts
