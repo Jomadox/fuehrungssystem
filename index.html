@@ -2180,6 +2180,30 @@ body.fk-print .toolbar .hint{display:none!important}
 /*prv*/
 #fk .pr-prv{flex:none;position:relative;overflow:hidden;width:100%;min-height:60px;background:#e5e5ea;border-radius:10px}
 #fk .pr-prv .prv-in{zoom:1!important;transform-origin:0 0;position:absolute;left:0;top:0;gap:12px;padding:0;pointer-events:none}
+
+#fk .stv{gap:10px}
+#fk .stc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:var(--soft);border:0;border-left:4px solid var(--c,#1565c0);border-radius:12px;padding:10px 14px;color:var(--ink);font:inherit;cursor:pointer}
+#fk .stc small{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+#fk .stc b{font-size:17px;line-height:1.25}
+#fk .stc span{font-size:13px;color:var(--muted)}
+#fk .stc.now{background:color-mix(in srgb,var(--c,#1565c0) 10%,var(--soft))}
+#fk .stc.nx{border-left-style:dashed}
+#fk .stc.emp{border-left-color:var(--line,#ccc);cursor:default}#fk .stc.emp b{color:var(--muted)}
+#fk .stk{display:flex;flex-direction:column;gap:8px;background:var(--soft);border-radius:12px;padding:12px 14px}
+#fk .stk-h{display:flex;align-items:center;gap:10px}
+#fk .stk-h .amp{width:14px;height:14px}
+#fk .stk-h b{font-size:26px;line-height:1}#fk .stk-h b i{font-style:normal;font-size:16px;color:var(--muted);font-weight:500}
+#fk .stk-h small{color:var(--muted)}
+#fk .stk-s{display:flex;flex-wrap:wrap;gap:4px}
+#fk .stk-s span{font-size:12px;padding:2px 8px;border-radius:10px;background:#fff3e0;color:#e65100}#fk .stk-s span.ausg{background:#ffebee;color:#c62828}
+#fk .stk-u{display:flex;flex-direction:column;border-top:1px solid var(--line,#e5e5e5);padding-top:4px}
+#fk .du{display:grid;grid-template-columns:34px minmax(0,1fr) auto 44px;align-items:center;gap:8px;width:100%;background:none;border:0;border-bottom:1px solid var(--line,#eee);padding:6px 0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+#fk .du:last-of-type{border-bottom:0}
+#fk .du-i svg{height:22px;width:auto;display:block}
+#fk .du-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+#fk .du small{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+#fk .stk-u .add{margin-top:4px}
+#fk .stv>.stk,#fk .stv>.stc{align-self:stretch;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -6776,14 +6800,14 @@ function mobTabs(sh, u) {
   { const sw = b.querySelector(':scope>.swr'); if (sw) sw.remove(); }
   { const fr = b.querySelector(':scope>.row [data-u="fhr"]'), st = b.querySelector(':scope>.sec>h4[data-fold="Status"]'); if (fr && st) { const row = fr.closest('.row'); row.classList.add('mt-st'); st.parentNode.after(row); } const dl = b.querySelector('[data-delunit]'); if (dl) { const r = dl.closest('.row'); r.classList.add('mt-st'); b.appendChild(r); } }
   [...b.children].forEach(el => { const f = el.querySelector(':scope>h4[data-fold]'); const k = f ? MT_OF[f.dataset.fold] || 'info' : el.classList.contains('mt-st') ? 'st' : el.classList.contains('links') ? 'x' : 'info'; el.dataset.mt = k; have.add(k); if (f) el.classList.remove('shut'); });
-  const T = [['st', 'Status'], ['zeit', 'Zeit'], ['komp', 'Kompetenz'], ['sel', 'Selektion']].filter(([k]) => have.has(k));
+  if (u.kind === 'kp' || u.z) have.add('gl');
+  const T = [['st', 'Status'], ['gl', 'Gliederung'], ['zeit', 'Zeit'], ['komp', 'Kompetenz'], ['sel', 'Selektion']].filter(([k]) => have.has(k));
   if (!have.has(K.mt) || K.mt === 'pend' || K.mt === 'info') K.mt = 'st';
   if (K.task) K.mt = 'zeit';
   const bar = document.createElement('div'); bar.className = 'mtabs';
   bar.innerHTML = T.map(([k, n]) => `<button data-mt="${k}" class="${k === K.mt ? 'on' : ''}">${n}</button>`).join('');
   { const LK = K.mt === 'st' && !K.task ? 'kraft' : ''; if (LK) b.insertAdjacentHTML('afterbegin', `<button class="mt-full" data-full="${LK}" title="Ganze Seite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`); }
   sh.insertBefore(bar, b);
-  if (K.mt === 'st') { const s0 = b.querySelector('[data-mt="st"]'), up = s0 && s0.querySelector('.li.up'), h = mzNow(u); if (s0 && h) { const w = document.createElement('div'); w.innerHTML = h; s0.insertBefore(w.firstChild, up ? up.nextSibling : s0.querySelector('h4').nextSibling); } }
   if (K.mt === 'zeit' && !K.task) { const z = document.createElement('div'); z.className = 'mzl'; z.dataset.mt = 'zeit'; z.innerHTML = mzList(u); b.insertBefore(z, b.querySelector('[data-mt="zeit"]') || null); const of = b.querySelector(':scope>.sec.offen'); if (of) { const f = z.querySelector('.mzf'); if (f) f.after(of); else z.prepend(of); } }
   [...b.children].forEach(el => el.classList.toggle('mt-on', el.dataset.mt === K.mt));
   sh.classList.toggle('tlm', K.mt === 'zeit' && !K.task);
@@ -6809,13 +6833,16 @@ function renderSheet() {
   let h = `<div class="sh-h">${own ? ico : `<button class="sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten">${ico}<i>✎</i></button>`}${canDel ? `<button class="sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<input id="sh-name" data-u="name" value="${esc(u.name)}"><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side)}</div>` : ''}<div class="sh-b">`;
   h += `<div class="row">${u.side === 'B' && sigOf(u).fn === 'unit' ? `<label style="flex:2">${fhrLbl(u)}<input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${u.kind === 'kp' || u.kind === 'zug' ? `<label style="flex:2">${u.kind === 'kp' ? 'Kp Kdt Stv' : 'Zfhr ' + STV_LBL}<input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}` : ''}</div>${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
-    h += `<div class="sec${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4>${u.parent && U(u.parent) ? `<button class="li up" data-sel="${u.parent}"><span>‹</span><span>${sigIcon(sigOf(U(u.parent)), 'Blau', 22)}</span><b>${esc(U(u.parent).name || '')}</b></button>` : ''}<div class="big"><span class="amp amp-${st.amp}"></span><b>${st.ef}/${st.best}</b><small>einsatzfähig${Object.keys(st.sys).length ? ' · ' + esc(Object.entries(st.sys).map(([n, v]) => n + (v === 'ausgefallen' ? ' ✗' : ' !')).join(' · ')) : ''}</small></div>`;
-    h += persSum(u);
-    if (false) h += `<div class="row"><label>Bestand<span class="step"><button data-step="best|-1">−</button><input data-u="best" value="${u.best}" inputmode="numeric"><button data-step="best|1">+</button></span></label><label>einsatzfähig<span class="step"><button data-step="ef|-1">−</button><input data-u="ef" value="${u.ef}" inputmode="numeric"><button data-step="ef|1">+</button></span></label></div>`;
-    if (u.kind === 'gr') h += `<div class="chips sysg">${sysT().map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : v === 'n/a' ? 'na' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div><input class="sysbem" data-u="bem" value="${esc(u.bem || '')}" placeholder="Bemerkung Systeme">`;
-    h += '</div>';
+    { const tl = tasksOf(u.id).slice().sort((x, y) => tAbs(x, 'von') - tAbs(y, 'von')), tn = tl.find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis')), tx = tl.find(t => tAbs(t, 'von') > T);
+      const card = (t, lb, nx) => t ? `<button class="stc${nx ? ' nx' : ' now'}" style="--c:${colOf(u)}" data-tsel="${t.id}"><small>${lb}</small><b>${esc(t.title || 'Auftrag')}</b><span>${nx && t.day !== V.day ? esc(fmtDay(t.day)) + ' · ' : ''}${esc(t.von)}–${esc(t.bis)}${t.ort ? ' · ' + esc(t.ort) : ''}</span></button>` : `<div class="stc emp${nx ? ' nx' : ''}"><small>${lb}</small><b>–</b></div>`;
+      const sysx = Object.entries(st.sys);
+      h += `<div class="sec stv${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4>${u.parent && U(u.parent) ? `<button class="li up" data-sel="${u.parent}"><span>‹</span><span>${sigIcon(sigOf(U(u.parent)), 'Blau', 22)}</span><b>${esc(U(u.parent).name || '')}</b></button>` : ''}`;
+      h += card(tn, 'Jetzt', false);
+      h += `<div class="stk"><div class="stk-h"><span class="amp amp-${st.amp}"></span><b>${st.ef}<i>/${st.best}</i></b><small>einsatzfähig</small></div>${sysx.length ? `<div class="stk-s">${sysx.map(([n, v]) => `<span class="${v === 'ausgefallen' ? 'ausg' : 'eing'}">${esc(n)}</span>`).join('')}</div>` : ''}${persSum(u)}`;
+      h += '</div>';
+      if (u.kind === 'gr') h += `<div class="chips sysg">${sysT().map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : v === 'n/a' ? 'na' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div><input class="sysbem" data-u="bem" value="${esc(u.bem || '')}" placeholder="Bemerkung Systeme">`;
+      h += card(tx, 'Nächster Auftrag', true) + '</div>'; }
     if (u.kind === 'gr') h += persSec(u);
-    if (u.kind !== 'gr') h += `<div class="sec${shut('Gliederung')}"><h4 data-fold="Gliederung"><span>Gliederung</span><small class="hdots">${k.map(c => `<i class="amp amp-${stat(c).amp}"></i>`).join('')}</small></h4>${k.map(c => { const s = stat(c); return `<button class="li" data-sel="${c.id}"><span class="amp amp-${s.amp}"></span><span>${esc(c.name)}</span><small>${s.ef}/${s.best}</small></button>`; }).join('')}${canU(u) ? `<button class="add" data-addkid="1">+ ${u.kind === 'kp' ? 'Zug' : 'Gruppe'}</button>` : ''}</div>`;
     const ts = tasksOf(u.id).sort((a, b) => (a.day + a.von).localeCompare(b.day + b.von));
     h += `<div class="sec${shut('Aufträge')}"><h4 data-fold="Aufträge"><span>Aufträge</span><small>${ts.length || ''}</small></h4>${ts.map((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
       if (K.task !== t.id) return `<button class="trow${act ? ' act' : ''}" style="--c:${colOf(u)}" data-tsel="${t.id}"><b>${esc(t.von)}–${esc(t.bis)}</b><span>${t.btr ? `<i class="btr" style="background:${btrCol(t.btr)}"></i>` : ''}${esc(t.title || 'Auftrag')}</span><small>${t.lat == null ? '📍?' : esc(t.ort || '')}</small></button>`;
@@ -6863,7 +6890,7 @@ $('#sheet').addEventListener('click', ev => {
   const u = U(K.sel); if (!u) return;
   if (b.dataset.mzf != null) { K.mzf = b.dataset.mzf; renderSheet(); return; }
   if (b.dataset.mzd) { V.day = addDays(V.day, +b.dataset.mzd); renderAll(); return; }
-  if (b.dataset.mt && !K.task && /^(zeit|komp|sel)$/.test(b.dataset.mt)) { K.full = { sel: K.sel, mt: 'st' }; document.body.classList.add('fk-full'); link(b.dataset.mt); return; }
+  if (b.dataset.mt && !K.task && /^(gl|zeit|komp|sel)$/.test(b.dataset.mt)) { K.full = { sel: K.sel, mt: 'st' }; document.body.classList.add('fk-full'); link(b.dataset.mt); return; }
   if (b.dataset.mt) { K.mt = b.dataset.mt; K.task = null; renderSheet(); $('#sheet .sh-b').scrollTop = 0; return; }
   if (b.id === 'sh-x') { K.sel = null; renderAll(); return; }
   if (b.dataset.sgtog) { K.sgOpen = !K.sgOpen; renderSheet(); return; }
@@ -7055,6 +7082,7 @@ function link(k) { const [w, id] = k.split(':'), u = K.sel && U(K.sel), t = id &
   else if (w === 'zeit') { currentTab = 'termine'; if (t) { D.meta.tag = t.datum || D.meta.tag; ui.editTermin = t.id; } else { ui.editTermin = null; if (u && u.side === 'B' && isKp()) ui.calFilter = u.kind === 'kp' ? 'all' : u.z.id; } }
   else if (w === 'komp') { currentTab = 'ausbildung'; if (u && u.side === 'B' && isKp()) ui.ausbZug = u.kind === 'kp' ? 'all' : u.z.id; if (u && u.side === 'B') ui.ausbGr = u.kind === 'gr' ? u.id : 'all'; }
   else if (w === 'sel') currentTab = 'kader';
+  else if (w === 'gl') { currentTab = 'verband'; ui.glMode = 'gl'; if (u && u.z) (ui.egOpen || (ui.egOpen = {}))[u.z.id] = true; }
   else if (w === 'raum') { currentTab = 'lage'; ui.sel = u && u.side === 'R' ? [u.id] : []; ui.draw = null; ui.sigTarget = null; }
   render(); window.scrollTo(0, 0); if (w === 'zeit' && t) try { focusPanel(); } catch (e) {} }
 FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklink]'); if (b) { ev.preventDefault(); link(b.dataset.fklink); } });
