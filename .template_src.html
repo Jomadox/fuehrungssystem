@@ -1869,7 +1869,7 @@ function linieSVG(l, W, H, cell, sw, hl, draft) {
 }
 /* Angriffspfeil (Regl 52.003 S. 31): Punkt 1+2 = Ecken der Pfeilbasis (Breite), weitere Punkte = Verlauf, letzter = Spitze.
    Pfeilspitze pm: haupt (doppelte Spitze), neben, schein (gestrichelte Spitze), abgebr (Zickzack), stellung (Zickzack + Klammer) */
-const PFEIL_PM = [['haupt', 'Hauptangriff'], ['neben', 'Nebenangriff'], ['schein', 'Scheinangriff'], ['abgebr', 'Abgebrochener Angriff'], ['stellung', 'Abgebrochen und in Stellung']];
+const PFEIL_PM = [['haupt', 'Hauptangriff'], ['neben', 'Nebenangriff'], ['schein', 'Scheinangriff'], ['abgebr', 'Abgebrochener Angriff']];
 const pl0 = a => a.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
 function pfeilSVG(l, P, cell, sw, hl, draft) {
   const col = P_COL[l.partei] || P_COL.Blau, lw = sw * 2.6, f = v => v.toFixed(1);

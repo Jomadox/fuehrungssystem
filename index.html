@@ -2265,6 +2265,7 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .r-bem{width:100%;box-sizing:border-box;margin-top:12px;border:0;background:var(--soft);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;resize:vertical}
 #fk .sh-nmt{display:block;font-size:19px;font-weight:700;padding:6px 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fk .sh-x.sh-new{background:#e0242e!important;color:#fff}
+#fk .sh-ico{flex:none;line-height:0;padding:2px}#fk .sh-h .sh-nm{flex:1;min-width:0}#fk .sh-x.sh-sg,#fk .sh-x.sh-del{position:static;border-radius:8px;background:var(--soft);color:#1d1d1f;line-height:0}#fk .sh-x.sh-sg.on{background:#1d1d1f;color:#fff}#fk .sh-x.sh-del{color:#d70015}#fk .sh-x.sh-del:hover{background:rgba(255,59,48,.12)}
 </style>
 </head>
 <body>
@@ -3123,7 +3124,7 @@ function linieSVG(l, W, H, cell, sw, hl, draft) {
 }
 /* Angriffspfeil (Regl 52.003 S. 31): Punkt 1+2 = Ecken der Pfeilbasis (Breite), weitere Punkte = Verlauf, letzter = Spitze.
    Pfeilspitze pm: haupt (doppelte Spitze), neben, schein (gestrichelte Spitze), abgebr (Zickzack), stellung (Zickzack + Klammer) */
-const PFEIL_PM = [['haupt', 'Hauptangriff'], ['neben', 'Nebenangriff'], ['schein', 'Scheinangriff'], ['abgebr', 'Abgebrochener Angriff'], ['stellung', 'Abgebrochen und in Stellung']];
+const PFEIL_PM = [['haupt', 'Hauptangriff'], ['neben', 'Nebenangriff'], ['schein', 'Scheinangriff'], ['abgebr', 'Abgebrochener Angriff']];
 const pl0 = a => a.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
 function pfeilSVG(l, P, cell, sw, hl, draft) {
   const col = P_COL[l.partei] || P_COL.Blau, lw = sw * 2.6, f = v => v.toFixed(1);
@@ -6498,7 +6499,7 @@ function renderSheet() {
   sh.hidden = false;
   const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
   const own = u.id === roleUid(), canDel = !(u.kind === 'kp' || (u.side === 'B' && !canU(u))), ico = sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44);
-  let h = `<div class="sh-h">${own ? ico : `<button class="sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten">${ico}<i>✎</i></button>`}${canDel ? `<button class="sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<div class="sh-nm">${u.side === 'B' ? `<b class="sh-nmt" id="sh-name">${esc(u.name)}</b>` : ''}</div><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
+  let h = `<div class="sh-h"><span class="sh-ico">${ico}</span><div class="sh-nm">${u.side === 'B' ? `<b class="sh-nmt" id="sh-name">${esc(u.name)}</b>` : ''}</div>${own ? '' : `<button class="sh-x sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`}${canDel ? `<button class="sh-x sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
   h += `${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
     { const tl = tasksOf(u.id).slice().sort((x, y) => tAbs(x, 'von') - tAbs(y, 'von')), tn = tl.find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis')), tx = tl.find(t => tAbs(t, 'von') > T);
