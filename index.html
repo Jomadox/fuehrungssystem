@@ -6349,6 +6349,15 @@ function addDraw(d) {
     if (d.typ === 'grenze') Object.assign(o, { ebene: d.ebene, links: '', rechts: '' }); if (d.typ === 'pfeil') Object.assign(o, { v: 2, pm: d.pm, partei: d.partei });
     (D.linien = D.linien || []).push(NEW(o)); }
   build(); }
+/* Kopieren: Gegner, Punkte, Texte (D.lage) und Linien/Räume (D.linien); eigene Verbände nur in der Gliederung */
+let CPY = false, CLIP = null, LASTLL = null;
+function dupItem(id, ll) {
+  const o = D.lage.find(x => x.id === id), l = !o && (D.linien || []).find(x => x.id === id); if (!o && !l) return;
+  const c = JSON.parse(JSON.stringify(o || l)), nid = (o && U(id) ? 'u' : 'd') + uid();
+  if (o) { const [x, y] = ll ? ll2fr(ll.lat, ll.lng) : [o.x + 0.02, o.y + 0.02]; Object.assign(c, { id: nid, x, y, feld: llFeld(...fr2ll(x, y)), nr: nextNr(c.partei || 'Blau'), zeit: nowLocal(), quelle: myEl() }); D.lage.push(NEW(c)); }
+  else { const n = c.pts.length, cx = c.pts.reduce((s, p) => s + p[0], 0) / n, cy = c.pts.reduce((s, p) => s + p[1], 0) / n, [tx, ty] = ll ? ll2fr(ll.lat, ll.lng) : [cx + 0.02, cy + 0.02];
+    c.pts = c.pts.map(([x, y]) => [x - cx + tx, y - cy + ty]); c.id = nid; c.quelle = myEl(); (D.linien = D.linien || []).push(NEW(c)); }
+  build(); if (U(nid)) { K.sel = nid; K.drw = null; } else { K.sel = null; K.drw = nid; } K.task = null; commit(); }
 function delDraw(id) { D.linien = (D.linien || []).filter(x => x.id !== id); D.lage = D.lage.filter(x => x.id !== id); tombstone(id); }
 /* Ansicht der Daten im Format der Karte */
 const V = {
@@ -6468,7 +6477,7 @@ function renderMap(full) {
     if (!m) { m = L.marker([p.lat, p.lng], { draggable: true, zIndexOffset: ['kp', 'bat'].includes(sizeOf(u)) ? 0 : 100 }).addTo(map); m.uid = u.id; MK[u.id] = m;
       m.on('click', () => { if (K.mode) return; select(u.id); });
       m.on('dragend', ev => { const ll = ev.target.getLatLng(), uu = U(m.uid), pp = posAt(uu, nowAbs());
-        if (uu.side === 'R') { uu.lat = ll.lat; uu.lng = ll.lng; commit(); return; }
+        if (uu.side === 'R') { if (CPY) { dupItem(uu.id, ll); return; } uu.lat = ll.lat; uu.lng = ll.lng; commit(); return; }
         if (pp.task) { pp.task.lat = ll.lat; pp.task.lng = ll.lng; }
         else { const st = Math.round(K.t / 15) * 15, nx = tasksOf(uu.id).filter(x => x.day === V.day && toMin(x.von) > st).map(x => toMin(x.von)), en = Math.max(st + 30, Math.min(st + 120, ...nx)), t = { id: 't' + uid(), unit: uu.id, title: '', day: V.day, von: fmtMin(st), bis: fmtMin(en), lat: ll.lat, lng: ll.lng, ort: '', kat: 'Ausbildung' };
           if (!addTask(t)) { renderMap(); return; } uu.follow = false; K.sel = uu.id; K.task = t.id; K.drw = null; K.drawPal = false; K.newSide = null; K.shut = Object.assign(K.shut || {}, { 'Aufträge': false }); commit();
@@ -6532,11 +6541,11 @@ function renderDraw() {
   (V.draw || []).filter(d => d.typ === 'punkt' && d.pts.length).forEach(d => {
     const m = L.marker(d.pts[0], { draggable: true, icon: L.divIcon({ className: 'd-pt' + (K.drw === d.id ? ' sel' : ''), html: sigIcon(d.sig, d.partei || 'Blau', 40) + (d.name ? `<b>${esc(d.name)}</b>` : ''), iconSize: [40, 40], iconAnchor: [20, 20] }) }).addTo(TXT);
     m.on('click', () => { if (K.mode) return; openDraw(d.id); });
-    m.on('dragend', ev => { const ll = ev.target.getLatLng(); d.pts = [[ll.lat, ll.lng]]; commit(); }); });
+    m.on('dragend', ev => { const ll = ev.target.getLatLng(); if (CPY) { dupItem(d.id, ll); return; } d.pts = [[ll.lat, ll.lng]]; commit(); }); });
   (V.draw || []).filter(d => d.typ === 'text' && d.pts.length).forEach(d => {
     const m = L.marker(d.pts[0], { draggable: true, icon: L.divIcon({ className: 'd-txt' + (K.drw === d.id ? ' sel' : ''), html: `<div class="f${d.gr || 'm'}" style="color:${d.col || '#000'}">${esc(d.txt || 'Text')}</div>`, iconSize: [0, 0] }) }).addTo(TXT);
     m.on('click', () => { if (K.mode) return; openDraw(d.id); });
-    m.on('dragend', ev => { const ll = ev.target.getLatLng(); d.pts = [[ll.lat, ll.lng]]; commit(); }); });
+    m.on('dragend', ev => { const ll = ev.target.getLatLng(); if (CPY) { dupItem(d.id, ll); return; } d.pts = [[ll.lat, ll.lng]]; commit(); }); });
 }
 const EDH = L.layerGroup().addTo(map);
 function drawSel() { const d = (V.draw || []).find(x => x.id === K.drw); return d && d.typ !== 'text' && d.typ !== 'punkt' && d.pts.length ? d : null; }
@@ -7135,6 +7144,21 @@ FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-full]
 { const x = FX; x.className = 'ico'; x.title = 'Zurück zur Karte'; x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>'; document.body.appendChild(x);
   x.addEventListener('click', ev => { ev.stopPropagation(); currentTab = 'pend'; ui.fuPend = false; ui.editTermin = null; render(); window.scrollTo(0, 0); }); }
 ['click', 'dblclick', 'change', 'input', 'keydown'].forEach(e => FKR().addEventListener(e, ev => ev.stopPropagation()));
+map.on('mousemove', ev => { LASTLL = ev.latlng; });
+map.getContainer().addEventListener('mousedown', ev => { CPY = ev.ctrlKey || ev.metaKey; }, true);
+map.getContainer().addEventListener('touchstart', () => { CPY = false; }, true);
+window.addEventListener('keydown', ev => {
+  if (!FKR().getClientRects().length || document.body.classList.contains('fk-full') || K.mode || document.querySelector('.modal:not([hidden]),#qr-modal:not([hidden])')) return;
+  const a = document.activeElement, tg = a && a.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (a && a.isContentEditable)) return;
+  const u = K.sel && U(K.sel), id = K.drw || (u && u.side === 'R' ? u.id : null), mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
+  if (ev.key === 'Delete' || ev.key === 'Backspace') {
+    if (K.drw) { ev.preventDefault(); delDraw(K.drw); K.drw = null; commit(); return; }
+    if (u && u.side === 'R') { ev.preventDefault(); delUnit(u); K.sel = null; commit(); return; }
+    if (u && u.side === 'B' && u.id !== roleUid() && u.kind !== 'kp' && canU(u)) { ev.preventDefault(); if (!confirm('«' + u.name + '» mit allen unterstellten Verbänden, Personal und Aufträgen löschen?')) return; delUnit(u); K.sel = null; commit(); }
+    return; }
+  if (mod && k === 'c' && id && !(window.getSelection && String(window.getSelection()))) { CLIP = id; ev.preventDefault(); return; }
+  if (mod && k === 'v' && CLIP) { ev.preventDefault(); const b = map.getBounds(), ll = LASTLL && b.contains(LASTLL) ? LASTLL : null; dupItem(CLIP, ll); }
+}, true);
 map.on('zoomend', () => renderMap(false));
 window.addEventListener('resize', () => { if (!FKR().hidden) { map.invalidateSize(); if (K.sel && MOB() !== $('#sheet').classList.contains('mt')) renderSheet(); } });
 
