@@ -2308,6 +2308,10 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .u-stk svg{transform-origin:32px 33.7px}
 
 /* setlab */#fk .kt-row{width:100%!important;max-width:none!important;margin:0!important;align-self:stretch!important;display:grid!important;grid-template-columns:1fr 1fr;gap:12px!important}#fk .kt-row label{min-width:0}#fk .sec>input{width:100%;box-sizing:border-box}#fk .sec .kt-row label>span{font-weight:400!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important}#fk .kt-row input[type=number]{height:36px!important;margin:0!important;width:100%}#fk .fs-pick{font-size:12px!important;font-weight:700!important}
+
+/* mvtile */#fk-tm .cal-panel{position:absolute!important;top:8px!important;right:8px!important;bottom:auto!important;left:auto!important;width:360px!important;max-width:calc(100% - 16px)!important;max-height:calc(100% - 16px);border-radius:16px!important;z-index:860!important;box-shadow:0 10px 40px rgba(0,0,0,.25)!important}@media (max-width:700px){#fk-tm .cal-panel{top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;max-height:62%;border-radius:18px 18px 0 0!important}}
+/* mvtile2 */body.fk-full #fk-tm{display:none}#fk-tm{position:fixed;pointer-events:none;z-index:2500}#fk-tm .cal-panel{pointer-events:auto}
+/* stkgo */#fk .stk.stk-go{cursor:pointer;transition:background .15s}#fk .stk.stk-go:hover{background:#ececf0}#fk .stk.stk-go:active{transform:scale(.99)}
 </style>
 </head>
 <body>
@@ -6131,14 +6135,22 @@ function moveUnit(uu, ll) { const pp = posAt(uu, nowAbs());
   const st = Math.round(K.t / 15) * 15, nx = tasksOf(uu.id).filter(x => x.day === V.day && toMin(x.von) > st).map(x => toMin(x.von)), en = Math.max(st + 30, Math.min(st + 120, ...nx)), t = { id: 't' + uid(), unit: uu.id, title: '', day: V.day, von: fmtMin(st), bis: fmtMin(en), lat: ll.lat, lng: ll.lng, ort: '', kat: 'Ausbildung' };
   if (!addTask(t)) return null; uu.follow = false; return t.id; }
 /* nach dem Verschieben: Auftrag im Zeitplan vervollständigen */
-function openTermin(uid, tid) { K.sel = uid; K.task = null; K.drw = null; K.drawPal = false; K.newSide = null; K.full = { sel: uid, mt: 'st' }; document.body.classList.add('fk-full'); link('zeit:' + tid); setTimeout(() => { const i = document.getElementById('cal-first'); if (i && !i.value) i.focus(); }, 80); }
+function openTermin(uid, tid) { K.sel = null; K.task = null; K.drw = null; K.drawPal = false; K.newSide = null; K.tm = tid; ui.editTermin = tid; renderAll(); setTimeout(() => { const i = document.getElementById('cal-first'); if (i && !i.value) i.focus(); }, 60); }
+/* Termin-Kachel auf der Karte (gleiches Fenster wie im Zeitplan) */
+function renderTm(force) { let w = document.getElementById('fk-tm'); const t = K.tm && ui.editTermin === K.tm && D.termine.find(x => x.id === K.tm);
+  if (!t) { K.tm = null; if (w) w.remove(); return; }
+  if (!w) { w = document.createElement('div'); w.id = 'fk-tm'; document.body.appendChild(w); force = true; document.addEventListener('keydown', ev => { if (ev.key === 'Escape' || ev.key === 'Enter') setTimeout(() => { if (K.tm && ui.editTermin !== K.tm) renderAll(); }, 30); });
+    w.addEventListener('click', ev => { if (ev.target.closest('#cal-close,[data-del]')) setTimeout(() => { K.tm = null; ui.editTermin = null; renderAll(); }, 0); });
+    w.addEventListener('change', ev => { const k = ev.target.dataset.key || ev.target.id; setTimeout(() => { build(); renderMap(); if (/^(kategorie|kompetenzen|element|tm-komp-add|tm-inbearb)$/.test(k)) renderTm(true); }, 0); }); }
+  const r = $('#map').getBoundingClientRect(); Object.assign(w.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  if (force || w.dataset.id !== t.id) { w.innerHTML = calPanel(t); w.dataset.id = t.id; } }
 function renderMap(full) {
   const T = nowAbs(), seen = new Set(), GR = grpUnits(T), inG = {};
   GR.forEach(g => { const open = g.us.some(u => u.id === K.sel) || (g.par && K.sel === g.par.id), mem = g.us.map(u => u.id); mem.forEach(id => inG[id] = 1);
     const id = 'G:' + pkey(g.p), html = g.par && !open ? symSVG(g.par, stat(g.par)) : stackSVG(g.us), key = html + (open ? 's' : ''); seen.add(id);
     let m = MK[id];
     if (!m) { m = L.marker([g.p.lat, g.p.lng], { draggable: true, zIndexOffset: 50 }).addTo(map); MK[id] = m;
-      m.on('click', () => { if (K.mode) return; select(GRAB && m.mem.includes(GRAB) ? GRAB : m.par ? m.par.id : m.mem[0]); });
+      m.on('click', e => { if (K.mode) return; const g = e.originalEvent && e.originalEvent.target.closest && e.originalEvent.target.closest('[data-uid]'), id = g ? g.dataset.uid : GRAB; select(id && m.mem.includes(id) ? id : m.par ? m.par.id : m.mem[0]); });
       m.on('dragend', ev => { const one = GRAB && m.mem.includes(GRAB) && !m.whole ? GRAB : null, mv = one ? [one] : m.mem, ll = magLL(ev.target.getLatLng(), mv);
         let ok = true, tid = null; mv.forEach(id => { tid = moveUnit(U(id), ll); ok = !!tid && ok; }); if (!ok) { renderMap(); return; } commit(); if (one) openTermin(one, tid); }); }
     m.mem = mem; m.par = g.par; m.whole = !!(g.par && !open);
@@ -6179,6 +6191,7 @@ map.on('click', ev => {
     if (side === 'B') { u.side = 'R'; u.partei = 'Blau'; } addUnit(u);
     K.newSide = null; K.tplName = ''; setMode(null); select(u.id); commit(); return; }
   if (K.mode === 'ort') { const t = V.tasks.find(x => x.id === K.task); if (t) { t.lat = ev.latlng.lat; t.lng = ev.latlng.lng; } setMode(null); commit(); return; }
+  if (!K.mode && K.tm) { K.tm = null; ui.editTermin = null; renderAll(); return; }
   if (!K.mode && K.sel) { K.sel = null; K.task = null; renderAll(); }
 });
 function setMode(m) { K.mode = m; const h = $('#hint'); if (m === 'draw') map.doubleClickZoom.disable(); else map.doubleClickZoom.enable();
@@ -6511,7 +6524,7 @@ function setSheet() { const op = V.opac ?? 50;
     <div class="btrm">${btrL().map((k, i) => `<div class="btr-r"><input data-bk="${i}" value="${esc(k)}" placeholder="Kürzel"><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"><button class="small danger" data-bdel="${i}" title="Entfernen">✕</button></div>`).join('')}${K.btrNew ? `<div class="btr-r"><input data-bk="new" value="" placeholder="Kürzel"><input type="email" disabled placeholder="E-Mail"><span style="width:30px"></span></div>` : ''}<button class="ic-add add" data-badd="1" title="Betreuer hinzufügen">+</button></div></div></div>`; }
 
 /* ---------------- Blatt (Verband) ---------------- */
-function select(id) { if (id) printClose(); if (id !== K.sel) { K.kp = ''; K.sgOpen = false; } K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
+function select(id) { if (id) printClose(); if (id !== K.sel) { K.kp = ''; K.sgOpen = false; } K.sel = id; if (id && K.tm) { K.tm = null; ui.editTermin = null; } if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
 const SHUT_DEF = { Personal: 1, Pendenzen: 1, Kompetenz: 1, Selektion: 1 }, isShut = n => (K.shut || {})[n] ?? !!SHUT_DEF[n], shut = n => isShut(n) ? ' shut' : '';
 const MOB = () => matchMedia('(max-width:700px)').matches;
 const MT_OF = { Status: 'st', Personal: 'st', Gliederung: 'st', 'Aufträge': 'zeit', Pendenzen: 'st', Kompetenz: 'komp', Selektion: 'sel' };
@@ -6539,7 +6552,7 @@ function mobTabs(sh, u) {
   if (K.task) K.mt = 'zeit';
   const bar = document.createElement('div'); bar.className = 'mtabs';
   bar.innerHTML = T.map(([k, n]) => `<button data-mt="${k}" class="${k === K.mt ? 'on' : ''}">${n}</button>`).join('');
-  { const LK = K.mt === 'st' && !K.task ? 'kraft' : ''; if (LK) (b.querySelector('.stk-h') || b).insertAdjacentHTML(b.querySelector('.stk-h') ? 'beforeend' : 'afterbegin', `<button class="mt-full" data-full="${LK}" title="Ganze Seite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`); }
+  { const LK = K.mt === 'st' && !K.task ? 'kraft' : '', SK = LK && b.querySelector('.stk'); if (SK) { SK.dataset.full = LK; SK.classList.add('stk-go'); } if (LK && !SK) (b.querySelector('.stk-h') || b).insertAdjacentHTML(b.querySelector('.stk-h') ? 'beforeend' : 'afterbegin', `<button class="mt-full" data-full="${LK}" title="Ganze Seite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`); }
   sh.insertBefore(bar, b);
   if (K.mt === 'zeit' && !K.task) { const z = document.createElement('div'); z.className = 'mzl'; z.dataset.mt = 'zeit'; z.innerHTML = mzList(u); b.insertBefore(z, b.querySelector('[data-mt="zeit"]') || null); const of = b.querySelector(':scope>.sec.offen'); if (of) { const f = z.querySelector('.mzf'); if (f) f.after(of); else z.prepend(of); } }
   [...b.children].forEach(el => el.classList.toggle('mt-on', el.dataset.mt === K.mt));
@@ -6787,7 +6800,7 @@ function commit() { save(); renderAll(); }
 function stopPlay() { if (K.play) { clearInterval(K.play); K.play = null; } }
 function renderRole() { const b = $('#fk-role'); if (!b) return; const u = U(roleUid()); if (!u) return;
   b.innerHTML = symSVG(u, stat(u), 46); b.title = (isKp() ? 'Kp Kdt' : 'Zfhr') + ' · ' + (u.name || ''); }
-function renderAll() { if (K.role !== ROLE) { if (K.role != null) { K.sel = null; K.task = null; K.refit = true; } K.role = ROLE; } build(); renderRole(); if (K.sel && !U(K.sel)) K.sel = null; TILE.setOpacity(V.opac / 100); renderTL(); renderSheet(); renderMap(); renderDraw(); renderClock(); }
+function renderAll() { if (K.role !== ROLE) { if (K.role != null) { K.sel = null; K.task = null; K.refit = true; } K.role = ROLE; } build(); renderRole(); if (K.sel && !U(K.sel)) K.sel = null; TILE.setOpacity(V.opac / 100); renderTL(); renderSheet(); renderMap(); renderDraw(); renderClock(); renderTm(); }
 /* Sichtbar machen / verbergen (Aufruf aus render() des Führungssystems) */
 let first = true;
 function view(on) { const f = FKR(); if (!f) return; if (on) ovClose(); else ovKeep(); document.body.classList.toggle('fk-pgset', !on && !!pgSecs()); document.body.classList.toggle('fk-on', !!on);
@@ -6829,7 +6842,7 @@ function placeHdr() { const hd = document.querySelector('header.app-head'); if (
 { let q = 0; const sch = () => { if (!q) q = requestAnimationFrame(() => { q = 0; placeHdr(); }); };
   const v = document.getElementById('view'); if (v) new MutationObserver(sch).observe(v, { childList: true, subtree: true });
   new MutationObserver(sch).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', sch); }
-FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-full]'); if (!b) return; ev.preventDefault(); K.full = { sel: K.sel, mt: K.mt }; document.body.classList.add('fk-full'); link(b.dataset.full); });
+FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-full]'); if (!b) return; { const x = ev.target.closest('button,input,select,a,label'); if (x && x !== b && b.contains(x)) return; } ev.preventDefault(); K.full = { sel: K.sel, mt: K.mt }; document.body.classList.add('fk-full'); link(b.dataset.full); });
 { const x = FX; x.className = 'ico'; x.title = 'Zurück zur Karte'; x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>'; document.body.appendChild(x);
   x.addEventListener('click', ev => { ev.stopPropagation(); currentTab = 'pend'; ui.fuPend = false; ui.editTermin = null; render(); window.scrollTo(0, 0); }); }
 ['click', 'dblclick', 'change', 'input', 'keydown'].forEach(e => FKR().addEventListener(e, ev => ev.stopPropagation()));
