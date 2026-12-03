@@ -2261,6 +2261,7 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .sh-h>b{align-self:center}
 #fk .sg-chips .chip{padding-left:9px;padding-right:9px}
 #fk .dp-kh{display:flex;align-items:center;justify-content:space-between;gap:8px}#fk .dp-pa{margin:0}#fk .dp-pa .chip{text-transform:none;letter-spacing:0;min-height:0!important;height:28px;padding:0 12px;font-size:13px}#fk .dp-pa .chip.pa-Blau.on{background:#0a66d8;color:#fff}#fk .dp-pa .chip.pa-Rot.on{background:#e0242e;color:#fff}
+#fk .r-bem{width:100%;box-sizing:border-box;margin-top:12px;border:0;background:var(--soft);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;resize:vertical}
 </style>
 </head>
 <body>
@@ -6024,7 +6025,7 @@ function symSVG(u, st, px = 64) {
 /* Signatur-Editor (Modifikatoren wie im Reiter Raum) */
 const PT_LIST = SIG_POINTS.filter(x => !SIG_PT_HIDDEN[x[0]] && x[0] !== 'p-text' && !PTD[x[0]]);
 function sigEditor(g, side, go) {
-  g = normSig(g); const P = side === 'R' ? 'Rot' : 'Blau', on = (a, b) => a === b ? ' on' : '';
+  g = normSig(g); const P = side === 'R' ? 'Rot' : side === 'B' ? 'Blau' : side, on = (a, b) => a === b ? ' on' : '';
   const fo = g.fn === 'unit', f = (k, ph) => `<input data-sgf="${k}" value="${esc(g[k] || '')}" placeholder="${ph}" title="${ph}">`;
   const L = fo ? [f('dtg', 'Datum/Zeit'), f('ort', 'Ort'), f('typ', 'Typ/Kaliber'), side !== 'R' ? f('bez', 'Fo Nr') : ''] : [], R = fo ? [f('vv', '+ / –'), f('bem', 'Bemerkung'), f('spr', 'Sprache'), side !== 'R' ? f('vgs', 'Vorg. Stufe') : ''] : [];
   const pv = sigIcon(Object.assign({}, g, { bez: '', vgs: '', dtg: '', ort: '', typ: '', vv: '', bem: '', spr: '' }), P, 130);
@@ -6095,9 +6096,9 @@ map.on('click', ev => {
   if (K.mode === 'draw') { drawClick(ev.latlng); return; }
   if (!K.mode && (K.drw || K.drawPal)) { K.drw = null; K.drawPal = false; renderAll(); return; }
   if (K.mode === 'B' || K.mode === 'R') { const side = K.mode, par = side === 'B' && K.sel && U(K.sel) && U(K.sel).side === 'B' ? null : null;
-    const n = V.units.filter(x => x.side === side).length + 1;
+    const n = (side === 'B' ? (D.lage || []).filter(l => l.partei === 'Blau' && !isTxt(l)).length : V.units.filter(x => x.side === side).length) + 1;
     const g = normSig(K.tpl || { fn: 'unit', mods: ['inf'], size: 'zug' }); const u = { id: 'u' + uid(), name: K.tplName || (side === 'R' ? 'Gegner ' + n : 'Verband ' + n), sig: g, side, size: g.size, parent: par, lat: ev.latlng.lat, lng: ev.latlng.lng, best: side === 'B' ? 10 : 0, ef: side === 'B' ? 10 : 0, sys: {}, bem: '', color: side === 'B' ? ZCOL[(n - 1) % ZCOL.length] : '' };
-    addUnit(u); if (side === 'B') { const st = Math.round(K.t / 15) * 15; addTask({ id: 't' + uid(), unit: u.id, title: '', day: V.day, von: fmtMin(st), bis: fmtMin(st + 120), lat: u.lat, lng: u.lng, ort: '', kat: 'Ausbildung' }); }
+    if (side === 'B') { u.side = 'R'; u.partei = 'Blau'; } addUnit(u);
     K.newSide = null; K.tplName = ''; setMode(null); select(u.id); commit(); setTimeout(() => { const i = $('#sh-name'); if (i) { i.focus(); i.select(); } }, 50); return; }
   if (K.mode === 'ort') { const t = V.tasks.find(x => x.id === K.task); if (t) { t.lat = ev.latlng.lat; t.lng = ev.latlng.lng; } setMode(null); commit(); return; }
   if (!K.mode && K.sel) { K.sel = null; K.task = null; renderAll(); }
@@ -6486,7 +6487,7 @@ function renderSheet() {
   sh.hidden = false;
   const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
   const own = u.id === roleUid(), canDel = !(u.kind === 'kp' || (u.side === 'B' && !canU(u))), ico = sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44);
-  let h = `<div class="sh-h">${own ? ico : `<button class="sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten">${ico}<i>✎</i></button>`}${canDel ? `<button class="sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<div class="sh-nm"><input id="sh-name" data-u="name" value="${esc(u.name)}">${u.side === 'B' && sigOf(u).fn === 'unit' ? `<div class="sh-fs"><label><small>${fhrLbl(u)}</small><input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${u.kind === 'kp' || u.kind === 'zug' ? `<label><small>Stv</small><input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}</div>` : ''}</div><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side)}</div>` : ''}<div class="sh-b">`;
+  let h = `<div class="sh-h">${own ? ico : `<button class="sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten">${ico}<i>✎</i></button>`}${canDel ? `<button class="sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<div class="sh-nm"><input id="sh-name" data-u="name" value="${esc(u.name)}">${u.side === 'B' && sigOf(u).fn === 'unit' ? `<div class="sh-fs"><label><small>${fhrLbl(u)}</small><input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${u.kind === 'kp' || u.kind === 'zug' ? `<label><small>Stv</small><input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}</div>` : ''}</div><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
   h += `${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
     { const tl = tasksOf(u.id).slice().sort((x, y) => tAbs(x, 'von') - tAbs(y, 'von')), tn = tl.find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis')), tx = tl.find(t => tAbs(t, 'von') > T);
@@ -6509,11 +6510,7 @@ function renderSheet() {
       const kst = o => { if (who) return [kompStP(u, who, o.nr, T, d), '']; if (!PA.length) return [kompSt(u, o.nr, T, d), '']; const S = PA.map(p => kompStP(u, p, o.nr, T, d)), np = S.filter(x => x === 'np').length, ok = S.filter(x => x === 'ok' || x === 'auto').length; return [np === S.length ? 'np' : ok && ok === S.length - np ? (S.includes('ok') ? 'ok' : 'auto') : ok ? 'part' : '', `${ok}/${S.length - np}`]; };
       h += `<div class="sec${shut('Kompetenz')}"><h4 data-fold="Kompetenz"><span>Kompetenz</span><small class="hbar">${kBar(v)}</small></h4><div class="big" title="${v}%">${kBar(v)}</div>${PA.length ? `<div class="chips"><button class="chip${!who ? ' on' : ''}" data-kpw="">ganze Gruppe</button>${PA.map(p => `<button class="chip${who === p ? ' on' : ''}" data-kpw="${p.id}">${esc(p.name ? p.name.split(' ')[0] : p.fkt || '–')} <small>${kompPct(u, T, STOFF_INF, p)}%</small></button>`).join('')}</div>` : ''}${KATS.map(kt => { const L = STOFF_INF.filter(o => o.kat === kt), kv = kompPct(u, T, L, who);
         return leaf ? `<details class="kd"${(K.kOpen || {})[kt] ? ' open' : ''} data-kt="${esc(kt)}"><summary><span>${esc(kt)}</span>${kBar(kv)}</summary><div class="kc">${L.map(o => { const [st, cnt] = kst(o); return `<button class="kci k-${st || 'off'}" data-komp="${o.nr}" title="${esc(o.nr + ' ' + o.titel)}"><i></i><span><b>${o.nr}</b> ${esc(o.titel)}</span>${cnt ? `<small class="kcnt">${cnt}</small>` : ''}</button>`; }).join('')}</div></details>` : `<div class="kr" title="${kv}%"><span>${esc(kt)}</span>${kBar(kv)}</div>`; }).join('')}</div>`; }
-  } else h += `<div class="sec${shut('Meldung')}"><h4 data-fold="Meldung"><span>Meldung</span></h4><div class="row"><label>Partei${sel(u.partei || 'Rot', [['Rot', 'Gegner'], ['Blau', 'Freund'], ['Neutral', 'neutral'], ['Unbekannt', 'unbekannt']], 'data-u="partei"')}</label><label>Zeit<input type="datetime-local" data-u="zeit" value="${esc(u.zeit || '')}"></label></div>
-    <div class="row"><label>Anzahl<input data-u="anzahl" value="${esc(u.anzahl || '')}"></label><label>Mittel<input data-u="mittel" value="${esc(u.mittel || '')}"></label></div>
-    <div class="row"><label>Tätigkeit<input data-u="taet" value="${esc(u.taet || '')}"></label><label>Quelle<input data-u="quelle" value="${esc(u.quelle || '')}"></label></div>
-    <label class="chk"><input type="checkbox" data-u="aktiv"${u.aktiv === false ? '' : ' checked'}> aktiv (auf der Lagekarte)</label>
-    <label class="lbl">Bemerkungen<textarea data-u="bem" rows="3" placeholder="Absicht, Beobachtung, Stärke">${esc(u.bem || '')}</textarea></label></div>`;
+  } else h += `<textarea class="r-bem" data-u="bem" rows="4" placeholder="Bemerkungen">${esc(u.bem || '')}</textarea>`;
   h += `</div>`;
   sh.innerHTML = h; document.body.classList.add('shopen'); mobTabs(sh, u);
   const ts = $('#task-sel'); if (ts) ts.scrollIntoView({ block: 'nearest' });
