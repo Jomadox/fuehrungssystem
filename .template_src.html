@@ -1006,6 +1006,7 @@ table.ed td{background:transparent!important}table.ed td.ed-html:empty,table.ed 
 @media (max-width:700px){.cal-panel .tp-dt{grid-template-columns:1fr 1fr!important}}
 .gl-add{width:34px;height:34px;min-width:0;padding:0;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;flex:none;background:#f0f0f2;border:0;color:#1d1d1f}
 #fk header #add-b,#fk header #add-r,#fk header #add-d{width:42px;padding:0!important}#fk header #add-b svg.hic{width:28px;height:20px}#fk header #add-r svg.hic,#fk header #add-d svg.hic{width:24px;height:24px}
+.ic-add,#fk .add.ic-add,#fk-ov .add.ic-add{width:32px!important;height:32px;padding:0!important;border-radius:50%;font-size:20px!important;font-weight:400;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none!important;align-self:flex-start;border:1.5px solid #c8c8d0!important;background:#fff;color:#6e6e73}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -2444,15 +2445,15 @@ function viewVerband() {
   if (!ui.persGr || !grOf(ui.persGr)) ui.persGr = allGr.length ? allGr[0][0] : null;
   const mob = isMob(), egO = ui.egOpen || (ui.egOpen = {}), zIn = z => !mob || egO[z.id] || (!isKp() && D.zuege.filter(x => inZug(x.id)).length === 1);
   const zc = D.zuege.filter(z => inZug(z.id)).map(z => `<div class="zug-card zc${zIn(z) ? '' : ' eg-zu'}"${zcSt(zCol(z))}>${mob ? `<button class="mob-item eg-tog" data-egtog="${z.id}"><span class="mi-t"><b>${esc(z.name)}</b><small>${esc([z.fuehrer, z.gruppen.length + ' Gruppen', D.personen.filter(p => z.gruppen.some(g => g.id === p.gruppeId)).length + ' AdA'].filter(Boolean).join(' · '))}</small></span><span class="mi-go">${zIn(z) ? '▾' : '▸'}</span></button>` : ''}<div class="zh"><b>Zug</b><input data-zug="${z.id}" data-k="name" value="${esc(z.name)}" style="width:130px"${kd}><label class="zl"><span>Zfhr</span><input data-zug="${z.id}" data-k="fuehrer" value="${esc(z.fuehrer)}" placeholder="Grad Name" style="width:180px"></label><label class="zl"><span>${STV_LBL}</span><input data-zug="${z.id}" data-k="stv" value="${esc(z.stv || '')}" placeholder="Grad Name" style="width:180px"></label>${UOS ? `<label class="zl"><span>Fz</span><input data-zug="${z.id}" data-k="fz" value="${esc(z.fz || '')}" placeholder="Fahrzeuge der Klasse" style="width:180px"></label>` : ''}
-      ${isAdm() ? `<button class="small" data-addgr="${z.id}">+ Gruppe</button>${UOS ? '' : `<button class="small danger eg-del" data-delzug="${z.id}" title="Zug löschen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`}` : ''}</div>
+      ${isAdm() ? `<button class="ic-add small" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>${UOS ? '' : `<button class="small danger eg-del" data-delzug="${z.id}" title="Zug löschen"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>`}` : ''}</div>
       <div class="gr-list" data-egz="${z.id}">${z.gruppen.map(g => { const mem = D.personen.filter(p => p.gruppeId === g.id); const ed = inZug(g.id); const ro = ed ? '' : ' disabled';
         return `<div class="gr-item" data-egg="${g.id}"><div class="gr-h">${isAdm() ? `<span class="eg-grip" data-egdrag="g" data-id="${g.id}" title="Gruppe in einen anderen Zug ziehen">⠿</span>` : ''}<input data-gr="${g.id}" data-k="name" value="${esc(g.name)}"${kd}><input data-gr="${g.id}" data-k="fuehrer" value="${esc(g.fuehrer)}" placeholder="Grfhr" style="width:150px">${UOS ? `</div><div class="gr-h"><input data-gr="${g.id}" data-k="fz" value="${esc(g.fz || '')}" placeholder="Fz der Gruppe" title="Fahrzeug der Gruppe" style="flex:1">` : ''}${isAdm() ? `<button class="small danger" data-delgr="${g.id}" title="Gruppe löschen">✕</button>` : ''}</div>
         <div class="gr-mem" data-egm="${g.id}"><div class="gm-h"><span>Grad</span><span>Name</span><span>Funktion</span><span></span></div>${mem.map(m => `<div class="gm-r" data-egp="${esc(m.id)}">${ed ? `<span class="eg-grip" data-egdrag="p" data-id="${esc(m.id)}" title="In eine andere Gruppe ziehen">⠿</span>` : ''}<input data-tbl="personen" data-id="${esc(m.id)}" data-key="grad" value="${esc(m.grad)}" placeholder="Sdt"${ro}><input data-tbl="personen" data-id="${esc(m.id)}" data-key="name" value="${esc(m.name)}" placeholder="Name Vorname"${ro}><input data-tbl="personen" data-id="${esc(m.id)}" data-key="funktion" value="${esc(m.funktion)}" placeholder="Funktion"${ro}>${ed ? `<button class="small danger" data-del="personen" data-id="${esc(m.id)}" title="Mitglied entfernen">✕</button>` : '<span></span>'}</div>`).join('')}
-        ${ed ? `<button class="small" data-addmember="${g.id}">+ Mitglied</button>` : ''} <span class="hint" style="margin:0">${mem.length} Mitglieder</span></div></div>`; }).join('')}</div></div>`).join('');
+        ${ed ? `<button class="ic-add small" data-addmember="${g.id}" title="Mitglied hinzufügen">+</button>` : ''} <span class="hint" style="margin:0">${mem.length} Mitglieder</span></div></div>`; }).join('')}</div></div>`).join('');
   const ps = D.personen.filter(p => p.gruppeId === ui.persGr);
   const s = ui.persGr ? grStatus(ui.persGr) : null;
   const kdo = `<div class="zug-card"><div class="zh"><b>Kp Kdo</b><input data-meta="verband" value="${esc(D.meta.verband || '')}" placeholder="Verband" title="Verband" style="width:220px"${kd}></div><div class="zh"><label class="hint" style="margin:0">Kp Kdt <input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Kp Kdt (Grad Name)" style="width:220px"${kd}></label><label class="hint" style="margin:0">Kp Kdt Stv <input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Kp Kdt Stv (Grad Name)" style="width:220px"${kd}></label></div></div>`;
-  return `<div class="card"><h2>Einsatzgliederung</h2>${glBar()}${isKp() ? kdo : ''}<div class="zug-cols">${zc}</div>${isKp() ? '<div class="row-actions"><button data-addzug="1">+ Zug</button></div>' : ''}</div>`;
+  return `<div class="card"><h2>Einsatzgliederung</h2>${glBar()}${isKp() ? kdo : ''}<div class="zug-cols">${zc}</div>${isKp() ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : ''}</div>`;
 }
 
 
@@ -2858,7 +2859,7 @@ function viewLektionen() {
   const pairs = L.flatMap(l => (l.anw || []).map(a => ({ l, a, r: lbGet(l.id, a.pid) })));
   const nDone = pairs.filter(x => lbDone(x.r)).length;
   const keepPair = x => (f.gr === 'all' || (D.personen.find(p => p.id === x.a.pid) || {}).gruppeId === f.gr) && (f.anw === 'all' || x.a.pid === f.anw) && (f.st === 'all' || (f.st === 'offen') !== lbDone(x.r));
-  if (!L.length) return `<div class="card"><h2>Beurteilung</h2><div class="toolbar"><button data-lekadd="1" class="small primary">+ Lektion</button></div><p class="hint">Noch keine Lektionen erfasst.</p></div>`;
+  if (!L.length) return `<div class="card"><h2>Beurteilung</h2><div class="toolbar"><button data-lekadd="1" class="ic-add small primary" title="Lektion hinzufügen">+</button></div><p class="hint">Noch keine Lektionen erfasst.</p></div>`;
   let h = `<div class="card"><h2>Beurteilung</h2>
     <div class="toolbar"><label>${sel(f.mode, [['lek', 'nach Tag'], ['anw', 'pro Anw']], 'data-lekflt="mode"')}</label>
     <label>${sel(f.tag, [['all', 'alle Tage'], ...days.map(d => [d, fmtDayShort(d) + ' ' + d.slice(0, 4)])], 'data-lekflt="tag"')}</label>
@@ -2866,7 +2867,7 @@ function viewLektionen() {
     <label>${sel(f.anw, [['all', 'alle Anw'], ...anwF.map(p => [p.id, nameNV(p)])], 'data-lekflt="anw"')}</label>
     <label>${sel(f.st, [['all', 'alle Beurteilungen'], ['offen', 'offen'], ['fertig', 'beurteilt']], 'data-lekflt="st"')}</label>
     <span class="hint" style="margin:0">${tagHint ? `<b>${esc(tagHint)}</b> · ` : ''}${L.length} Lektionen · ${nDone} von ${pairs.length} Beurteilungen erfasst</span>
-    <button data-lekadd="1" class="small primary">+ Lektion</button></div>
+    <button data-lekadd="1" class="ic-add small primary" title="Lektion hinzufügen">+</button></div>
     <datalist id="lek-btr">${BTR.map(b => `<option value="${esc(b)}">`).join('')}</datalist>`;
   if (!L.length) return h + `<p class="hint">Noch keine Lektionen erfasst. Lektionen kommen mit der Klassendatei (Import) oder über «+ Lektion».</p></div>`;
   const sk = (lek, pid, k, v) => sel(v || '', LB_SK, `data-lbf="${esc(k)}" data-lek="${esc(lek)}" data-pid="${esc(pid)}" class="lb-sk lb-v${esc(v || '0')}"`);
@@ -3060,7 +3061,7 @@ function viewSystemeMob() {
   else if (!p) { const s = grStatus(g.id), sys = D.systeme[g.id] || (D.systeme[g.id] = {}), sd = inZug(g.id) ? '' : ' disabled', ps = D.personen.filter(x => x.gruppeId === g.id);
     h += `<div class="mob-sum"><span class="pill amp-${s.amp}">${s.amp === 'na' ? '–' : s.amp}</span> <b>${s.ef}/${s.best} einsatzfähig</b></div>
     <div class="mob-h">Soldaten</div><div class="mob-list">${ps.map(x => mobItem(`data-mobnav="stM|p:${x.id}"`, esc(nameNV(x) || 'Name fehlt'), esc([x.grad, x.funktion, x.mat === 'Mangel' ? 'Mat Mangel' : '', x.mun === 'Mangel' ? 'Mun Mangel' : ''].filter(Boolean).join(' · ')), `<span class="pill amp-${pAmp(x)}">${esc(P_ST_SHORT[x.status] || x.status || '–')}</span>`)).join('') || '<p class="hint">Noch keine Soldaten.</p>'}</div>
-    ${sd ? '' : `<div class="row-actions"><button class="small" data-addperson="${g.id}">+ Soldat</button></div>`}
+    ${sd ? '' : `<div class="row-actions"><button class="ic-add small" data-addperson="${g.id}" title="Soldat hinzufügen">+</button></div>`}
     <div class="mob-h">Systeme</div><div class="mob-form">${st.map(t => `<label>${esc(t)}${sel(sys[t] || 'ok', S_STATUS, `class="ss-${(sys[t] || 'ok').replace(/[^a-z]/g, '')}" data-sys="${g.id}" data-t="${esc(t)}"${sd}`)}</label>`).join('')}<label class="mf-w">Bemerkung<input data-sys="${g.id}" data-t="bem" value="${esc(sys.bem || '')}"${sd}></label></div>`; }
   else { const ok = canEdit('personen', p), a = k => `data-tbl="personen" data-id="${esc(p.id)}" data-key="${k}"${ok ? '' : ' disabled'}`, chips = (k, opts) => `<div class="mob-chips">${opts.map(o => `<button class="mob-chip${(p[k] || opts[0]) === o ? ' on' : ''}" data-pset="${esc(p.id)}|${k}|${esc(o)}"${ok ? '' : ' disabled'}>${esc(P_ST_SHORT[o] || o)}</button>`).join('')}</div>`;
     h += `<div class="mob-h">Status</div>${chips('status', P_STATUS)}
@@ -3093,7 +3094,7 @@ function viewSystemeMx() {
     ${ps.length ? editTable('personen', ps, [
       { key: 'funktion', label: 'Funktion', w: '120px' }, { key: 'grad', label: 'Grad', w: '70px' }, { key: 'name', label: 'Name' }, { key: 'mittel', label: 'Mittel / Waffe' },
       { key: 'status', label: 'Status', type: 'select', options: P_STATUS, w: '190px' }, { key: 'mat', label: 'Mat', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'mun', label: 'Mun', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'bem', label: 'Bemerkung' }
-    ], { rowClass: r => r.status && r.status !== 'einsatzfähig' ? 'pers-warn' : '' }) : '<p class="hint">Noch keine Soldaten in dieser Gruppe.</p>'}${ed ? `<div class="row-actions" style="margin-top:4px"><button class="small" data-addperson="${selG}">+ Soldat</button></div>` : ''}</div>`; }
+    ], { rowClass: r => r.status && r.status !== 'einsatzfähig' ? 'pers-warn' : '' }) : '<p class="hint">Noch keine Soldaten in dieser Gruppe.</p>'}${ed ? `<div class="row-actions" style="margin-top:4px"><button class="ic-add small" data-addperson="${selG}" title="Soldat hinzufügen">+</button></div>` : ''}</div>`; }
   return h + '</div>';
 }
 function viewSysteme() {
@@ -3116,7 +3117,7 @@ function viewSysteme() {
       if (isOpen) h += `<tr class="stat-sub"><td></td><td colspan="${ncol - 1}">${ps.length ? editTable('personen', ps, [
         { key: 'funktion', label: 'Funktion', w: '120px' }, { key: 'grad', label: 'Grad', w: '70px' }, { key: 'name', label: 'Name' }, { key: 'mittel', label: 'Mittel / Waffe' },
         { key: 'status', label: 'Status', type: 'select', options: P_STATUS, w: '190px' }, { key: 'mat', label: 'Mat', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'mun', label: 'Mun', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'bem', label: 'Bemerkung' }
-      ], { rowClass: r => r.status && r.status !== 'einsatzfähig' ? 'pers-warn' : '' }) : '<p class="hint">Noch keine Soldaten in dieser Gruppe.</p>'}${ed ? `<div class="row-actions" style="margin-top:4px"><button class="small" data-addperson="${g.id}">+ Soldat</button></div>` : ''}</td></tr>`;
+      ], { rowClass: r => r.status && r.status !== 'einsatzfähig' ? 'pers-warn' : '' }) : '<p class="hint">Noch keine Soldaten in dieser Gruppe.</p>'}${ed ? `<div class="row-actions" style="margin-top:4px"><button class="ic-add small" data-addperson="${g.id}" title="Soldat hinzufügen">+</button></div>` : ''}</td></tr>`;
     });
   });
   return h + '</table></div></div>';
@@ -3251,7 +3252,7 @@ function viewKalender(seg) {
     <div class="toolbar">${seg}${isMob() ? '<button id="cal-add" class="cal-addb" title="Neuer Termin">+</button>' : ''}${BM ? '' : '<button id="cal-prev" class="small">◂ Woche</button><button id="cal-next" class="small">Woche ▸</button>'}
       ${BM ? '' : `<label>Tage ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>`}
       ${UOS || BM ? '' : `<label>Züge ${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`}
-      ${BM ? '' : '<button class="small" data-extadd="1" title="Zusätzliche Zeile für einen Verband oder ein Detachement (z.B. Det Log, Nachbarkompanie, Instruktoren)">+ Verband / Det</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', isMob() ? 'Vorheriger Tag' : 'Vorherige Woche', 'id="cal-prev"')}<h2 class="cal-tit">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2>${pgIc('next', isMob() ? 'Nächster Tag' : 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
+      ${BM ? '' : '<button class="ic-add small" data-extadd="1" title="Verband / Det hinzufügen">+</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', isMob() ? 'Vorheriger Tag' : 'Vorherige Woche', 'id="cal-prev"')}<h2 class="cal-tit">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2>${pgIc('next', isMob() ? 'Nächster Tag' : 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
     ${isMob() ? calAgendaMob(lanes) : `<div id="cal-host"><div class="cal-wrap"><div class="calh" id="cal" style="--hw:${HOUR_W}px;width:${TW + LBL_W}px">
       ${body}</div></div></div>`}
     ${BM ? '' : `<div class="sm-legend" style="font-size:12px;margin-top:8px"><span><i class="k-auftrag"></i>Ausbildung</span><span><i class="k-log"></i>Logistik</span><span><i class="k-san"></i>Sanität</span><span><i class="k-rap"></i>Rapport</span><span><i class="k-mdg"></i>Meldung</span><span><i class="k-bes"></i>Besonderes</span></div>`}
@@ -3559,7 +3560,7 @@ function viewPend() {
   const nOpen = vis.filter(r => !r.erledigt).length, nLate = vis.filter(r => !r.erledigt && r.bis && r.bis < today).length;
   return `<div class="card"><h2>Pendenzen</h2>
     
-    <div class="toolbar">${BM ? '' : '<button id="add-pend" class="primary">+ Pendenz</button>'}
+    <div class="toolbar">${BM ? '' : '<button id="add-pend" class="ic-add primary" title="Pendenz hinzufügen">+</button>'}
       <span class="hint" style="margin:0">${nOpen} offen${nLate ? ` · <b style="color:#c62828">${nLate} überfällig</b>` : ''}</span></div>
     ${rows.length ? editTable('pend', rows, [
       { key: 'erledigt', label: '✓', type: 'checkbox', w: '34px' },
@@ -3580,7 +3581,7 @@ function viewAuftraege() {
       { key: 'von', label: 'Von', type: 'select', elem: true, options: () => elementOptions({ bat: true }), w: '160px' }, { key: 'an', label: 'An', type: 'select', elem: true, options: () => elementOptions({ alle: true }), w: '160px' },
       { key: 'bereich', label: 'Bereich', type: 'select', options: BEREICH, w: '120px' }, { key: 'text', label: 'Text', type: 'textarea' }
     ])}
-    <div class="row-actions"><button id="add-auftrag" class="primary">+ Eintrag</button></div></div>`;
+    <div class="row-actions"><button id="add-auftrag" class="ic-add primary" title="Eintrag hinzufügen">+</button></div></div>`;
 }
 
 /* ---- Lage ---- */
@@ -3937,7 +3938,7 @@ function viewLage() {
       { key: 'betrifft', label: 'Betrifft', type: 'select', elem: true, options: () => elementOptions(), w: '130px' }, { key: 'aktiv', label: 'aktiv', type: 'checkbox', w: '45px' },
       { key: 'pos', label: '', type: 'html', html: r => `<button class="small" data-arm="${esc(r.id)}" title="Position in der Karte setzen">📍</button>${r.x != null ? `<button class="small" data-unpos="${esc(r.id)}" title="Position wieder aus Rasterfeld">⟲</button>` : ''}` }
     ], { rowClass: r => (r.id === armedLage || r.id === ui.sigTarget) ? 'armed' : '' })}
-    <div class="row-actions"><button id="add-lage" class="primary">+ Eintrag</button></div>
+    <div class="row-actions"><button id="add-lage" class="ic-add primary" title="Eintrag hinzufügen">+</button></div>
     <h3 style="margin:18px 0 6px">Abschnittsgrenzen</h3>
     ${(D.linien || []).some(l => !l.typ || l.typ === 'grenze') ? editTable('linien', D.linien.filter(l => (!l.typ || l.typ === 'grenze') && visLin(l)), [
       { key: 'ebene', label: 'Hierarchie', type: 'select', options: GRENZ_EBENEN, w: '140px' },
@@ -4906,7 +4907,7 @@ function grMdg() {
   const list = (D.mdg || []).slice().reverse().map(x => `<div class="gm-li"><div><b>${esc(String(x.zeit).slice(11, 16))} ${esc(x.art)}</b><small>${x.sent ? 'gesendet' : 'noch nicht gesendet'}</small></div><button data-gmdel="${esc(x.id)}" class="small">✕</button></div>`).join('');
   return `<div class="gcard"><div class="gm-art">${MDG_ART.map(x => `<button data-gmart="${x}" class="${m.art === x ? 'on' : ''}">${x}</button>`).join('')}</div>
       <div class="gm-2">${f('zeit', 'Zeit', m.zeit, '', 'datetime-local')}${f('standort', 'Standort Gruppe', m.standort, 'z.B. I13')}</div></div>
-    <h3 class="gh" style="color:${P_COL.Rot}">ROT</h3><div class="gcard">${rot}<button data-gmrot="+">+ weiterer Gegner</button></div>
+    <h3 class="gh" style="color:${P_COL.Rot}">ROT</h3><div class="gcard">${rot}<button data-gmrot="+" class="ic-add" title="Weiterer Gegner">+</button></div>
     <h3 class="gh" style="color:${P_COL.Blau}">BLAU</h3><div class="gcard"><div class="gm-2">${f('blau.feld', 'Stellungsraum', b.feld, 'z.B. I13')}${f('blau.feuerraum', 'Feuerraum', b.feuerraum, 'z.B. I10')}</div>${f('blau.taetigkeit', 'Tätigkeit', b.taetigkeit, 'z.B. hält, beobachtet')}
       <div class="gm-st">${f('blau.status', 'Status', b.status)}<button data-gmstat="1" class="small" title="Status aus dem Reiter Status übernehmen">↻ aus Status</button></div></div>
     <h3 class="gh">ANTRÄGE</h3><div class="gcard"><div class="gm-2">${f('antr.vdtL', 'Transport Vdt liegend', a.vdtL, 'Anzahl', 'number', 'min="0" inputmode="numeric"')}${f('antr.vdtS', 'Transport Vdt sitzend', a.vdtS, 'Anzahl', 'number', 'min="0" inputmode="numeric"')}</div>
