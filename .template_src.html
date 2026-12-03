@@ -3557,7 +3557,7 @@ function viewPend() {
   const nOpen = vis.filter(r => !r.erledigt).length, nLate = vis.filter(r => !r.erledigt && r.bis && r.bis < today).length;
   return `<div class="card"><h2>Pendenzen</h2>
     
-    <div class="toolbar"><button id="add-pend" class="primary">+ Pendenz</button>
+    <div class="toolbar">${BM ? '' : '<button id="add-pend" class="primary">+ Pendenz</button>'}
       <span class="hint" style="margin:0">${nOpen} offen${nLate ? ` · <b style="color:#c62828">${nLate} überfällig</b>` : ''}</span></div>
     ${rows.length ? editTable('pend', rows, [
       { key: 'erledigt', label: '✓', type: 'checkbox', w: '34px' },
