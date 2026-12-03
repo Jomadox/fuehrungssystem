@@ -6849,7 +6849,7 @@ function renderSheet() {
   h += `<div class="row">${u.side === 'B' && sigOf(u).fn === 'unit' ? `<label style="flex:2">${fhrLbl(u)}<input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${u.kind === 'kp' || u.kind === 'zug' ? `<label style="flex:2">${u.kind === 'kp' ? 'Kp Kdt Stv' : 'Zfhr ' + STV_LBL}<input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}` : ''}</div>${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
     { const tl = tasksOf(u.id).slice().sort((x, y) => tAbs(x, 'von') - tAbs(y, 'von')), tn = tl.find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis')), tx = tl.find(t => tAbs(t, 'von') > T);
-      const card = (t, lb, nx) => t ? `<button class="stc${nx ? ' nx' : ' now'}" style="--c:${colOf(u)}" data-tsel="${t.id}"><small>${lb}</small><b>${esc(t.title || 'Auftrag')}</b><span>${nx && t.day !== V.day ? esc(fmtDay(t.day)) + ' · ' : ''}${esc(t.von)}–${esc(t.bis)}${t.ort ? ' · ' + esc(t.ort) : ''}</span></button>` : `<div class="stc emp${nx ? ' nx' : ''}"><small>${lb}</small><b>–</b></div>`;
+      const card = (t, lb, nx) => t ? `<button class="stc${nx ? ' nx' : ' now'}" style="--c:${colOf(u)}" data-tfull="${t.id}"><small>${lb}</small><b>${esc(t.title || 'Auftrag')}</b><span>${nx && t.day !== V.day ? esc(fmtDay(t.day)) + ' · ' : ''}${esc(t.von)}–${esc(t.bis)}${t.ort ? ' · ' + esc(t.ort) : ''}</span></button>` : `<div class="stc emp${nx ? ' nx' : ''}"><small>${lb}</small><b>–</b></div>`;
       const sysx = Object.entries(st.sys);
       h += `<div class="sec stv${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4>${u.parent && U(u.parent) ? `<button class="li up" data-sel="${u.parent}"><span>‹</span><span>${sigIcon(sigOf(U(u.parent)), 'Blau', 22)}</span><b>${esc(U(u.parent).name || '')}</b></button>` : ''}`;
       h += card(tn, 'Jetzt', false);
@@ -6905,6 +6905,7 @@ $('#sheet').addEventListener('click', ev => {
   const u = U(K.sel); if (!u) return;
   if (b.dataset.mzf != null) { K.mzf = b.dataset.mzf; renderSheet(); return; }
   if (b.dataset.mzd) { V.day = addDays(V.day, +b.dataset.mzd); renderAll(); return; }
+  if (b.dataset.tfull) { K.full = { sel: K.sel, mt: 'st' }; document.body.classList.add('fk-full'); link('zeit:' + b.dataset.tfull); return; }
   if (b.dataset.mt && !K.task && /^(gl|zeit|komp|sel)$/.test(b.dataset.mt)) { K.full = { sel: K.sel, mt: 'st' }; document.body.classList.add('fk-full'); link(b.dataset.mt); return; }
   if (b.dataset.mt) { K.mt = b.dataset.mt; K.task = null; renderSheet(); $('#sheet .sh-b').scrollTop = 0; return; }
   if (b.id === 'sh-x') { K.sel = null; renderAll(); return; }
@@ -7094,12 +7095,12 @@ function open(spec) { const [w, id] = String(spec || '').split(':'); build();
 /* Verweise auf die übrigen Seiten */
 function link(k) { const [w, id] = k.split(':'), u = K.sel && U(K.sel), t = id && D.termine.find(x => x.id === id); stopPlay();
   if (w === 'kraft') { currentTab = 'verband'; ui.glMode = 'status'; ui.statZug = u && u.side === 'B' && u.kind !== 'kp' ? u.z.id : null; ui.statSel = u && u.kind === 'gr' ? u.id : null; ui.stM = u && u.side === 'B' && u.kind !== 'kp' ? { z: u.z.id, g: u.kind === 'gr' ? u.id : null } : {}; if (u && u.kind === 'gr') ui.persGr = u.id; }
-  else if (w === 'zeit') { currentTab = 'termine'; if (t) { D.meta.tag = t.datum || D.meta.tag; ui.editTermin = t.id; } else { ui.editTermin = null; if (u && u.side === 'B' && isKp()) ui.calFilter = u.kind === 'kp' ? 'all' : u.z.id; } }
+  else if (w === 'zeit') { currentTab = 'termine'; if (t) { D.meta.tag = t.datum || D.meta.tag; ui.editTermin = t.id; if (u && u.side === 'B' && isKp()) ui.calFilter = u.kind === 'kp' ? 'all' : u.z.id; } else { ui.editTermin = null; if (u && u.side === 'B' && isKp()) ui.calFilter = u.kind === 'kp' ? 'all' : u.z.id; } }
   else if (w === 'komp') { currentTab = 'ausbildung'; ui.akM = u && u.side === 'B' && u.kind !== 'kp' && u.z ? { z: u.z.id, g: u.kind === 'gr' ? u.id : null } : {}; if (u && u.side === 'B' && isKp()) ui.ausbZug = u.kind === 'kp' ? 'all' : u.z.id; if (u && u.side === 'B') ui.ausbGr = u.kind === 'gr' ? u.id : 'all'; }
   else if (w === 'sel') { currentTab = 'kader'; const f = ui.ka || (ui.ka = { zug: 'all', gr: 'all', st: 'all', mode: 'liste', grfhr: false }); f.zug = u && u.side === 'B' && u.kind !== 'kp' && u.z ? u.z.id : 'all'; f.gr = u && u.kind === 'gr' ? u.id : 'all'; }
   else if (w === 'gl') { currentTab = 'verband'; ui.glMode = 'gl'; if (u && u.z) (ui.egOpen || (ui.egOpen = {}))[u.z.id] = true; }
   else if (w === 'raum') { currentTab = 'lage'; ui.sel = u && u.side === 'R' ? [u.id] : []; ui.draw = null; ui.sigTarget = null; }
-  render(); window.scrollTo(0, 0); if (w === 'zeit' && t) try { focusPanel(); } catch (e) {} }
+  render(); window.scrollTo(0, 0); if (w === 'zeit' && t) { setTimeout(() => { const e = document.querySelector('#view .cal-ev.sel'); if (e) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, 60); } }
 FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklink]'); if (b) { ev.preventDefault(); link(b.dataset.fklink); } });
 /* Vollbild: Kopfknöpfe in die Titelzeile der Seite */
 const FX = document.createElement('button'); FX.id = 'fk-full-x';
