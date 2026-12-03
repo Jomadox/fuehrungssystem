@@ -6487,13 +6487,14 @@ function sigEditor(g, side, go) {
   const pv = sigIcon(Object.assign({}, g, { bez: '', vgs: '', dtg: '', ort: '', typ: '', vv: '', bem: '', spr: '' }), P, 76);
   let h = `<div class="sg-prev sgp${fo ? '' : ' np'}">${fo ? `<div class="sgp-l">${L.join('')}</div>` : ''}<div class="sgp-c">${pv}</div>${fo ? `<div class="sgp-r">${R.join('')}</div>` : `<b class="sgp-n">${esc(sigName(g))}</b>`}${go ? `<button class="sgp-go ${side === 'R' ? 'rot' : 'blau'}" id="${go}" title="In der Karte setzen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M12 7v6M9 10h6"/></svg></button>` : ''}</div>${fo ? `<div class="sgp-n">${esc(sigName(Object.assign({}, g, { bez: '', vgs: '' })))}</div>` : ''}`;
   h += `<div class="sg-k">Art</div><div class="sg-grid sg-art"><button class="sg-b${on(g.fn, 'unit')}" data-sgfn="unit">${sigIcon({ fn: 'unit', mods: [] }, P, 34)}<span>Formation</span></button>${PT_LIST.map(x => `<button class="sg-b${on(g.fn, x[0])}" data-sgfn="${x[0]}">${sigIcon({ fn: x[0] }, P, 34)}<span>${esc(x[1].split(' / ')[0])}</span></button>`).join('')}</div>`;
+  const stk = `<div class="sg-k">Stärke</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}" title="${esc(x[0] ? x[1].replace(/ \S+$/, '') : 'keine')}">${esc(x[0] ? x[1].split(' ').pop() : '-')}</button>`).join('')}</div>`;
   if (g.fn === 'unit') {
-    h += `<div class="sg-k">Truppengattung</div><div class="sg-grid">${SIG_UNITS.filter(x => x[0] !== 'irr').map(x => `<button class="sg-b${g.mods.includes(x[0]) ? ' on' : ''}" data-sgmod="${x[0]}" title="${esc(x[1])}">${sigIcon({ fn: 'unit', mods: [x[0]] }, P, 34)}<span>${esc(SIG_ABBR[x[0]] || x[1])}</span></button>`).join('')}</div>`;
+    h += stk + `<div class="sg-k">Truppengattung</div><div class="sg-grid">${SIG_UNITS.filter(x => x[0] !== 'irr').map(x => `<button class="sg-b${g.mods.includes(x[0]) ? ' on' : ''}" data-sgmod="${x[0]}" title="${esc(x[1])}">${sigIcon({ fn: 'unit', mods: [x[0]] }, P, 34)}<span>${esc(SIG_ABBR[x[0]] || x[1])}</span></button>`).join('')}</div>`;
   } else if (PT_MODS[g.fn]) {
     h += `<div class="sg-k">Typ</div><div class="sg-grid">${PT_MODS[g.fn].map(m => `<button class="sg-b${on(g.pm || '', m[0])}" data-sgpm="${m[0]}">${sigIcon({ fn: g.fn, pm: m[0] }, P, 34)}<span>${esc(m[1])}</span></button>`).join('')}</div>`;
     if (g.fn === 'p-fix') h += `<div class="sg-k">Kappe</div><div class="sg-chips">${FIX_CAP.map(c => `<button class="chip${on(g.cap || '', c[0])}" data-sgcap="${c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
   }
-  if (g.fn === 'unit' || g.fn === 'p-irr') h += `<div class="sg-k">Grösse</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}" title="${esc(x[0] ? x[1].replace(/ \S+$/, '') : 'keine')}">${esc(x[0] ? x[1].split(' ').pop() : '-')}</button>`).join('')}</div>`;
+  if (g.fn === 'p-irr') h += stk;
   return `<div class="sg">${h}</div>`;
 }
 function sigApply(g, b) {
