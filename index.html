@@ -2299,6 +2299,9 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .sgp input{background:#fff!important;border:1.5px solid #b9b9c3!important;border-radius:7px!important;color:#1d1d1f;font-weight:600}
 #fk .sgp input::placeholder{color:#8a8a92;font-weight:400}#fk .sgp input:focus{border-color:#0a66d8!important;outline:none;box-shadow:0 0 0 3px rgba(10,102,216,.15)}
 #fk .sgp input:not(:placeholder-shown){border-color:#0a66d8!important;background:#eef5ff!important}
+#fk .fs-pick{background:var(--soft)!important;color:#1d1d1f!important;font-weight:600}#fk .fs-pick svg{color:#0a66d8}#fk .fs-pick:hover{background:#e8e8ed!important}
+#fk .kt-row{align-items:flex-end}#fk .kt-row label{display:block!important}#fk .kt-row label b{display:inline!important;margin-left:4px}#fk .kt-row label{flex:1 1 0;min-width:0}#fk .kt-row select{width:100%}#fk .kt-row input[type=range]{width:100%;height:34px;margin:0}
+#fk .li-gr small{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}
 </style>
 </head>
 <body>
@@ -5462,7 +5465,7 @@ function roleDlg(first) {
   const zs = D.zuege.filter(z => !/servizio/i.test(z.name || ''));
   qrOpen('Rolle', `<div class="role-dlg">${b('kp', 'kp', 'Kp Kdt', D.meta.verband || '', isKp())}
     ${zs.map(z => b(z.id, z.id, 'Zfhr', z.name, ROLE === z.id)).join('')}
-    <button class="rd-gr" data-setrole="__gr"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Grfhr: Datei des Zfhr öffnen</button></div>`);
+    ${b('__gr', '', 'Grfhr', 'Datei des Zfhr laden', false).replace('<span class="rd-ic"></span>', '<span class="rd-ic">' + sigIcon({ fn: 'unit', mods: ['inf'], size: 'gr' }, 'Blau', 40) + '</span>')}</div>`);
   $('#qr-modal').classList.add('rd-m');
 }
 function setRole(nv, keep) {
@@ -6101,7 +6104,8 @@ function sigApply(g, b) {
 
 /* ---------------- Karte ---------------- */
 const map = L.map($('#map'), { zoomControl: false, attributionControl: false }).setView([47.3556, 8.4430], 15);
-const TILE = L.tileLayer('https://wmts.geo.admin.ch/1.0.0/' + (GEO().layer || 'ch.swisstopo.pixelkarte-farbe') + '/default/current/3857/{z}/{x}/{y}.jpeg', { maxZoom: 19, maxNativeZoom: 18, opacity: (V.opac ?? 50) / 100 }).addTo(map);
+const tileUrl = () => 'https://wmts.geo.admin.ch/1.0.0/' + (D.meta.karteLayer || GEO().layer || 'ch.swisstopo.pixelkarte-farbe') + '/default/current/3857/{z}/{x}/{y}.jpeg';
+const TILE = L.tileLayer(tileUrl(), { maxZoom: 19, maxNativeZoom: 18, opacity: (V.opac ?? 50) / 100 }).addTo(map);
 const MK = {}, PINS = L.layerGroup().addTo(map); let ROUTE = null;
 const roleUid = () => isKp() ? 'kp' : (UX[ROLE] ? ROLE : 'kp');
 function visibleOnMap(u, p) { if (u.side === 'R') return true; if (u.id === roleUid()) return false; return K.sel === u.id || u.parent === roleUid(); }
@@ -6470,9 +6474,9 @@ function pgSecs() { if (!document.body.classList.contains('fk-full') || typeof _
 function setSheet() { const op = V.opac ?? 50;
   const ri = (v, u, l, on) => `<button class="li${on ? ' on' : ''}" data-role="${esc(v)}">${sigIcon(sigOf(u), 'Blau', 24)}<span>${esc(l)}</span></button>`;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x sh-new" data-newall="1" title="Alles neu beginnen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button><button class="sh-x" id="set-help" title="Hilfe">?</button><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">${pgSecs()}
-    <div class="sec rolle"><h4><span>Rolle</span></h4>${ri(isBMr() ? 'bm' : 'kp', U('kp'), 'Kp Kdt', isKp())}${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => ri(z.id, U(z.id), 'Zfhr ' + (z.name || ''), ROLE === z.id)).join('')}<button class="add" data-role="__gr">Grfhr: Datei des Zfhr öffnen</button></div>
+    <div class="sec rolle"><h4><span>Rolle</span></h4>${ri(isBMr() ? 'bm' : 'kp', U('kp'), 'Kp Kdt', isKp())}${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => ri(z.id, U(z.id), 'Zfhr ' + (z.name || ''), ROLE === z.id)).join('')}<button class="li li-gr" data-role="__gr">${sigIcon({ fn: 'unit', mods: ['inf'], size: 'gr' }, 'Blau', 24)}<span>Grfhr</span><small>Datei des Zfhr laden</small></button></div>
     ${fsSec()}
-    <label class="lbl">Deckkraft der Karte: <b id="op-v">${op} %</b><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label>
+    <div class="row kt-row"><label>Karte<select data-set="layer">${[['ch.swisstopo.pixelkarte-farbe', 'Landeskarte farbig'], ['ch.swisstopo.pixelkarte-grau', 'Landeskarte grau'], ['ch.swisstopo.swissimage', 'SWISSIMAGE']].map(([k, l]) => `<option value="${k}"${(D.meta.karteLayer || GEO().layer || 'ch.swisstopo.pixelkarte-farbe') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Deckkraft <b id="op-v">${op} %</b><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label></div>
     <div class="row"><label>Ampel gelb unter %<input type="number" data-set="gelb" value="${V.gelb ?? 85}"></label><label>Ampel rot unter %<input type="number" data-set="rot" value="${V.rot ?? 70}"></label></div>
     <label class="lbl">Systemtypen (mit Komma getrennt)<input data-set="sysT" value="${esc(sysT().join(', '))}"></label>
     <div class="lbl">Betreuung</div>
@@ -6532,7 +6536,7 @@ function renderSheet() {
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }
   sh.hidden = false;
   const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
-  const own = u.id === roleUid(), canDel = !(u.kind === 'kp' || (u.side === 'B' && !canU(u))), ico = sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44);
+  const own = u.id === roleUid(), canDel = u.side === 'R', ico = sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44);
   let h = `<div class="sh-h"><span class="sh-ico">${ico}</span><div class="sh-nm">${u.side === 'B' ? `<b class="sh-nmt" id="sh-name">${esc(u.name)}</b>` : ''}</div>${own ? '' : `<button class="sh-x sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`}${canDel ? `<button class="sh-x sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
   h += `${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
@@ -6640,7 +6644,7 @@ $('#sheet').addEventListener('change', ev => { const t = ev.target;
     else { const i = +t.dataset.bk, o = L[i]; if (!v) L.splice(i, 1); else if (!L.includes(v)) { L[i] = v; if (M[o]) { M[v] = M[o]; delete M[o]; } } }
     V.btr = L; D.meta.btrMail = M; D.meta.upd = new Date().toISOString(); commit(); if (t.dataset.bk === 'new' && v) setTimeout(() => { const e = document.querySelector(`#fk [data-bm="${v}"]`); if (e) e.focus(); }, 30); return; }
   if (t.dataset.bm) { D.meta.btrMail = Object.assign({}, D.meta.btrMail || {}, { [t.dataset.bm]: t.value.trim() }); D.meta.upd = new Date().toISOString(); commit(); return; }
-  if (!K.sel && K.set && t.dataset.set) { const k = t.dataset.set; if (k === 'sysT' || k === 'btr') V[k] = t.value.split(',').map(x => x.trim()).filter(Boolean); else V[k] = +t.value; if (k === 'opac') TILE.setOpacity(V.opac / 100); commit(); return; }
+  if (!K.sel && K.set && t.dataset.set) { const k = t.dataset.set; if (k === 'layer') { D.meta.karteLayer = t.value; TILE.setUrl(tileUrl()); commit(); return; } if (k === 'sysT' || k === 'btr') V[k] = t.value.split(',').map(x => x.trim()).filter(Boolean); else V[k] = +t.value; if (k === 'opac') TILE.setOpacity(V.opac / 100); commit(); return; }
   if (!K.sel && K.newSide && t.dataset.sgf) { K.tpl = normSig(Object.assign(K.tpl, { [t.dataset.sgf]: t.value })); return; }
   const u = U(K.sel); if (!u) return;
   if (t.dataset.p) { const [id, k] = t.dataset.p.split('|'), p = pers(u).find(x => x.id === id); if (p) { p[k] = t.value; commit(); } return; }
@@ -6811,7 +6815,6 @@ window.addEventListener('keydown', ev => {
   if (ev.key === 'Delete' || ev.key === 'Backspace') {
     if (K.drw) { ev.preventDefault(); delDraw(K.drw); K.drw = null; commit(); return; }
     if (u && u.side === 'R') { ev.preventDefault(); delUnit(u); K.sel = null; commit(); return; }
-    if (u && u.side === 'B' && u.id !== roleUid() && u.kind !== 'kp' && canU(u)) { ev.preventDefault(); if (!confirm('«' + u.name + '» mit allen unterstellten Verbänden, Personal und Aufträgen löschen?')) return; delUnit(u); K.sel = null; commit(); }
     return; }
   if (mod && k === 'c' && id && !(window.getSelection && String(window.getSelection()))) { CLIP = id; ev.preventDefault(); return; }
   if (mod && k === 'v' && CLIP) { ev.preventDefault(); const b = map.getBounds(), ll = LASTLL && b.contains(LASTLL) ? LASTLL : null; dupItem(CLIP, ll); }

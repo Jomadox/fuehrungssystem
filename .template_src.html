@@ -4202,7 +4202,7 @@ function roleDlg(first) {
   const zs = D.zuege.filter(z => !/servizio/i.test(z.name || ''));
   qrOpen('Rolle', `<div class="role-dlg">${b('kp', 'kp', 'Kp Kdt', D.meta.verband || '', isKp())}
     ${zs.map(z => b(z.id, z.id, 'Zfhr', z.name, ROLE === z.id)).join('')}
-    <button class="rd-gr" data-setrole="__gr"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Grfhr: Datei des Zfhr öffnen</button></div>`);
+    ${b('__gr', '', 'Grfhr', 'Datei des Zfhr laden', false).replace('<span class="rd-ic"></span>', '<span class="rd-ic">' + sigIcon({ fn: 'unit', mods: ['inf'], size: 'gr' }, 'Blau', 40) + '</span>')}</div>`);
   $('#qr-modal').classList.add('rd-m');
 }
 function setRole(nv, keep) {
