@@ -2260,6 +2260,7 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .sh-x,#fk #set-help{width:32px!important;height:32px!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none}
 #fk .sh-h>b{align-self:center}
 #fk .sg-chips .chip{padding-left:9px;padding-right:9px}
+#fk .dp-kh{display:flex;align-items:center;justify-content:space-between;gap:8px}#fk .dp-pa{margin:0}#fk .dp-pa .chip{text-transform:none;letter-spacing:0;min-height:0!important;height:28px;padding:0 12px;font-size:13px}#fk .dp-pa .chip.pa-Blau.on{background:#0a66d8;color:#fff}#fk .dp-pa .chip.pa-Rot.on{background:#e0242e;color:#fff}
 </style>
 </head>
 <body>
@@ -6196,7 +6197,7 @@ function drawSheet() { const d = (V.draw || []).find(x => x.id === K.drw); if (!
   if (d.typ === 'punkt') h += ptEd(d.sig, d.partei || 'Blau');
   if (d.typ === 'text') h += `<textarea id="dr-txt" data-d="txt" rows="3">${esc(d.txt || '')}</textarea><div class="row"><label>Grösse<select data-d="gr">${[['s', 'klein'], ['m', 'mittel'], ['l', 'gross']].map(([k, l]) => `<option value="${k}"${(d.gr || 'm') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Farbe<select data-d="col">${[['#000', 'schwarz'], ['#1565c0', 'blau'], ['#c62828', 'rot'], ['#2e7d32', 'grün']].map(([k, l]) => `<option value="${k}"${(d.col || '#000') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   if (d.typ === 'grenze') h += `<div class="row"><label>Links / oben<input data-d="links" value="${esc(d.links || '')}" placeholder="z.B. Ambos"></label><label>Rechts / unten<input data-d="rechts" value="${esc(d.rechts || '')}" placeholder="z.B. Bivio"></label></div><div class="row"><label>Stufe<select data-d="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${d.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
-  if (d.typ === 'pfeil') h += `<div class="row"><label>Art<select data-d="pm">${PFEIL_PM.map(([k, l]) => `<option value="${k}"${(d.pm || 'haupt') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Partei<select data-d="partei">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<option value="${k}"${(d.partei || 'Blau') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
+  if (d.typ === 'pfeil') h += `<div class="row"><label>Art<select data-d="pm">${PFEIL_PM.map(([k, l]) => `<option value="${k}"${(d.pm || 'haupt') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Partei<select data-d="partei">${[['Blau', 'Freund'], ['Rot', 'Gegner']].map(([k, l]) => `<option value="${k}"${(d.partei || 'Blau') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   return h + `<div class="row" style="justify-content:flex-end"><button class="small danger" id="dr-del">Löschen</button></div></div>`; }
 function ptEd(g, pa, noArt) { g = normSig(g); const on = (a, b) => a === b ? ' on' : '';
   let h = noArt ? '<div class="sg">' : `<div class="sg"><div class="sg-grid">${PTD_L.map(([k, l]) => `<button class="sg-b${on(g.fn, k)}" data-sgfn="${k}">${sigIcon({ fn: k }, pa, 34)}<span>${l}</span></button>`).join('')}</div>`;
@@ -6205,22 +6206,22 @@ function ptEd(g, pa, noArt) { g = normSig(g); const on = (a, b) => a === b ? ' o
   return h + `<div class="sg-k">Partei</div><div class="sg-chips">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${on(pa, k)}" data-ptpa="${k}">${l}</button>`).join('')}</div></div>`; }
 const DP_SEC = [['Linien', ['grenze', 'phase', 'al', 'fkl', 'sperre', 'bek', 'fu', 'flot', 'flet']], ['Räume', ['az', 'zz', 'stp', 'sichern', 'bewachen']]];
 const dpShort = l => l.replace(/ \(.*\)$/, '').replace('Vordere Linie eigene Truppen', 'FLOT').replace('Vordere Linie gegnerische Truppen', 'FLET').replace('Feuerkoordinationslinie', 'FKL').replace('Feuerunterstützung', 'Feuerunterst.').replace('Abschnittsgrenze', 'Abschnitts\u00adgrenze');
-function dpPrev(typ, pm) { const W = 120, H = 70, area = LIN_AREA[typ];
+function dpPrev(typ, pm, pa) { const W = 120, H = 70, area = LIN_AREA[typ];
   const pts = typ === 'pfeil' ? [[.9, .5], [.7, .5], [.7, .25], [.1, .5]] : area ? [[.14, .3], [.62, .12], [.88, .55], [.5, .88], [.18, .72]] : [[.06, .62], [.36, .38], [.66, .6], [.94, .36]];
-  const l = { typ, pts, ebene: 'zug', name: '', v: 2, pm: pm || 'haupt', partei: 'Blau', links: '', rechts: '' };
+  const l = { typ, pts, ebene: 'zug', name: '', v: 2, pm: pm || 'haupt', partei: pa || 'Blau', links: '', rechts: '' };
   return `<svg viewBox="0 0 ${W} ${H}" width="60" height="35" style="overflow:visible">${linieSVG(l, W, H, 14, .8, false, false)}</svg>`; }
 function drawPalSheet() { const t = K.dtpl; if (t.typ === 'punkt' && !t.sig) t.sig = normSig({ fn: 'p-fix' });
   const on = (k, sub) => t.typ === k && (sub == null || (k === 'pfeil' ? t.pm === sub : k === 'punkt' ? normSig(t.sig).fn === sub : true)) ? ' on' : '';
   const it = (key, img, lbl, k, sub) => `<button class="sg-b dp-b${on(k, sub)}" data-dpi="${key}">${img}<span>${esc(lbl)}</span></button>`;
-  const sec = (n, items) => `<div class="sg-k">${n}</div><div class="sg-grid dp-grid">${items}</div>`;
+  const sec = (n, items) => `${n ? `<div class="sg-k">${n}</div>` : ''}<div class="sg-grid dp-grid">${items}</div>`;
   let h = `<div class="sh-h"><b style="flex:1">Zeichnen</b><button class="sh-x" id="dp-x">✕</button></div><div class="sh-b"><button class="ib go-top" id="dp-go">In der Karte zeichnen</button><div class="sg">`;
   DP_SEC.forEach(([n, L]) => { h += sec(n, L.map(k => it(k, dpPrev(k), dpShort(dName(k)), k)).join('')); });
-  h += sec('Pfeile', PFEIL_PM.map(([k, l]) => it('pfeil|' + k, dpPrev('pfeil', k), l.replace('Abgebrochener Angriff', 'Abgebrochen').replace('Abgebrochen und in Stellung', 'In Stellung'), 'pfeil', k)).join(''));
+  { const pa = t.partei || 'Blau'; h += `<div class="sg-k dp-kh"><span>Pfeile</span><span class="sg-chips dp-pa">${[['Blau', 'Freund'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${pa === k ? ' on' : ''} pa-${k}" data-ptpa="${k}">${l}</button>`).join('')}</span></div>`; }
+  h += sec('', PFEIL_PM.map(([k, l]) => it('pfeil|' + k, dpPrev('pfeil', k, t.partei), l.replace('Abgebrochener Angriff', 'Abgebrochen').replace('Abgebrochen und in Stellung', 'In Stellung'), 'pfeil', k)).join(''));
   h += sec('Punkte', PTD_L.map(([k, l]) => it('punkt|' + k, sigIcon({ fn: k }, t.partei || 'Blau', 34), l, 'punkt', k)).join(''));
   h += sec('Text', it('text', '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>', 'Textfeld', 'text'));
   h += `</div>`;
   if (t.typ === 'grenze') h += `<div class="row"><label>Stufe<select data-dp="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${t.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
-  if (t.typ === 'pfeil') h += `<div class="sg"><div class="sg-k">Partei</div><div class="sg-chips">${[['Blau', 'eigene'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${(t.partei || 'Blau') === k ? ' on' : ''}" data-ptpa="${k}">${l}</button>`).join('')}</div></div>`;
   if (t.typ === 'punkt') h += ptEd(t.sig, t.partei || 'Blau', true);
   return h + `</div>`; }
 $('#hint').addEventListener('click', ev => { const id = ev.target.id;
@@ -6540,7 +6541,7 @@ $('#sheet').addEventListener('click', ev => {
     if (d && d.typ === 'punkt') { if (b.dataset.ptpa) { d.partei = b.dataset.ptpa; commit(); return; } const g = sigApply(d.sig, b); if (g) { d.sig = g; commit(); } } return; }
   if (!K.sel && K.drawPal) { if (b.id === 'dp-x') { K.drawPal = false; renderSheet(); return; }
     if (b.dataset.dpi) { const [k, sub] = b.dataset.dpi.split('|'); if (K.dtpl.typ !== k) K.dtpl.name = ''; K.dtpl.typ = k; if (k === 'pfeil') K.dtpl.pm = sub; if (k === 'punkt') K.dtpl.sig = normSig({ fn: sub }); renderSheet(); return; }
-    if (b.dataset.ptpa) { K.dtpl.partei = b.dataset.ptpa; renderSheet(); return; }
+    if (b.dataset.ptpa) { K.dtpl.partei = b.dataset.ptpa; if (b.closest('.dp-pa') && K.dtpl.typ !== 'pfeil') { K.dtpl.typ = 'pfeil'; K.dtpl.pm = K.dtpl.pm || 'haupt'; K.dtpl.name = ''; } renderSheet(); return; }
     { const g = K.dtpl.typ === 'punkt' && sigApply(K.dtpl.sig, b); if (g) { K.dtpl.sig = g; renderSheet(); return; } }
     if (b.id === 'dp-go') { const t = K.dtpl; K.drawPal = false; K.dr = { typ: t.typ, ebene: t.ebene, pm: t.pm, partei: t.partei, name: '', sig: t.sig, pts: [] }; setMode('draw'); renderSheet(); renderDraw(); } return; }
   if (!K.sel && K.newSide) { if (b.id === 'np-x') { K.newSide = null; renderSheet(); return; } if (b.id === 'np-go') { K.tplName = ($('#np-name') || {}).value || ''; setMode(K.newSide); renderSheet(); return; }
