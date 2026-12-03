@@ -1021,6 +1021,7 @@ table.ed td{background:transparent!important}table.ed td.ed-html:empty,table.ed 
 body.fk-full .mob-back{display:none!important}
 @media (max-width:700px){.zh label.hint{display:flex!important;align-items:center;gap:8px;width:100%}.zh label.hint input{flex:1;width:auto!important;min-width:0}
  .toolbar>label:has(select){flex:1 1 100%}.toolbar>label>select{width:100%;max-width:100%!important}}
+.ic-add,#fk .add.ic-add,#fk-ov .add.ic-add{font-size:0!important;position:relative;border-radius:50%!important}.ic-add::before{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);background:linear-gradient(currentColor,currentColor) center/14px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 14px no-repeat}
 </style>
 <style>/* required styles */
 
@@ -2263,6 +2264,7 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .dp-kh{display:flex;align-items:center;justify-content:space-between;gap:8px}#fk .dp-pa{margin:0}#fk .dp-pa .chip{text-transform:none;letter-spacing:0;min-height:0!important;height:28px;padding:0 12px;font-size:13px}#fk .dp-pa .chip.pa-Blau.on{background:#0a66d8;color:#fff}#fk .dp-pa .chip.pa-Rot.on{background:#e0242e;color:#fff}
 #fk .r-bem{width:100%;box-sizing:border-box;margin-top:12px;border:0;background:var(--soft);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;resize:vertical}
 #fk .sh-nmt{display:block;font-size:19px;font-weight:700;padding:6px 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fk .sh-x.sh-new{background:#e0242e!important;color:#fff}
 </style>
 </head>
 <body>
@@ -6432,14 +6434,14 @@ function pgSecs() { if (!document.body.classList.contains('fk-full') || typeof _
 { const hi = document.querySelector('header.app-head .hdr-icons'); if (hi && !document.getElementById('fk-gear')) { const g = document.createElement('button'); g.id = 'fk-gear'; g.className = 'ico'; g.title = 'Einstellungen'; g.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'; g.onclick = ev => { ev.stopPropagation(); if (document.body.classList.contains('fk-setov')) { K.set = false; K.help = false; renderSheet(); } else ovOpen(); }; hi.appendChild(g); } }
 function setSheet() { const op = V.opac ?? 50;
   const ri = (v, u, l, on) => `<button class="li${on ? ' on' : ''}" data-role="${esc(v)}">${sigIcon(sigOf(u), 'Blau', 24)}<span>${esc(l)}</span></button>`;
-  return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x" id="set-help" title="Hilfe">?</button><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">${pgSecs()}
+  return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x sh-new" data-newall="1" title="Alles neu beginnen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button><button class="sh-x" id="set-help" title="Hilfe">?</button><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">${pgSecs()}
     <div class="sec rolle"><h4><span>Rolle</span></h4>${ri(isBMr() ? 'bm' : 'kp', U('kp'), 'Kp Kdt', isKp())}${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => ri(z.id, U(z.id), 'Zfhr ' + (z.name || ''), ROLE === z.id)).join('')}<button class="add" data-role="__gr">Grfhr: Datei des Zfhr öffnen</button></div>
     ${fsSec()}
     <label class="lbl">Deckkraft der Karte: <b id="op-v">${op} %</b><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label>
     <div class="row"><label>Ampel gelb unter %<input type="number" data-set="gelb" value="${V.gelb ?? 85}"></label><label>Ampel rot unter %<input type="number" data-set="rot" value="${V.rot ?? 70}"></label></div>
     <label class="lbl">Systemtypen (mit Komma getrennt)<input data-set="sysT" value="${esc(sysT().join(', '))}"></label>
     <div class="lbl">Betreuung</div>
-    <div class="btrm">${btrL().map((k, i) => `<div class="btr-r"><input data-bk="${i}" value="${esc(k)}" placeholder="Kürzel"><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"><button class="small danger" data-bdel="${i}" title="Entfernen">✕</button></div>`).join('')}${K.btrNew ? `<div class="btr-r"><input data-bk="new" value="" placeholder="Kürzel"><input type="email" disabled placeholder="E-Mail"><span style="width:30px"></span></div>` : ''}<button class="ic-add add" data-badd="1" title="Betreuer hinzufügen">+</button></div><button class="add danger" data-newall="1">Alles neu beginnen</button></div>`; }
+    <div class="btrm">${btrL().map((k, i) => `<div class="btr-r"><input data-bk="${i}" value="${esc(k)}" placeholder="Kürzel"><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"><button class="small danger" data-bdel="${i}" title="Entfernen">✕</button></div>`).join('')}${K.btrNew ? `<div class="btr-r"><input data-bk="new" value="" placeholder="Kürzel"><input type="email" disabled placeholder="E-Mail"><span style="width:30px"></span></div>` : ''}<button class="ic-add add" data-badd="1" title="Betreuer hinzufügen">+</button></div></div>`; }
 
 /* ---------------- Blatt (Verband) ---------------- */
 function select(id) { if (id) printClose(); if (id !== K.sel) { K.kp = ''; K.sgOpen = false; } K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
