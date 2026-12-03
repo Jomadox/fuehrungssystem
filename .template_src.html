@@ -2349,6 +2349,7 @@ function titleRow(v) {
 }
 function render() {
   uosRole();
+  if (D.meta) { if (D.meta.kdt === 'Hptm Dossenbach | Einh BO') D.meta.kdt = ''; if (D.meta.verband === 'Inf DD RS Kp 14-1/1') D.meta.verband = ''; }
   if (!GR_MODE) { try { glAuto(); } catch (e) {} }
   if (GR_MODE) return grRender();
   _elCache = null;
