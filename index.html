@@ -6631,7 +6631,9 @@ map.on('zoomstart', () => { DRW.style.display = 'none'; });
 map.on('zoomend moveend resize viewreset', () => { DRW.style.display = ''; renderDraw(); });
 let drRaf = 0;
 map.on('mousemove', ev => { if (K.mode !== 'draw' || !K.dr || !K.dr.pts.length) return; const s = snapLL(ev.latlng, null, K.dr.typ === 'pfeil' ? [] : K.dr.pts); K.dr.cur = [s.lat, s.lng]; if (!drRaf) drRaf = requestAnimationFrame(() => { drRaf = 0; renderDraw(); }); });
-map.on('dblclick', () => { if (K.mode === 'draw') drawFinish(); });
+map.on('dblclick', ev => { if (K.mode === 'draw') drawFinish(); else placeNew(ev); });
+map.on('contextmenu', ev => { if (K.newSide && !K.sel && !K.mode) { if (ev.originalEvent) ev.originalEvent.preventDefault(); placeNew(ev); } });
+function placeNew(ev) { if (!K.newSide || K.sel || K.mode) return; K.tplName = ($('#np-name') || {}).value || ''; setMode(K.newSide); map.fire('click', { latlng: ev.latlng, originalEvent: ev.originalEvent }); }
 DRW.addEventListener('click', ev => { const g = ev.target.closest('[data-dr]'); if (!g || K.mode) return; L.DomEvent.stop(ev); openDraw(g.dataset.dr); });
 L.DomEvent.disableClickPropagation(DRW);
 function openDraw(id) { K.sel = null; K.newSide = null; K.drawPal = false; K.task = null; K.drw = id; renderAll(); }
@@ -6801,7 +6803,7 @@ function helpSheet() { const H = (t, x) => `<div class="hlp"><b>${t}</b><span>${
     ${H('Status', 'Jetzt, Status des Verbands, nächster Auftrag. ⤢ zeigt alle Unterstellten.')}
     ${H('Gliederung · Zeit · Kompetenz · Selektion', 'Öffnen im Vollbild, ← führt zurück. Verbände nur in der Gliederung hinzufügen.')}
     ${H('Unterstellte', 'Signatur auf der Karte antippen: gleiche Reiter. ‹ führt zum übergeordneten Verband.')}
-    ${H('Einzeichnen', 'Blau = eigener/freundlicher Verband, Rot = Gegner, Stift = Linien, Räume, Textfelder.')}
+    ${H('Einzeichnen', 'Blau = eigener Verband, Rot = Gegner: Signatur wählen, dann Doppelklick auf die Karte (Handy: lang tippen). Feder = Linien, Räume, Punkte, Text.')}
     ${H('Verschieben', 'Signatur auf der Karte ziehen. Bei eigenen Verbänden entsteht ein Auftrag mit Ort.')}
     ${H('Linien und Räume', 'Anklicken: Punkte ziehen, Zwischenpunkt ziehen fügt Punkt ein, Doppelklick auf Punkt löscht ihn, Mitte ziehen verschiebt alles.')}
     ${H('Lagebild', 'Export sichert alles als Datei, Import liest eine Datei ein. Keine Cloud.')}
@@ -6901,6 +6903,7 @@ function mobTabs(sh, u) {
   const hide = MOB(); if (tl.classList.contains('mhide') !== hide) { tl.classList.toggle('mhide', hide); map.invalidateSize(); }
 }
 function renderSheet() {
+  if (K.newSide && !K.sel) map.doubleClickZoom.disable(); else if (K.mode !== 'draw') map.doubleClickZoom.enable();
   const sh = $('#sheet'), u = K.sel && U(K.sel);
   sh.classList.remove('mt'); { const f = FKR(), was = f.classList.contains('mfull') + f.classList.contains('mzeit'); f.classList.remove('mfull', 'mzeit'); if (was) setTimeout(() => map.invalidateSize(), 0); }
   if (!u && K.drw && !K.mode) { const h = drawSheet(); if (h) { sh.hidden = false; sh.innerHTML = h; return; } }
@@ -6909,7 +6912,7 @@ function renderSheet() {
   if (!u && K.help) { sh.hidden = false; sh.innerHTML = helpSheet(); return; }
   if (!u && K.drawPal && !K.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
   if (!u && K.newSide && !K.mode) { sh.hidden = false; const R = K.newSide === 'R';
-    sh.innerHTML = `<div class="sh-h"><input id="np-name" value="${esc(K.tplName || '')}" placeholder="${R ? 'Gegner' : 'Neuer Verband'}"><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide, 'np-go')}</div>`; return; }
+    sh.innerHTML = `<div class="sh-h"><input id="np-name" value="${esc(K.tplName || '')}" placeholder="${R ? 'Gegner' : 'Neuer Verband'}"><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide)}</div>`; return; }
   if (!u && $('#tl').classList.contains('mhide')) { $('#tl').classList.remove('mhide'); setTimeout(() => map.invalidateSize(), 0); }
   if (u && u.side !== 'B') mobTabs(sh, null);
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }
