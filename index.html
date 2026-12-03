@@ -2302,6 +2302,12 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .fs-pick{background:var(--soft)!important;color:#1d1d1f!important;font-weight:600}#fk .fs-pick svg{color:#0a66d8}#fk .fs-pick:hover{background:#e8e8ed!important}
 #fk .kt-row{align-items:flex-end}#fk .kt-row label{display:block!important}#fk .kt-row label b{display:inline!important;margin-left:4px}#fk .kt-row label{flex:1 1 0;min-width:0}#fk .kt-row select{width:100%}#fk .kt-row input[type=range]{width:100%;height:34px;margin:0}
 #fk .li-gr small{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400}
+
+/* ktal */#fk .kt-row{align-items:stretch!important;gap:12px}#fk .kt-row label{display:flex!important;flex-direction:column;gap:6px;margin:0}#fk .kt-row label>span{display:block;height:16px;line-height:16px;font-size:12px;color:#6e6e73;white-space:nowrap}#fk .kt-row label>span b{display:inline!important;margin-left:4px;font-size:12px;color:#1d1d1f}#fk .kt-row select,#fk .kt-row input[type=range]{height:36px!important;margin:0!important;box-sizing:border-box}
+
+#fk .u-stk svg{transform-origin:32px 33.7px}
+
+/* setlab */#fk .kt-row{width:100%!important;max-width:none!important;margin:0!important;align-self:stretch!important;display:grid!important;grid-template-columns:1fr 1fr;gap:12px!important}#fk .kt-row label{min-width:0}#fk .sec>input{width:100%;box-sizing:border-box}#fk .sec .kt-row label>span{font-weight:400!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important}#fk .kt-row input[type=number]{height:36px!important;margin:0!important;width:100%}#fk .fs-pick{font-size:12px!important;font-weight:700!important}
 </style>
 </head>
 <body>
@@ -6109,24 +6115,46 @@ const TILE = L.tileLayer(tileUrl(), { maxZoom: 19, maxNativeZoom: 18, opacity: (
 const MK = {}, PINS = L.layerGroup().addTo(map); let ROUTE = null;
 const roleUid = () => isKp() ? 'kp' : (UX[ROLE] ? ROLE : 'kp');
 function visibleOnMap(u, p) { if (u.side === 'R') return true; if (u.id === roleUid()) return false; return K.sel === u.id || u.parent === roleUid(); }
-function fanOut(T) { const G = {}, F = {}; V.units.forEach(u => { if (u.side !== 'B') return; const p = posAt(u, T); if (!visibleOnMap(u, p)) return; const k = p.lat.toFixed(6) + ',' + p.lng.toFixed(6); (G[k] = G[k] || []).push([u, p]); });
-  Object.values(G).forEach(L1 => { if (L1.length < 2) return; L1.forEach(([u, p], i) => { const pt = map.latLngToLayerPoint([p.lat, p.lng]), dx = (i - (L1.length - 1) / 2) * 62, ll = map.layerPointToLatLng([pt.x + dx, pt.y]); F[u.id] = [ll.lat, ll.lng]; }); }); return F; }
+/* Verbände am gleichen Standort: Kästchen untereinander (Regl S. 5), vollständig = Signatur der vorgesetzten Stufe */
+const pkey = p => p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
+const LVL = u => { const i = SIG_SIZES.findIndex(x => x[0] === sizeOf(u)); return i < 0 ? 0 : i; };
+function grpUnits(T) { const G = {}; V.units.forEach(u => { if (u.side !== 'B' || u.parent !== roleUid()) return; const p = posAt(u, T); if (!visibleOnMap(u, p)) return; (G[pkey(p)] = G[pkey(p)] || { p, us: [] }).us.push(u); });
+  return Object.values(G).filter(g => g.us.length > 1).map(g => { const all = kids(roleUid()).filter(x => x.side === 'B'); g.par = all.length === g.us.length ? U(roleUid()) : null; g.us.sort((x, y) => LVL(y) - LVL(x) || V.units.indexOf(x) - V.units.indexOf(y)); return g; }); }
+function stackSVG(us) { const H = 135, h = us.length * H + 20, inner = u => symSVG(u, stat(u)).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+  return `<svg width="64" height="${64 * h / 190}" viewBox="-95 -95 190 ${h}" style="overflow:visible"><rect x="-90" y="-92" width="180" height="${h - 6}" rx="6" fill="rgba(255,255,255,.55)" stroke="#000" stroke-width="4"/>${us.map((u, i) => `<g data-uid="${u.id}" transform="translate(0 ${i * H})" style="cursor:grab">${inner(u)}</g>`).join('')}</svg>`; }
+let GRAB = null; map.getContainer().addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('[data-uid]'); GRAB = g ? g.dataset.uid : null; }, true);
+function magLL(ll, ex) { const T = nowAbs(), pt = map.latLngToContainerPoint(ll); let best = null, bd = 44;
+  V.units.forEach(u => { if (u.side !== 'B' || ex.includes(u.id)) return; const p = posAt(u, T); if (!visibleOnMap(u, p)) return; const d = map.latLngToContainerPoint([p.lat, p.lng]).distanceTo(pt); if (d < bd) { bd = d; best = L.latLng(p.lat, p.lng); } });
+  return best || ll; }
+function moveUnit(uu, ll) { const pp = posAt(uu, nowAbs());
+  if (pp.task) { pp.task.lat = ll.lat; pp.task.lng = ll.lng; return pp.task.id; }
+  const st = Math.round(K.t / 15) * 15, nx = tasksOf(uu.id).filter(x => x.day === V.day && toMin(x.von) > st).map(x => toMin(x.von)), en = Math.max(st + 30, Math.min(st + 120, ...nx)), t = { id: 't' + uid(), unit: uu.id, title: '', day: V.day, von: fmtMin(st), bis: fmtMin(en), lat: ll.lat, lng: ll.lng, ort: '', kat: 'Ausbildung' };
+  if (!addTask(t)) return null; uu.follow = false; return t.id; }
+/* nach dem Verschieben: Auftrag im Zeitplan vervollständigen */
+function openTermin(uid, tid) { K.sel = uid; K.task = null; K.drw = null; K.drawPal = false; K.newSide = null; K.full = { sel: uid, mt: 'st' }; document.body.classList.add('fk-full'); link('zeit:' + tid); setTimeout(() => { const i = document.getElementById('cal-first'); if (i && !i.value) i.focus(); }, 80); }
 function renderMap(full) {
-  const T = nowAbs(), seen = new Set(), FAN = fanOut(T);
-  V.units.forEach(u => { const p = posAt(u, T); if (!visibleOnMap(u, p)) return; seen.add(u.id);
+  const T = nowAbs(), seen = new Set(), GR = grpUnits(T), inG = {};
+  GR.forEach(g => { const open = g.us.some(u => u.id === K.sel) || (g.par && K.sel === g.par.id), mem = g.us.map(u => u.id); mem.forEach(id => inG[id] = 1);
+    const id = 'G:' + pkey(g.p), html = g.par && !open ? symSVG(g.par, stat(g.par)) : stackSVG(g.us), key = html + (open ? 's' : ''); seen.add(id);
+    let m = MK[id];
+    if (!m) { m = L.marker([g.p.lat, g.p.lng], { draggable: true, zIndexOffset: 50 }).addTo(map); MK[id] = m;
+      m.on('click', () => { if (K.mode) return; select(GRAB && m.mem.includes(GRAB) ? GRAB : m.par ? m.par.id : m.mem[0]); });
+      m.on('dragend', ev => { const one = GRAB && m.mem.includes(GRAB) && !m.whole ? GRAB : null, mv = one ? [one] : m.mem, ll = magLL(ev.target.getLatLng(), mv);
+        let ok = true, tid = null; mv.forEach(id => { tid = moveUnit(U(id), ll); ok = !!tid && ok; }); if (!ok) { renderMap(); return; } commit(); if (one) openTermin(one, tid); }); }
+    m.mem = mem; m.par = g.par; m.whole = !!(g.par && !open);
+    if (m._k !== key) { const n = g.par && !open ? 1 : g.us.length; m.setIcon(L.divIcon({ html, className: 'u-ic' + (g.par && !open ? ' u-par' : ' u-stk') + (open ? ' sel' : ''), iconSize: [64, n === 1 ? 70 : 64 * (n * 135 + 20) / 190], iconAnchor: [32, 32] })); m._k = key; }
+    m.setLatLng([g.p.lat, g.p.lng]); });
+  V.units.forEach(u => { const p = posAt(u, T); if (inG[u.id] || !visibleOnMap(u, p)) return; seen.add(u.id);
     const st = u.side === 'B' ? stat(u) : null, key = symSVG(u, st) + (K.sel === u.id ? 's' : '') + (u.aktiv === false ? 'i' : '');
     let m = MK[u.id];
     if (!m) { m = L.marker([p.lat, p.lng], { draggable: true, zIndexOffset: ['kp', 'bat'].includes(sizeOf(u)) ? 0 : 100 }).addTo(map); m.uid = u.id; MK[u.id] = m;
       m.on('click', () => { if (K.mode) return; select(u.id); });
-      m.on('dragend', ev => { const ll = ev.target.getLatLng(), uu = U(m.uid), pp = posAt(uu, nowAbs());
+      m.on('dragend', ev => { let ll = ev.target.getLatLng(); const uu = U(m.uid);
         if (uu.side === 'R') { if (CPY) { dupItem(uu.id, ll); return; } uu.lat = ll.lat; uu.lng = ll.lng; commit(); return; }
-        if (pp.task) { pp.task.lat = ll.lat; pp.task.lng = ll.lng; }
-        else { const st = Math.round(K.t / 15) * 15, nx = tasksOf(uu.id).filter(x => x.day === V.day && toMin(x.von) > st).map(x => toMin(x.von)), en = Math.max(st + 30, Math.min(st + 120, ...nx)), t = { id: 't' + uid(), unit: uu.id, title: '', day: V.day, von: fmtMin(st), bis: fmtMin(en), lat: ll.lat, lng: ll.lng, ort: '', kat: 'Ausbildung' };
-          if (!addTask(t)) { renderMap(); return; } uu.follow = false; K.sel = uu.id; K.task = t.id; K.drw = null; K.drawPal = false; K.newSide = null; K.shut = Object.assign(K.shut || {}, { 'Aufträge': false }); commit();
-          setTimeout(() => { const i = document.querySelector(`[data-t="${t.id}|title"]`); if (i) i.focus(); }, 50); return; }
-        commit(); }); }
+        ll = magLL(ll, [uu.id]); const tid = moveUnit(uu, ll);
+        if (!tid) { renderMap(); return; } commit(); openTermin(uu.id, tid); }); }
     if (m._k !== key) { m.setIcon(L.divIcon({ html: symSVG(u, st), className: 'u-ic' + (K.sel === u.id ? ' sel' : '') + (u.side === 'R' && u.aktiv === false ? ' inakt' : ''), iconSize: [64, 70], iconAnchor: [32, 32] })); m._k = key; }
-    m.setLatLng(FAN[u.id] || [p.lat, p.lng]); });
+    m.setLatLng([p.lat, p.lng]); });
   Object.keys(MK).forEach(id => { if (!seen.has(id)) { map.removeLayer(MK[id]); delete MK[id]; } });
   if (full !== false) renderPins();
 }
@@ -6476,11 +6504,11 @@ function setSheet() { const op = V.opac ?? 50;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x sh-new" data-newall="1" title="Alles neu beginnen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button><button class="sh-x" id="set-help" title="Hilfe">?</button><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">${pgSecs()}
     <div class="sec rolle"><h4><span>Rolle</span></h4>${ri(isBMr() ? 'bm' : 'kp', U('kp'), 'Kp Kdt', isKp())}${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => ri(z.id, U(z.id), 'Zfhr ' + (z.name || ''), ROLE === z.id)).join('')}<button class="li li-gr" data-role="__gr">${sigIcon({ fn: 'unit', mods: ['inf'], size: 'gr' }, 'Blau', 24)}<span>Grfhr</span><small>Datei des Zfhr laden</small></button></div>
     ${fsSec()}
-    <div class="row kt-row"><label>Karte<select data-set="layer">${[['ch.swisstopo.pixelkarte-farbe', 'Landeskarte farbig'], ['ch.swisstopo.pixelkarte-grau', 'Landeskarte grau'], ['ch.swisstopo.swissimage', 'SWISSIMAGE']].map(([k, l]) => `<option value="${k}"${(D.meta.karteLayer || GEO().layer || 'ch.swisstopo.pixelkarte-farbe') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label>Deckkraft <b id="op-v">${op} %</b><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label></div>
-    <div class="row"><label>Ampel gelb unter %<input type="number" data-set="gelb" value="${V.gelb ?? 85}"></label><label>Ampel rot unter %<input type="number" data-set="rot" value="${V.rot ?? 70}"></label></div>
-    <label class="lbl">Systemtypen (mit Komma getrennt)<input data-set="sysT" value="${esc(sysT().join(', '))}"></label>
-    <div class="lbl">Betreuung</div>
-    <div class="btrm">${btrL().map((k, i) => `<div class="btr-r"><input data-bk="${i}" value="${esc(k)}" placeholder="Kürzel"><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"><button class="small danger" data-bdel="${i}" title="Entfernen">✕</button></div>`).join('')}${K.btrNew ? `<div class="btr-r"><input data-bk="new" value="" placeholder="Kürzel"><input type="email" disabled placeholder="E-Mail"><span style="width:30px"></span></div>` : ''}<button class="ic-add add" data-badd="1" title="Betreuer hinzufügen">+</button></div></div>`; }
+    <div class="sec"><h4><span>Karte</span></h4><div class="row kt-row"><label><span>Ebene</span><select data-set="layer">${[['ch.swisstopo.pixelkarte-farbe', 'Landeskarte farbig'], ['ch.swisstopo.pixelkarte-grau', 'Landeskarte grau'], ['ch.swisstopo.swissimage', 'SWISSIMAGE']].map(([k, l]) => `<option value="${k}"${(D.meta.karteLayer || GEO().layer || 'ch.swisstopo.pixelkarte-farbe') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label><span>Deckkraft <b id="op-v">${op} %</b></span><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label></div>
+    </div><div class="sec"><h4><span>Ampel</span></h4><div class="row kt-row"><label><span>Gelb unter %</span><input type="number" data-set="gelb" value="${V.gelb ?? 85}"></label><label><span>Rot unter %</span><input type="number" data-set="rot" value="${V.rot ?? 70}"></label></div></div>
+    <div class="sec"><h4><span>Systemtypen</span></h4><input data-set="sysT" value="${esc(sysT().join(', '))}"></div>
+    <div class="sec"><h4><span>Betreuung</span></h4>
+    <div class="btrm">${btrL().map((k, i) => `<div class="btr-r"><input data-bk="${i}" value="${esc(k)}" placeholder="Kürzel"><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"><button class="small danger" data-bdel="${i}" title="Entfernen">✕</button></div>`).join('')}${K.btrNew ? `<div class="btr-r"><input data-bk="new" value="" placeholder="Kürzel"><input type="email" disabled placeholder="E-Mail"><span style="width:30px"></span></div>` : ''}<button class="ic-add add" data-badd="1" title="Betreuer hinzufügen">+</button></div></div></div>`; }
 
 /* ---------------- Blatt (Verband) ---------------- */
 function select(id) { if (id) printClose(); if (id !== K.sel) { K.kp = ''; K.sgOpen = false; } K.sel = id; if (id) { K.drw = null; K.drawPal = false; K.set = false; K.help = false; } K.task = null; if (id) { let p = U(id); while (p && p.parent) { K.exp[p.parent] = true; p = U(p.parent); } } renderAll(); }
@@ -6824,6 +6852,7 @@ window.addEventListener('resize', () => { if (!FKR().hidden) { map.invalidateSiz
 
 { const lg = document.querySelector('.hdr-logo img'), im = $('header img'); if (lg && im) im.src = lg.src; }
 if (currentTab === 'pend' && !ui.fuPend) view(true);
+window.__fkT = { kids, U, moveUnit, map, commit, MK, tasksOf, openTermin };
 window.fkSigIcon = id => { const u = U(id === 'kp' ? 'kp' : id); return u ? sigIcon(sigOf(u), 'Blau', 40) : ''; };
 return { view, open, refresh: () => { if (K.set && !K.sel) renderSheet(); } };
 })();
