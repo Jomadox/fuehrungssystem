@@ -2256,12 +2256,13 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .fs-pick{display:inline-flex;align-items:center;gap:8px;background:#0a66d8;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer;align-self:flex-start}
 #fk .fs-r{border:1.5px solid #c8c8d0;padding:8px 8px 8px 10px}#fk .fs-r.ok{background:#eaf6ec;border-color:#2e7d32}#fk .fs-r.need{background:#fff6dd;border-color:#e0a000}#fk .fs-r.err{background:#fdecec;border-color:#d32f2f}
 #fk .fs-f{position:relative;display:inline-flex;color:#0a66d8;flex:none}#fk .fs-f .fs-d{position:absolute;right:-3px;bottom:-2px;border:2px solid #fff}
-#fk .sh-fs label{flex:1 1 0!important;min-width:0}#fk .sh-fs label input{min-width:0;width:0;flex:1 1 0}
+#fk .sh-fs label{flex:1 1 0!important;min-width:0}#fk .sh-fs label input{min-width:0;width:0;flex:1 1 0;font-size:14px}
 #fk .sh-x,#fk #set-help{width:32px!important;height:32px!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none}
 #fk .sh-h>b{align-self:center}
 #fk .sg-chips .chip{padding-left:9px;padding-right:9px}
 #fk .dp-kh{display:flex;align-items:center;justify-content:space-between;gap:8px}#fk .dp-pa{margin:0}#fk .dp-pa .chip{text-transform:none;letter-spacing:0;min-height:0!important;height:28px;padding:0 12px;font-size:13px}#fk .dp-pa .chip.pa-Blau.on{background:#0a66d8;color:#fff}#fk .dp-pa .chip.pa-Rot.on{background:#e0242e;color:#fff}
 #fk .r-bem{width:100%;box-sizing:border-box;margin-top:12px;border:0;background:var(--soft);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;resize:vertical}
+#fk .sh-nmt{display:block;font-size:19px;font-weight:700;padding:6px 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -6097,9 +6098,9 @@ map.on('click', ev => {
   if (!K.mode && (K.drw || K.drawPal)) { K.drw = null; K.drawPal = false; renderAll(); return; }
   if (K.mode === 'B' || K.mode === 'R') { const side = K.mode, par = side === 'B' && K.sel && U(K.sel) && U(K.sel).side === 'B' ? null : null;
     const n = (side === 'B' ? (D.lage || []).filter(l => l.partei === 'Blau' && !isTxt(l)).length : V.units.filter(x => x.side === side).length) + 1;
-    const g = normSig(K.tpl || { fn: 'unit', mods: ['inf'], size: 'zug' }); const u = { id: 'u' + uid(), name: K.tplName || (side === 'R' ? 'Gegner ' + n : 'Verband ' + n), sig: g, side, size: g.size, parent: par, lat: ev.latlng.lat, lng: ev.latlng.lng, best: side === 'B' ? 10 : 0, ef: side === 'B' ? 10 : 0, sys: {}, bem: '', color: side === 'B' ? ZCOL[(n - 1) % ZCOL.length] : '' };
+    const g = normSig(K.tpl || { fn: 'unit', mods: ['inf'], size: 'zug' }); const u = { id: 'u' + uid(), name: '', sig: g, side, size: g.size, parent: par, lat: ev.latlng.lat, lng: ev.latlng.lng, best: side === 'B' ? 10 : 0, ef: side === 'B' ? 10 : 0, sys: {}, bem: '', color: side === 'B' ? ZCOL[(n - 1) % ZCOL.length] : '' };
     if (side === 'B') { u.side = 'R'; u.partei = 'Blau'; } addUnit(u);
-    K.newSide = null; K.tplName = ''; setMode(null); select(u.id); commit(); setTimeout(() => { const i = $('#sh-name'); if (i) { i.focus(); i.select(); } }, 50); return; }
+    K.newSide = null; K.tplName = ''; setMode(null); select(u.id); commit(); return; }
   if (K.mode === 'ort') { const t = V.tasks.find(x => x.id === K.task); if (t) { t.lat = ev.latlng.lat; t.lng = ev.latlng.lng; } setMode(null); commit(); return; }
   if (!K.mode && K.sel) { K.sel = null; K.task = null; renderAll(); }
 });
@@ -6480,14 +6481,14 @@ function renderSheet() {
   if (!u && K.help) { sh.hidden = false; sh.innerHTML = helpSheet(); return; }
   if (!u && K.drawPal && !K.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
   if (!u && K.newSide && !K.mode) { sh.hidden = false; const R = K.newSide === 'R';
-    sh.innerHTML = `<div class="sh-h"><input id="np-name" value="${esc(K.tplName || '')}" placeholder="${R ? 'Gegner' : 'Neuer Verband'}"><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide)}</div>`; return; }
+    sh.innerHTML = `<div class="sh-h"><b style="flex:1">${R ? 'Gegner' : 'Freund'}</b><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide)}</div>`; return; }
   if (!u && $('#tl').classList.contains('mhide')) { $('#tl').classList.remove('mhide'); setTimeout(() => map.invalidateSize(), 0); }
   if (u && u.side !== 'B') mobTabs(sh, null);
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }
   sh.hidden = false;
   const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
   const own = u.id === roleUid(), canDel = !(u.kind === 'kp' || (u.side === 'B' && !canU(u))), ico = sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44);
-  let h = `<div class="sh-h">${own ? ico : `<button class="sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten">${ico}<i>✎</i></button>`}${canDel ? `<button class="sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<div class="sh-nm"><input id="sh-name" data-u="name" value="${esc(u.name)}">${u.side === 'B' && sigOf(u).fn === 'unit' ? `<div class="sh-fs"><label><small>${fhrLbl(u)}</small><input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${u.kind === 'kp' || u.kind === 'zug' ? `<label><small>Stv</small><input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}</div>` : ''}</div><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
+  let h = `<div class="sh-h">${own ? ico : `<button class="sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten">${ico}<i>✎</i></button>`}${canDel ? `<button class="sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<div class="sh-nm">${u.side === 'B' ? `<b class="sh-nmt" id="sh-name">${esc(u.name)}</b>` : ''}${u.side === 'B' && sigOf(u).fn === 'unit' ? `<div class="sh-fs"><label><small>${fhrLbl(u)}</small><input data-u="fhr" value="${esc(u.fhr || '')}" placeholder="${esc((pers(u).find(isGf) && pName(pers(u).find(isGf))) || 'Grad Name')}"></label>${u.kind === 'kp' || u.kind === 'zug' ? `<label><small>Stv</small><input data-u="stv" value="${esc(u.stv || '')}" placeholder="Grad Name"></label>` : ''}</div>` : ''}</div><button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
   h += `${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
     { const tl = tasksOf(u.id).slice().sort((x, y) => tAbs(x, 'von') - tAbs(y, 'von')), tn = tl.find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis')), tx = tl.find(t => tAbs(t, 'von') > T);
