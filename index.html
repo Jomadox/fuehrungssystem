@@ -2224,6 +2224,7 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .sh-h{align-items:flex-start}#fk .sh-h>.sh-x,#fk .sh-h>.sh-del{margin-top:4px}
 #fk #sheet .sh-fs label:first-child{flex:1.5}#fk #sheet .sh-fs input{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;height:28px!important;min-height:0!important;border-radius:0!important}
 @media (max-width:700px){#fk #sheet .sh-fs label{height:34px}#fk #sheet .sh-fs input{font-size:16px!important;height:32px!important}}
+#fk .fs-r{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:6px 6px 6px 12px}#fk .fs-r b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}#fk .fs-r small{color:var(--muted);font-variant-numeric:tabular-nums}#fk .fs-d{width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}#fk .fs-d.ok{background:#2e7d32}#fk .fs-d.need{background:#e0a000}#fk .fs-d.err{background:#d32f2f}
 </style>
 </head>
 <body>
@@ -2274,7 +2275,7 @@ body.fk-print .toolbar .hint{display:none!important}
 <nav id="gr-tabs" class="gr-only noprint"></nav><button id="gr-burger" class="gr-only noprint" title="Menü" aria-label="Menü">☰</button>
 <div id="qr-modal" class="qr-modal noprint" hidden><div class="qr-box"><div class="qr-h"><b id="qr-title"></b><button id="qr-close" class="small" title="Schliessen">✕</button></div><div id="qr-body"></div></div></div>
 <main id="view"></main>
-<div id="fk" hidden><div id="app"> <button id="fk-role" title="Rolle"></button><header> <div class="grow"></div> <button class="ib blau" id="add-b" title="Eigenen Verband einzeichnen"><svg class="hic" viewBox="0 0 28 20" fill="#a6d4f2" stroke="#0b4f8a" stroke-width="1.8"><rect x="1.5" y="1.5" width="25" height="17"/><path d="M1.5 1.5l25 17M26.5 1.5l-25 17" fill="none"/></svg></button> <button class="ib rot" id="add-r" title="Gegner einzeichnen"><svg class="hic" viewBox="0 0 24 24" fill="#f5a3a3" stroke="#b71c1c" stroke-width="1.8"><path d="M12 1.5l10.5 10.5L12 22.5 1.5 12z"/><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2" fill="none"/></svg></button> <button class="ib" id="add-d" title="Linien, Räume, Pfeile und Text einzeichnen"><svg class="hic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 19.5c2.5-3 4.5 1.5 7-1.5s2.5-5 5-6"/><path d="M13 13.5l1.5-4 7-7 2.5 2.5-7 7z"/></svg></button> <button class="ib" id="btn-exp" title="Exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button> <button class="ib" id="btn-imp" title="Importieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg></button> <button class="ib" id="fk-print" title="Drucken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button> <button class="ib" id="fk-set" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button> <button class="ib" id="fk-help" title="Hilfe" style="font-weight:700;font-size:16px">?</button> </header> <div id="mapwrap"><div id="map"></div><div id="hint"></div><div class="clock" id="clock"></div><div id="sheet" hidden></div></div> <div id="tl"></div> </div></div>
+<div id="fk" hidden><div id="app"> <button id="fk-role" title="Rolle"></button><header> <div class="grow"></div> <button class="ib blau" id="add-b" title="Eigenen Verband einzeichnen"><svg class="hic" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1.5" y="1.5" width="25" height="17" rx="1"/><path d="M14 6v8M10 10h8"/></svg></button> <button class="ib rot" id="add-r" title="Gegner einzeichnen"><svg class="hic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.8l10.2 10.2L12 22.2 1.8 12z"/><path d="M12 8v8M8 12h8"/></svg></button> <button class="ib" id="add-d" title="Linien, Räume, Pfeile und Text einzeichnen"><svg class="hic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20c2.5-3 4.5 1.5 7-1.5s2.5-5 5-6"/><path d="M14 13l1-3.5 6.5-6.5 2 2-6.5 6.5z"/></svg></button> <button class="ib" id="btn-exp" title="Exportieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></button> <button class="ib" id="btn-imp" title="Importieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg></button> <button class="ib" id="fk-print" title="Drucken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button> <button class="ib" id="fk-set" title="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button> <button class="ib" id="fk-help" title="Hilfe" style="font-weight:700;font-size:16px">?</button> </header> <div id="mapwrap"><div id="map"></div><div id="hint"></div><div class="clock" id="clock"></div><div id="sheet" hidden></div></div> <div id="tl"></div> </div></div>
 
 
 <script>/* @preserve
@@ -5702,6 +5703,31 @@ function grDevice(p) {
   try { localStorage.setItem(GRPKG_KEY, JSON.stringify(p)); } catch (e) { alert('Gruppenpaket zu gross für den Speicher.'); return; }
   setModus('gr');
 }
+/* Ordner-Abgleich: Ordner einmal wählen, danach werden neue oder geänderte .json-Dateien darin automatisch eingelesen (Edge/Chrome am PC) */
+const FSYNC = (() => {
+  const ok = typeof window.showDirectoryPicker === 'function' && typeof indexedDB !== 'undefined';
+  const S = { dir: null, state: 'none', last: null, n: 0, busy: false };
+  const db = () => new Promise((res, rej) => { const r = indexedDB.open('fs-sync', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const idb = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const tx = d.transaction('h', mode), q = fn(tx.objectStore('h')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }); };
+  const seen = () => { try { return JSON.parse(localStorage.getItem('fsSyncSeen') || '{}'); } catch (e) { return {}; } };
+  const upd = () => { try { if (typeof FK !== 'undefined' && FK.refresh) FK.refresh(); } catch (e) {} };
+  async function perm(ask) { if (!S.dir) return false; const o = { mode: 'read' }; let p = await S.dir.queryPermission(o); if (p !== 'granted' && ask) p = await S.dir.requestPermission(o); S.state = p === 'granted' ? 'ok' : 'need'; return p === 'granted'; }
+  async function tick() { if (!S.dir || S.busy || document.hidden) return; S.busy = true;
+    try { if (!(await perm(false))) return; const sn = seen(); let n = 0;
+      for await (const [name, h] of S.dir.entries()) { if (h.kind !== 'file' || !/\.json$/i.test(name)) continue;
+        const f = await h.getFile(); if (sn[name] === f.lastModified) continue; sn[name] = f.lastModified;
+        try { const d = JSON.parse(await f.text()); if (d && d.meta && Array.isArray(d.zuege)) { const r = absorb(d, false); if (r === 'merged' || r === 'adopted') n++; } } catch (e) {} }
+      try { localStorage.setItem('fsSyncSeen', JSON.stringify(sn)); } catch (e) {}
+      S.last = new Date(); S.n += n; S.state = 'ok'; } catch (e) { S.state = 'err'; } finally { S.busy = false; upd(); } }
+  async function pick() { if (!ok) return; try { const d = await window.showDirectoryPicker({ id: 'fsync', mode: 'read' }); S.dir = d; await idb('readwrite', s => s.put(d, 'dir')); try { localStorage.removeItem('fsSyncSeen'); } catch (e) {} S.state = 'ok'; await tick(); } catch (e) {} upd(); }
+  async function drop() { S.dir = null; S.state = 'none'; S.last = null; try { await idb('readwrite', s => s.delete('dir')); localStorage.removeItem('fsSyncSeen'); } catch (e) {} upd(); }
+  async function grant() { if (await perm(true)) await tick(); upd(); }
+  if (ok) { (async () => { try { S.dir = await idb('readonly', s => s.get('dir')) || null; } catch (e) {} if (S.dir) { await perm(false); upd(); tick(); } })();
+    setInterval(tick, 20000); window.addEventListener('focus', () => tick());
+    document.addEventListener('click', function once() { if (S.dir && S.state === 'need') { document.removeEventListener('click', once, true); grant(); } }, true); }
+  return { ok, S, pick, drop, grant, tick };
+})();
+window.FSYNC = FSYNC;
 function importData(file) {
   if (!file) return;
   const r = new FileReader();
@@ -6801,10 +6827,13 @@ function printSheet() { const P = PR_PROD(), cur = P.find(p => p[0] === K.print.
     ${cur[2] ? `<div class="sg-k">Massstab</div><div class="sg-chips">${PR_SC.map(s => `<button class="chip${K.print.sc === s ? ' on' : ''}" data-prsc="${s}">1:${s.toLocaleString('de-CH')}</button>`).join('')}</div>` : ''}
     <button class="ib" id="pr-go" style="height:44px;font-size:15px;margin-top:8px">Drucken</button>
     <div class="sg-k">Vorschau</div><div id="pr-prv" class="pr-prv"></div></div>`; }
+function fsSec() { const F = window.FSYNC; if (!F || !F.ok) return ''; const S = F.S, hm = d => d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+  return `<div class="sec fsync"><h4><span>Ordner-Abgleich</span></h4>${!S.dir ? `<button class="add" data-fs="pick">Ordner wählen</button>` : `<div class="fs-r"><i class="fs-d ${S.state}"></i><b>${esc(S.dir.name)}</b><small>${S.state === 'need' ? '' : S.last ? hm(S.last) : ''}</small>${S.state === 'need' ? '<button class="small" data-fs="grant">Freigeben</button>' : ''}<button class="small danger" data-fs="drop" title="Entfernen">✕</button></div>`}</div>`; }
 function setSheet() { const op = V.opac ?? 50;
   const ri = (v, u, l, on) => `<button class="li${on ? ' on' : ''}" data-role="${esc(v)}">${sigIcon(sigOf(u), 'Blau', 24)}<span>${esc(l)}</span></button>`;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">
     <div class="sec rolle"><h4><span>Rolle</span></h4>${ri(isBMr() ? 'bm' : 'kp', U('kp'), 'Kp Kdt', isKp())}${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => ri(z.id, U(z.id), 'Zfhr ' + (z.name || ''), ROLE === z.id)).join('')}<button class="add" data-role="__gr">Grfhr: Datei des Zfhr öffnen</button></div>
+    ${fsSec()}
     <label class="lbl">Deckkraft der Karte: <b id="op-v">${op} %</b><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label>
     <div class="row"><label>Ampel gelb unter %<input type="number" data-set="gelb" value="${V.gelb ?? 85}"></label><label>Ampel rot unter %<input type="number" data-set="rot" value="${V.rot ?? 70}"></label></div>
     <label class="lbl">Systemtypen (mit Komma getrennt)<input data-set="sysT" value="${esc(sysT().join(', '))}"></label>
@@ -6910,6 +6939,7 @@ $('#sheet').addEventListener('click', ev => {
     if (b.id === 'pr-go') { printGo(); } return; }
   if (!K.sel && K.help) { if (b.id === 'help-x') { K.help = false; renderSheet(); } return; }
   if (!K.sel && K.set) { if (b.id === 'set-x') { K.set = false; renderSheet(); return; }
+    if (b.dataset.fs && window.FSYNC) { FSYNC[b.dataset.fs]().then(() => { if (K.set) renderSheet(); }); return; }
     if (b.dataset.badd) { K.btrNew = true; renderSheet(); setTimeout(() => { const e = document.querySelector('#fk [data-bk="new"]'); if (e) e.focus(); }, 30); return; }
     if (b.dataset.bdel != null) { const L = btrL().slice(), k = L[+b.dataset.bdel]; if (k && confirm('Betreuer «' + k + '» entfernen?')) { L.splice(+b.dataset.bdel, 1); V.btr = L; commit(); } return; } return; }
   if (!K.sel && K.drw) { const d = (V.draw || []).find(x => x.id === K.drw);
@@ -7166,7 +7196,7 @@ window.addEventListener('resize', () => { if (!FKR().hidden) { map.invalidateSiz
 { const lg = document.querySelector('.hdr-logo img'), im = $('header img'); if (lg && im) im.src = lg.src; }
 if (currentTab === 'pend' && !ui.fuPend) view(true);
 window.fkSigIcon = id => { const u = U(id === 'kp' ? 'kp' : id); return u ? sigIcon(sigOf(u), 'Blau', 40) : ''; };
-return { view, open };
+return { view, open, refresh: () => { if (K.set && !K.sel) renderSheet(); } };
 })();
 </script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function(){});</script>
