@@ -2266,6 +2266,11 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .sh-nmt{display:block;font-size:19px;font-weight:700;padding:6px 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fk .sh-x.sh-new{background:#e0242e!important;color:#fff}
 #fk .sh-ico{flex:none;line-height:0;padding:2px}#fk .sh-h .sh-nm{flex:1;min-width:0}#fk .sh-x.sh-sg,#fk .sh-x.sh-del{position:static;border-radius:8px;background:var(--soft);color:#1d1d1f;line-height:0}#fk .sh-x.sh-sg.on{background:#1d1d1f;color:#fff}#fk .sh-x.sh-del{color:#d70015}#fk .sh-x.sh-del:hover{background:rgba(255,59,48,.12)}
+#fk .fl-x{position:absolute;top:10px;right:10px;z-index:20}
+#fk .fl-b{padding-top:10px}#fk .fl-b .sgp{padding-right:46px!important;border-radius:12px}#fk .fl-b .go-top{margin-right:44px!important;width:auto!important}
+#fk .sgp input{background:#fff!important;border:1.5px solid #b9b9c3!important;border-radius:7px!important;color:#1d1d1f;font-weight:600}
+#fk .sgp input::placeholder{color:#8a8a92;font-weight:400}#fk .sgp input:focus{border-color:#0a66d8!important;outline:none;box-shadow:0 0 0 3px rgba(10,102,216,.15)}
+#fk .sgp input:not(:placeholder-shown){border-color:#0a66d8!important;background:#eef5ff!important}
 </style>
 </head>
 <body>
@@ -6227,7 +6232,7 @@ function drawPalSheet() { const t = K.dtpl; if (t.typ === 'punkt' && !t.sig) t.s
   const on = (k, sub) => t.typ === k && (sub == null || (k === 'pfeil' ? t.pm === sub : k === 'punkt' ? normSig(t.sig).fn === sub : true)) ? ' on' : '';
   const it = (key, img, lbl, k, sub) => `<button class="sg-b dp-b${on(k, sub)}" data-dpi="${key}">${img}<span>${esc(lbl)}</span></button>`;
   const sec = (n, items) => `${n ? `<div class="sg-k">${n}</div>` : ''}<div class="sg-grid dp-grid">${items}</div>`;
-  let h = `<div class="sh-h"><span style="flex:1"></span><button class="sh-x" id="dp-x">✕</button></div><div class="sh-b"><button class="ib go-top" id="dp-go">In der Karte zeichnen</button><div class="sg">`;
+  let h = `<button class="sh-x fl-x" id="dp-x">✕</button><div class="sh-b fl-b"><button class="ib go-top" id="dp-go">In der Karte zeichnen</button><div class="sg">`;
   h += sec('Text', it('text', '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>', 'Textfeld', 'text'));
   DP_SEC.forEach(([n, L]) => { h += sec(n, L.map(k => it(k, dpPrev(k), dpShort(dName(k)), k)).join('')); });
   { const pa = t.partei || 'Blau'; h += `<div class="sg-k dp-kh"><span>Pfeile</span><span class="sg-chips dp-pa">${[['Blau', 'Freund'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${pa === k ? ' on' : ''} pa-${k}" data-ptpa="${k}">${l}</button>`).join('')}</span></div>`; }
@@ -6492,7 +6497,7 @@ function renderSheet() {
   if (!u && K.help) { sh.hidden = false; sh.innerHTML = helpSheet(); return; }
   if (!u && K.drawPal && !K.mode) { sh.hidden = false; sh.innerHTML = drawPalSheet(); return; }
   if (!u && K.newSide && !K.mode) { sh.hidden = false; const R = K.newSide === 'R';
-    sh.innerHTML = `<div class="sh-h"><span style="flex:1"></span><button class="sh-x" id="np-x">✕</button></div><div class="sh-b">${sigEditor(K.tpl, K.newSide)}</div>`; return; }
+    sh.innerHTML = `<button class="sh-x fl-x" id="np-x">✕</button><div class="sh-b fl-b">${sigEditor(K.tpl, K.newSide)}</div>`; return; }
   if (!u && $('#tl').classList.contains('mhide')) { $('#tl').classList.remove('mhide'); setTimeout(() => map.invalidateSize(), 0); }
   if (u && u.side !== 'B') mobTabs(sh, null);
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }
