@@ -1005,6 +1005,14 @@ table.ed td.ed-checkbox{flex-direction:row;align-items:center;gap:8px}table.ed t
 table.ed td.del{grid-column:1/-1;align-items:flex-end}table.ed td.del::before{content:none}
 table.ed td{background:transparent!important}table.ed td.ed-html:empty,table.ed td[data-l=""]::before{display:none}
 }
+.cp-h{display:flex;align-items:center;gap:6px}.cp-h h3{flex:1;margin:0}
+.cp-ic{width:36px;height:36px;min-width:0;padding:0;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;background:#f0f0f2;border:0;color:#1d1d1f}
+.cp-ic.danger{color:#d32f2f;background:#fdecec}
+#cal-close.cp-ic{background:#1d1d1f;color:#fff}
+.cal-panel{z-index:3000!important}
+@media (min-width:701px){.cal-panel .tp-dt{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:8px}}.cal-panel .tp-dt>label{min-width:0;width:auto!important;max-width:none!important;flex:none!important}.cal-panel .tp-dt input{min-width:0;width:100%!important;box-sizing:border-box}
+@media (max-width:700px){.cal-panel .tp-dt{grid-template-columns:1fr 1fr!important}}
+.gl-add{width:34px;height:34px;min-width:0;padding:0;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;flex:none;background:#f0f0f2;border:0;color:#1d1d1f}
 </style>
 <style>/* required styles */
 
@@ -3702,7 +3710,7 @@ function glBar() {
   const L = glAll(), c = glCur(), ed = isAdm(), msg = ui.glMsg && ui.glMsg.tag === D.meta.tag ? ui.glMsg.txt : '';
   if (!ed) return `<p class="hint">Gliederung: <b>${esc(c.name)}</b> (${esc(glPhase(c))})</p>`;
   if (BM) _pgSet.gl = { title: 'Gliederung bearbeiten', inner: `<label>Name <input data-glf="name" value="${esc(c.name)}"></label><label>Phase von <input type="date" data-glf="von" value="${esc(c.von || '')}"></label><label>bis <input type="date" data-glf="bis" value="${esc(c.bis || '')}"></label><label>&nbsp;<span style="display:flex;gap:6px"><button class="small" data-glnew="1">+ Variante (Kopie)</button>${L.length > 1 ? '<button class="small danger" data-gldel="1">Variante löschen</button>' : ''}</span></label>` };
-  if (BM) return `<div class="gl-bm"><label>${sel(c.id, L.map(g => [g.id, g.name + ' · ' + glPhase(g)]), 'data-glsel="1"')}</label>${pgTools('gl', '')}</div>${msg ? `<p class="hint gl-msg">${esc(msg)}</p>` : ''}`;
+  if (BM) return `<div class="gl-bm"><label>${sel(c.id, L.map(g => [g.id, g.name + ' · ' + glPhase(g)]), 'data-glsel="1"')}</label><button class="gl-add" data-glnew="1" title="Neue Gliederung"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${pgTools('gl', '')}</div>${msg ? `<p class="hint gl-msg">${esc(msg)}</p>` : ''}`;
   return `<div class="gl-bar"><div class="gl-row"><label>${sel(c.id, L.map(g => [g.id, g.name + ' · ' + glPhase(g)]), 'data-glsel="1"')}</label>
       <label>Name <input data-glf="name" value="${esc(c.name)}" style="width:170px"></label>
       <label>Phase von <input type="date" data-glf="von" value="${esc(c.von || '')}"></label><label>bis <input type="date" data-glf="bis" value="${esc(c.bis || '')}"></label>
@@ -3719,7 +3727,7 @@ document.addEventListener('change', ev => {
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('button'); if (!b || !b.closest('#view') || !isAdm()) return;
   if (b.dataset.glgo) { ui.glMsg = null; glSwitch(b.dataset.glgo); render(); return; }
-  if (b.dataset.glnew) { const n = prompt('Name der neuen Variante (z.B. «Durchhalteübung», «Verlegung», «Phase 2»):', glCur().name + ' Kopie'); if (!n || !n.trim()) return;
+  if (b.dataset.glnew) { const n = prompt('Name der neuen Gliederung:', glCur().name + ' Kopie'); if (!n || !n.trim()) return;
     glSnapshot(); const g = NEW({ id: 'gl' + uid(), name: n.trim(), von: '', bis: '', zuege: clone(D.zuege), personen: clone(D.personen), systeme: clone(D.systeme) }); D.glStore.push(g);
     glSwitch(g.id); ui.glMsg = { tag: D.meta.tag, txt: 'Variante «' + g.name + '» angelegt und aktiv. Phase festlegen, damit sie automatisch gilt.' }; render(); return; }
   if (b.dataset.gldel) { const c = glCur(), L = glAll(); if (L.length < 2) return;
@@ -4478,7 +4486,7 @@ function calPanel(t) {
   const ro = !canEdit('termine', t);
   const a = k => `data-tbl="termine" data-id="${esc(t.id)}" data-key="${k}"${ro ? ' disabled' : ''}`;
   return `<div class="cal-panel noprint" id="cal-panel">
-    <h3>Termin${ro ? ' <span class="lock">🔒 nur lesen (' + esc(el(t.element).name) + ')</span>' : ''}</h3>
+    <div class="cp-h"><h3>Termin${ro ? ' <span class="lock">🔒 nur lesen (' + esc(el(t.element).name) + ')</span>' : ''}</h3>${ro ? '' : `<button class="cp-ic danger" data-del="termine" data-id="${esc(t.id)}" title="Löschen (Entf)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`}<button class="cp-ic" id="cal-close" title="Fertig (Enter)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
     <label class="inbearb${t.inBearb ? ' on' : ''}"><input type="checkbox" id="tm-inbearb" data-id="${esc(t.id)}"${t.inBearb ? ' checked' : ''}${ro ? ' disabled' : ''}> In Bearbeitung${t.inBearb ? ' <span class="ka-warn" style="margin:0">Pendenz offen</span>' : ''}</label>
     <label>Tätigkeit<input ${a('taetigkeit')} value="${esc(t.taetigkeit)}" id="cal-first" placeholder="z.B. Ortskampf Ausbildung"></label>
     <div class="two tp-dt"><label>Datum<input type="date" ${a('datum')} value="${esc(t.datum)}"></label><label>Von<input type="time" step="300" ${a('von')} value="${esc(t.von)}"></label><label>Bis<input type="time" step="300" ${a('bis')} value="${esc(t.bis)}"></label></div>
@@ -4487,9 +4495,7 @@ function calPanel(t) {
     ${t.kategorie === 'Ausbildung' ? komPanel(t, ro, a) : ''}
     <label>Ort / Rasterfeld<input ${a('ort')} value="${esc(t.ort)}" placeholder="z.B. Grossmatt F7"></label>
     <label>Betreuung<span class="row" style="gap:6px">${sel(t.betreuung || '', btrOpts(t.betreuung), a('betreuung'))}${t.betreuung ? `<button class="small" data-inv="${esc(t.id)}" title="Einladung an ${esc(t.betreuung)}">✉</button>` : ''}</span></label>
-    <label>Abhängig von / Auslöser<input ${a('abhaengig')} value="${esc(t.abhaengig)}" placeholder="z.B. nach Mdg Bivio «Basis bezogen»"></label>
     <label>Bemerkung<textarea rows="2" ${a('bem')} placeholder="z.B. Gehörschutz obligatorisch">${esc(t.bem || '')}</textarea></label>
-    <div class="row-actions"><button class="primary" id="cal-close">Fertig</button><button data-fkgo="t:${esc(t.id)}" title="Auftrag in der Führung auf der Karte zeigen">${FK_IC} Führung</button>${ro ? '' : `<button id="cal-dup">Duplizieren</button><button class="danger" data-del="termine" data-id="${esc(t.id)}">Löschen</button>`}</div>
 </div>`;
 }
 let calDrag = null;
@@ -4524,6 +4530,11 @@ function inviteTermin(t) {
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-inv]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); inviteTermin(D.termine.find(x => x.id === b.dataset.inv)); }, true);
 // Termine kopieren und einfügen (Ctrl/Cmd+C, Ctrl/Cmd+V): Einfügen an der Mausposition (Tag, Zeile, Zeit), sonst gleiche Stelle (02.12.2026)
 let calClip = null, calMouse = null;
+/* Terminfenster: Enter = fertig, Entf/Backspace = Termin löschen */
+document.addEventListener('keydown', ev => { if (!ui.editTermin || !document.getElementById('cal-panel')) return;
+  const a = document.activeElement, tg = a && a.tagName, inp = tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (a && a.isContentEditable);
+  if (ev.key === 'Enter' && tg !== 'TEXTAREA' && !ev.shiftKey) { ev.preventDefault(); if (inp) a.blur(); setTimeout(() => { const c = document.getElementById('cal-close'); if (c) c.click(); }, 0); return; }
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && !inp) { const d = document.querySelector('#cal-panel [data-del="termine"]'); if (d) { ev.preventDefault(); d.click(); } } });
 document.addEventListener('mousemove', ev => { if (currentTab === 'termine') calMouse = [ev.clientX, ev.clientY]; }, { passive: true });
 document.addEventListener('keydown', ev => {
   if (currentTab !== 'termine' || !(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return;
