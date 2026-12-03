@@ -1015,6 +1015,12 @@ table.ed td{background:transparent!important}table.ed td.ed-html:empty,table.ed 
 .gl-add{width:34px;height:34px;min-width:0;padding:0;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;flex:none;background:#f0f0f2;border:0;color:#1d1d1f}
 #fk header #add-b,#fk header #add-r,#fk header #add-d{width:42px;padding:0!important}#fk header #add-b svg.hic{width:28px;height:20px}#fk header #add-r svg.hic,#fk header #add-d svg.hic{width:24px;height:24px}
 .ic-add,#fk .add.ic-add,#fk-ov .add.ic-add{width:32px!important;height:32px;padding:0!important;border-radius:50%;font-size:20px!important;font-weight:400;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none!important;align-self:flex-start;border:1.5px solid #c8c8d0!important;background:#fff;color:#6e6e73}
+#fk-full-x{width:36px!important;height:36px!important;min-height:0!important;padding:0!important;border-radius:10px!important;background:#e5e5ea!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none}
+.mx-pers{justify-content:center;min-height:0!important}
+.ak-ovt tr.ak-ovz th{vertical-align:middle;padding-top:0!important}
+body.fk-full .mob-back{display:none!important}
+@media (max-width:700px){.zh label.hint{display:flex!important;align-items:center;gap:8px;width:100%}.zh label.hint input{flex:1;width:auto!important;min-width:0}
+ .toolbar>label:has(select){flex:1 1 100%}.toolbar>label>select{width:100%;max-width:100%!important}}
 </style>
 <style>/* required styles */
 
@@ -2250,6 +2256,10 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .fs-pick{display:inline-flex;align-items:center;gap:8px;background:#0a66d8;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer;align-self:flex-start}
 #fk .fs-r{border:1.5px solid #c8c8d0;padding:8px 8px 8px 10px}#fk .fs-r.ok{background:#eaf6ec;border-color:#2e7d32}#fk .fs-r.need{background:#fff6dd;border-color:#e0a000}#fk .fs-r.err{background:#fdecec;border-color:#d32f2f}
 #fk .fs-f{position:relative;display:inline-flex;color:#0a66d8;flex:none}#fk .fs-f .fs-d{position:absolute;right:-3px;bottom:-2px;border:2px solid #fff}
+#fk .sh-fs label{flex:1 1 0!important;min-width:0}#fk .sh-fs label input{min-width:0;width:0;flex:1 1 0}
+#fk .sh-x,#fk #set-help{width:32px!important;height:32px!important;min-height:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none}
+#fk .sh-h>b{align-self:center}
+#fk .sg-chips .chip{padding-left:9px;padding-right:9px}
 </style>
 </head>
 <body>
@@ -3349,12 +3359,6 @@ function mapSVG(items, opt = {}) {
   s += '</svg>';
   return s;
 }
-function lageTable(items, opt = {}) {
-  const sorted = items.slice().sort((a, b) => (a.partei === b.partei ? (a.nr || 0) - (b.nr || 0) : PARTEIEN.indexOf(a.partei) - PARTEIEN.indexOf(b.partei)));
-  if (!sorted.length) return '<p class="empty">keine Lageeinträge</p>';
-  return `<table class="pt"><tr><th>Nr</th><th>Sig</th><th>Feld</th><th class="l">Bezeichnung</th><th>Anz</th><th class="l">Mittel</th><th class="l">Tätigkeit</th>${opt.noTime ? '' : '<th>Zeit</th>'}${opt.noSrc ? '' : '<th>Quelle</th>'}</tr>` +
-    sorted.map(l => `<tr><td style="color:#fff;background:${P_COL[l.partei] || '#555'};font-weight:700">${esc(lageCode(l))}</td><td style="padding:0 .5mm">${sigIcon(l.sig, l.partei, 20, '', l.nr)}</td><td>${esc(feldLbl(l))}</td><td class="wrap">${esc(l.bezeichnung)}</td><td>${esc(l.anzahl)}</td><td class="wrap">${esc(l.mittel)}</td><td class="wrap">${esc(l.taetigkeit)}</td>${opt.noTime ? '' : '<td>' + esc(fmtDT(l.zeit)) + '</td>'}${opt.noSrc ? '' : '<td>' + esc(el(l.quelle).short) + '</td>'}</tr>`).join('') + '</table>';
-}
 function lageSplit(items, opt = {}) {
   const part = p => {
     const rows = items.filter(l => l.partei === p).sort((a, b) => (a.nr || 0) - (b.nr || 0));
@@ -3424,16 +3428,6 @@ function pagesKp() {
       </div>
     </div></div>`;
   return p1 + p2;
-}
-function statusBlocksZug(z) {
-  return `<div class="gr-blocks flex1">` + z.gruppen.map(g => {
-    const s = grStatus(g.id);
-    const bad = D.meta.systemTypen.map((t, i) => [t, s.sys[i]]).filter(([, v]) => v === 'eingeschränkt' || v === 'ausgefallen');
-    return `<div class="gr-block"><div class="gbh"><span>${esc(g.name)}${g.fuehrer ? ' · ' + esc(g.fuehrer) : ''}</span><span>${s.ef}/${s.best} ${ampDot(s.amp)}</span></div>
-      <table class="pt"><tr><th class="l">Funktion</th><th class="l">Name</th><th>St</th><th>Mat</th><th>Mun</th></tr>
-      ${s.ps.map(p => `<tr><td class="l">${esc(p.funktion)}</td><td class="l">${esc([p.grad, p.name].filter(Boolean).join(' '))}</td>${pCell(p.status)}${mCell(p.mat)}${mCell(p.mun)}</tr>`).join('')}</table>
-      <div class="sysline">${bad.length ? '<b>Systeme:</b> ' + bad.map(([t, v]) => esc(t) + ' ' + (v === 'ausgefallen' ? '✗' : '!')).join(', ') : 'Systeme ok'}${s.bem ? ' · ' + esc(s.bem) : ''}</div></div>`;
-  }).join('') + `</div><div class="legend-print">St: ✓ einsatzfähig · A abwesend · V verletzt, selbständig · V! verletzt, nicht selbständig · Mat/Mun: ✗ Mangel</div>`;
 }
 function statusBlocksZugKompakt(z) {
   return `<div class="gr-blocks gr4">` + z.gruppen.map(g => {
@@ -3605,14 +3599,13 @@ function render() {
   if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage' || (currentTab === 'pend' && !ui.fuPend));
   renderTabs(); renderHeader();
   const v = $('#view');
-  const fn = { 'p-zfhr': viewPrint, pend: () => ui.fuPend ? viewFuehrung() : '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: viewLektionen, kader: viewKader, termine: viewTermine, auftraege: viewAuftraege, lage: viewLage, antraege: viewAntraege, 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
+  const fn = { 'p-zfhr': viewPrint, pend: () => ui.fuPend ? viewFuehrung() : '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, termine: viewTermine, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
   v.innerHTML = fn();
   if (BM) titleRow(v);
   const cw2 = v.querySelector('.cal-wrap'); if (cw2) cw2.scrollLeft = sx;
   v.querySelectorAll(':scope > details.karte-set').forEach(d => { d.style.marginTop = '14px'; v.appendChild(d); }); // Einstellungen ans Seitenende
   if (currentTab.startsWith('p-')) { afterPrintRender(); updateMapScales(); }
-  if (currentTab === 'lage') bindLageMap();
   // Verlinkung zur Karte (Lage + Status + Zeitleiste)
   if (['verband', 'ausbildung', 'kader'].includes(currentTab)) { const h = v.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', `<button class="small fk-go" data-fkgo="" title="Führung: Karte mit Status und Zeitleiste">${FK_IC}<span>Führung</span></button>`); }
   if (currentTab === 'lage') { const mt = v.querySelector('.map-tools'); if (mt) mt.insertAdjacentHTML('afterbegin', `<button class="map-ic" data-fkgo="" title="Karte mit Zeitleiste und Status">${FK_IC}</button><span class="map-sep"></span>`); }
@@ -3661,21 +3654,6 @@ function editTable(name, rows, cols, opt = {}) {
 const TABLES = { pend: () => D.pend, termine: () => D.termine, auftraege: () => D.auftraege, lage: () => D.lage, linien: () => D.linien, antraege: () => D.antraege, personen: () => D.personen };
 
 /* ---- Einstellungen ---- */
-function geoPanel() {
-  const g = D.geo, kd = isAdm() ? '' : ' disabled';
-  const saved = g && D.karte && sameGeo(D.karteGeo, g);
-  const info = g ? `Mitte ${fmtLV(g.e)} / ${fmtLV(g.n)} · ${(g.w / 1000).toLocaleString('de-CH')} × ${(g.h / 1000).toLocaleString('de-CH')} km · Rasterfeld ${Math.round(g.w / D.meta.rasterCols)} m` : 'Nicht aktiv.';
-  return `<div class="geo-panel">
-    <div class="sigrow"><b style="font-size:13px">swisstopo-Karte</b> <span class="hint" style="margin:0">${esc(info)}</span></div>
-    ${isAdm() ? `<div class="sigrow"><label class="hint" style="margin:0">${sel(g ? g.layer || GEO_LAYERS[0][0] : (ui.geoLayer || GEO_LAYERS[0][0]), GEO_LAYERS, 'id="geo-layer"')}</label></div>
-    ${ui.geoMsg && !ui.lageSearch ? `<div class="hint" style="margin:2px 0 6px">${esc(ui.geoMsg)}</div>` : ''}
-    ${g ? `<div class="sigrow"><span class="hint" style="margin:0">Verschieben</span><button class="small" data-geomove="-1,0" title="nach Westen">◀</button><button class="small" data-geomove="0,1" title="nach Norden">▲</button><button class="small" data-geomove="0,-1" title="nach Süden">▼</button><button class="small" data-geomove="1,0" title="nach Osten">▶</button>
-      <span class="hint" style="margin:0 0 0 8px">Massstab: Mausrad bzw. zwei Finger auf der Karte</span>
-      <span style="flex:1"></span><button class="small primary" id="geo-offline">⤓ Ausschnitt offline speichern</button><button class="small" id="geo-off">swisstopo aus</button></div>
-      <p class="hint" style="margin:2px 0 6px">${saved ? '✓ Offline gespeichert.' : '⚠ Noch nicht offline gespeichert.'}</p>
-      ${currentTab === 'lage' ? '' : `<div class="geo-prev">${mapSVG(D.lage.filter(l => l.aktiv !== false), { id: 'geo-map' })}</div>`}` : ''}` : ''}
-  </div>`;
-}
 
 /* ---- Verband & Personal ---- */
 function viewGlied() {
@@ -3872,7 +3850,7 @@ function kaForm(x) {
       <label>Gesprächsführer<input list="ks-btr" ${A('wer')} value="${esc(r.wer || '')}" placeholder="Grad Name"></label></div>
   </div>`;
 }
-const kaTop = b => `<h2>Kaderselektion</h2><div class="seg ka-bereich">${[['uof', 'Anwärter Uof'], ['hk', 'Höhere Kader (Of / Hptfw / Four)']].map(([k, l]) => `<button class="${b === k ? 'on' : ''}" data-kabereich="${k}">${l}</button>`).join('')}</div>`;
+const kaTop = b => `<h2>Selektion</h2><div class="seg ka-bereich">${[['uof', 'Anwärter Uof'], ['hk', 'Höhere Kader (Of / Hptfw / Four)']].map(([k, l]) => `<button class="${b === k ? 'on' : ''}" data-kabereich="${k}">${l}</button>`).join('')}</div>`;
 function viewKader() {
   if (ui.ka && ui.ka.bereich === 'hk') return viewHK();
   const f = ui.ka || (ui.ka = { zug: 'all', gr: 'all', st: 'all', mode: 'liste', grfhr: false });
@@ -4092,72 +4070,6 @@ const lbDone = r => !!r && LB_K.every(([k]) => r[k]);
 const lbAvg = a => { const v = a.filter(x => x != null && x !== '').map(Number); return v.length ? (v.reduce((s, x) => s + x, 0) / v.length).toFixed(1) : '–'; };
 const lekAnw = () => D.personen.filter(p => !/^besatzer/i.test(String(p.funktion || '')));
 const lekGr = p => { const g = D.zuege.flatMap(z => z.gruppen).find(g => g.id === p.gruppeId); return g ? g.name : ''; };
-function viewLektionen() {
-  const L = D.lektionen || [], f = ui.lek || (ui.lek = { tag: '', gr: 'all', anw: 'all', st: 'all', mode: 'lek' });
-  const days = [...new Set(L.map(l => l.datum))].sort();
-  // Standard: Lektionen von heute; gibt es heute keine, der nächste Tag mit Lektionen (sonst der letzte)
-  let tagHint = '';
-  if (!f.tag) { const heute = isoDay(new Date()); f.tag = days.includes(heute) ? heute : (days.find(d => d > heute) || days[days.length - 1] || 'all');
-    if (f.tag !== 'all' && f.tag !== heute) tagHint = `Heute keine Lektionen. Angezeigt: ${fmtDay(f.tag)}.`; }
-  const grs = D.zuege.flatMap(z => z.gruppen), anwAll = lekAnw();
-  const anwF = anwAll.filter(p => f.gr === 'all' || p.gruppeId === f.gr);
-  const BTR = D.meta.betreuer || [];
-  const pairs = L.flatMap(l => (l.anw || []).map(a => ({ l, a, r: lbGet(l.id, a.pid) })));
-  const nDone = pairs.filter(x => lbDone(x.r)).length;
-  const keepPair = x => (f.gr === 'all' || (D.personen.find(p => p.id === x.a.pid) || {}).gruppeId === f.gr) && (f.anw === 'all' || x.a.pid === f.anw) && (f.st === 'all' || (f.st === 'offen') !== lbDone(x.r));
-  if (!L.length) return `<div class="card"><h2>Beurteilung</h2><div class="toolbar"><button data-lekadd="1" class="ic-add small primary" title="Lektion hinzufügen">+</button></div><p class="hint">Noch keine Lektionen erfasst.</p></div>`;
-  let h = `<div class="card"><h2>Beurteilung</h2>
-    <div class="toolbar"><label>${sel(f.mode, [['lek', 'nach Tag'], ['anw', 'pro Anw']], 'data-lekflt="mode"')}</label>
-    <label>${sel(f.tag, [['all', 'alle Tage'], ...days.map(d => [d, fmtDayShort(d) + ' ' + d.slice(0, 4)])], 'data-lekflt="tag"')}</label>
-    <label>${sel(f.gr, [['all', 'alle Gruppen'], ...grs.map(g => [g.id, g.name])], 'data-lekflt="gr"')}</label>
-    <label>${sel(f.anw, [['all', 'alle Anw'], ...anwF.map(p => [p.id, nameNV(p)])], 'data-lekflt="anw"')}</label>
-    <label>${sel(f.st, [['all', 'alle Beurteilungen'], ['offen', 'offen'], ['fertig', 'beurteilt']], 'data-lekflt="st"')}</label>
-    <span class="hint" style="margin:0">${tagHint ? `<b>${esc(tagHint)}</b> · ` : ''}${L.length} Lektionen · ${nDone} von ${pairs.length} Beurteilungen erfasst</span>
-    <button data-lekadd="1" class="ic-add small primary" title="Lektion hinzufügen">+</button></div>
-    <datalist id="lek-btr">${BTR.map(b => `<option value="${esc(b)}">`).join('')}</datalist>`;
-  if (!L.length) return h + `<p class="hint">Noch keine Lektionen erfasst. Lektionen kommen mit der Klassendatei (Import) oder über «+ Lektion».</p></div>`;
-  const sk = (lek, pid, k, v) => sel(v || '', LB_SK, `data-lbf="${esc(k)}" data-lek="${esc(lek)}" data-pid="${esc(pid)}" class="lb-sk lb-v${esc(v || '0')}"`);
-  const row = (l, a, showLek) => { const p = D.personen.find(x => x.id === a.pid), r = lbGet(l.id, a.pid) || {};
-    return `<tr class="${lbDone(r) ? 'lb-ok' : ''}"><td class="lb-n">${showLek ? `<b>${esc(l.titel)}</b><small>${esc(fmtDayShort(l.datum))} · ${esc(l.stufe || '')}${l.platz ? ' · ' + esc(l.platz) : ''}</small>` : `${p ? esc(nameNV(p)) : '(unbekannt)'}<small>${p ? esc(lekGr(p)) : ''}${a.rolle === 'a' ? ' · Ass' : ' · hält'}</small>`}</td>
-      ${LB_K.map(([k, lb]) => `<td data-l="${lb}">${sk(l.id, a.pid, k, r[k])}</td>`).join('')}
-      <td data-l="Schnitt / Note" class="lb-note">${(() => { const av = lbSchnitt(r), n = lbNote(r); if (av == null) return '<span class="hint" style="margin:0">–</span>';
-        const lo = Math.floor(av + 1e-9), hi = Math.ceil(av - 1e-9), ganz = lo === hi;
-        return `<div class="lb-av">Ø ${av.toFixed(2)}${lbDone(r) ? '' : ' <small>(unvollständig)</small>'}</div>
-          <div class="lb-nt lb-v${n}"><b>${n}</b> ${LB_TXT[n]}</div>
-          ${ganz ? '' : (() => { const auto = Math.round(av + 1e-9), autoAuf = auto === hi; return sel(r.rund === (autoAuf ? 'ab' : 'auf') ? r.rund : '', [['', (autoAuf ? 'aufgerundet' : 'abgerundet') + ' auf ' + auto], autoAuf ? ['ab', 'abrunden auf ' + lo] : ['auf', 'aufrunden auf ' + hi]], `data-lbf="rund" data-lek="${esc(l.id)}" data-pid="${esc(a.pid)}" class="lb-rd" title="Begründung in der Bemerkung festhalten"`); })()}`; })()}</td>
-      <td class="lb-bem"><textarea rows="2" data-lbf="bem" data-lek="${esc(l.id)}" data-pid="${esc(a.pid)}" placeholder="Bemerkung">${esc(r.bem || '')}</textarea></td>
-      <td><input list="lek-btr" data-lbf="wer" data-lek="${esc(l.id)}" data-pid="${esc(a.pid)}" value="${esc(r.wer || '')}" placeholder="Beurteiler" style="width:100px"></td>
-      ${showLek ? '' : `<td><button class="small danger" data-lekunanw="${esc(l.id)}|${esc(a.pid)}" title="Anw von dieser Lektion entfernen">✕</button></td>`}</tr>`; };
-  const head = (first, x) => `<thead><tr><th>${first}</th>${LB_K.map(([, lb]) => `<th>${lb}</th>`).join('')}<th>Schnitt / Note</th><th>Bemerkung</th><th>Beurteiler</th>${x ? '<th></th>' : ''}</tr></thead>`;
-  if (f.mode === 'anw') {
-    const list = anwF.filter(p => f.anw === 'all' || p.id === f.anw);
-    list.forEach(p => { const my = pairs.filter(x => x.a.pid === p.id && (f.tag === 'all' || x.l.datum === f.tag) && keepPair(x));
-      const all = pairs.filter(x => x.a.pid === p.id);
-      h += `<div class="lek"><div class="lek-h"><b>${esc(nameNV(p))}</b> <span class="hint" style="margin:0">${esc(lekGr(p))} · ${all.length} Lektionen · beurteilt ${all.filter(x => lbDone(x.r)).length} · Ø Note ${lbAvg(all.map(x => lbNote(x.r)))}</span></div>
-        ${my.length ? `<table class="lb">${head('Lektion')}<tbody>${my.sort((a, b) => a.l.datum < b.l.datum ? -1 : 1).map(x => row(x.l, x.a, true)).join('')}</tbody></table>` : '<p class="hint">Keine Lektion in dieser Auswahl.</p>'}</div>`; });
-    return h + '</div>';
-  }
-  const shown = L.filter(l => f.tag === 'all' || l.datum === f.tag);
-  let cur = null, any = false;
-  shown.slice().sort((a, b) => (a.datum || '') < (b.datum || '') ? -1 : (a.datum || '') > (b.datum || '') ? 1 : (a.nr || 0) - (b.nr || 0)).forEach(l => {
-    const as = (l.anw || []).map(a => ({ l, a, r: lbGet(l.id, a.pid) })).filter(keepPair);
-    const filt = f.gr !== 'all' || f.anw !== 'all' || f.st !== 'all';
-    if (filt && !as.length) return;
-    any = true;
-    if (l.datum !== cur) { cur = l.datum; h += `<h3 class="lek-d">${esc(fmtDay ? fmtDay(l.datum) : l.datum)}</h3>`; }
-    const free = anwAll.filter(p => !(l.anw || []).some(a => a.pid === p.id));
-    h += `<div class="lek"><div class="lek-h"><b>${esc(l.titel || '(ohne Titel)')}</b> <span class="hint" style="margin:0">${esc(l.stufe || '')}${l.platz ? ' · ' + esc(l.platz) : ''}</span></div>
-      ${l.ziel ? `<div class="lek-z">${esc(l.ziel)}</div>` : ''}${l.grundlagen ? `<div class="lek-g">Grundlagen: ${esc(l.grundlagen)}</div>` : ''}
-      ${as.length ? `<table class="lb">${head('Anw', 1)}<tbody>${as.map(x => row(l, x.a, false)).join('')}</tbody></table>` : '<p class="hint">Noch kein Anw zugewiesen.</p>'}
-      <div class="lek-f"><select data-lekaddanw="${esc(l.id)}"><option value="">+ Anw zuweisen …</option>${grs.map(g => `<optgroup label="${esc(g.name)}">${free.filter(p => p.gruppeId === g.id).map(p => `<option value="${esc(p.id)}">${esc(nameNV(p))}</option>`).join('')}</optgroup>`).join('')}</select>
-      <select data-lekaddrolle="${esc(l.id)}"><option value="h">hält</option><option value="a">Ass</option></select>
-      <details class="lek-e"><summary>Lektion bearbeiten</summary>
-        ${[['titel', 'Lektion'], ['datum', 'Datum', 'date'], ['stufe', 'Stufe / Dauer'], ['platz', 'Ausbildungsplatz'], ['ziel', 'Ausbildungsziel', 'ta'], ['grundlagen', 'Grundlagen / Reglemente', 'ta']].map(([k, lb, ty]) => `<label>${lb}${ty === 'ta' ? `<textarea rows="2" data-lkf="${k}" data-lek="${esc(l.id)}">${esc(l[k] || '')}</textarea>` : `<input ${ty ? 'type="' + ty + '"' : ''} data-lkf="${k}" data-lek="${esc(l.id)}" value="${esc(l[k] || '')}">`}</label>`).join('')}
-        <button class="small danger" data-lekdel="${esc(l.id)}">Lektion löschen</button></details></div></div>`;
-  });
-  if (!any) h += '<p class="hint">Keine Lektion in dieser Auswahl.</p>';
-  return h + '</div>';
-}
 function lbSet(lek, pid, k, v) {
   const id = lbId(lek, pid); let r = lbGet(lek, pid);
   if (!r) { r = NEW({ id, lek, pid, ziel: '', meth: '', eff: '', fach: '', raum: '', check: '', rund: '', bem: '', wer: '' }); D.lbew.push(r); }
@@ -4378,23 +4290,8 @@ function viewTermine() {
 /* ---- Kalender (Wochenansicht) ---- */
 const HOUR_PX = 46, SNAP = 15, HOUR_W = 66, LANE_H = 42, LBL_W = 112;
 function calDays() { const mo = mondayOf(D.meta.tag); return [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mo, i)); }
-function calVisible(t) {
-  const f = ui.calFilter || 'all';
-  if (f === 'all') return true;
-  if (t.element === 'kp') return true;
-  if (f === 'kp') return false;
-  const e = el(t.element);
-  return e.id === f || e.zugId === f;
-}
 let _twc = null;
 function txtPx(str, font) { if (!_twc) _twc = document.createElement('canvas').getContext('2d'); _twc.font = font + ' ' + getComputedStyle(document.body).fontFamily; return _twc.measureText(str).width; }
-function calTxtPx(it) { // Platz, den die Beschriftung eines Termins braucht
-  const t = it.t, ep = t.kategorie === 'Entscheidpunkt', e = el(t.element), who = e.type === 'gr' ? e.short : '';
-  const meta = [kompText(t), who, t.ort, t.kategorie !== 'Ausbildung' && !ep ? t.kategorie : '', t.abhaengig ? '⟵ ' + t.abhaengig : ''].filter(Boolean).join(' · ');
-  if (BM) return Math.ceil(Math.max(txtPx((ep ? '◆ ' : '') + (t.inBearb ? '✎ ' : '') + (t.taetigkeit || '(ohne Titel)'), '600 12px'), t.ort ? txtPx(t.ort, '11px') : 0)) + 6;
-  const l1 = txtPx((ep ? '◆ ' : '') + fmtMin(it.s) + '–' + fmtMin(it.e) + ' ', '600 11px') + txtPx((t.inBearb ? '✎ ' : '') + (t.taetigkeit || '(ohne Titel)') + (t.betreuung ? ' ' + t.betreuung : ''), '600 12px') + (t.betreuung ? 12 : 0);
-  return Math.ceil(Math.max(l1, meta ? txtPx(meta, '11px') : 0)) + 6;
-}
 function layoutDay(items, minDur = 20) {
   // Überlappende Termine nebeneinander anordnen
   const out = []; let cluster = [], clusterEnd = -1;
@@ -4441,20 +4338,6 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   document.addEventListener('touchstart', ev => { on = !!(ev.target.closest && ev.target.closest('#ag-list')) && ev.touches.length === 1; if (on) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; } }, { passive: true });
   document.addEventListener('touchend', ev => { if (!on) return; on = false; const t = ev.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dy) < 50) { D.meta.tag = addDays(D.meta.tag, dx < 0 ? 1 : -1); ui.editTermin = null; touch(); render(); } }, { passive: true }); }
 /* Handy: ein Tag vertikal (Zeit von oben nach unten, je Verband eine Spalte) */
-function calDayMob(lanes) {
-  const d = D.meta.tag, s0 = D.meta.startH * 60, e0 = D.meta.endH * 60, PX = 1.1; // Pixel pro Minute
-  const dayIt = dayItems(d).filter(x => x.e > s0 && x.s < e0 || (x.t.kategorie === 'Entscheidpunkt' && x.s >= s0 && x.s < e0));
-  const ls = lanes.filter(ln => !ln.ext || extOn(ln, d)), H = (e0 - s0) * PX;
-  let ax = ''; for (let h = D.meta.startH; h < D.meta.endH; h++) ax += `<span style="top:${(h * 60 - s0) * PX}px">${pad(h % 24)}</span>`;
-  const cols = ls.map(ln => {
-    const items = layoutDay(dayIt.filter(x => laneOf(x.t.element) === ln.id), it => Math.max(it.e - it.s, 34 / PX));
-    const evs = items.map(x => { const t = x.t, ep = t.kategorie === 'Entscheidpunkt', a = Math.max(x.s, s0), b = Math.min(ep ? x.s + 30 : x.e, e0);
-      const w = 100 / x.ncol;
-      return `<div class="cal-ev bmv vm${ui.editTermin === t.id ? ' sel' : ''}" data-id="${esc(t.id)}" data-s="${x.s}" data-e="${x.e}" style="top:${(a - s0) * PX + 1}px;height:${Math.max(30, (b - a) * PX - 2)}px;left:calc(${x.col * w}% + 1px);width:calc(${w}% - 2px)${t.betreuung ? ';border-left-color:' + btrCol(t.betreuung) : ''}"><div class="l1"><span class="ti">${ep ? '◆ ' : ''}${esc(t.taetigkeit || '(ohne Titel)')}</span></div>${t.ort ? `<div class="mt">${esc(t.ort)}</div>` : ''}</div>`; }).join('');
-    const nc = items.reduce((m, x) => Math.max(m, x.ncol), 1);
-    return `<div class="cvm-col" style="flex-basis:max(${nc * 84}px,calc(100% / var(--n)))"><div class="cvm-h">${esc(ln.name)}</div><div class="cal-col cvm-b" data-day="${d}" data-lane="${esc(ln.id)}" style="height:${H}px">${evs}</div></div>`; }).join('');
-  return `<div class="cvm"><div class="cvm-ax"><div class="cvm-h"></div><div class="cvm-axb" style="height:${H}px">${ax}</div></div><div class="cvm-cols" style="--n:${ls.length}">${cols}</div></div>`;
-}
 function viewKalender(seg) {
   // Horizontal wie im Ausdruck: Zeit von links nach rechts, pro Tag eine Zeile je Verband (Kp, Züge)
   const days = calShownDays(), lanes = calLanes(), s0 = D.meta.startH * 60, e0 = D.meta.endH * 60;
@@ -4819,85 +4702,13 @@ function viewPend() {
       { key: 'prio', label: 'Prio', type: 'select', options: PEND_PRIO, w: '100px' }
     ], { rowClass: r => r.bis && r.bis < today ? 'pend-late' : r.prio === 'hoch' ? 'pend-hoch' : '' }) : `<p class="hint">Keine offenen Pendenzen.</p>`}</div>`;
 }
-function viewAuftraege() {
-  return `<div class="card"><h2>Befehl: Aufträge, Absicht, Besondere Anordnungen</h2>
-    
-    ${editTable('auftraege', D.auftraege, [
-      { key: 'datum', label: 'Gültig am', type: 'date', w: '135px' }, { key: 'art', label: 'Art', type: 'select', options: ART, w: '160px' },
-      { key: 'von', label: 'Von', type: 'select', elem: true, options: () => elementOptions({ bat: true }), w: '160px' }, { key: 'an', label: 'An', type: 'select', elem: true, options: () => elementOptions({ alle: true }), w: '160px' },
-      { key: 'bereich', label: 'Bereich', type: 'select', options: BEREICH, w: '120px' }, { key: 'text', label: 'Text', type: 'textarea' }
-    ])}
-    <div class="row-actions"><button id="add-auftrag" class="ic-add primary" title="Eintrag hinzufügen">+</button></div></div>`;
-}
 
 /* ---- Lage ---- */
 const SIG_GRP_DONE = { 'p-irr': 1, 'p-text': 1, 'p-fix': 1, 'p-posten': 1, 'p-einr': 1, 'p-sperre': 1, 'p-pers': 1, 'p-waffe': 1, 'p-pzfz': 1, 'p-fz': 1, 'p-hind': 1, 'p-ied': 1 };
 const palMode = () => ui.draw || ui.palFn === 'line' ? 'line' : ui.palFn === 'unit' ? 'unit' : ui.palFn === 'text' ? 'text' : 'sig';
-function sigPalette() {
-  const tgt = ui.sigTarget && D.lage.find(l => l.id === ui.sigTarget);
-  const cur = tgt ? { partei: tgt.partei, sig: normSig(tgt.sig) } : { partei: newLagePartei, sig: normSig(ui.sigTpl) };
-  const isPt = !!SIG_POINT_MAP[cur.sig.fn];
-  const btn = (fn, label, sg, on) => `<button class="sigbtn${(on ?? cur.sig.fn === fn) ? ' on' : ''}" data-sigfn="${fn}" title="${esc(label)}">${sigIcon(sg || { fn }, cur.partei, 26, '', tgt ? tgt.nr : 8)}<span>${esc(label)}</span></button>`;
-  const linBtn0 = `<button class="sigbtn${ui.draw ? ' on' : ''}" data-siglin="1" title="Linien und Flächen"><svg width="26" height="26" viewBox="-50 -50 100 100"><path d="M-44 22C-20 -24 14 -24 44 6" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round"/><text x="10" y="36" font-family="Arial" font-weight="700" font-size="26" text-anchor="middle">PhL</text></svg><span>Linie</span></button>`;
-  const pfBtn = `<button class="sigbtn${ui.draw && ui.draw.typ === 'pfeil' ? ' on' : ''}" data-sigpfeil="1" title="Angriffspfeil"><svg width="26" height="26" viewBox="-50 -50 100 100"><path d="M-40 40V0Q-40 -18 -22 -18H8V-34L40 -8L8 18V2H-24V40Z" fill="#1565c0" fill-opacity=".12" stroke="#1565c0" stroke-width="5" stroke-linejoin="miter"/></svg><span>Angriffspfeil</span></button>`;
-  const linBtn = linBtn0.replace('sigbtn on', ui.draw && ui.draw.typ === 'pfeil' ? 'sigbtn' : 'sigbtn on');
-  const pb = fn => { const u = SIG_POINT_MAP[fn]; return u ? btn(fn, u[1], null, !ui.draw && cur.sig.fn === fn) : ''; };
-  const grp = (t, inner) => inner ? `<div class="siggrp"><div class="siggrp-t">${t}</div><div class="siggrid">${inner}</div></div>` : '';
-  const pm = BM && !tgt ? palMode() : '', gOn = k => !pm || pm === k;
-  const gridOff = pm === 'text';
-  const grid = `<div class="siglbl2" style="margin-top:12px;border-top:1px solid var(--line);padding-top:8px">${pm === 'line' ? 'Art' : pm === 'unit' ? 'Formationstyp' : 'Taktische Zeichen'}</div><div class="siggrps">`
-    + (tgt || !gOn('line') ? '' : grp(pm ? 'Linien, Flächen, Pfeile' : 'Linien, Flächen, Pfeile', linBtn + pfBtn))
-    + (gOn('unit') ? grp('Formationen', btn('unit', 'Formation', { fn: 'unit', mods: [] }, !isPt && !ui.draw) + pb('p-irr')) : '')
-    + (gOn('text') && !pm ? grp('Text', pb('p-text')) : '')
-    + (gOn('sig') ? ''
-    + grp('Führung, Posten, Einrichtungen', pb('p-fix') + btn('p-einr', 'Posten / Einrichtung', null, !ui.draw && (cur.sig.fn === 'p-einr' || cur.sig.fn === 'p-posten')))
-    + grp('Personen, Waffen, Fahrzeuge', pb('p-pers') + pb('p-waffe') + pb('p-pzfz') + pb('p-fz'))
-    + grp('Hindernisse und Ladungen', pb('p-hind') + pb('p-ied'))
-    + grp('Weitere', SIG_POINTS.filter(u => !SIG_PT_HIDDEN[u[0]] && !SIG_GRP_DONE[u[0]]).map(u => pb(u[0])).join('')) : '') + '</div>';
-  if (ui.draw && !tgt && ui.draw.typ === 'pfeil') { const dr = ui.draw;
-    return `<div class="sigpal"><div class="sigpal-head"><b>Angriffspfeil</b> <span class="hint">Klick 1 = Spitze, 2 = Ende der Pfeilspitze, 3 = Breite (Rand des Pfeils), dann Verlauf bis zum Pfeilende.</span></div>
-    <div class="sigrow part"><span class="siglbl">Partei</span>${PARTEIEN.map(p => `<button class="sigpart${(dr.partei || 'Blau') === p ? ' on' : ''}" data-pfeilpartei="${p}" style="--pc:${P_COL[p]}">${sigIcon({ fn: 'none' }, p, 22)} ${esc(P_LABEL[p])}</button>`).join('')}</div>
-    <div class="sigrow"><span class="sigprev">${linPreview(dr)} <span class="hint">${esc(PFEIL_PM.find(e => e[0] === dr.pm)[1])}</span></span></div>
-    <div class="siglbl2">Pfeilspitze</div><div class="sigchips">${PFEIL_PM.map(m => `<button class="sigchip${dr.pm === m[0] ? ' on' : ''}" data-pfeilpm="${m[0]}">${esc(m[1])}</button>`).join('')}</div>
-    <div class="siglbl2">Name</div><input id="lin-name" style="width:160px" placeholder="z.B. Achse BLAU" value="${esc(dr.name || '')}">
-    ${grid}</div>`; }
-  if (ui.draw && !tgt) { const dr = ui.draw, typ = dr.typ;
-    return `<div class="sigpal"><div class="sigpal-head"><b>Linie für neue Einträge</b> <span class="hint">Punkte in die Karte klicken.</span></div>
-    <div class="sigrow"><span class="sigprev">${linPreview(dr)} <span class="hint">${esc((LINIEN_TYP.find(e => e[0] === typ) || ['', ''])[1])}${typ === 'grenze' ? ' ' + esc((GRENZ_EBENEN.find(e => e[0] === dr.ebene) || ['', ''])[1].replace(/^\S+ /, '')) : ''}</span></span></div>
-    <div class="siglbl2">Linienart</div><div class="sigchips">${LINIEN_TYP.filter(m => m[0] !== 'pfeil').map(m => `<button class="sigchip${typ === m[0] ? ' on' : ''}" data-lintyp="${m[0]}" title="${esc(m[1])}">${esc(m[1].replace(/ \(.*\)/, ''))}</button>`).join('')}</div>
-    ${typ === 'grenze' ? `<div class="siglbl2">Hierarchie</div><div class="sigchips">${GRENZ_EBENEN.map(m => `<button class="sigchip${dr.ebene === m[0] ? ' on' : ''}" data-linebene="${m[0]}" title="${esc(m[1])}">${esc(m[1].replace(/^\S+ /, ''))}</button>`).join('')}</div>` : `<div class="siglbl2">Name</div><input id="lin-name" style="width:160px" placeholder="${typ === 'zz' ? 'Nr, z.B. 1' : typ === 'az' ? 'Name, z.B. Nord' : 'Name, z.B. ROT'}" value="${esc(dr.name || '')}">`}
-    ${grid}</div>`; }
-  return `<div class="sigpal${tgt ? ' editing' : ''}">
-    <div class="sigpal-head">${tgt ? `<b>Signatur von ${esc(lageCode(tgt))} ${esc(tgt.bezeichnung || '')}</b>  <button class="small primary" id="sig-done">Fertig</button>` : '<b>Signatur für neue Einträge</b> <span class="hint">Auswählen, dann in die Karte klicken.</span>'}</div>
-    <div class="sigrow part"><span class="siglbl">Partei</span>${PARTEIEN.map(p => `<button class="sigpart${cur.partei === p ? ' on' : ''}" data-sigpartei="${p}" style="--pc:${P_COL[p]}">${sigIcon({ fn: 'none' }, p, 22)} ${esc(P_LABEL[p])}</button>`).join('')}</div>
-    <div class="sigrow"><span class="siglbl"></span><span class="sigprev">${sigIcon(cur.sig.fn === 'p-text' ? { fn: 'p-text' } : cur.sig, cur.partei, 52, '', tgt ? tgt.nr : 8)} <span class="hint">${esc(sigName(cur.sig))}</span></span></div>
-    ${cur.sig.fn === 'p-irr' ? `<div class="siglbl2">Grösse (Verbandsstruktur)</div><div class="sigchips">${SIG_SIZES.map(m => `<button class="sigchip${(cur.sig.size || '') === m[0] ? ' on' : ''}" data-sigsize="${m[0] || '-'}" title="${esc(m[1])}">${esc(m[0] ? m[1].replace(/^\S+ /, '') : '–')}</button>`).join('')}</div><div class="siglbl2">Name</div><input id="sig-txt" style="width:100%;max-width:320px" placeholder="Name der Gruppe" value="${esc(cur.sig.txt || '')}">` : ''}
-    ${!isPt ? (() => { const sub = ui.sigSub || '', v = cur.sig;
-      const val = { tg: (v.mods || []).map(m => SIG_ABBR[m] || m).join(', '), gr: v.size ? (SIG_SIZES.find(m => m[0] === v.size) || ['', ''])[1].replace(/^\S+ /, '') : '', bez: [v.bez, v.vgs].filter(Boolean).join(' / '), zs: ((SIG_ST.find(m => m[0] === (v.st || '')) || ['', ''])[1] || '').replace(/ \(.*\)/, '') };
-      const bodies = { tg: `<div class="sigchips">${SIG_UNITS.filter(u => u[0] !== 'irr').map(u => `<button class="sigchip${!isPt && cur.sig.mods.includes(u[0]) ? ' on' : ''}" data-sigmod="${u[0]}" title="${esc(u[1].replace(/ \(.*\)/, ''))}">${esc(SIG_ABBR[u[0]] || u[1])}</button>`).join('')}</div>`, gr: `<div class="sigchips">${SIG_SIZES.map(m => `<button class="sigchip${(cur.sig.size || '') === m[0] ? ' on' : ''}" data-sigsize="${m[0] || '-'}" title="${esc(m[1])}">${esc(m[0] ? m[1].replace(/^\S+ /, '') : '–')}</button>`).join('')}</div>`, bez: `<div class="sigrow" style="gap:8px"><label class="hint" style="margin:0">Formationsnummer (links) <input id="sig-bez" style="width:80px" placeholder="z.B. 1" value="${esc(cur.sig.bez || '')}"></label><label class="hint" style="margin:0">vorgesetzte Stufe (rechts) <input id="sig-vgs" style="width:90px" placeholder="z.B. 14" value="${esc(cur.sig.vgs || '')}"></label></div>`, zs: `<div class="sigchips">${SIG_ST.map(m => `<button class="sigchip${(cur.sig.st || '') === m[0] ? ' on' : ''}" data-sigst="${m[0] || '-'}" title="${esc(m[1])}">${esc(m[1].replace(/ \(.*\)/, ''))}</button>`).join('')}</div>` };
-      return `<div class="siglbl2">Modifikatoren</div><div class="sigsubs">${[['tg', 'Truppengattung'], ['gr', 'Grösse'], ['bez', 'Bezeichnung']].map(([k, l]) => `<button class="sigsub${sub === k ? ' on' : ''}" data-sigsub="${k}"><span>${l} ${sub === k ? '▾' : '▸'}</span><small>${esc(val[k] || '–')}</small></button>`).join('')}</div>${bodies[sub] ? `<div class="sigsub-body">${bodies[sub]}</div>` : ''}`; })() : ''}
-    ${cur.sig.fn === 'p-posten' || cur.sig.fn === 'p-einr' ? `<div class="siglbl2">Posten / Einrichtung</div><div class="sigchips">${[['p-posten', POST_MODS], ['p-einr', EINR_MODS]].map(([fn, ms]) => ms.map(m => `<button class="sigchip${cur.sig.fn === fn && (cur.sig.pm || '') === m[0] ? ' on' : ''}" data-sigfn="${fn}" data-sigpm="${m[0] || '-'}" title="${esc(m[1])}">${esc((PT_ABBR[fn] || {})[m[0]] || m[1])}</button>`).join('')).join('')}</div>` : PT_MODS[cur.sig.fn] ? `<div class="siglbl2">Ergänzung zu «${esc(SIG_POINT_MAP[cur.sig.fn][1])}»</div><div class="sigchips">${PT_MODS[cur.sig.fn].map(m => `<button class="sigchip${(cur.sig.pm || '') === m[0] ? ' on' : ''}" data-sigpm="${m[0] || '-'}" title="${esc(m[1])}">${esc((PT_ABBR[cur.sig.fn] || {})[m[0]] || m[1])}</button>`).join('')}</div>` : ''}
-    ${cur.sig.fn === 'p-text' ? `<div class="siglbl2">Text</div><input id="sig-txt" style="width:100%;max-width:320px" placeholder="z.B. Schlüsselgelände, Brücke gesprengt" value="${esc(cur.sig.txt || '')}">` : ''}
-    ${cur.sig.fn === 'p-waffe' ? `<div class="siglbl2">Gewicht</div><div class="sigchips">${WAFF_WT.map(m => `<button class="sigchip${(cur.sig.wt || '') === m[0] ? ' on' : ''}" data-sigwt="${m[0] || '-'}">${esc(m[1])}</button>`).join('')}</div>` : ''}
-    ${cur.sig.fn === 'p-fix' ? `<div class="siglbl2">Führungspunkt (Kappe)</div><div class="sigchips">${FIX_CAP.map(m => `<button class="sigchip${(cur.sig.cap || '') === m[0] ? ' on' : ''}" data-sigcap="${m[0] || '-'}" title="${esc(m[1])}">${esc(CAP_ABBR[m[0]] || m[1])}</button>`).join('')}</div>` : ''}
-    ${gridOff ? '' : grid}
-  </div>`;
-}
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sigsub]'); if (!b) return; ui.sigSub = ui.sigSub === b.dataset.sigsub ? '' : b.dataset.sigsub; render(); });
-function linPreview(dr) {
-  const W = 200, H = 70, typ = dr.typ;
-  if (typ === 'pfeil') return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#fff;border:1px solid var(--line);border-radius:4px">${linieSVG({ typ, pm: dr.pm, partei: dr.partei, name: '', v: 2, pts: [[.8, .5], [.62, .5], [.62, .62], [.06, .5]] }, W, H, 30, .8, false, false)}</svg>`;
-  const pts = LIN_AREA[typ] ? [[.25, .12], [.75, .12], [.8, .88], [.2, .88], [.25, .12]] : (typ === 'bek' || typ === 'fu') ? (typ === 'fu' ? [[.3, .85], [.7, .85]] : [[.15, .5], [.85, .5]]) : [[.04, .55], [.5, .4], [.96, .55]];
-  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="background:#fff;border:1px solid var(--line);border-radius:4px">${linieSVG({ typ, ebene: dr.ebene, name: dr.name, links: '', rechts: '', pts }, W, H, 30, .8, false, false)}</svg>`;
-}
 const linMin = typ => typ === 'pfeil' ? 4 : LIN_AREA[typ] ? 3 : 2;
 const opacCtl = () => `<label class="hint opac" style="margin:0" title="Deckkraft der hinterlegten Karte (auch im Druck)">Karte <input type="range" id="karte-opac" min="10" max="100" step="5" value="${D.meta.karteOpac ?? 60}"${isAdm() ? '' : ' disabled'}> <span id="karte-opac-v">${D.meta.karteOpac ?? 60} %</span></label>`;
-function grenzToolbar() {
-  const dr = ui.draw;
-  if (dr) return `<div class="grenz-bar drawing"><b>${esc((LINIEN_TYP.find(e => e[0] === dr.typ) || ['', ''])[1])}:</b> <span>${dr.typ === 'pfeil' ? `<span class="steps">${['Spitze', 'Länge', 'Breite', 'Verlauf'].map((x, i) => `<i class="${i < Math.min(dr.pts.length, 3) ? 'ok' : i === Math.min(dr.pts.length, 3) ? 'on' : ''}">${i + 1} ${x}</i>`).join('')}</span>` : `<b>${dr.pts.length}</b> Punkte`}</span>
-    <button class="small primary" id="grenz-ok"${dr.pts.length < linMin(dr.typ) ? ' disabled' : ''}>Abschliessen</button><button class="small" id="grenz-undo"${dr.pts.length ? '' : ' disabled'}>Letzten Punkt entfernen</button><button class="small" id="grenz-cancel">${dr.pts.length ? 'Verwerfen' : 'Linie beenden'}</button>${BM ? '' : '<span style="flex:1"></span><button class="small danger" id="karte-leeren" title="Alle Signaturen und Linien von der Lagekarte löschen">🗑 Karte leeren</button>'}</div>`;
-  return `<div class="grenz-bar"><span style="flex:1"></span><input type="file" id="file-lagebild" accept=".json,application/json" hidden><button class="small danger" id="karte-leeren" title="Alle Signaturen und Linien von der Lagekarte löschen">🗑 Karte leeren</button></div>`;
-}
 
 /* Kartendarstellung Zug: z.kmode = 'kp' (Ausschnitt Kp) | 'aus' (Ausschnitt innerhalb Kp, Kp-Raster) | 'eigen' (eigener Rahmen mit eigenem Raster)
    'aus':   z.ausschnitt = { e, n, w } (swisstopo) bzw. { cx, cy, f } (Kartendatei), Anteile des Kp-Rahmens.
@@ -4986,28 +4797,6 @@ async function zrSaveOffline(z) {
   try { r.karte = c.toDataURL('image/jpeg', 0.85); } catch (e) { ui.zrMsg = 'Der Browser erlaubt das Speichern nicht.'; render(); return; }
   r.karteW = cw; r.karteH = ch; r.karteGeo = Object.assign({}, g); ui.zrMsg = 'Offline-Ausschnitt gespeichert.'; stamp(z); touch(); render();
 }
-function zvPanel() {
-  const z = roleZug(); if (!z) return '';
-  const mode = kmode(z), v = zugView(z);
-  const seg = `<div class="zv-seg">${[['kp', 'Kp'], ['aus', 'Zug im Kp-Raster'], ['eigen', 'Zug eigenständig']].map(([k, l]) => `<button data-zmode="${k}" class="${mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  let body = '';
-  if (mode === 'kp') body = '';
-  else if (mode === 'aus') { const sc = v && D.geo ? ' · ' + fmtScale(D.geo.w * v.fw / MAP_PRINT_W_GR) + ' (A4)' : v ? ' · ' + Math.round(1 / v.fw * 10) / 10 + '-fach' : '';
-    body = `${sc ? `<p class="hint" style="margin:4px 0">${esc(sc.replace(/^ · /, ''))}</p>` : ''}
-      <div class="sigrow"><span class="hint" style="margin:0">Mitte</span><input id="zv-feld" style="width:58px" placeholder="K7"><button id="zv-feld-go" class="small">setzen</button></div>
-      <div class="sigrow"><button class="small" data-zvmove="-1,0" title="nach links">◀</button><button class="small" data-zvmove="0,1" title="nach oben">▲</button><button class="small" data-zvmove="0,-1" title="nach unten">▼</button><button class="small" data-zvmove="1,0" title="nach rechts">▶</button>
-</div><p class="hint" style="margin:2px 0 4px">Massstab: Mausrad bzw. zwei Finger auf der Karte.</p>`; }
-  else { const r = z.rahmen || {}, g = r.geo, m = g ? ZR_SCALES.reduce((a, x) => Math.abs(x * MAP_PRINT_W_GR - g.w) < Math.abs(a * MAP_PRINT_W_GR - g.w) ? x : a, 10000) : 10000;
-    const saved = g && r.karte && sameGeo(r.karteGeo, g);
-    body = `${D.geo ? '' : '<p class="hint" style="margin:4px 0">Ohne swisstopo-Karte der Kp sind Einträge der Kp hier nicht sichtbar.</p>'}
-      ${ui.zrMsg && !ui.lageSearch ? `<div class="hint" style="margin:2px 0 4px">${esc(ui.zrMsg)}</div>` : ''}
-      ${g ? `<p class="hint" style="margin:2px 0 4px">Mitte ${fmtLV(g.e)} / ${fmtLV(g.n)} · ${(g.w / 1000).toLocaleString('de-CH')} × ${(g.h / 1000).toLocaleString('de-CH')} km</p>
-      <p class="hint" style="margin:2px 0 4px">Massstab ${fmtScale(m)} (A4): Mausrad bzw. zwei Finger auf der Karte.</p><div class="ls-2"><label>Karte<select id="zr-layer">${GEO_LAYERS.map(([k, l]) => `<option value="${k}"${k === (g.layer || GEO_LAYERS[0][0]) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label></div>
-      <div class="sigrow" style="margin-top:4px"><button class="small" data-zrmove="-1,0">◀</button><button class="small" data-zrmove="0,1">▲</button><button class="small" data-zrmove="0,-1">▼</button><button class="small" data-zrmove="1,0">▶</button></div>
-      <button id="zr-offline" class="small${saved ? '' : ' primary'}">⤓ Ausschnitt offline speichern</button><p class="hint" style="margin:2px 0 4px">${saved ? '✓ Offline gespeichert.' : '⚠ Noch nicht offline gespeichert.'}</p>` : '<p class="hint">Mit 🔍 auf der Karte einen Ort suchen, um den Ausschnitt festzulegen.</p>'}
-      <div class="ls-h">Führungsraster Zug</div><div class="ls-2"><label>Spalten (A …)<input id="zr-cols" type="number" min="4" max="26" value="${r.cols || 10}"></label><label>Zeilen (1 …)<input id="zr-rows" type="number" min="4" max="40" value="${r.rows || 10}"></label></div>`; }
-  return `<div class="ls-h">Kartenausschnitt Zug ${esc(z.name)}</div>${seg}${body}`;
-}
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || GR_MODE) return;
   const z = roleZug(); if (!z) return;
@@ -5036,21 +4825,6 @@ document.addEventListener('change', ev => {
   if (t.id === 'zr-cols') zrSet(z, { cols: +t.value });
   if (t.id === 'zr-rows') zrSet(z, { rows: +t.value });
 });
-function lageSettings() {
-  const m = D.meta, dis = isAdm() ? '' : ' disabled';
-  const f = (k, l, extra = '') => `<label>${l}<input data-meta="${k}" type="number" value="${esc(m[k])}" ${extra}${dis}></label>`;
-  if (BM) return `<div class="lage-set">${isAdm() ? '' : zvPanel()}${!isKp() && kmode(roleZug()) === 'eigen' ? '' : `<div class="ls-h">Führungsraster${isAdm() ? '' : ' Kp'}</div>
-    <div class="ls-2">${f('rasterCols', 'Spalten (A …)', 'min="4" max="26"')}${f('rasterRows', 'Zeilen (1 …)', 'min="4" max="40"')}</div>`}</div>`;
-  return `<div class="lage-set"><div class="ls-t">Karte und Raster</div>
-    ${isAdm() ? '' : zvPanel()}${!isKp() && kmode(roleZug()) === 'eigen' ? '' : `${isAdm() ? '' : '<div class="ls-h">Kartengrundlage Kp</div>'}
-    ${geoPanel()}
-    <div class="ls-h">Führungsraster${isAdm() ? '' : ' Kp'}</div>
-    <div class="ls-2">${f('rasterCols', 'Spalten (A …)', 'min="4" max="26"')}${f('rasterRows', 'Zeilen (1 …)', 'min="4" max="40"')}</div>`}
-    <div class="ls-h">Darstellung</div>${opacCtl()}
-    <div ${isAdm() ? '' : 'style="display:none"'}><div class="ls-h">Eigene Kartendatei</div><div class="sigrow"><button id="btn-karte" class="small">Karte aus Datei laden …</button><input type="file" id="file-karte" accept="image/*" hidden>
-    ${D.karte ? '<button id="btn-karte-del" class="small danger">entfernen</button>' : ''}</div><p class="hint" style="margin:0">${D.geo ? '' : D.karte ? 'Karte aus Datei (' + D.karteW + ' × ' + D.karteH + ' px)' : 'Keine Karte geladen'}</p></div>
-  </div>`;
-}
 const MT_I = {
   text: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>',
   clear: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
@@ -5066,29 +4840,6 @@ const MT_I = {
 };
 function lageCan() { const adm = isAdm(), z = adm ? null : roleZug(), m = z ? kmode(z) : 'kp';
   return { adm, z, m, search: adm || m === 'eigen', upload: adm, druck: adm ? !!D.geo : (m === 'aus' || (m === 'eigen' && !!(z.rahmen && z.rahmen.geo))) }; }
-function mapTools() {
-  const c = lageCan(), pop = ui.lagePop || '';
-  const ic = (k, title, extra = '') => `<button class="map-ic${pop === k || (k === 'sig' && ui.palOpen && !ui.draw && !ui.palFn) || (k === 'unit' && ui.palOpen && ui.palFn === 'unit' && !ui.draw) || (k === 'text' && ui.palOpen && ui.palFn === 'text' && !ui.draw) || (k === 'line' && ui.draw) || (k === 'druck' && ui.dbMode) ? ' on' : ''}" data-maptool="${k}" title="${title}" ${extra}>${MT_I[k]}</button>`;
-  let h = `<div class="map-tools">${c.search ? ic('search', 'Ort für den Kartenausschnitt suchen') : ''}${c.upload ? ic('upload', BM ? 'Karte: Kartentyp, offline speichern, eigene Karte hochladen' : 'Karte hochladen (Bilddatei)') + '<input type="file" id="file-karte" accept="image/*" hidden>' : ''}${BM && isAdm() ? '' : ic('raster', BM ? 'Führungsraster einstellen' : 'Führungsraster und Karte einstellen')}
-    <span class="map-sep"></span>${ic('unit', 'Formation hinzufügen')}${ic('line', 'Linie hinzufügen')}${ic('sig', BM ? 'Weitere Signaturen hinzufügen' : 'Sonstige Signatur hinzufügen')}${BM ? ic('text', 'Text auf die Karte setzen') : ''}${c.druck || (BM && isAdm()) ? '<span class="map-sep"></span>' + ic('druck', BM ? 'Druckbereich und Führungsraster' : 'Druckbereich festlegen') : ''}${BM ? '<span class="map-sep"></span>' + ic('clear', 'Karte leeren: alle Signaturen und Linien löschen') : ''}</div>`;
-  if (pop === 'search' && c.search) {
-    const id = c.adm ? 'geo' : 'zr', q = c.adm ? ui.geoQ : ui.zrQ, msg = c.adm ? ui.geoMsg : ui.zrMsg, res = (c.adm ? ui.geoResults : ui.zrResults) || [];
-    h += `<div class="map-pop"><div class="map-pop-h"><b>Ort suchen</b><button class="small" data-maptool="search" title="Schliessen">✕</button></div><div class="sigrow" style="flex-wrap:nowrap"><input id="${id}-q" placeholder="Ort, Flurname oder Koordinaten" value="${esc(q || '')}" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('${id}-search').click()}"><button id="${id}-search" class="small primary">Suchen</button></div>
-      ${msg ? `<div class="hint" style="margin:2px 0 4px">${esc(msg)}</div>` : ''}
-      ${res.length ? `<div class="sigchips">${res.map(r => `<button class="sigchip" data-${c.adm ? 'geopick' : 'zrpick'}="${r.E},${r.N}" title="${fmtLV(r.E)} / ${fmtLV(r.N)}">${esc(r.label)}</button>`).join('')}</div>` : ''}
-</div>`;
-  }
-  if (pop === 'karte' && c.upload) { const g = D.geo, saved = g && D.karte && sameGeo(D.karteGeo, g);
-    h += `<div class="map-pop"><div class="map-pop-h"><b>Karte</b><button class="small" data-maptool="upload" title="Schliessen">✕</button></div>
-      ${g ? `<div class="ls-h" style="margin-top:0">swisstopo</div><label class="hint" style="margin:0 0 6px;display:block">${sel(g.layer || GEO_LAYERS[0][0], GEO_LAYERS, 'id="geo-layer"')}</label>
-      <div class="sigrow"><button class="small${saved ? '' : ' primary'}" id="geo-offline">⤓ Druckbereich offline speichern</button><span class="hint" style="margin:0">${saved ? '✓ gespeichert' : 'für den Einsatz ohne Internet'}</span></div>
-      ${ui.geoMsg ? `<div class="hint" style="margin:2px 0 6px">${esc(ui.geoMsg)}</div>` : ''}` : ''}
-      <div class="ls-h">Eigene Karte</div><div class="sigrow"><button class="small" id="kp-upload">Bilddatei hochladen …</button>${D.karte && !D.geo ? '<button id="btn-karte-del" class="small danger">entfernen</button>' : ''}</div>
-
-</div>`; }
-  if (pop === 'raster') h += `<div class="map-pop map-pop-set"><div class="map-pop-h"><b>${BM ? 'Führungsraster' : 'Führungsraster und Karte'}</b><button class="small" data-maptool="raster" title="Schliessen">✕</button></div>${lageSettings()}</div>`;
-  return h;
-}
 // Bildschirmansicht (ui.mv, Einheiten des Rahmens) und Vorschlag Druckbereich
 function lageScreen(mz) {
   const { W, H } = mapDims(), V = zugView(mz), PA = V ? { x: V.fx * W, y: V.fy * H, w: V.fw * W, h: V.fh * H } : { x: 0, y: 0, w: W, h: H };
@@ -5144,15 +4895,6 @@ function lageFs(on) { try { const d = document.documentElement;
 document.addEventListener('click', ev => { if (!BM) return; const b = ev.target.closest && ev.target.closest('[data-tab],[data-druckview],#btn-druckmenu,select.hdr-druck'); if (!b) return; lageFs(b.dataset && b.dataset.tab === 'lage'); }, true);
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tab="lage"]'); if (!b) return; if (BM) return; setTimeout(() => { const m = document.querySelector('.lage-full'); if (m) window.scrollTo(0, Math.max(0, m.getBoundingClientRect().top + scrollY - 6)); }, 60); });
 // BM: prüfen, ob swisstopo erreichbar ist; sonst Karte hochladen anbieten
-function mapProbe() {
-  const g = D.geo; if (!g || (D.karte && sameGeo(D.karteGeo, g))) { if (ui.mapOffline) { ui.mapOffline = false; render(); } return; }
-  const key = [g.e, g.n, g.w, g.layer].join(','); if (ui.probeKey === key) return; ui.probeKey = key;
-  const done = off => { if (ui.mapOffline !== off) { ui.mapOffline = off; render(); } };
-  if (navigator.onLine === false) { done(true); return; }
-  const t = wmtsTiles(g, 1400).tiles[0]; if (!t) return;
-  const im = new Image(); const to = setTimeout(() => done(true), 6000);
-  im.onload = () => { clearTimeout(to); done(false); }; im.onerror = () => { clearTimeout(to); done(true); }; im.src = t.url + '?p=' + Date.now();
-}
 window.addEventListener('online', () => { ui.probeKey = null; if (currentTab === 'lage') render(); });
 window.addEventListener('offline', () => { ui.probeKey = null; if (currentTab === 'lage') render(); });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button'); if (!b) return;
@@ -5161,68 +4903,9 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   if (b.id === 'off-upload') { const f = $('#file-karte'); if (f) f.click(); return; }
   if (b.id === 'off-retry') { ui.probeKey = null; ui.mapOffline = false; render(); return; } });
 let lageRzT = null; window.addEventListener('resize', () => { if (currentTab !== 'lage') return; clearTimeout(lageRzT); lageRzT = setTimeout(() => { ui.mapAr = null; render(); }, 200); });
-function viewLage() {
-  const mz = isKp() ? null : roleZug();
-  if (ui.sigTarget || ui.draw) ui.palOpen = true;
-  const LM = inFrame(mz, () => ({ ar: (mapDims().W / mapDims().H).toFixed(4), svg: mapSVG(D.lage.filter(l => l.aktiv !== false && visLage(l)), { id: 'lage-map', linF: visLin, hl: ui.sigTarget || armedLage, hlSet: BM ? (ui.sel || []) : null, draft: ui.draw, hlLine: ui.hlLine, view: zugView(mz), screen: lageScreen(mz) }) }));
-  return `<div class="card lage-card">
-    
-    ${armedLage ? '<div class="toolbar"><span class="ovf-note">Position setzen: ' + (BM ? 'Doppelklick oder lang tippen in die Karte' : 'in die Karte klicken') + '</span> <button class="small" id="lage-disarm">abbrechen</button></div>' : ''}
-    <div class="lage-full"><div class="mapbox${ui.draw ? ' drawing' : ''}${ui.palOpen ? ' pal-open' : ''}">${LM.svg}${mapTools()}
-      ${ui.palOpen ? `<div class="map-pal"><div class="map-pop-h"><b>${ui.sigTarget ? 'Signatur bearbeiten' : ui.draw ? 'Linie' : BM && palMode() === 'unit' ? 'Formation' : BM && palMode() === 'line' ? 'Linie' : BM && palMode() === 'text' ? 'Text' : BM ? 'Signatur' : 'Signatur wählen, dann in die Karte tippen'}</b><button class="small" id="pal-close" title="Schliessen">✕</button></div>${sigPalette()}</div>` : ''}
-      ${ui.draw ? `<div class="map-bottom">${grenzToolbar()}</div>` : ''}
-      ${BM && !ui.palOpen && !ui.draw && (ui.sel || []).length ? selPanel() : ''}
-      ${BM && ui.mapOffline && D.geo ? `<div class="map-offline"><b>Keine Verbindung zu swisstopo</b><div class="row-actions">${isAdm() ? '<button class="primary" id="off-upload">Karte hochladen …</button>' : ''}<button id="off-retry">Erneut versuchen</button></div></div>` : ''}
-      ${ui.dbMode ? `<div class="map-bottom db-bar">${BM ? rasterCtl() : ''}<span>${BM ? '' : ui.dbProp ? 'Karte verschieben und zoomen, bis der rote Rahmen den Druckbereich zeigt.' : 'Druckbereich nicht verfügbar.'}</span><button class="small primary" id="db-ok"${ui.dbProp ? '' : ' disabled'}>Übernehmen</button><button class="small" id="db-cancel">Abbrechen</button></div>` : ''}
-    </div>${ui.draw || BM ? '' : grenzToolbar()}</div>
-    ${BM ? '</div>' : `<div style="margin-top:14px">
-    <div>${editTable('lage', D.lage.filter(visLage), [
-      { key: 'sigcol', label: 'Sig', type: 'html', html: r => `<button class="small sigedit${ui.sigTarget === r.id ? ' on' : ''}" data-sigtarget="${esc(r.id)}" title="${esc(sigName(r.sig))} – Signatur bearbeiten">${sigIcon(r.sig, r.partei, 28, '', r.nr)}</button>` },
-      { key: 'partei', label: 'Partei', type: 'select', options: PARTEIEN.map(p => [p, P_LABEL[p]]), w: '105px' }, { key: 'feld', label: 'Feld', w: '65px', ph: 'K7' },
-      { key: 'bezeichnung', label: 'Bezeichnung' }, { key: 'taetigkeit', label: 'Tätigkeit' },
-      { key: 'zeit', label: 'Zeit', type: 'datetime-local', w: '175px' }, { key: 'quelle', label: 'Quelle', type: 'select', elem: true, options: () => elementOptions(), w: '130px' },
-      { key: 'betrifft', label: 'Betrifft', type: 'select', elem: true, options: () => elementOptions(), w: '130px' }, { key: 'aktiv', label: 'aktiv', type: 'checkbox', w: '45px' },
-      { key: 'pos', label: '', type: 'html', html: r => `<button class="small" data-arm="${esc(r.id)}" title="Position in der Karte setzen">📍</button>${r.x != null ? `<button class="small" data-unpos="${esc(r.id)}" title="Position wieder aus Rasterfeld">⟲</button>` : ''}` }
-    ], { rowClass: r => (r.id === armedLage || r.id === ui.sigTarget) ? 'armed' : '' })}
-    <div class="row-actions"><button id="add-lage" class="ic-add primary" title="Eintrag hinzufügen">+</button></div>
-    <h3 style="margin:18px 0 6px">Abschnittsgrenzen</h3>
-    ${(D.linien || []).some(l => !l.typ || l.typ === 'grenze') ? editTable('linien', D.linien.filter(l => (!l.typ || l.typ === 'grenze') && visLin(l)), [
-      { key: 'ebene', label: 'Hierarchie', type: 'select', options: GRENZ_EBENEN, w: '140px' },
-      { key: 'links', label: 'Bezeichnung links / oben', ph: 'z.B. Ambos' }, { key: 'rechts', label: 'Bezeichnung rechts / unten', ph: 'z.B. Bivio' },
-      { key: 'quelle', label: 'Erfasst von', type: 'select', elem: true, options: () => elementOptions(), w: '150px' },
-      { key: 'zeig', label: '', type: 'html', html: r => `<button class="small" data-hlline="${esc(r.id)}" title="Auf der Karte hervorheben">${ui.hlLine === r.id ? '◉' : '◎'}</button>` }
-    ]) : '<p class="hint">Noch keine Abschnittsgrenzen. Unter der Karte «Abschnittsgrenze» und Hierarchie wählen, «Linie einzeichnen» klicken und die Punkte in die Karte setzen. Links und rechts gelten in Zeichnungsrichtung.</p>'}
-    <h3 style="margin:18px 0 6px">Phasenlinien, Koordinationslinien und Ziele</h3>
-    ${(D.linien || []).some(l => l.typ && l.typ !== 'grenze') ? editTable('linien', D.linien.filter(l => l.typ && l.typ !== 'grenze' && visLin(l)), [
-      { key: 'typ', label: 'Art', type: 'select', options: LINIEN_TYP.slice(1), w: '230px' }, { key: 'name', label: 'Name', ph: 'z.B. ROT' },
-      { key: 'quelle', label: 'Erfasst von', type: 'select', elem: true, options: () => elementOptions(), w: '150px' },
-      { key: 'zeig', label: '', type: 'html', html: r => `<button class="small" data-hlline="${esc(r.id)}" title="Auf der Karte hervorheben">${ui.hlLine === r.id ? '◉' : '◎'}</button>` }
-    ]) : '<p class="hint">Noch keine Phasenlinien. Unter der Karte «Phasenlinie» wählen, Namen eingeben (z.B. ROT), «Linie einzeichnen» klicken und die Punkte setzen.</p>'}</div></div>`}`;
-}
 /* BM: Auswahl auf der Karte (Klick, Ctrl/Cmd-Klick = mehrere), Löschen, Angaben bei Formationen */
 const selItems = () => (ui.sel || []).map(id => { const l = D.lage.find(x => x.id === id); if (l) return { k: 'lage', r: l }; const n = (D.linien || []).find(x => x.id === id); return n ? { k: 'linien', r: n } : null; }).filter(Boolean);
 const isForm = l => { const f = normSig(l.sig).fn; return f === 'unit' || f === 'p-irr'; };
-function selPanel() {
-  const it = selItems(); if (!it.length) { ui.sel = []; return ''; }
-  const del = it.some(x => canEdit(x.k, x.r)) ? `<button class="small danger" id="sel-del">🗑 ${it.length > 1 ? it.length + ' Signaturen löschen' : 'Löschen'}</button>` : '';
-  const close = `<button class="small" id="sel-close" title="Auswahl aufheben">✕</button>`;
-  if (it.length > 1) return `<div class="map-info"><div class="map-pop-h"><b>${it.length} Signaturen ausgewählt</b>${close}</div><div class="sigrow">${del}</div></div>`;
-  const { k, r } = it[0], ok = canEdit(k, r);
-  if (k === 'linien') { const nm = (LINIEN_TYP.find(e => e[0] === (r.typ || 'grenze')) || ['', 'Linie'])[1];
-    return `<div class="map-info"><div class="map-pop-h"><b>${esc(nm)}${r.name ? ' ' + esc(r.name) : ''}</b>${close}</div><div class="sigrow">${del}</div></div>`; }
-  const a = key => `data-tbl="lage" data-id="${esc(r.id)}" data-key="${key}"${ok ? '' : ' disabled'}`;
-  const head = `<div class="map-pop-h"><b style="display:flex;align-items:center;gap:6px">${sigIcon(r.sig, r.partei, 30, '', r.nr)} ${esc(lageCode(r))} ${esc(sigName(r.sig))}</b>${close}</div>`;
-  const act = `<div class="sigrow">${ok ? `<button class="small" data-sigtarget="${esc(r.id)}">Signatur bearbeiten</button>` : ''}${del}</div>`;
-  if (!isForm(r)) return `<div class="map-info">${head}${act}</div>`;
-  return `<div class="map-info">${head}
-    <div class="mi-grid"><label>Partei${sel(r.partei, PARTEIEN.map(p => [p, P_LABEL[p]]), a('partei'))}</label><label>Feld<input value="${esc(r.feld || '')}" disabled></label>
-    <label class="mi-w">Bezeichnung<input ${a('bezeichnung')} value="${esc(r.bezeichnung || '')}"></label>
-    <label class="mi-w">Tätigkeit<input ${a('taetigkeit')} value="${esc(r.taetigkeit || '')}"></label>
-    <label>Zeit<input type="datetime-local" ${a('zeit')} value="${esc(r.zeit || '')}"></label><label>Quelle${sel(r.quelle, elementOptions(), a('quelle'))}</label>
-    <label>Betrifft${sel(r.betrifft, elementOptions(), a('betrifft'))}</label><label class="mi-chk"><input type="checkbox" ${a('aktiv')} ${r.aktiv !== false ? 'checked' : ''}> aktiv</label>
-    <label class="mi-w">Bemerkungen<textarea rows="3" ${a('bem')} placeholder="z.B. Absicht, Beobachtung, Stärke">${esc(r.bem || '')}</textarea></label></div>
-    ${act}</div>`;
-}
 function selDelete() {
   const it = selItems().filter(x => canEdit(x.k, x.r)); if (!it.length) return;
   if (it.length > 1 && !confirm(it.length + ' Signaturen löschen?')) return;
@@ -5232,8 +4915,6 @@ function selDelete() {
 }
 document.addEventListener('keydown', ev => { if (!BM || currentTab !== 'lage' || !(ui.sel || []).length) return; const tg = ev.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
   if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); selDelete(); } else if (ev.key === 'Escape') { ui.sel = []; render(); } });
-function rasterCtl() { const m = D.meta, on = !!m.rasterOn, dis = isAdm() ? '' : ' disabled';
-  return `<div class="db-raster"><label class="db-chk"><input type="checkbox" id="raster-on"${on ? ' checked' : ''}${dis}> Führungsraster</label>${on ? `<label>Spalten<input data-meta="rasterCols" type="number" min="4" max="26" value="${esc(m.rasterCols)}"${dis}></label><label>Zeilen<input data-meta="rasterRows" type="number" min="4" max="40" value="${esc(m.rasterRows)}"${dis}></label>` : ''}</div>`; }
 function karteLeeren() {
   const L = D.lage.filter(r => canEdit('lage', r)), G = (D.linien || []).filter(r => canEdit('linien', r));
   if (!L.length && !G.length) { if (BM) alert('Die Karte ist bereits leer.'); return; }
@@ -5245,134 +4926,10 @@ function karteLeeren() {
 function nextNr(partei) { return D.lage.filter(l => l.partei === partei).reduce((m, l) => Math.max(m, +l.nr || 0), 0) + 1; }
 function nowLocal() { const d = new Date(); return D.meta.tag + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 /* Ausschnitt mit der Maus ziehen: kurzer Klick setzt weiterhin Signaturen */
-function panTarget() {
-  if (isAdm()) return D.geo ? 'kp' : null;
-  const z = roleZug(), m = kmode(z);
-  if (m === 'aus') return 'aus';
-  if (m === 'eigen' && z.rahmen && z.rahmen.geo) return 'eigen';
-  return null;
-}
 // Massstab ändern (f > 1 = näher), Punkt unter Maus/Fingern bleibt stehen
 let mapWheelT = 0;
-function zoomStep(list, cur, f, step) {
-  let i0 = 0; list.forEach((x, i) => { if (Math.abs(Math.log(x / cur)) < Math.abs(Math.log(list[i0] / cur))) i0 = i; });
-  let i = i0;
-  if (step) i = i0 - step;
-  else { const t = cur / f; list.forEach((x, j) => { if (Math.abs(Math.log(x / t)) < Math.abs(Math.log(list[i] / t))) i = j; }); if (i === i0 && Math.abs(Math.log(f)) > .15) i = i0 + (f > 1 ? -1 : 1); }
-  return list[Math.max(0, Math.min(list.length - 1, i))];
-}
-function mapZoomAt(svg, cx, cy, f, step) {
-  const mv = ui.mv; if (!mv) return; if (step) f = step > 0 ? 1.3 : 1 / 1.3;
-  const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy; const q = pt.matrixTransform(svg.getScreenCTM().inverse());
-  const w = Math.max(mv.minW, Math.min(mv.maxW, mv.w / f)), r = w / mv.w; if (Math.abs(r - 1) < .001) return;
-  mv.cx = q.x + (mv.cx - q.x) * r; mv.cy = q.y + (mv.cy - q.y) * r; mv.w = w; render();
-}
-function bindMapPan(svg) {
-  let st = null, panned = false;
-  const pts = new Map(); let pz = null;
-  svg.addEventListener('wheel', ev => { if (!ui.mv) return; ev.preventDefault(); const now = Date.now(); if (now - mapWheelT < 70 || !ev.deltaY) return; mapWheelT = now; mapZoomAt(svg, ev.clientX, ev.clientY, 1, ev.deltaY < 0 ? 1 : -1); }, { passive: false });
-  const pinchInfo = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-  svg.addEventListener('click', ev => { if (panned) { panned = false; ev.stopImmediatePropagation(); ev.preventDefault(); } }, true);
-  svg.addEventListener('pointerdown', ev => {
-    if (ev.button !== 0 || ui.draw || !ui.mv) return;
-    st = { x: ev.clientX, y: ev.clientY, on: false, id: ev.pointerId }; panned = false;
-  });
-  svg.addEventListener('pointermove', ev => {
-    if (!st || ev.pointerId !== st.id) return; if (svg._lp) { st = null; return; } const dx = ev.clientX - st.x, dy = ev.clientY - st.y;
-    if (!st.on && Math.hypot(dx, dy) > 6) { st.on = true; try { svg.setPointerCapture(st.id); } catch (e) {} svg.classList.add('panning'); }
-    if (st.on) svg.style.transform = `translate(${dx}px,${dy}px)`;
-  });
-  const end = ev => {
-    if (!st || ev.pointerId !== st.id) return; const s0 = st; st = null;
-    if (!s0.on) return;
-    panned = true; svg.classList.remove('panning');
-    const vb = svg.viewBox.baseVal, k = vb.width / svg.getBoundingClientRect().width;
-    const du = (ev.clientX - s0.x) * k, dv = (ev.clientY - s0.y) * k, t = ui.mv ? 'mv' : panTarget();
-    if (t === 'mv') { svg.style.transform = ''; ui.mv.cx -= du; ui.mv.cy -= dv; render(); }
-    else if (t === 'kp') { const { W, H } = mapDims(), g = D.geo; setGeo(Object.assign({}, g, { e: Math.round(g.e - du / W * g.w), n: Math.round(g.n + dv / H * g.h) })); }
-    else if (t === 'aus') { const z = roleZug(), v = zugView(z), { W, H } = mapDims();
-      if (v) zvSet(z, v.fx + v.fw / 2 - du / W, v.fy + v.fh / 2 - dv / H, v.fw); else render(); }
-    else if (t === 'eigen') { const z = roleZug(), g = z.rahmen.geo, F = zugFrame(z.id);
-      zrSet(z, { geo: Object.assign({}, g, { e: Math.round(g.e - du / F.W * g.w), n: Math.round(g.n + dv / F.H * g.h) }) }); }
-    else render();
-    setTimeout(() => { panned = false; }, 50);
-  };
-  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-  // Zwei Finger: Massstab
-  svg.addEventListener('pointerdown', ev => { if (ev.pointerType !== 'touch') return; pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    if (pts.size === 2 && ui.mv) { st = null; svg.classList.remove('panning'); svg.style.transform = ''; const p = pinchInfo(), r = svg.getBoundingClientRect();
-      pz = { d0: Math.max(p.d, 10), x: p.x, y: p.y, f: 1 }; svg.style.transformOrigin = (p.x - r.left) + 'px ' + (p.y - r.top) + 'px'; } });
-  svg.addEventListener('pointermove', ev => { if (!pts.has(ev.pointerId)) return; pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    if (pz && pts.size === 2) { const p = pinchInfo(); pz.f = Math.max(.25, Math.min(4, p.d / pz.d0)); svg.style.transform = `scale(${pz.f})`; } });
-  const pend = ev => { if (!pts.has(ev.pointerId)) return; pts.delete(ev.pointerId);
-    if (pz) { const z0 = pz; pz = null; panned = true; setTimeout(() => { panned = false; }, 300); svg.style.transform = ''; svg.style.transformOrigin = '';
-      if (Math.abs(Math.log(z0.f)) > .05) mapZoomAt(svg, z0.x, z0.y, z0.f, 0); } };
-  svg.addEventListener('pointerup', pend); svg.addEventListener('pointercancel', pend);
-}
-function bindLageMap() {
-  const svg = $('#lage-map'); if (!svg) return;
-  const live = ev => { const g = document.getElementById('draft-live'); if (!g || !ui.draw) return;
-    if (!ev) { ui.drawCur = null; g.innerHTML = draftSVG(ui.draw, null); return; }
-    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse()), { W, H } = inFrame(isKp() ? null : roleZug(), () => mapDims());
-    ui.drawCur = [q.x / W, q.y / H]; g.innerHTML = draftSVG(ui.draw, ui.drawCur); };
-  svg.addEventListener('mousemove', ev => { if (ui.draw && ui.draw.typ === 'pfeil') live(ev); });
-  svg.addEventListener('mouseleave', () => live(null));
-  bindMapPan(svg);
-  if (BM) mapProbe();
-  const box = svg.closest('.mapbox'); if (box) { const r = box.getBoundingClientRect(), ar = r.width / Math.max(1, r.height); if (r.width > 50) ui.mapBoxW = r.width; if (r.width > 50 && Math.abs(ar - (ui.mapAr || 0)) / ar > .02) { ui.mapAr = ar; ui.mv = null; setTimeout(render, 0); } }
-  const place = ev => inFrame(isKp() ? null : roleZug(), () => {
-    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
-    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
-    const { W, H } = mapDims();
-    const c = Math.floor(p.x / (W / D.meta.rasterCols)), r = Math.floor(p.y / (H / D.meta.rasterRows));
-    if (c < 0 || r < 0 || c >= D.meta.rasterCols || r >= D.meta.rasterRows) return;
-    const feld = colLetter(c) + (r + 1);
-    if (ui.draw) {
-      const P0 = ui.draw.pts[0], px = svg.getScreenCTM().a || 1; // magnetisch schliessen: Klick nahe beim ersten Punkt
-      if (P0 && ui.draw.typ !== 'pfeil' && ui.draw.pts.length >= 2 && Math.hypot(P0[0] * W - p.x, P0[1] * H - p.y) * px < 18) { ui.draw.pts.push([P0[0], P0[1]]); ui.draw.closed = true; render(); const b2 = $('#grenz-ok'); if (b2) b2.click(); return; }
-      if (!ui.draw.pts.length) ui.draw.rahmen = FR || null;
-      ui.draw.pts.push([+(p.x / W).toFixed(5), +(p.y / H).toFixed(5)]); render(); return;
-    }
-    if (!armedLage && !ui.sigTarget && !ui.palOpen) return;
-    if (armedLage || ui.sigTarget) {
-      const l = D.lage.find(x => x.id === (armedLage || ui.sigTarget));
-      if (l && canEdit('lage', l)) { l.x = p.x / W; l.y = p.y / H; l.feld = feld; if (FR) l.rahmen = FR; else delete l.rahmen; stamp(l); }
-      armedLage = null;
-    } else {
-      D.lage.push(withRahmen(FR, NEW({ id: 'l' + uid(), partei: newLagePartei, nr: nextNr(newLagePartei), feld, bezeichnung: '', anzahl: '', mittel: '', taetigkeit: '', zeit: nowLocal(), quelle: myEl(), betrifft: isKp() ? 'kp' : ROLE, aktiv: true, x: p.x / W, y: p.y / H, sig: normSig(ui.sigTpl) })));
-    }
-    touch(); render();
-  });
-  // BM: einfacher Klick/Tipp verschiebt nur die Karte; Signatur setzen per Doppelklick oder langem Tippen
-  svg.addEventListener('click', ev => { if (BM && !ui.draw) { if (ui.palOpen || armedLage || ui.sigTarget) return;
-      let g = ev.target.closest && ev.target.closest('[data-lage],[data-linie]');
-      if (!g) { let best = 1e9; svg.querySelectorAll('[data-lage]').forEach(e => { const q = e.getBoundingClientRect(), pad = 8; if (ev.clientX < q.left - pad || ev.clientX > q.right + pad || ev.clientY < q.top - pad || ev.clientY > q.bottom + pad) return; const d = Math.hypot(ev.clientX - (q.left + q.right) / 2, ev.clientY - (q.top + q.bottom) / 2); if (d < best) { best = d; g = e; } }); }
-      const id = g && (g.dataset.lage || g.dataset.linie), cur = ui.sel || [];
-      if (!id) { if (cur.length && !(ev.ctrlKey || ev.metaKey)) { ui.sel = []; render(); } return; }
-      ui.sel = ev.ctrlKey || ev.metaKey ? (cur.includes(id) ? cur.filter(x => x !== id) : cur.concat(id)) : (cur.length === 1 && cur[0] === id ? [] : [id]); render(); return; }
-    place(ev); });
-  if (BM) {
-    const want = () => !ui.draw && (armedLage || ui.sigTarget || ui.palOpen);
-    svg.addEventListener('dblclick', ev => { if (!want()) return; ev.preventDefault(); place(ev); });
-    let lp = null; const lpStop = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
-    svg.addEventListener('pointerdown', ev => { lpStop(); if (ev.button !== 0 || !want() || ev.pointerType === 'mouse') return; const x = ev.clientX, y = ev.clientY, id = ev.pointerId;
-      lp = { x, y, id, t: setTimeout(() => { lp = null; svg._lp = true; try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} place({ clientX: x, clientY: y }); setTimeout(() => { svg._lp = false; }, 400); }, 550) }; });
-    svg.addEventListener('pointermove', ev => { if (lp && (ev.pointerId !== lp.id || Math.hypot(ev.clientX - lp.x, ev.clientY - lp.y) > 8)) lpStop(); });
-    svg.addEventListener('pointerup', lpStop); svg.addEventListener('pointercancel', lpStop);
-    svg.addEventListener('contextmenu', ev => { if (want()) ev.preventDefault(); });
-  }
-}
 
 /* ---- Anträge ---- */
-function viewAntraege() {
-  return `<div class="card"><h2>Anträge und Änderungen</h2>
-    
-    ${editTable('antraege', D.antraege.slice().sort(sortZeit), [
-      { key: 'zeit', label: 'Zeit', type: 'datetime-local', w: '175px' }, { key: 'von', label: 'Von', type: 'select', elem: true, options: () => elementOptions(), w: '160px' }, { key: 'an', label: 'An', type: 'select', elem: true, options: () => elementOptions({ alle: true, kp: true }), w: '160px' },
-      { key: 'typ', label: 'Typ', type: 'select', options: ANTRAG_TYP, w: '170px' }, { key: 'text', label: 'Inhalt' }, { key: 'status', label: 'Status', type: 'select', options: ['offen', 'in Arbeit', 'erledigt', 'abgelehnt'], w: '110px' }
-    ])}
-    <div class="row-actions"><button id="add-antrag" class="primary">+ Antrag</button><button id="add-aenderung">+ Änderung</button></div></div>`;
-}
 
 /* ---- Druck ---- */
 function viewPrint() {
@@ -5847,17 +5404,6 @@ const roleFile = () => 'Fuehrung_' + roleFileBase() + '.json';
 window.addEventListener('afterprint', () => { $('#page-style').textContent = '@page { size: A3 landscape; margin: 7mm; }'; });
 
 /* ===================== Datenaustausch Grfhr (Datei) ===================== */
-async function zipBytes(str) {
-  if (!window.CompressionStream) return new TextEncoder().encode('J' + str);
-  const s = new Blob([str]).stream().pipeThrough(new CompressionStream('deflate-raw'));
-  const z = new Uint8Array(await new Response(s).arrayBuffer());
-  const out = new Uint8Array(z.length + 1); out[0] = 90; out.set(z, 1); return out; // 'Z' = komprimiert
-}
-async function unzipBytes(b) {
-  if (b[0] === 74) return new TextDecoder().decode(b.subarray(1));
-  const s = new Blob([b.subarray(1)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-  return await new Response(s).text();
-}
 let qrDone = null;
 function qrMsg(t, warn) { const m = $('#qr-msg'); if (m) { m.textContent = t; m.className = 'qr-msg' + (warn ? ' warn' : ''); } }
 function qrClose() { $('#qr-modal').classList.remove('rd-m'); if (shareRes) { const r = shareRes; shareRes = null; r('abgebrochen'); } qrDone = null; $('#qr-modal').hidden = true; $('#qr-body').innerHTML = ''; }
@@ -5897,10 +5443,6 @@ function qrScanUI(title, hint, onObj) {
    PC: nur Download, kein Mail. */
 const mailSubj = name => (GR_MODE ? 'Grfhr' : UOS ? 'Führungssystem UOS' : 'Führungssystem') + ': ' + ((D.meta && D.meta.verband) || '') + ' – ' + name;
 const mailBody = (name, pc) => 'Im Anhang die Datei «' + name + '».\n\nÖffnen: im Führungssystem oben auf «Import» und die Datei wählen.' + (pc ? '\n\n[Die Datei liegt im Download-Ordner. Bitte vor dem Senden anhängen.]' : '');
-function openMail(name, pc) {
-  const a = document.createElement('a'); a.href = 'mailto:?subject=' + encodeURIComponent(mailSubj(name)) + '&body=' + encodeURIComponent(mailBody(name, pc));
-  document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
-}
 var shareRes = null;
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sharevia]'); if (!b || !shareRes) return; const r = shareRes; shareRes = null; qrClose(); r(b.dataset.sharevia); });
 async function shareFile(obj, name) {
@@ -6116,11 +5658,6 @@ function grSetAusb(pid, th, st) {
   const id = ausbId(pid, th); let r = D.ausb.find(x => x.id === id);
   if (!r) { if (!st) return false; r = NEW({ id, pid, thema: th, st: '' }); D.ausb.push(r); }
   if ((r.st || '') === st) return false; r.st = st; stamp(r); r.grd = 1; return true;
-}
-function grSend() {
-  const n = grDirtyN();
-  qrOpen('Rückmeldung an den Zfhr', `<p>${n ? `${n} Änderung${n > 1 ? 'en' : ''} seit dem letzten Paket (Status und Ausbildungskontrolle).` : 'Keine Änderungen seit dem letzten Paket. Du kannst den aktuellen Status trotzdem senden.'}</p>
-    <div class="qr-row"><button id="gr-send-file" class="primary">Als Datei senden</button></div>`);
 }
 /* ---- Meldung Grfhr (Vorlage «Mdg Lagebild» Führungsprodukt Gruppe) ---- */
 const MDG_ART = ['Lagemeldung', 'Auftrag erfüllt', 'Auftrag nicht mehr erfüllbar'];
@@ -6467,9 +6004,6 @@ function posAt(u, T, depth = 0) {
 }
 
 /* ---------------- Signaturen ---------------- */
-function sizeMark(sz, x, y) { const n = { trp: 1, gr: 2, zug: 3 }[sz];
-  if (n) return Array.from({ length: n }, (_, i) => `<circle cx="${x + (i - (n - 1) / 2) * 7}" cy="${y}" r="2.6" fill="#1d1d1f"/>`).join('');
-  const m = { kp: 1, bat: 2 }[sz] || 0; return Array.from({ length: m }, (_, i) => `<line x1="${x + (i - (m - 1) / 2) * 5}" x2="${x + (i - (m - 1) / 2) * 5}" y1="${y - 4}" y2="${y + 4}" stroke="#1d1d1f" stroke-width="2"/>`).join(''); }
 const sigOf = u => { const g = normSig(u.sig || { fn: 'unit', mods: ['inf'], size: u.size }); return g; };
 const sizeOf = u => sigOf(u).size || u.size || '';
 /* Beschriftung wie im Raum: Formationsnummer links, vorgesetzte Stufe rechts (automatisch aus der Gliederung, wenn leer) */
@@ -6911,8 +6445,6 @@ function mzList(u) {
   let d0 = '';
   return `<div class="mtabs mzf">${chip('', 'Alle')}${ch.filter(c => !/servizio/i.test(c.name || '')).map(c => chip(c.id, c.name || '')).join('')}</div>
   ${ts.length ? ts.map(([t, x]) => { const hd = t.day !== d0 ? `<div class="mzh">${fmtDay(t.day)}</div>` : ''; d0 = t.day; return hd + mzRow(t, x, false, sel.length > 1); }).join('') : '<div class="mz0">–</div>'}`; }
-function mzNow(u) { const T = nowAbs(), t = tasksOf(u.id).find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis'));
-  return t ? `<div class="mznow">${mzRow(t, u, true, false)}</div>` : ''; }
 function mobTabs(sh, u) {
   const mob = u && u.side === 'B', tl = $('#tl');
   sh.classList.toggle('mt', !!mob);
@@ -7179,15 +6711,6 @@ function commit() { save(); renderAll(); }
 function stopPlay() { if (K.play) { clearInterval(K.play); K.play = null; } }
 function renderRole() { const b = $('#fk-role'); if (!b) return; const u = U(roleUid()); if (!u) return;
   b.innerHTML = symSVG(u, stat(u), 46); b.title = (isKp() ? 'Kp Kdt' : 'Zfhr') + ' · ' + (u.name || ''); }
-function roleMenu() { const old = $('.menu'); if (old) { old.remove(); if (old.classList.contains('rmenu')) return; }
-  const it = (v, u, l, on) => `<button data-role="${esc(v)}" class="${on ? 'on' : ''}">${sigIcon(sigOf(u), 'Blau', 26)}<span>${esc(l)}</span></button>`;
-  const m = document.createElement('div'); m.className = 'menu rmenu';
-  m.innerHTML = it('kp', U('kp'), 'Kp Kdt', isKp()) + D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => it(z.id, U(z.id), 'Zfhr ' + (z.name || ''), ROLE === z.id)).join('')
-    + ''
-    + '<button data-role="__gr" class="gr"><span>Grfhr: Datei des Zfhr öffnen</span></button>';
-  $('#app').appendChild(m);
-  m.onclick = ev => { const b = ev.target.closest('[data-role]'); if (!b) return; ev.stopPropagation(); m.remove(); setRole(b.dataset.role === 'kp' && isBMr() ? 'bm' : b.dataset.role); };
-  m.onchange = ev => { if (ev.target.id === 'fk-kader') { m.remove(); setRole(ev.target.checked ? 'bm' : 'kp'); } }; }
 function renderAll() { if (K.role !== ROLE) { if (K.role != null) { K.sel = null; K.task = null; K.refit = true; } K.role = ROLE; } build(); renderRole(); if (K.sel && !U(K.sel)) K.sel = null; TILE.setOpacity(V.opac / 100); renderTL(); renderSheet(); renderMap(); renderDraw(); renderClock(); }
 /* Sichtbar machen / verbergen (Aufruf aus render() des Führungssystems) */
 let first = true;
@@ -7210,7 +6733,6 @@ function link(k) { const [w, id] = k.split(':'), u = K.sel && U(K.sel), t = id &
   else if (w === 'komp') { currentTab = 'ausbildung'; ui.akM = u && u.side === 'B' && u.kind !== 'kp' && u.z ? { z: u.z.id, g: u.kind === 'gr' ? u.id : null } : {}; if (u && u.side === 'B' && isKp()) ui.ausbZug = u.kind === 'kp' ? 'all' : u.z.id; if (u && u.side === 'B') ui.ausbGr = u.kind === 'gr' ? u.id : 'all'; }
   else if (w === 'sel') { currentTab = 'kader'; const f = ui.ka || (ui.ka = { zug: 'all', gr: 'all', st: 'all', mode: 'liste', grfhr: false }); f.zug = u && u.side === 'B' && u.kind !== 'kp' && u.z ? u.z.id : 'all'; f.gr = u && u.kind === 'gr' ? u.id : 'all'; }
   else if (w === 'gl') { currentTab = 'verband'; ui.glMode = 'gl'; if (u && u.z) (ui.egOpen || (ui.egOpen = {}))[u.z.id] = true; }
-  else if (w === 'raum') { currentTab = 'lage'; ui.sel = u && u.side === 'R' ? [u.id] : []; ui.draw = null; ui.sigTarget = null; }
   render(); window.scrollTo(0, 0); if (w === 'zeit' && t) { setTimeout(() => { const e = document.querySelector('#view .cal-ev.sel'); if (e) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, 60); } }
 FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklink]'); if (b) { ev.preventDefault(); link(b.dataset.fklink); } });
 /* Vollbild: Kopfknöpfe in die Titelzeile der Seite */
