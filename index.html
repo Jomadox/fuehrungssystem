@@ -2213,6 +2213,7 @@ body.fk-print .toolbar .hint{display:none!important}
 #fk .stk-u .add{margin-top:4px}
 #fk .stv>.stk,#fk .stv>.stc{align-self:stretch;box-sizing:border-box}
 @media(max-width:430px){#fk #sheet>.mtabs{gap:3px;padding:0 6px 8px}#fk #sheet>.mtabs button{flex:1 1 auto;padding:0 6px;font-size:12px}}
+#fk #sheet .stk-h>.mt-full{margin-left:auto;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;flex:none}#fk #sheet .stk-h>.mt-full:hover{background:#fff;color:#1d1d1f}
 </style>
 </head>
 <body>
@@ -6820,7 +6821,7 @@ function mobTabs(sh, u) {
   if (K.task) K.mt = 'zeit';
   const bar = document.createElement('div'); bar.className = 'mtabs';
   bar.innerHTML = T.map(([k, n]) => `<button data-mt="${k}" class="${k === K.mt ? 'on' : ''}">${n}</button>`).join('');
-  { const LK = K.mt === 'st' && !K.task ? 'kraft' : ''; if (LK) b.insertAdjacentHTML('afterbegin', `<button class="mt-full" data-full="${LK}" title="Ganze Seite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`); }
+  { const LK = K.mt === 'st' && !K.task ? 'kraft' : ''; if (LK) (b.querySelector('.stk-h') || b).insertAdjacentHTML(b.querySelector('.stk-h') ? 'beforeend' : 'afterbegin', `<button class="mt-full" data-full="${LK}" title="Ganze Seite"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>`); }
   sh.insertBefore(bar, b);
   if (K.mt === 'zeit' && !K.task) { const z = document.createElement('div'); z.className = 'mzl'; z.dataset.mt = 'zeit'; z.innerHTML = mzList(u); b.insertBefore(z, b.querySelector('[data-mt="zeit"]') || null); const of = b.querySelector(':scope>.sec.offen'); if (of) { const f = z.querySelector('.mzf'); if (f) f.after(of); else z.prepend(of); } }
   [...b.children].forEach(el => el.classList.toggle('mt-on', el.dataset.mt === K.mt));
