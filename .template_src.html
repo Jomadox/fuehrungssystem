@@ -1020,6 +1020,11 @@ body.fk-full .mob-back{display:none!important}
 .cal-addb{border-radius:10px!important}.cal-extadd{border-radius:6px!important}
 .gl-bm.tit-row>label{flex:0 1 auto!important}.gl-bm select{width:auto!important;max-width:240px!important}
 .gr-end{margin-top:8px;display:inline-flex!important}
+/* calplus */.cal-extadd,.cal-addb,#cal-add{font-size:0!important;position:relative;border:0!important;background:#efeff2!important;color:#1d1d1f!important;padding:0!important;min-height:0!important;display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;align-self:center}
+.cal-extadd{width:24px!important;height:24px!important;border-radius:7px!important}.cal-addb,#cal-add{width:36px!important;height:36px!important;border-radius:10px!important}
+.cal-extadd:hover,.cal-addb:hover{background:#e3e3e8!important}
+.cal-extadd::before,.cal-addb::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:linear-gradient(currentColor,currentColor) center/var(--pl) 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px var(--pl) no-repeat;width:var(--pl);height:var(--pl)}
+.cal-extadd{--pl:10px}.cal-addb{--pl:14px}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
