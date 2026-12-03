@@ -124,6 +124,18 @@ details.hk-entfbox{margin-top:12px}
 .eg-src{opacity:.35}.eg-tgt{outline:2px dashed #c00;outline-offset:2px;background:#fff5f5}.eg-before{box-shadow:0 -3px 0 #c00}
 @media screen and (max-width:700px){.gm-r>.eg-grip{width:22px}.gm-r,.gm-h{padding-left:24px}.gr-h>.eg-grip{flex-basis:24px;width:24px;font-size:18px}}
 
+/*roledlg*/
+#qr-modal.rd-m{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(242,242,247,.55)}
+#qr-modal.rd-m .qr-box{max-width:380px;border-radius:20px;padding:22px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+#qr-modal.rd-m .qr-h{justify-content:center;margin-bottom:14px}#qr-modal.rd-m .qr-h b{flex:none;font-size:20px;font-weight:700;letter-spacing:-.01em}#qr-modal.rd-m .qr-h button{display:none}
+.role-dlg{display:flex;flex-direction:column;gap:8px}
+.role-dlg .rd-b{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;border:0;border-radius:14px;background:#f2f2f7;text-align:left;cursor:pointer;min-height:64px;color:#1d1d1f;transition:background .15s,transform .1s}
+.role-dlg .rd-b:hover{background:#e8e8ed}.role-dlg .rd-b:active{transform:scale(.985)}
+.role-dlg .rd-b.on{background:#1d1d1f;color:#fff}.role-dlg .rd-b.on .rd-ic{background:#fff}
+.role-dlg .rd-ic{flex:none;width:52px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.role-dlg .rd-t{flex:1;display:flex;flex-direction:column;min-width:0}.role-dlg .rd-t b{font-size:16px;font-weight:600}.role-dlg .rd-t small{font-size:13px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.role-dlg .rd-ok{flex:none}
+.role-dlg .rd-gr{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;border:0;background:transparent;color:#6e6e73;font-size:13px;padding:8px;cursor:pointer}.role-dlg .rd-gr:hover{color:#1d1d1f}
 </style>
 <style>
 :root{
@@ -4562,13 +4574,16 @@ async function unzipBytes(b) {
 }
 let qrDone = null;
 function qrMsg(t, warn) { const m = $('#qr-msg'); if (m) { m.textContent = t; m.className = 'qr-msg' + (warn ? ' warn' : ''); } }
-function qrClose() { if (shareRes) { const r = shareRes; shareRes = null; r('abgebrochen'); } qrDone = null; $('#qr-modal').hidden = true; $('#qr-body').innerHTML = ''; }
+function qrClose() { $('#qr-modal').classList.remove('rd-m'); if (shareRes) { const r = shareRes; shareRes = null; r('abgebrochen'); } qrDone = null; $('#qr-modal').hidden = true; $('#qr-body').innerHTML = ''; }
 function roleDlg(first) {
-  const b = (v, l, on) => `<button data-setrole="${esc(v)}"${on ? ' class="primary"' : ''}>${esc(l)}</button>`;
-  qrOpen(first ? 'Wer benutzt dieses Gerät?' : 'Rolle', `<div class="role-dlg">
-    <div class="qr-row">${b('kp', 'Kp Kdt', isKp())}</div>
-    <div class="qr-row">${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => b(z.id, 'Zfhr ' + z.name, ROLE === z.id)).join('')}</div>
-    <div class="qr-row"><button data-setrole="__gr">Grfhr: Datei des Zfhr öffnen</button></div></div>`);
+  const ic = id => typeof window.fkSigIcon === 'function' ? window.fkSigIcon(id) : '';
+  const ok = '<svg class="rd-ok" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const b = (v, id, l, sub, on) => `<button class="rd-b${on ? ' on' : ''}" data-setrole="${esc(v)}"><span class="rd-ic">${ic(id)}</span><span class="rd-t"><b>${esc(l)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${on ? ok : ''}</button>`;
+  const zs = D.zuege.filter(z => !/servizio/i.test(z.name || ''));
+  qrOpen('Rolle', `<div class="role-dlg">${b('kp', 'kp', 'Kp Kdt', D.meta.verband || '', isKp())}
+    ${zs.map(z => b(z.id, z.id, 'Zfhr', z.name, ROLE === z.id)).join('')}
+    <button class="rd-gr" data-setrole="__gr"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Grfhr: Datei des Zfhr öffnen</button></div>`);
+  $('#qr-modal').classList.add('rd-m');
 }
 function setRole(nv, keep) {
   if (nv === '__gr') { qrClose(); ui.grImport = true; $('#file-import').click(); return; }
