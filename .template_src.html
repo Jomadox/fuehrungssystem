@@ -1100,6 +1100,9 @@ body.fk-full .mob-back{display:none!important}
 #cal-panel .ra-g .ra-b.on{background:var(--b-res)!important;border-color:var(--b-res)!important;color:#fff!important}
 
 /* resadd */#cal-panel .ra-g .ra-add{background:#e8e8ed!important;color:#1d1d1f;font-size:17px;font-weight:500}#cal-panel .ra-g .ra-in{min-width:0;border:1px solid var(--b-res)!important;border-radius:10px;padding:0 8px;font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;height:auto;grid-column:span 2}
+/* akfoc */.ak-h2{display:flex;align-items:center;gap:8px}.ak-back{display:grid;place-items:center;width:36px;height:34px;border:0;border-radius:10px!important;background:#f0f0f3;color:#1d1d1f;cursor:pointer;padding:0;flex:none}.ak-back:hover{background:#e5e5ea}
+.ak-crumb{font-size:15px;font-weight:600;color:#86868b;margin-left:4px}
+.ak-foc{display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;padding:2px 6px;margin:-2px -6px;border-radius:8px!important;font:inherit;color:inherit;text-align:left;cursor:pointer}.ak-foc:hover{background:#f0f0f3}.ak-foc small{display:block}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -3258,13 +3261,16 @@ function viewAusbildungMob() {
         return `<button class="mob-ak mak-${t || "leer"}" ${ed ? `data-ausb="${esc(p.id)}" data-ausbth="${esc(key(o))}"` : 'disabled'}><span class="ma-s">${t === 'np' ? 'nicht pflichtig' : m[1]}</span><span><b>${esc(o.nr)}</b> ${esc(o.titel)}</span></button>`; }).join('')}</details>`; }).join(''); }
   return h + (d.back ? `<div class="row-actions">${d.back}</div>` : '') + '</div>';
 }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-akfoc],[data-akback]'); if (!b) return; ev.preventDefault();
+  if (b.dataset.akfoc != null) { const [z, g] = b.dataset.akfoc.split('|'); if (isKp()) ui.ausbZug = z; ui.ausbGr = g || 'all'; ui.ausbKat = g ? '*' : 'all'; }
+  else { ui.ausbKat = 'all'; ui.ausbGr = 'all'; if (isKp()) ui.ausbZug = 'all'; } render(); window.scrollTo(0, 0); });
 function viewAusbildung() {
   if (isMob()) return viewAusbildungMob();
   const all = STOFF_INF, kats = [...new Set(all.map(o => o.kat))];
   if (!isKp()) ui.ausbZug = ROLE;
   else if (!ui.ausbZug || (ui.ausbZug !== 'all' && !zugOf(ui.ausbZug))) ui.ausbZug = 'all';
   const zf = ui.ausbZug, gf = ui.ausbGr || 'all', kf = ui.ausbKat || 'all';
-  const st = kf === 'all' ? all : all.filter(o => o.kat === kf), key = o => String(o.nr);
+  const st = kf === 'all' || kf === '*' ? all : all.filter(o => o.kat === kf), key = o => String(o.nr);
   const grs = []; D.zuege.filter(z => zf === 'all' || z.id === zf).forEach(z => z.gruppen.forEach(g => { if (gf === 'all' || g.id === gf) grs.push({ z, g, mem: D.personen.filter(p => p.gruppeId === g.id && !noAusb(p)) }); }));
   const sol = grs.flatMap(x => x.mem.map(p => ({ p, ed: inZug(x.g.id) }))), N = sol.length;
   const selS = ui.ausbSel || (ui.ausbSel = new Set()); [...selS].forEach(id => { if (!sol.some(x => x.p.id === id && x.ed)) selS.delete(id); }); const nSel = selS.size;
@@ -3274,9 +3280,10 @@ function viewAusbildung() {
   const cell = (s, o) => { if (VBK(o)) return '<td class="ak-c ak-vbx"></td>'; const t = ausbGet(s.p.id, key(o)), m = AUSB_ST.find(x => x[0] === t) || AUSB_ST[0], tip = `${o.nr} ${o.titel}: ${m[2]}`;
     return `<td class="ak-c ak-${t || 'leer'}">${s.ed ? `<button data-ausb="${esc(s.p.id)}" data-ausbth="${esc(key(o))}" title="${esc(tip)} (klicken = umschalten)"></button>` : `<span title="${esc(tip)}"></span>`}</td>`; };
   const gOpts = [['all', 'alle Gruppen'], ...D.zuege.filter(z => zf === 'all' || z.id === zf).flatMap(z => z.gruppen.map(g => [g.id, (zf === 'all' ? z.name + ' ' : '') + g.name]))];
-  let h = `<div class="card"><h2>Kompetenz</h2>
-    
-    <div class="toolbar">${isKp() ? `<label>${sel(zf, [['all', 'alle Züge'], ...D.zuege.map(z => [z.id, z.name])], 'id="ausb-zug"')}</label>` : `<b>Zug ${esc(roleZug() ? roleZug().name : '')}</b>`}<label>${sel(gf, gOpts, 'id="ausb-gr"')}</label><label>${sel(kf, [['all', 'Übersicht'], ...kats.map(k => [k, k])], 'id="ausb-kat"')}</label>
+  const foc = (isKp() && zf !== 'all') || gf !== 'all' || kf !== 'all', zN = zf !== 'all' && zugOf(zf) ? zugOf(zf).name : '', gN = gf !== 'all' ? (D.zuege.flatMap(z => z.gruppen).find(g => g.id === gf) || {}).name || '' : '';
+  const crumb = [zN, gN, kf !== 'all' && kf !== '*' ? kf : ''].filter(Boolean).map(esc).join(' · ');
+  let h = `<div class="card"><h2 class="ak-h2">${foc ? '<button class="ak-back" data-akback title="Übersicht"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}Kompetenz${crumb ? `<small class="ak-crumb">${crumb}</small>` : ''}</h2>
+    <div class="toolbar">
     ${kf === 'all' ? '' : `<span class="ak-legend">${[['', 'offen'], ['ok', 'erfüllt'], ['np', 'nicht pflichtig']].map(m => `<span><span class="ak-sq ak-${m[0] || 'leer'}"></span>${m[1]}</span>`).join('')}</span>`}</div>`;
   if (!N) return h + `<p class="hint">Keine Soldaten in dieser Auswahl (Einsatzgliederung).</p></div>`;
   if (kf === 'all') {
@@ -3284,13 +3291,13 @@ function viewAusbildung() {
     h += `<div class="ak-wrap"><table class="ak-ovt"><thead><tr><th></th>${kats.map(k => `<th><button class="ak-ovh" data-akov="${esc(k)}||" title="${esc(k)}">${akIc(k, 22)}<span>${esc(k)}</span></button></th>`).join('')}<th>Total</th></tr></thead><tbody>`;
     let cz = null;
     grs.forEach(x => { if (!x.mem.length) return;
-      if (cz !== x.z) { cz = x.z; const zm = grs.filter(y => y.z === x.z).flatMap(y => y.mem), t = akPct(zm, all); h += `<tr class="ak-ovz"><th>${esc(x.z.name)}</th>${kats.map(k => cellO(zm, k, '', x.z.id)).join('')}<td class="ak-ovtot" title="${t.v}%">${akBar(t.v, '120px')}</td></tr>`; }
+      if (cz !== x.z) { cz = x.z; const zm = grs.filter(y => y.z === x.z).flatMap(y => y.mem), t = akPct(zm, all); h += `<tr class="ak-ovz"><th><button class="ak-foc" data-akfoc="${esc(x.z.id)}|">${esc(x.z.name)}</button></th>${kats.map(k => cellO(zm, k, '', x.z.id)).join('')}<td class="ak-ovtot" title="${t.v}%">${akBar(t.v, '120px')}</td></tr>`; }
       const t = akPct(x.mem, all);
-      h += `<tr><th>${esc(x.g.name)}<small>${x.mem.length} AdA</small></th>${kats.map(k => cellO(x.mem, k, x.g.id, x.z.id)).join('')}<td class="ak-ovtot" title="${t.v}%">${akBar(t.v, '120px')}</td></tr>`; });
+      h += `<tr><th><button class="ak-foc" data-akfoc="${esc(x.z.id)}|${esc(x.g.id)}">${esc(x.g.name)}<small>${x.mem.length} AdA</small></button></th>${kats.map(k => cellO(x.mem, k, x.g.id, x.z.id)).join('')}<td class="ak-ovtot" title="${t.v}%">${akBar(t.v, '120px')}</td></tr>`; });
     return h + `</tbody></table></div></div>`;
   }
   h += `<div class="ak-bulk${nSel ? ' on' : ''}">${nSel ? `<b>${nSel} AdA ausgewählt.</b> Kompetenz oben anklicken = allen ausgewählten «erfüllt» geben (nochmals = zurücknehmen). <button class="small" id="ausb-sel-clear">Auswahl aufheben</button>` : ''}</div>`;
-  const kl = (kf === 'all' ? kats : [kf]).map(k => [k, st.filter(o => o.kat === k)]).filter(x => x[1].length), C = st.length + 2;
+  const kl = (kf === 'all' || kf === '*' ? kats : [kf]).map(k => [k, st.filter(o => o.kat === k)]).filter(x => x[1].length), C = st.length + 2;
   h += `<div class="ak-wrap"><table class="ak ak-st"><thead><tr><th class="ak-n" rowspan="2">${st.every(VBK) ? 'Verband' : 'Soldat'}</th>${kl.map(([k, L]) => `<th class="ak-gh" colspan="${L.length}" title="${esc(k)}">${akIc(k)} ${esc(k)}</th>`).join('')}<th rowspan="2" title="erfüllte Kompetenzen">✓</th></tr>
     <tr>${kl.map(([k, L]) => L.map((o, i) => `<th class="ak-t${i === 0 ? ' ak-kb' : ''}" title="${esc(o.nr + ' ' + o.titel)}">${nSel ? `<button class="ak-colbtn" data-ausbcol="${esc(key(o))}" title="${esc(o.nr + ' ' + o.titel)}: allen ${nSel} ausgewählten AdA «erfüllt» geben">` : ''}<span><b>${esc(o.nr)}</b> ${esc(akKurz(o))}</span>${nSel ? '</button>' : ''}</th>`).join('')).join('')}</tr></thead><tbody>`;
   const cells = (fn) => kl.map(([k, L]) => L.map((o, i) => fn(o, i === 0)).join('')).join('');
