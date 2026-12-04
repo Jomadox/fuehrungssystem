@@ -1088,6 +1088,12 @@ body.fk-full .mob-back{display:none!important}
 .kp-b span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kp-b.has{border-color:#34c759!important}.kp-b.on{background:#1d1d1f!important;color:#fff!important;border-color:#1d1d1f!important}
 .kp-b i{position:absolute;top:2px;right:3px;font-style:normal;font-size:9px;font-weight:700;background:#34c759;color:#fff;border-radius:8px;padding:1px 4px}
 .kp-v{display:flex;flex-wrap:wrap;gap:5px}.kp-c{border:1px solid #d2d2d7!important;background:#fff!important;border-radius:16px!important;padding:6px 10px;font-size:12.5px;color:#1d1d1f;cursor:pointer}.kp-c b{color:#86868b;margin-right:2px}.kp-c.on{background:#34c759!important;border-color:#34c759!important;color:#fff!important}.kp-c.on b{color:#fff}
+/* katcol */:root{--c-ein:#fde4e1;--b-ein:#c8453a;--c-auftrag:#e1ecf9;--b-auftrag:#3d6fb0;--c-res:#dcf1ea;--b-res:#2f8f73;--c-rap:#fdefd3;--b-rap:#b9800f;--c-log:#ece5f6;--b-log:#7457a8;--c-bes:#ececee;--b-bes:#6e6e73;--c-san:#ece5f6;--b-san:#7457a8;--c-mdg:#fdefd3;--b-mdg:#b9800f}
+.cal-ev.bmv.k-ein,.ag-it.k-ein{--kc:var(--c-ein);--kb:var(--b-ein)}.cal-ev.bmv.k-auftrag,.ag-it.k-auftrag{--kc:var(--c-auftrag);--kb:var(--b-auftrag)}.cal-ev.bmv.k-res,.ag-it.k-res{--kc:var(--c-res);--kb:var(--b-res)}
+.cal-ev.bmv.k-rap,.ag-it.k-rap,.cal-ev.bmv.k-mdg,.ag-it.k-mdg{--kc:var(--c-rap);--kb:var(--b-rap)}.cal-ev.bmv.k-log,.ag-it.k-log,.cal-ev.bmv.k-san,.ag-it.k-san{--kc:var(--c-log);--kb:var(--b-log)}.cal-ev.bmv.k-bes,.ag-it.k-bes{--kc:var(--c-bes);--kb:var(--b-bes)}
+#view .cal-ev.bmv[class*="k-"],#view .ag-it[class*="k-"]{background:var(--kc,#f4f5f7)!important;color:#1d1d1f}
+#view .cal-ev.bmv[class*="k-"]{border-left-color:#d2d2d7;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kb,#999) 22%,transparent)}
+#view .cal-ev.bmv[class*="k-"] .mt{color:color-mix(in srgb,var(--kb,#777) 75%,#1d1d1f)}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -3525,7 +3531,7 @@ function komPick(t, nrs, kats) { const k0 = ui.kpK && ui.kpK.t === t.id ? ui.kpK
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kpk],[data-kpn]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   const [id, v] = (b.dataset.kpk || b.dataset.kpn).split('|'), t = D.termine.find(x => x.id === id); if (!t || !canEdit('termine', t)) return;
   if (b.dataset.kpk) ui.kpK = { t: id, k: ui.kpK && ui.kpK.t === id && ui.kpK.k === v ? '' : v };
-  else { let l = parseKomp(t.kompetenzen); l = l.includes(v) ? l.filter(x => x !== v) : l.concat(v); l.sort((x, y) => x - y); t.kompetenzen = l.join(', '); stamp(t); touch(); }
+  else { let l = parseKomp(t.kompetenzen); l = l.includes(v) ? l.filter(x => x !== v) : l.concat(v); l.sort((x, y) => x - y); t.kompetenzen = l.join(', '); t.taetigkeit = l.map(n => { const o = STOFF_INF.find(x => String(x.nr) === n); return o ? akKurz(o) : n; }).join(', '); stamp(t); touch(); }
   const w = document.getElementById('fk-tm'); if (w && !w.hidden && typeof FK !== 'undefined' && FK.tm) FK.tm(); else render(); }, true);
 function komPanel(t, ro, a) {
   if (UOS) return '';
@@ -3579,7 +3585,7 @@ function calPanel(t) {
     ${t.kategorie === 'Ressource' ? `<label>Art${sel(t.res || '', [['', '–'], ...RES_ART.map(x => [x, x])], a('res'))}</label>` : ''}
     ${t.kategorie === 'Einsatz' ? `<div class="lp-w"><span class="lp-t">Leistung</span>${lstPick(t, ro)}</div>` : ''}
     ${t.kategorie === 'Ausbildung' ? komPanel(t, ro, a) : ''}
-    <label>Tätigkeit<input ${a('taetigkeit')} value="${esc(t.taetigkeit)}" id="cal-first" list="tm-vs" autocomplete="off" placeholder="z.B. Ortskampf Ausbildung">${tmVs(t)}</label>
+    ${t.kategorie === 'Ausbildung' ? '' : `<label>Tätigkeit<input ${a('taetigkeit')} value="${esc(t.taetigkeit)}" id="cal-first" list="tm-vs" autocomplete="off" placeholder="z.B. Ortskampf Ausbildung">${tmVs(t)}</label>`}
     <label>Ort / Rasterfeld<span class="row ort-row"><input ${a('ort')} value="${esc(t.ort)}" placeholder="z.B. Grossmatt F7">${!ro && BM && typeof FK !== 'undefined' ? `<button class="ort-pick" data-ortpick="${esc(t.id)}" title="Ort auf der Karte antippen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>` : ''}</span></label>
     <div class="btb-w"><span class="lp-t">Betreuung</span><span class="btb">${btrBtns(t, ro)}${t.betreuung ? `<button class="btb-m" data-inv="${esc(t.id)}" title="Einladung an ${esc(t.betreuung)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>` : ''}</span></div>
     <label>Besondere Anordnungen<textarea rows="2" ${a('bem')} placeholder="z.B. Gehörschutz obligatorisch">${esc(t.bem || '')}</textarea></label>
