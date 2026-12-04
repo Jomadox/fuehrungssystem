@@ -1599,7 +1599,6 @@ const SIG_UNITS = [ // Bausteine, beliebig kombinierbar (Baukastensystem Ziff 2.
   ['stabf', 'Stabsformation', b => `<path d="M${b.x0} ${b.y0 + H(b) * .24}H${b.x1}"/>`],
 ];
 // Punkthafte Signaturen (Ziff 3.2, 3.4.2, 5.1, 5.2, 5.4); Zeichnung in Partei-Farbe; n = Eintragsnummer
-const PEN = (c, cap) => `<path d="M-26 -40H26V34L0 62L-26 34Z" fill="#fff" stroke="${c}"/><path d="M-26 34H26" stroke="${c}"/><rect x="-13" y="-58" width="26" height="18" fill="${cap ? c : '#fff'}" stroke="${c}"/>`;
 const PTXT = (c, t, fs = 30) => `<text x="0" y="${fs * .36}" text-anchor="middle" font-family="Arial" font-weight="700" font-size="${fs}" fill="${c}" stroke="none">${t}</text>`;
 // Grundformen mit Modifikatoren (Regl 52.003 Ziff 3.2, 5.1, 5.2, 5.4)
 const PEN2 = (c, cap) => `<path d="M-26 -40H26V34L0 62L-26 34Z" fill="#fff" stroke="${c}"/><path d="M-26 34H26" stroke="${c}"/>${cap ? `<rect x="-13" y="-58" width="26" height="18" fill="${cap === 'perm' ? c : '#fff'}" stroke="${c}"/>` : ''}`;
@@ -1991,7 +1990,6 @@ function updateMapScales() {
 }
 const geoBox = g => ({ emin: g.e - g.w / 2, emax: g.e + g.w / 2, nmin: g.n - g.h / 2, nmax: g.n + g.h / 2 });
 const sameGeo = (a, b) => !!a && !!b && ['e', 'n', 'w', 'h'].every(k => Math.abs((a[k] || 0) - (b[k] || 0)) < 0.5);
-const fmtLV = v => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'");
 function mapDims() {
   if (D.geo) return { W: 1000, H: Math.round(1000 * D.geo.h / D.geo.w) };
   return D.karte || (GR_MODE && D.gr) ? { W: D.karteW, H: D.karteH } : { W: 1000, H: 1000 };
@@ -2547,8 +2545,6 @@ const kaHas = r => !!r && r.will != null && r.will !== '' && r.kann != null && r
 const kaPrio = r => !kaHas(r) ? null : (+r.will >= 50 ? (+r.kann >= 50 ? 1 : 3) : (+r.kann >= 50 ? 2 : 4));
 const kaListe = r => { if (!r) return ''; if (r.liste) return r.liste; const p = kaPrio(r); return p === 1 ? 'p1' : p === 2 ? 'p2' : p ? 'str' : ''; };
 const kaDone = r => !!(r && r.g1);
-const kaZugName = p => { const z = D.zuege.find(z => z.gruppen.some(g => g.id === p.gruppeId)); return z ? z.name : ''; };
-const kaGrName = p => { const g = D.zuege.flatMap(z => z.gruppen).find(g => g.id === p.gruppeId); return g ? g.name : ''; };
 function kaPeople(f) {
   const out = [];
   D.zuege.forEach(z => { if (f.zug !== 'all' && z.id !== f.zug) return; z.gruppen.forEach(g => { if (f.gr !== 'all' && g.id !== f.gr) return;
@@ -2851,13 +2847,9 @@ const LB_TXT = { 4: 'Übertroffen', 3: 'Erfüllt', 2: 'Mängel', 1: 'Fehlt' };
 const LB_K = [['ziel', 'Zielsetzung bekannt'], ['meth', 'Methodischer Aufbau korrekt'], ['eff', 'Methodische Effizienz'], ['fach', 'Fachlich korrekt'], ['raum', 'Räumlich organisiert'], ['check', 'Zielsetzung überprüft']];
 const lbSchnitt = r => { const v = LB_K.map(([k]) => +(r || {})[k]).filter(x => x >= 1); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; };
 /* Schlussnote: Schnitt gerundet, oder bewusst auf-/abgerundet (Begründung in der Bemerkung) */
-const lbNote = r => { const a = lbSchnitt(r); if (a == null) return null; const rd = (r || {}).rund; return rd === 'auf' ? Math.ceil(a - 1e-9) : rd === 'ab' ? Math.floor(a + 1e-9) : Math.round(a + 1e-9); };
 const lbId = (lek, pid) => 'lb|' + lek + '|' + pid;
 const lbGet = (lek, pid) => (D.lbew || []).find(x => x.id === lbId(lek, pid));
 const lbDone = r => !!r && LB_K.every(([k]) => r[k]);
-const lbAvg = a => { const v = a.filter(x => x != null && x !== '').map(Number); return v.length ? (v.reduce((s, x) => s + x, 0) / v.length).toFixed(1) : '–'; };
-const lekAnw = () => D.personen.filter(p => !/^besatzer/i.test(String(p.funktion || '')));
-const lekGr = p => { const g = D.zuege.flatMap(z => z.gruppen).find(g => g.id === p.gruppeId); return g ? g.name : ''; };
 function lbSet(lek, pid, k, v) {
   const id = lbId(lek, pid); let r = lbGet(lek, pid);
   if (!r) { r = NEW({ id, lek, pid, ziel: '', meth: '', eff: '', fach: '', raum: '', check: '', rund: '', bem: '', wer: '' }); D.lbew.push(r); }
@@ -3493,10 +3485,8 @@ function viewPend() {
 
 /* ---- Lage ---- */
 const SIG_GRP_DONE = { 'p-irr': 1, 'p-text': 1, 'p-fix': 1, 'p-posten': 1, 'p-einr': 1, 'p-sperre': 1, 'p-pers': 1, 'p-waffe': 1, 'p-pzfz': 1, 'p-fz': 1, 'p-hind': 1, 'p-ied': 1 };
-const palMode = () => ui.draw || ui.palFn === 'line' ? 'line' : ui.palFn === 'unit' ? 'unit' : ui.palFn === 'text' ? 'text' : 'sig';
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sigsub]'); if (!b) return; ui.sigSub = ui.sigSub === b.dataset.sigsub ? '' : b.dataset.sigsub; render(); });
 const linMin = typ => typ === 'pfeil' ? 4 : LIN_AREA[typ] ? 3 : 2;
-const opacCtl = () => `<label class="hint opac" style="margin:0" title="Deckkraft der hinterlegten Karte (auch im Druck)">Karte <input type="range" id="karte-opac" min="10" max="100" step="5" value="${D.meta.karteOpac ?? 60}"${isAdm() ? '' : ' disabled'}> <span id="karte-opac-v">${D.meta.karteOpac ?? 60} %</span></label>`;
 
 /* Kartendarstellung Zug: z.kmode = 'kp' (Ausschnitt Kp) | 'aus' (Ausschnitt innerhalb Kp, Kp-Raster) | 'eigen' (eigener Rahmen mit eigenem Raster)
    'aus':   z.ausschnitt = { e, n, w } (swisstopo) bzw. { cx, cy, f } (Kartendatei), Anteile des Kp-Rahmens.
@@ -3693,7 +3683,6 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 let lageRzT = null; window.addEventListener('resize', () => { if (currentTab !== 'lage') return; clearTimeout(lageRzT); lageRzT = setTimeout(() => { ui.mapAr = null; render(); }, 200); });
 /* BM: Auswahl auf der Karte (Klick, Ctrl/Cmd-Klick = mehrere), Löschen, Angaben bei Formationen */
 const selItems = () => (ui.sel || []).map(id => { const l = D.lage.find(x => x.id === id); if (l) return { k: 'lage', r: l }; const n = (D.linien || []).find(x => x.id === id); return n ? { k: 'linien', r: n } : null; }).filter(Boolean);
-const isForm = l => { const f = normSig(l.sig).fn; return f === 'unit' || f === 'p-irr'; };
 function selDelete() {
   const it = selItems().filter(x => canEdit(x.k, x.r)); if (!it.length) return;
   if (it.length > 1 && !confirm(it.length + ' Signaturen löschen?')) return;
@@ -4192,7 +4181,6 @@ function safeRender() {
 document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (pendingRender && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) { pendingRender = false; render(); } }, 150));
 
 const roleFileBase = () => isKp() ? 'Kp' : (UOS ? 'Klasse_' : 'Zug_') + ((roleZug() || {}).name || ROLE).replace(/[^A-Za-z0-9ÄÖÜäöü_-]/g, '_');
-const roleFile = () => 'Fuehrung_' + roleFileBase() + '.json';
 /* Ordner-Abgleich entfernt (29.11.): Austausch nur über Export/Import */
 
 window.addEventListener('afterprint', () => { $('#page-style').textContent = '@page { size: A3 landscape; margin: 7mm; }'; });
@@ -4235,8 +4223,6 @@ function qrScanUI(title, hint, onObj) {
 }
 /* Datei versenden: Handy/Tablet über das Teilen-Menü (dort «Mail» wählen, Datei ist angehängt);
    PC: nur Download, kein Mail. */
-const mailSubj = name => (GR_MODE ? 'Grfhr' : UOS ? 'Führungssystem UOS' : 'Führungssystem') + ': ' + ((D.meta && D.meta.verband) || '') + ' – ' + name;
-const mailBody = (name, pc) => 'Im Anhang die Datei «' + name + '».\n\nÖffnen: im Führungssystem oben auf «Import» und die Datei wählen.' + (pc ? '\n\n[Die Datei liegt im Download-Ordner. Bitte vor dem Senden anhängen.]' : '');
 var shareRes = null;
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sharevia]'); if (!b || !shareRes) return; const r = shareRes; shareRes = null; qrClose(); r(b.dataset.sharevia); });
 async function shareFile(obj, name) {
