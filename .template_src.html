@@ -409,7 +409,7 @@ table.ak .ak-c button{width:30px;height:24px;border:0;background:transparent;cur
 .k-ein{background:var(--c-ein);border-color:var(--b-ein)}.k-res{background:var(--c-res);border-color:var(--b-res)}
 .fu-t.k-ein,.ag-it.k-ein{border-left-color:var(--b-ein)}.fu-t.k-res,.ag-it.k-res{border-left-color:var(--b-res)}body.grmode .gz-it.k-ein{border-left-color:var(--b-ein)!important}body.grmode .gz-it.k-res{border-left-color:var(--b-res)!important}
 .lst-b{display:flex;flex-direction:column;gap:6px;margin:6px 0}.lst-ax{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.lst-al{font-size:11px;color:var(--muted,#86868b);width:62px;flex:none}
-.lst-s{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:22px;padding:0 5px;border-radius:6px;font-size:12px;font-weight:700;color:#fff;cursor:default}
+.lst-i{width:24px;height:16px;flex:none}.lst-c .lst-i{width:20px;height:13px;align-self:center}.lst-kann{display:flex;gap:6px;flex-wrap:wrap}.lst-s{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:26px;padding:0 6px;font-weight:600!important;border-radius:6px;font-size:12px;font-weight:700;color:#fff;cursor:default}
 .lv-g{background:#34c759}.lv-y{background:#ffcc00;color:#1d1d1f}.lv-r{background:#e5e5ea;color:#8e8e93}.lv-n{background:transparent}
 .lst-c{display:inline-flex;align-items:baseline;gap:4px;padding:2px 7px;border-radius:7px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}.lst-c small{font-weight:500;font-size:11px;opacity:.9}.lst-c.lv-r{color:#6e6e73}
 .lst-auf{font-size:13px;padding:4px 8px;border-radius:8px;background:#f2f2f7}.lst-auf.ok b{color:#248a3d}.lst-auf.no{background:#fde8e7}.lst-auf.no b{color:#d70015}.lst-auf small{color:var(--muted,#86868b)}
@@ -1080,7 +1080,7 @@ body.fk-full .mob-back{display:none!important}
       <p class="hint"><b>Signatur wählen:</b> anklicken öffnet Angaben und Löschen. Ctrl / Cmd + Klick wählt mehrere, Entf löscht.</p>
       <p class="hint"><b>Druckbereich:</b> Icon ⛶, Karte verschieben und zoomen, bis der rote Rahmen passt, dann «Übernehmen». Dort auch das Führungsraster ein- und ausschalten.</p>
       <p class="hint"><b>Karte:</b> Kartentyp, Ausschnitt offline speichern (vor dem Einsatz ohne Internet) oder eigene Bilddatei. Die Stecknadel sucht einen Ort.</p></details>
-    <details data-help="systeme"><summary>Statusübersicht</summary><p class="hint">Oben die Verbände, links die Mittel. Gruppe anklicken = Soldaten anzeigen. In der Zelle direkt ändern: ok, eingeschr. (gelb), ausgef. (rot), n/a. ⚙ = Ampelgrenzen und Systemtypen, ↺ = alles zurücksetzen.</p><p class="hint">Leistung (BFA 17): Bewegung B0 ortsfest · B1 zu Fuss · B2 mot · B3 geschützt mot; Wirkung W0 Selbstschutz · W1 Beobachten · W2 Schützen · W3 Abwehr Inf · W4 Abwehr mech · W5 Angriffsaktion · W6 Angriff. Grün = erfüllt, gelb = eingeschränkt, grau = nicht erfüllt (Maus über der Stufe zeigt den Engpass). Anfangsbestand der Mittel in der Gliederung (Gruppe › Mittel), Ist hier in der Matrix, ↺ WEB = Ist auf Anfangsbestand. Liegende binden 4 Träger bzw. 3 Fz-Plätze. Termine: Einsatz und Ausbildung = Belastung (mit Leistung), Verpflegung, Ruhe, ID, WEB, Sport = Ressource. Meldung = Stufe, nächster Auftrag, Engpass, Antrag.</p></details>
+    <details data-help="systeme"><summary>Statusübersicht</summary><p class="hint">Oben die Verbände, links die Mittel. Gruppe anklicken = Soldaten anzeigen. In der Zelle direkt ändern: ok, eingeschr. (gelb), ausgef. (rot), n/a. ⚙ = Ampelgrenzen und Systemtypen, ↺ = alles zurücksetzen.</p><p class="hint">Leistung (BFA 17): Bewegung ortsfest · zu Fuss · motorisiert · geschützt; Wirkung Selbstschutz · beobachten · sichern · halten (gegen Inf) · sperren (gegen mech) · überfallen · angreifen. Grün = erfüllt, gelb = eingeschränkt, grau = nicht erfüllt (Maus über der Stufe zeigt, was fehlt). Anfangsbestand der Mittel in der Gliederung (Gruppe › Mittel), Ist hier in der Matrix, ↺ WEB = Ist auf Anfangsbestand. Liegende binden 4 Träger bzw. 3 Fz-Plätze. Termine: Einsatz und Ausbildung = Belastung (mit Leistung), Verpflegung, Ruhe, ID, WEB, Sport = Ressource. Meldung = Stufe, nächster Auftrag, Engpass, Antrag.</p></details>
     <details data-help="kader"><summary>Kaderselektion</summary><p class="hint">Erstes Anwärtergespräch mit jedem AdA der Einsatzgliederung (ohne Grfhr, zuschaltbar). Name antippen öffnet das Formular (Seite 1 «Anwärtergespräch»): Datum, Strafregister, Ausbildung, Tätigkeit nach dem Militärdienst / Zielsetzungen, <b>Will/Kann-Matrix</b> (in die Matrix tippen), Bemerkungen und Anwärterliste 1. Der erste Eintrag setzt das Gesprächsdatum auf heute (änderbar); damit gilt das Gespräch als geführt. Aus der Matrix ergibt sich die Prio: 1 will &amp; kann, 2 kann &amp; will nicht, 3 will &amp; kann nicht, 4 will nicht &amp; kann nicht. Die Anwärterliste folgt automatisch (Prio 1 → 2. Gespräch fix, Prio 2 → 2. Gespräch wenn zu wenig Prio 1, Prio 3/4 → streichen) und lässt sich übersteuern. «Anwärterliste 1» zeigt alle Gesprochenen nach Prio und die Offenen; «Gespräch 2» enthält nur Prio 1 und 2, mit Termin, Zusammenfassung von Gespräch 1, Fragen und Ergebnis (Positiv / Möglich / Negativ); «Anwärterliste 2» ist die Rangliste (Positiv oben, Möglich darunter), Namen mit Maus oder Finger verschiebbar.</p></details>
     <details data-help="lektionen"><summary>Beurteilung</summary><p class="hint">Alle Lektionen, die die Anw halten, mit Ausbildungsziel, Stufe/Dauer, Grundlagen und Ausbildungsplatz. Pro Anw beurteilt das Berufspersonal sechs Kriterien: <b>Zielsetzung bekannt</b>, <b>Methodischer Aufbau korrekt</b>, <b>Methodische Effizienz</b>, <b>Fachlich korrekt</b>, <b>Räumlich organisiert</b> und <b>Zielsetzung überprüft</b>, je mit Fehlt (1), Mängel (2), Erfüllt (3) oder Übertroffen (4). Der Schnitt wird automatisch berechnet und zur Note gerundet. Liegt der Schnitt zwischen zwei Noten, kann man bewusst auf- oder abrunden; die Begründung gehört in die Bemerkung. «Hält» = verantwortlich, «Ass» = Assistent (in der Ausbildungsplanung mit (x) bezeichnet). Ansicht «pro Anw» zeigt alle Lektionen und die Durchschnittsnote eines Anw.</p></details>
     <details data-help="ausbildung"><summary>Ausbildungskontrolle</summary><p class="hint">Grundlage: Stoffplan Infanterist. Feld antippen schaltet weiter: – offen › ✓ erfüllt › n.p. nicht pflichtig. Mit den Kästchen links mehrere AdA wählen und dann eine Kompetenz oben anklicken, um allen «erfüllt» zu geben.</p></details>
@@ -1446,20 +1446,21 @@ const FZ_PL = { mtf: 10, gmtf: 8, spz: 7 };
 const LST = [
   ['B0', 'ortsfest', ['sich bereithalten']],
   ['B1', 'zu Fuss', ['Marsch zu Fuss', 'sich lösen', 'zurückziehen', 'umgehen', 'infiltrieren', 'exfiltrieren', 'erkunden']],
-  ['B2', 'mot', ['Marsch mot', 'verschieben', 'transportieren', 'evakuieren', 'Aufnahme']],
-  ['B3', 'geschützt mot', ['Annäherung', 'eskortieren', 'offenhalten', 'öffnen']],
+  ['B2', 'motorisiert', ['Marsch mot', 'verschieben', 'transportieren', 'evakuieren', 'Aufnahme']],
+  ['B3', 'geschützt', ['Annäherung', 'eskortieren', 'offenhalten', 'öffnen']],
   ['W0', 'Selbstschutz', []],
-  ['W1', 'Beobachten', ['beobachten', 'überwachen', 'beleuchten']],
-  ['W2', 'Schützen', ['sichern', 'bewachen', 'kontrollieren', 'Checkpoint', 'durchsuchen', 'absperren']],
-  ['W3', 'Abwehr Inf', ['halten', 'Stützpunkt', 'Gegenstoss', 'binden']],
-  ['W4', 'Abwehr mech', ['sperren', 'stoppen', 'kanalisieren']],
-  ['W5', 'Angriffsaktion', ['überfallen', 'Hinterhalt', 'gewaltsam aufklären']],
-  ['W6', 'Angriff', ['nehmen', 'Handstreich', 'säubern', 'Gegenangriff', 'verfolgen']]];
+  ['W1', 'beobachten', ['beobachten', 'überwachen', 'beleuchten']],
+  ['W2', 'sichern', ['sichern', 'bewachen', 'kontrollieren', 'Checkpoint', 'durchsuchen', 'absperren']],
+  ['W3', 'halten', ['halten', 'Stützpunkt', 'Gegenstoss', 'binden']],
+  ['W4', 'sperren', ['sperren', 'stoppen', 'kanalisieren']],
+  ['W5', 'überfallen', ['überfallen', 'Hinterhalt', 'gewaltsam aufklären']],
+  ['W6', 'angreifen', ['nehmen', 'Handstreich', 'säubern', 'Gegenangriff', 'verfolgen']]];
 const LST_KOMP = { B1: [26, 28, 99, 108], B2: [96, 99], B3: [97, 98], W1: [25, 29, 30, 31, 93, 94, 95], W2: [32, 33, 34, 37, 39, 40, 41, 100],
   W3: [45, 46, 47, 48, 51, 52, 65, 66, 67, 79, 80, 82, 87, 88, 101, 103], W4: [89, 90, 91, 102], W5: [83, 86, 104, 105], W6: [81, 84, 85, 92, 106, 107] };
-const LST_OPT = [['', '–'], ...LST.flatMap(([c, n, vs]) => vs.map(v => [v, c + ' · ' + v]))];
+const LST_OPT = [['', '–'], ...LST.flatMap(([c, n, vs]) => vs.map(v => [v, v]))];
 const lstCode = v => { const r = LST.find(x => x[0] === v || x[2].includes(v)); return r ? r[0] : ''; };
-const lstName = c => (LST.find(x => x[0] === c) || ['', c])[1];
+const lstName = c => (LST.find(x => x[0] === c) || ['', c || '–'])[1];
+const lstTip = c => { const r = LST.find(x => x[0] === c); return r ? (c[0] === 'B' ? 'Bewegung: ' : 'Wirkung: ') + r[1] + (r[2].length ? ' (' + r[2].join(', ') + ')' : '') : ''; };
 const RES_KAT = ['Verpflegung', 'Ruhe', 'ID', 'WEB', 'Sport'], LAST_KAT = ['Einsatz', 'Ausbildung'];
 const katGrp = k => RES_KAT.includes(k) ? 'Ressource' : k;
 const miRec = gid => D.systeme[gid] || (D.systeme[gid] = { bem: '' });
@@ -1537,30 +1538,44 @@ function lstEval0(kind, id) {
   const web = T.filter(t => t.kategorie === 'WEB' && tmAbs(t, 'bis') > now).sort((a, b) => tmAbs(a, 'bis') - tmAbs(b, 'bis'))[0];
   R.zeit = Object.assign(h, { web: web ? tmAbs(web, 'bis') : null, ruheMin: M.ruheMin || 6 });
   return R; }
-const lstChip = (R, c, big) => c ? `<span class="lst-c lv-${R.lv(c)}${big ? ' big' : ''}" title="${esc(c + ' ' + lstName(c))}">${c}<small>${esc(lstName(c))}</small></span>` : '<span class="lst-c lv-r">–</span>';
+/* Leistungs-Signaturen nach Regl 52.003 (S. 30–35) */
+const LST_ICO = {
+  B0: '<path d="M12 3v9M6 13h12"/><circle cx="12" cy="4" r="2" fill="currentColor"/>',
+  B1: '<path d="M2 8h18M15 4l5 4-5 4"/>',
+  B2: '<path d="M2 6h18M15 2.5l5 3.5-5 3.5"/><circle cx="8" cy="12" r="2.2"/><circle cx="14" cy="12" r="2.2"/>',
+  B3: '<path d="M2 6h18M15 2.5l5 3.5-5 3.5"/><rect x="5" y="10" width="12" height="4.5" rx="2.25"/>',
+  W0: '<circle cx="12" cy="8" r="5"/><circle cx="12" cy="8" r="1.3" fill="currentColor"/>',
+  W1: '<path d="M21 2L4 8l17 6"/>',
+  W2: '<rect x="7" y="4" width="10" height="8"/><path d="M10 4l2-3 2 3M10 12l2 3 2-3M7 6.5L4 8l3 1.5M17 6.5L20 8l-3 1.5"/>',
+  W3: '<ellipse cx="12" cy="9" rx="7" ry="4.2"/><path d="M12 4.8V1.5M7 5.8 5 3.2M17 5.8l2-2.6M5 9H2M19 9h3"/>',
+  W4: '<path d="M3 12a9 8 0 0 1 18 0M3.6 9.4 1.6 8.4M6 6.2 4.6 4.5M9 4.4 8.4 2.3M12 4v-2.2M15 4.4l.6-2.1M18 6.2l1.4-1.7M20.4 9.4l2-1"/>',
+  W5: '<path d="M9 2v12M9 8h11"/><path d="M9 2h3M9 14h3"/><circle cx="20" cy="8" r="1.8" fill="currentColor"/>',
+  W6: '<path d="M2 10.5V5.5h12V2l8 6-8 6v-3.5z"/>'};
+const lstIco = c => LST_ICO[c] ? `<svg class="lst-i" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LST_ICO[c]}</svg>` : '';
+const lstChip = (R, c, big) => c ? `<span class="lst-c lv-${R.lv(c)}${big ? ' big' : ''}" title="${esc(lstTip(c))}">${lstIco(c)}${esc(lstName(c))}</span>` : '<span class="lst-c lv-r">–</span>';
 const lstHm = ms => { const d = new Date(ms); return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
 function pad2(n) { return String(n).padStart(2, '0'); }
 /* Meldung nach oben: Stufe · nächster Auftrag · Engpass · Antrag */
 function lstMeld(name, R) {
   const L = [], z = R.zeit, nowS = lstHm(Date.now());
-  L.push(name + ' · ' + nowS + ' · ' + (R.B || '–') + ' ' + lstName(R.B) + ' / ' + (R.W || '–') + ' ' + lstName(R.W) + (R.A.ist.km ? ' · ' + R.A.ist.km + ' km' : ''));
-  if (R.auf) L.push('Nächster Auftrag: ' + R.auf.leistung + ' (' + R.aufC + ') ' + (R.aufOk ? '✓' : '✗'));
+  L.push(name + ' · ' + nowS); L.push('Kann: ' + lstName(R.B) + ' bewegen, ' + lstName(R.W) + (R.A.ist.km ? ' · ' + R.A.ist.km + ' km' : ''));
+  if (R.auf) L.push('Nächster Auftrag: ' + R.auf.leistung + ' ' + (R.aufOk ? '✓' : '✗'));
   const ant = [];
   [['B', R.nB], ['W', R.nW]].concat(R.auf && !R.aufOk ? [['A', R.aufC]] : []).forEach(([ax, c]) => { if (!c) return; const g = R.gap(c).filter(k => k.lv === 'r');
-    if (ax !== 'A' || !(c === R.nB || c === R.nW)) if (g.length) L.push('Engpass ' + c + ': ' + g.map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', '));
+    if (ax !== 'A' || !(c === R.nB || c === R.nW)) if (g.length) L.push('Für «' + lstName(c) + '» fehlt: ' + g.map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', '));
     g.forEach(k => { if (k.ant && !ant.some(a => a[0] === k.ant)) ant.push([k.ant, c]); }); });
-  if (R.auf) { const kc = R.L[R.aufC].ck.find(k => k.komp && k.lv !== 'g'); if (kc) L.push('Ausbildungsstand ' + R.aufC + ': ' + kc.ist + '/' + kc.soll); }
-  ant.forEach((a, i) => L.push('Antrag ' + (i + 1) + ': ' + a[0] + ' → ' + a[1]));
+  if (R.auf) { const kc = R.L[R.aufC].ck.find(k => k.komp && k.lv !== 'g'); if (kc) L.push('Ausbildungsstand «' + lstName(R.aufC) + '»: ' + kc.ist + '/' + kc.soll); }
+  ant.forEach((a, i) => L.push('Antrag ' + (i + 1) + ': ' + a[0] + ' → ' + lstName(a[1])));
   if (z.last > 0 && z.ruhe < z.ruheMin) L.push('Ruhe 24 h: ' + z.ruhe.toFixed(1) + '/' + z.ruheMin + ' h');
   if (z.web) L.push('WEB bis ' + lstHm(z.web));
   return L.join('\n'); }
 /* Block für Statusübersicht und Blatt: Achsen, Auftrag, Zeit, Meldung */
 function lstBlock(kind, id, name, opt = {}) {
-  const R = lstEval(kind, id), z = R.zeit, chips = ax => LST.filter(x => x[0][0] === ax).map(([c]) => `<span class="lst-s lv-${R.lv(c)}" title="${esc(c + ' ' + lstName(c) + (R.lv(c) === 'g' ? '' : ': ' + R.gap(c).filter(k => k.lv !== 'g').map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', ')))}">${c}</span>`).join('');
+  const R = lstEval(kind, id), z = R.zeit, chips = ax => LST.filter(x => x[0][0] === ax).map(([c]) => `<span class="lst-s lv-${R.lv(c)}" title="${esc(lstTip(c) + (R.lv(c) === 'g' ? '' : ': ' + R.gap(c).filter(k => k.lv !== 'g').map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', ')))}">${lstIco(c)}</span>`).join('');
   const m = lstMeld(name, R);
-  return `<div class="lst-b"><div class="lst-ax"><span class="lst-al">Bewegung</span>${chips('B')}</div><div class="lst-ax"><span class="lst-al">Wirkung</span>${chips('W')}</div>
-    ${R.auf ? `<div class="lst-auf ${R.aufOk ? 'ok' : 'no'}"><b>${R.aufOk ? '✓' : '✗'}</b> ${esc(R.auf.leistung)} <small>${esc(R.aufC)} · ${esc(lstHm(tmAbs(R.auf, 'von')))}</small></div>` : ''}
-    ${[R.nB, R.nW].filter(Boolean).map(c => { const g = R.gap(c).filter(k => k.lv === 'r'); return g.length ? `<div class="lst-gap"><b>${c}</b> ${esc(g.map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(' · '))}</div>` : ''; }).join('')}
+  return `<div class="lst-b"><div class="lst-ax" title="Bewegung">${chips('B')}</div><div class="lst-ax" title="Wirkung">${chips('W')}</div><div class="lst-kann">${lstChip(R, R.B)}${lstChip(R, R.W)}</div>
+    ${R.auf ? `<div class="lst-auf ${R.aufOk ? 'ok' : 'no'}"><b>${R.aufOk ? '✓' : '✗'}</b> ${esc(R.auf.leistung)} <small>${esc(lstHm(tmAbs(R.auf, 'von')))}</small></div>` : ''}
+    ${[R.nB, R.nW].filter(Boolean).map(c => { const g = R.gap(c).filter(k => k.lv === 'r'); return g.length ? `<div class="lst-gap">Für <b>${esc(lstName(c))}</b> fehlt: ${esc(g.map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(' · '))}</div>` : ''; }).join('')}
     <div class="lst-z"><span title="Belastung nächste 24 h">▲ ${z.last.toFixed(1)} h</span><span title="Ressource nächste 24 h">▼ ${z.res.toFixed(1)} h</span><span class="${z.last > 0 && z.ruhe < z.ruheMin ? 'bad' : ''}" title="Ruhe nächste 24 h">☾ ${z.ruhe.toFixed(1)}/${z.ruheMin} h</span>${z.web ? `<span title="WEB bis">↺ ${esc(lstHm(z.web))}</span>` : ''}</div>
     ${opt.web && opt.web.some(g => inZug(g)) ? `<button class="small lst-web" data-miweb="${opt.web.join(',')}" title="Ist aller Gruppen = Anfangsbestand">↺ WEB</button>` : ''}${opt.meld === false ? '' : `<details class="lst-m"><summary>Meldung</summary><pre>${esc(m)}</pre><button class="small" data-mcopy="${esc(m)}">Kopieren</button></details>`}</div>`; }
 /* Mittel-Eingabe (Ist) für Statusübersicht */
@@ -3199,7 +3214,7 @@ function viewSystemeMx() {
   const row = (lbl, fn, cls = '') => `<tr class="${cls}"><th class="mx-l">${lbl}</th>${grs.map((x, i) => `<td class="${x.g.id === selG ? 'on ' : ''}${i && grs[i - 1].z !== x.z ? 'mx-zb' : ''}">${fn(x)}</td>`).join('')}</tr>`;
   { const RG = {}; grs.forEach(x => { RG[x.g.id] = lstEval('gr', x.g.id); });
     h += row('Leistung', x => `<span class="mx-lst">${lstChip(RG[x.g.id], RG[x.g.id].B)}${lstChip(RG[x.g.id], RG[x.g.id].W)}</span>`);
-    if (grs.some(x => RG[x.g.id].auf)) h += row('Auftrag', x => { const R = RG[x.g.id]; return R.auf ? `<span class="lst-c lv-${R.aufOk ? 'g' : 'r'}" title="${esc(R.auf.leistung)}">${R.aufOk ? '✓' : '✗'} ${esc(R.aufC)}</span>` : ''; }); }
+    if (grs.some(x => RG[x.g.id].auf)) h += row('Auftrag', x => { const R = RG[x.g.id]; return R.auf ? `<span class="lst-c lv-${R.aufOk ? 'g' : 'r'}" title="${esc(R.auf.leistung)}">${R.aufOk ? '✓' : '✗'} ${esc(R.auf.leistung)}</span>` : ''; }); }
   h += row('Personal', x => `<button class="mx-pers" data-statsel="${x.g.id}" title="Soldaten anzeigen"><span class="pill amp-${x.s.amp}">${x.s.ef}/${x.s.best}</span>${x.s.abw || x.s.verl || x.s.mat || x.s.mun ? `<small>${[x.s.abw ? x.s.abw + ' abw' : '', x.s.verl ? x.s.verl + ' verl' : '', x.s.mat ? 'Mat ' + x.s.mat : '', x.s.mun ? 'Mun ' + x.s.mun : ''].filter(Boolean).join(' · ')}</small>` : ''}</button>`);
   const MO = ui.mxOpen || (ui.mxOpen = { mi: 1 }), tog = (k, lbl, info) => `<tr class="mx-lh mx-tog" data-mxtog="${k}"><th colspan="${grs.length + 1}"><span class="mx-car2">${MO[k] ? '▾' : '▸'}</span>${lbl}${info ? ` <small>${info}</small>` : ''}</th></tr>`;
   { const bad = grs.reduce((n, x) => n + st.filter(q => ['eingeschränkt', 'ausgefallen'].includes((D.systeme[x.g.id] || {})[q])).length, 0); h += tog('sys', 'Systeme', bad ? bad + ' nicht ok' : 'alle ok'); }
