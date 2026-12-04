@@ -1182,7 +1182,6 @@ const katNorm = x => { const n = KAT_ALT[x.kategorie]; if (n) { if (n === 'Resso
 const BTR_COL = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00897b', '#6d4c41', '#d81b60'];
 const btrCol = k => { const i = (D.meta.betreuer || []).indexOf(k); return BTR_COL[(i < 0 ? 7 : i) % BTR_COL.length]; };
 const btrDot = (k, big) => k ? `<span class="btr-dot${big ? ' big' : ''}" style="background:${btrCol(k)}" title="Betreuung ${esc(k)}"></span>` : '';
-const btrOpts = cur => { const l = (D.meta.betreuer || []).slice(); if (cur && !l.includes(cur)) l.push(cur); return [['', '–'], ...l.map(x => [x, x])]; };
 const KAT_CLASS = {'Ressource':'k-res','Befehlsausgabe':'k-rap','Einsatz':'k-ein','Verpflegung':'k-res','Ruhe':'k-res','ID':'k-res','WEB':'k-res','Sport':'k-res','Ausbildung':'k-auftrag','Logistik':'k-log','Sanität':'k-san','Rapport':'k-rap','Meldung':'k-mdg','Besonderes':'k-bes'};
 const CROSS = [['Rapport','Rapporte'],['Logistik','Logistik'],['Besonderes','Besonderes'],['Ressource','Retablierung']];
 const P_STATUS = ['einsatzfähig','abwesend','verletzt (selbständig)','verletzt (nicht selbständig)'];
@@ -3283,7 +3282,6 @@ function viewAusbildung() {
   const vbC = (id, o, ed) => { const t = ausbGet(id, key(o)), m = AUSB_ST.find(x => x[0] === t) || AUSB_ST[0]; return `<td class="ak-c ak-${t || 'leer'}">${ed ? `<button data-ausb="${esc(id)}" data-ausbth="${esc(key(o))}" title="${esc(o.nr + ' ' + o.titel + ': ' + m[2])}"></button>` : '<span></span>'}</td>`; };
   const cell = (s, o) => { if (VBK(o)) return '<td class="ak-c ak-vbx"></td>'; const t = ausbGet(s.p.id, key(o)), m = AUSB_ST.find(x => x[0] === t) || AUSB_ST[0], tip = `${o.nr} ${o.titel}: ${m[2]}`;
     return `<td class="ak-c ak-${t || 'leer'}">${s.ed ? `<button data-ausb="${esc(s.p.id)}" data-ausbth="${esc(key(o))}" title="${esc(tip)} (klicken = umschalten)"></button>` : `<span title="${esc(tip)}"></span>`}</td>`; };
-  const gOpts = [['all', 'alle Gruppen'], ...D.zuege.filter(z => zf === 'all' || z.id === zf).flatMap(z => z.gruppen.map(g => [g.id, (zf === 'all' ? z.name + ' ' : '') + g.name]))];
   const foc = (isKp() && zf !== 'all') || gf !== 'all' || kf !== 'all', zN = zf !== 'all' && zugOf(zf) ? zugOf(zf).name : '', gN = gf !== 'all' ? (D.zuege.flatMap(z => z.gruppen).find(g => g.id === gf) || {}).name || '' : '';
   const crumb = [zN, gN, kf !== 'all' && kf !== '*' ? kf : ''].filter(Boolean).map(esc).join(' · ');
   let h = `<div class="card"><h2 class="ak-h2">${foc ? '<button class="ak-back" data-akback title="Übersicht"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}Kompetenz${crumb ? `<small class="ak-crumb">${crumb}</small>` : ''}</h2>
@@ -4398,9 +4396,6 @@ function onField(ev) {
     case 'karte-opac': if (!isAdm()) break; D.meta.karteOpac = +t.value; D.meta.upd = nowISO(); touch(); break;
     case 'tm-komp-add': if (ev.type !== 'change' || !t.value) break; { const tm = D.termine.find(x => x.id === t.dataset.id); if (!tm || !canEdit('termine', tm)) break; const l = parseKomp(tm.kompetenzen); if (!l.includes(t.value)) l.push(t.value); l.sort((x, y) => x - y); tm.kompetenzen = l.join(', '); stamp(tm); touch(); render(); } break;
     case 'ausb-sel-clear': if (ui.ausbSel) ui.ausbSel.clear(); render(); break;
-    case 'ausb-zug': ui.ausbZug = t.value; ui.ausbGr = 'all'; render(); break;
-    case 'ausb-gr': ui.ausbGr = t.value; render(); break;
-    case 'ausb-kat': ui.ausbKat = t.value; render(); break;
     case 'geo-q': ui.geoQ = t.value; break;
     case 'geo-w': if (ev.type !== 'change') break; ui.geoW = +t.value; if (D.geo) { const g = D.geo, w = +t.value; setGeo(Object.assign({}, g, { w, h: Math.round(g.h * w / g.w) })); } break;
     case 'geo-layer': if (ev.type !== 'change') break; ui.geoLayer = t.value; if (D.geo) { D.geo = Object.assign({}, D.geo, { layer: t.value }); D.geoUpd = nowISO(); touch(); render(); } break;
