@@ -1099,6 +1099,7 @@ body.fk-full .mob-back{display:none!important}
 #cal-panel .ra-g .ra-b{border:1px solid transparent!important;background:#fff!important;border-radius:10px!important;padding:9px 2px;font:600 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1d1d1f;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cal-panel .ra-g .ra-b.on{background:var(--b-res)!important;border-color:var(--b-res)!important;color:#fff!important}
 
+/* resadd */#cal-panel .ra-g .ra-add{background:#e8e8ed!important;color:#1d1d1f;font-size:17px;font-weight:500}#cal-panel .ra-g .ra-in{min-width:0;border:1px solid var(--b-res)!important;border-radius:10px;padding:0 8px;font:600 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;height:auto;grid-column:span 2}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -1177,7 +1178,7 @@ const btrCol = k => { const i = (D.meta.betreuer || []).indexOf(k); return BTR_C
 const btrDot = (k, big) => k ? `<span class="btr-dot${big ? ' big' : ''}" style="background:${btrCol(k)}" title="Betreuung ${esc(k)}"></span>` : '';
 const btrOpts = cur => { const l = (D.meta.betreuer || []).slice(); if (cur && !l.includes(cur)) l.push(cur); return [['', '–'], ...l.map(x => [x, x])]; };
 const KAT_CLASS = {'Ressource':'k-res','Befehlsausgabe':'k-rap','Einsatz':'k-ein','Verpflegung':'k-res','Ruhe':'k-res','ID':'k-res','WEB':'k-res','Sport':'k-res','Ausbildung':'k-auftrag','Logistik':'k-log','Sanität':'k-san','Rapport':'k-rap','Meldung':'k-mdg','Besonderes':'k-bes'};
-const CROSS = [['Rapport','Rapporte'],['Logistik','Logistik'],['Besonderes','Besonderes'],['Ressource','Ressourcen']];
+const CROSS = [['Rapport','Rapporte'],['Logistik','Logistik'],['Besonderes','Besonderes'],['Ressource','Retablierung']];
 const P_STATUS = ['einsatzfähig','abwesend','verletzt (selbständig)','verletzt (nicht selbständig)'];
 const S_STATUS = ['ok','eingeschränkt','ausgefallen','n/a'];
 const ART = ['Auftrag','Absicht','Besondere Anordnung'];
@@ -1782,7 +1783,7 @@ function rowsWeek(day) {
   rows.push({ label: 'Rapporte', items: it.filter(x => x.t.kategorie === 'Rapport').map(pf) });
   rows.push({ label: 'Logistik', items: it.filter(x => x.t.kategorie === 'Logistik').map(pf) });
   rows.push({ label: 'Besonderes', items: it.filter(x => x.t.kategorie === 'Besonderes').map(pf) });
-  rows.push({ label: 'Ressourcen', items: it.filter(x => katGrp(x.t.kategorie) === 'Ressource').map(pf) });
+  rows.push({ label: 'Retablierung', items: it.filter(x => katGrp(x.t.kategorie) === 'Ressource').map(pf) });
   return rows;
 }
 function synchroHTML(rows, opt = {}) {
@@ -1837,7 +1838,7 @@ function synchroHTML(rows, opt = {}) {
   });
   return `<div class="sm">${head}${body}</div>`;
 }
-const smLegend = () => `<div class="sm-legend"><span><i class="k-ein"></i>Einsatz</span><span><i class="k-auftrag"></i>Ausbildung</span><span><i class="k-res"></i>Ressource</span><span><i class="k-rap"></i>Befehlsausgabe</span><span><i class="k-log"></i>Logistik</span><span><i class="k-bes"></i>Besonderes</span><span>⟵ abhängig von / Auslöser</span>${(D.meta.betreuer || []).length ? '<span>Betreuung: ' + D.meta.betreuer.map(k => '<span style="margin-right:2.5mm;white-space:nowrap">' + btrDot(k) + esc(k) + '</span>').join('') + '</span>' : ''}</div>`;
+const smLegend = () => `<div class="sm-legend"><span><i class="k-ein"></i>Einsatz</span><span><i class="k-auftrag"></i>Ausbildung</span><span><i class="k-res"></i>Retablierung</span><span><i class="k-rap"></i>Befehlsausgabe</span><span><i class="k-log"></i>Logistik</span><span><i class="k-bes"></i>Besonderes</span><span>⟵ abhängig von / Auslöser</span>${(D.meta.betreuer || []).length ? '<span>Betreuung: ' + D.meta.betreuer.map(k => '<span style="margin-right:2.5mm;white-space:nowrap">' + btrDot(k) + esc(k) + '</span>').join('') + '</span>' : ''}</div>`;
 
 /* ===================== Aufträge ===================== */
 function auf(fn) { return D.auftraege.filter(a => (!a.datum || a.datum === D.meta.tag) && fn(a)); }
@@ -3591,14 +3592,21 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   const [id, v] = b.dataset.raset.split('|'), t = D.termine.find(x => x.id === id); if (!t || !canEdit('termine', t)) return; const old = t.res || '';
   t.res = t.res === v ? '' : v; if (!(t.taetigkeit || '').trim() || t.taetigkeit === old) t.taetigkeit = t.res; stamp(t); touch();
   const w = document.getElementById('fk-tm'); if (w && !w.hidden && typeof FK !== 'undefined' && FK.tm) FK.tm(); else render(); }, true);
+function raRe() { const w = document.getElementById('fk-tm'); if (w && !w.hidden && typeof FK !== 'undefined' && FK.tm) FK.tm(); else render(); const i = document.querySelector('.ra-in'); if (i) i.focus(); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-raadd]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); ui.raAdd = b.dataset.raadd; raRe(); }, true);
+function raAddDo(i) { const v = i.value.trim(), id = i.dataset.rain, t = D.termine.find(x => x.id === id); ui.raAdd = null; i.dataset.rain = '';
+  if (v && t) { const L = D.meta.resArt || (D.meta.resArt = []); if (!RES_ART.includes(v) && !L.includes(v)) L.push(v); const old = t.res || ''; t.res = v; if (!(t.taetigkeit || '').trim() || t.taetigkeit === old) t.taetigkeit = v; stamp(t); touch(); }
+  raRe(); }
+document.addEventListener('keydown', ev => { const i = ev.target; if (!i.dataset || !i.dataset.rain) return; if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); raAddDo(i); } else if (ev.key === 'Escape') { ev.stopPropagation(); ui.raAdd = null; raRe(); } }, true);
+document.addEventListener('focusout', ev => { const i = ev.target; if (i.dataset && i.dataset.rain) setTimeout(() => { if (i.dataset.rain) raAddDo(i); }, 0); }, true);
 function calPanel(t) {
   const ro = !canEdit('termine', t);
   const a = k => `data-tbl="termine" data-id="${esc(t.id)}" data-key="${k}"${ro ? ' disabled' : ''}`;
   return `<div class="cal-panel noprint" id="cal-panel">
     <div class="cp-h"><h3 class="cp-el">${ro ? `<span class="tme"><span class="tme-b on">${(window.fkSigIcon && fkSigIcon(t.element)) || ''}<span>${esc(el(t.element).name)} 🔒</span></span></span>` : tmElSig(t)}</h3>${ro ? '' : `<button class="cp-ic danger" data-del="termine" data-id="${esc(t.id)}" title="Löschen (Entf)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`}<button class="cp-ic" id="cal-close" title="Fertig (Enter)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
     <div class="two tp-dt"><label>Datum<input type="date" ${a('datum')} value="${esc(t.datum)}"></label><label>Von<input type="time" step="300" ${a('von')} value="${esc(t.von)}"></label><label>Bis<input type="time" step="300" ${a('bis')} value="${esc(t.bis)}"></label></div>
-    <label>Kategorie${sel(t.kategorie, KAT, a('kategorie'))}</label>
-    ${t.kategorie === 'Ressource' ? `<div class="lp-w" data-key="res"><span class="lp-t">Art</span><div class="lp ra-g">${RES_ART.map(x => `<button type="button" class="ra-b${t.res === x ? ' on' : ''}" data-raset="${esc(t.id)}|${x}"${ro ? ' disabled' : ''}>${x}</button>`).join('')}</div></div>` : ''}
+    <label>Kategorie${sel(t.kategorie, KAT.map(k => [k, k === 'Ressource' ? 'Retablierung' : k]), a('kategorie'))}</label>
+    ${t.kategorie === 'Ressource' ? `<div class="lp-w" data-key="res"><span class="lp-t">Art</span><div class="lp ra-g">${RES_ART.concat((D.meta.resArt || []).filter(x => !RES_ART.includes(x))).map(x => `<button type="button" class="ra-b${t.res === x ? ' on' : ''}" data-raset="${esc(t.id)}|${x}"${ro ? ' disabled' : ''}>${esc(x)}</button>`).join('')}${ro ? '' : ui.raAdd === t.id ? `<input class="ra-in" data-rain="${esc(t.id)}" placeholder="Art" maxlength="14">` : `<button type="button" class="ra-b ra-add" data-raadd="${esc(t.id)}" title="Art hinzufügen">+</button>`}</div></div>` : ''}
     ${t.kategorie === 'Einsatz' ? `<div class="lp-w"><span class="lp-t">Leistung</span>${lstPick(t, ro)}</div>` : ''}
     ${t.kategorie === 'Ausbildung' ? komPanel(t, ro, a) : ''}
     ${t.kategorie === 'Ausbildung' ? '' : `<label>Tätigkeit<input ${a('taetigkeit')} value="${esc(t.taetigkeit)}" id="cal-first" list="tm-vs" autocomplete="off" placeholder="z.B. Ortskampf Ausbildung">${tmVs(t)}</label>`}
