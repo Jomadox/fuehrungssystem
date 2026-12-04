@@ -1386,7 +1386,7 @@ function touch(rerenderHeader = false) {
   if (rerenderHeader) renderHeader();
 }
 function save() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(D)); $('#save-state').textContent = 'gespeichert ' + fmtStand().slice(-5); }
+  try { localStorage.setItem(LS_KEY, JSON.stringify(D)); $('#save-state').textContent = 'gespeichert ' + fmtStand().slice(-5); if (window.FSYNC && FSYNC.S.dir) FSYNC.queue(); }
   catch (e) { $('#save-state').textContent = 'Speichern im Browser nicht möglich: bitte «Daten sichern» verwenden'; }
 }
 function load() {
@@ -4077,26 +4077,32 @@ function grDevice(p) {
 /* Ordner-Abgleich: Ordner einmal wählen, danach werden neue oder geänderte .json-Dateien darin automatisch eingelesen (Edge/Chrome am PC) */
 const FSYNC = (() => {
   const ok = typeof window.showDirectoryPicker === 'function' && typeof indexedDB !== 'undefined';
-  const S = { dir: null, state: 'none', last: null, n: 0, busy: false };
+  const S = { dir: null, state: 'none', last: null, n: 0, busy: false, wsig: null, wT: null, wlast: null };
+  const dev = () => { let d = ''; try { d = localStorage.getItem('fsDev') || ''; if (!d) { d = Math.random().toString(36).slice(2, 6); localStorage.setItem('fsDev', d); } } catch (e) { d = 'x'; } return d; };
+  const myName = () => 'Fuehrung_' + roleFileBase() + '_' + dev() + '.json';
   const db = () => new Promise((res, rej) => { const r = indexedDB.open('fs-sync', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   const idb = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const tx = d.transaction('h', mode), q = fn(tx.objectStore('h')); tx.oncomplete = () => res(q && q.result); tx.onerror = () => rej(tx.error); }); };
   const seen = () => { try { return JSON.parse(localStorage.getItem('fsSyncSeen') || '{}'); } catch (e) { return {}; } };
   const upd = () => { try { if (typeof FK !== 'undefined' && FK.refresh) FK.refresh(); } catch (e) {} };
-  async function perm(ask) { if (!S.dir) return false; const o = { mode: 'read' }; let p = await S.dir.queryPermission(o); if (p !== 'granted' && ask) p = await S.dir.requestPermission(o); S.state = p === 'granted' ? 'ok' : 'need'; return p === 'granted'; }
+  async function perm(ask) { if (!S.dir) return false; const o = { mode: 'readwrite' }; let p = await S.dir.queryPermission(o); if (p !== 'granted' && ask) p = await S.dir.requestPermission(o); S.state = p === 'granted' ? 'ok' : 'need'; return p === 'granted'; }
   async function tick() { if (!S.dir || S.busy || document.hidden) return; S.busy = true;
     try { if (!(await perm(false))) return; const sn = seen(); let n = 0;
-      for await (const [name, h] of S.dir.entries()) { if (h.kind !== 'file' || !/\.json$/i.test(name)) continue;
+      for await (const [name, h] of S.dir.entries()) { if (h.kind !== 'file' || !/\.json$/i.test(name) || name === myName()) continue;
         const f = await h.getFile(); if (sn[name] === f.lastModified) continue; sn[name] = f.lastModified;
         try { const d = JSON.parse(await f.text()); if (d && d.meta && Array.isArray(d.zuege)) { const r = absorb(d, false); if (r === 'merged' || r === 'adopted') n++; } } catch (e) {} }
       try { localStorage.setItem('fsSyncSeen', JSON.stringify(sn)); } catch (e) {}
-      S.last = new Date(); S.n += n; S.state = 'ok'; } catch (e) { S.state = 'err'; } finally { S.busy = false; upd(); } }
-  async function pick() { if (!ok) return; try { const d = await window.showDirectoryPicker({ id: 'fsync', mode: 'read' }); S.dir = d; await idb('readwrite', s => s.put(d, 'dir')); try { localStorage.removeItem('fsSyncSeen'); } catch (e) {} S.state = 'ok'; await tick(); } catch (e) {} upd(); }
+      S.last = new Date(); S.n += n; S.state = 'ok'; } catch (e) { S.state = 'err'; } finally { S.busy = false; upd(); } if (S.state === 'ok' && S.wsig !== sig(D)) queue(500); }
+  /* eigene Datei schreiben (nur wenn sich die Daten geändert haben, verhindert Hin-und-her) */
+  async function write() { if (!S.dir || S.busy || S.state !== 'ok' || GR_MODE) return; const s = sig(D); if (s === S.wsig) return; S.busy = true;
+    try { const h = await S.dir.getFileHandle(myName(), { create: true }), w = await h.createWritable(); await w.write(JSON.stringify(exportObj())); await w.close(); S.wsig = s; S.wlast = new Date(); } catch (e) { S.state = 'err'; } finally { S.busy = false; upd(); } }
+  function queue(ms) { if (!S.dir) return; clearTimeout(S.wT); S.wT = setTimeout(write, ms || 3000); }
+  async function pick() { if (!ok) return; try { const d = await window.showDirectoryPicker({ id: 'fsync', mode: 'readwrite' }); S.dir = d; await idb('readwrite', s => s.put(d, 'dir')); try { localStorage.removeItem('fsSyncSeen'); } catch (e) {} S.state = 'ok'; await tick(); } catch (e) {} upd(); }
   async function drop() { S.dir = null; S.state = 'none'; S.last = null; try { await idb('readwrite', s => s.delete('dir')); localStorage.removeItem('fsSyncSeen'); } catch (e) {} upd(); }
   async function grant() { if (await perm(true)) await tick(); upd(); }
   if (ok) { (async () => { try { S.dir = await idb('readonly', s => s.get('dir')) || null; } catch (e) {} if (S.dir) { await perm(false); upd(); tick(); } })();
-    setInterval(tick, 20000); window.addEventListener('focus', () => tick());
+    setInterval(tick, 10000); window.addEventListener('focus', () => tick());
     document.addEventListener('click', function once() { if (S.dir && S.state === 'need') { document.removeEventListener('click', once, true); grant(); } }, true); }
-  return { ok, S, pick, drop, grant, tick };
+  return { ok, S, pick, drop, grant, tick, queue, write, myName };
 })();
 window.FSYNC = FSYNC;
 function importData(file) {
