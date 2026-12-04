@@ -1173,12 +1173,15 @@ body:has(#qr-modal:not([hidden])) #fk-ftabs{display:none!important}
 .ap-cal .toolbar>:not(#cal-add),.ap-cal .ag-days,.ap-cal .ag-chips,.ap-cal [data-apopen],.ap-cal [data-befopen],.ap-cal [data-ortpick],.ap-cal details,.ap-cal .calh-day>.calh-lbl{display:none!important}.ap-cal .toolbar{margin:0}.ap-cal{margin-top:10px}.ap-cal.ro{pointer-events:none}.ap-cal.ro .cal-wrap{overflow:hidden}.ap-cal .cal-wrap{max-width:100%}
 .ap-var>button{display:inline-flex;align-items:center;gap:6px}.ap-vx{font-style:normal;font-size:14px;line-height:1;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;opacity:.55}.ap-vx:hover{opacity:1;background:rgba(127,127,127,.25)}
 .ap-auf{display:flex;flex-direction:column;gap:1px;padding:8px 16px 8px 14px;border-radius:12px;border-left:6px solid;min-width:0;flex:0 1 auto}.ap-auf small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.75}.ap-auf b{font-size:18px;letter-spacing:-.01em}.ap-auf span{font-size:13px;opacity:.85}
-body.fk-aptop #fk-ftabs{bottom:auto!important;left:auto!important;transform:none!important;box-shadow:none!important;background:#f5f5f7!important}body.fk-aptop .ap{padding-bottom:20px!important}
+body.fk-aptop #fk-ftabs{position:static!important;bottom:auto!important;left:auto!important;transform:none!important;box-shadow:none!important;background:#f5f5f7!important;margin-right:6px;max-width:none}body.fk-aptop .ap{padding-bottom:20px!important}
 .ap-s4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:14px;align-items:start}.ap-map.s4{height:32vh;min-height:200px}.ap-s4l .ap-cal{zoom:.75}
 .ap-ot{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.ap-ot button{display:flex;align-items:center;gap:7px;border:1px solid #d2d2d7;background:#fff;border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer;color:#1d1d1f}.ap-ot button i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#1d1d1f;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}.ap-ot button.on{background:#1d1d1f;color:#fff;border-color:#1d1d1f}.ap-ot button.on i{background:#0071e3}
 .ap-of{display:flex;flex-direction:column;gap:8px}
 @media(max-width:900px){.ap-s4{grid-template-columns:minmax(0,1fr)}.ap-ot button:not(.on) span{display:none}}
-.ap h2.ap-hd{font-size:inherit!important;font-weight:normal!important;color:inherit!important;margin:0 0 10px!important;display:flex;align-items:center;gap:10px;flex-wrap:wrap;letter-spacing:0}.ap h2.ap-hd>#fk-full-x{display:none!important}body.fk-aptop .ap h2.ap-hd{flex-direction:column!important;align-items:flex-start!important;gap:8px}body.fk-aptop .ap h2.ap-hd .ap-auf{max-width:calc(100vw - 720px)}.ap-of .bef-ta{font-size:16px;min-height:56px}
+.ap h2.ap-hd{font-size:inherit!important;font-weight:normal!important;color:inherit!important;margin:0 0 10px!important;display:flex;align-items:center;gap:10px;flex-wrap:wrap;letter-spacing:0}.ap h2.ap-hd>#fk-full-x{display:none!important}body.fk-aptop .ap h2.ap-hd{flex-direction:column!important;align-items:flex-start!important;gap:8px}body.fk-aptop .ap h2.ap-hd .ap-auf{max-width:calc(100vw - 720px)}.ap-of .bef-ta{font-size:16px;min-height:56px}.ap-fk{position:relative;height:calc(100vh - 250px);min-height:420px;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #e5e5ea}body.fk-emb #fk{position:absolute!important;inset:0!important;z-index:1!important;height:auto!important}.ap-u.hi{filter:drop-shadow(0 0 6px #0071e3) drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+@media(max-width:900px){.ap-fk{height:62vh}}
+
+.gl-kdo{margin-top:10px;padding-top:10px;border-top:1px solid #e5e5ea}.gl-kdo .gl-bm{display:flex;gap:6px;align-items:center;justify-content:flex-start!important}.gl-kdo .gl-bm .pg-tools{display:none}.gl-kdo .gl-bm>label{flex:0 1 auto}.gl-kdo .gl-bm{margin:0}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -1524,7 +1527,7 @@ function touch(rerenderHeader = false) {
   if (rerenderHeader) renderHeader();
 }
 function save() {
-  if (typeof AP_SW !== 'undefined' && AP_SW) apUnswap();
+  if (typeof AP_SW !== 'undefined' && AP_SW) { const v = AP_SW.vid; apUnswap(); try { save(); } finally { apSwap(v); } return; }
   try { localStorage.setItem(LS_KEY, JSON.stringify(D)); $('#save-state').textContent = 'gespeichert ' + fmtStand().slice(-5); if (window.FSYNC && FSYNC.S.dir) FSYNC.queue(); }
   catch (e) { $('#save-state').textContent = 'Speichern im Browser nicht möglich: bitte «Daten sichern» verwenden'; }
 }
@@ -1972,9 +1975,7 @@ function viewAktion() { const c = apC(), t = c.t;
     const iz = its.map(x => `<div class="ap-iz"><input type="date" data-aptm="${esc(x.id)}|datum" value="${esc(x.datum || '')}"${ro}><input type="time" data-aptm="${esc(x.id)}|von" value="${esc(x.von || '')}"${ro}><input type="time" data-aptm="${esc(x.id)}|bis" value="${esc(x.bis || '')}"${ro}><input data-aptm="${esc(x.id)}|taetigkeit" value="${esc(x.taetigkeit || '')}" placeholder="Tätigkeit"${ro}><select data-aptm="${esc(x.id)}|element"${c.ed ? '' : ' disabled'}>${elo(x.element)}</select>${c.ed ? `<button class="ap-x" data-aptmdel="${esc(x.id)}" title="Löschen">✕</button>` : ''}</div>`).join('');
     h += `<div class="ap-g2 ap-s1"><div>${sec(0, 'Teilprobleme', tp, c.ed ? '<button class="ic-add" data-apteil="1" title="Teilproblem">+</button>' : '')}</div><div>${sec(0, 'Interner Zeitplan', iz, c.ed ? '<button class="ic-add" data-aptmadd="1" title="Termin">+</button>' : '')}${sec(0, 'Sofortmassnahmen', ta('sofort', A.sofort, ''))}</div></div>`;
   } else if (S === 2) { const vi = apVi(A), V = A.vars[vi], a = A.a;
-    const T0 = ui.apT || 'mv', mb = c.ed ? `<div class="ap-mb"><button class="ib blau${T0 === 'nB' ? ' on' : ''}" data-apt="nB" title="Eigenen Verband einzeichnen">${AP_IB}</button><button class="ib rot${T0 === 'nR' ? ' on' : ''}" data-apt="nR" title="Gegner einzeichnen">${AP_IR}</button><button class="ib${/^(d|lB|pB|pR|x)$/.test(T0) ? ' on' : ''}" data-apt="d" title="Zeichnen">${AP_ID}</button></div>` : '';
-    const dp = c.ed && /^(d|lB|pB|pR|x)$/.test(T0) ? `<div class="ap-dp"><button class="ap-dx" data-apt="mv" title="Schliessen">✕</button>${[['lB', `<i class="ap-ln" style="--c:#0071e3"></i>`, 'Linie'], ['pB', `<b style="color:#0071e3">➜</b>`, 'Pfeil'], ['pR', `<b style="color:#e30613">➜</b>`, 'Pfeil Gegner'], ['x', '⌫', 'Löschen']].map(([k, sy, n]) => `<button data-apt="${k}" class="${T0 === k ? 'on' : ''}" title="${n}">${sy}<span>${n}</span></button>`).join('')}</div>` : '';
-    h += `<div class="ap-s2"><div class="ap-mr"><div class="ap-mw"><div class="ap-map" data-apmap="${vi}" data-ed="${c.ed ? 1 : 0}"></div>${mb}${dp}${c.ed && /^n/.test(ui.apT || '') && window.fkSigEd ? apSgw() : ''}</div>${apCal(V, !c.ed)}</div><div class="ap-al">${vchips(vi, c.ed)}
+    h += `<div class="ap-s2"><div class="ap-mr"><div class="ap-mw">${c.ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-apmap="${vi}" data-ed="0"></div>`}</div>${apCal(V, !c.ed)}</div><div class="ap-al">${vchips(vi, c.ed)}
       ${sec('A', 'Auftrag', ta('a.leist', a.leist, 'Erwartete Leistung') + ta('a.bed', a.bed, 'Bedeutung im Gesamtrahmen') + ta('a.unt', a.unt, 'Unterstützung'))}
       ${sec('U', 'Umwelt', ta('a.u', a.u))}${sec('E', 'Eigene Mittel', ta('a.e', a.e))}${sec('G', 'Gegnerische Mittel', ta('a.g', a.g))}${sec('Z', 'Zeitverhältnisse', ta('a.z', a.z))}</div></div>`;
   } else if (S === 3) {
@@ -1987,64 +1988,38 @@ function viewAktion() { const c = apC(), t = c.t;
   } else { const vi = apSelV(A), p = A.p, auf = r.auf || {}, n = ui.apP || 0;
     const tx = s => s ? `<p>${esc(s).replace(/\n/g, '<br>')}</p>` : '';
     const bl = (lab, s) => s ? `<div class="ap-pb"><span>${esc(lab)}</span>${tx(s)}</div>` : '';
-    const SL = [['Orientierung', bl('Lage', p.lage) + bl('Erhaltener Auftrag', p.erh ?? [t.taetigkeit, t.bem].filter(Boolean).join('\n')) + bl('Bestimmende Lageentwicklungsmöglichkeit', p.blem) + bl('Weitere Lageentwicklungsmöglichkeiten', p.wlem) + bl('In allen Fällen', p.iaf)],
-      ['Absicht', `<div class="ap-pg">${tx(r.absicht)}<div class="ap-map pm" data-apmap="${vi}" data-ed="0"></div></div>`],
-      ['Aufträge', c.sub.map(([z, nm]) => `<div class="ap-pb" style="--zc:${zCol(D.zuege.find(x => x.id === z)) || '#0071e3'}"><span>${esc(nm)}</span>${tx(auf[z] || apDauf(t, A.vars[vi], z))}</div>`).join('')],
+    const mp = (ly, hi) => `<div class="ap-pg">${'@@'}<div class="ap-map pm" data-apmap="${vi}" data-ed="0" data-ly="${ly}" data-hi="${hi}"></div></div>`;
+    const SL = [['Lage', mp('L', 'L').replace('@@', bl('Lage', p.lage))], ['Erhaltener Auftrag', mp('L', 'L').replace('@@', tx(p.erh ?? [t.taetigkeit, t.bem].filter(Boolean).join('\n')))],
+      ['Bedrohung', mp('LR', 'R').replace('@@', bl('Bestimmende Lageentwicklungsmöglichkeit', p.blem) + bl('Weitere Lageentwicklungsmöglichkeiten', p.wlem) + bl('In allen Fällen', p.iaf))],
+      ['Absicht', mp('LRU', 'U').replace('@@', tx(r.absicht))],
+      ['Aufträge', mp('LRU', 'U').replace('@@', c.sub.map(([z, nm]) => `<div class="ap-pb" style="--zc:${zCol(D.zuege.find(x => x.id === z)) || '#0071e3'}"><span>${esc(nm)}</span>${tx(auf[z] || apDauf(t, A.vars[vi], z))}</div>`).join(''))],
       ['Besondere Anordnungen', bl('Personelles', p.pers) + bl('Nachrichtendienst', p.nd) + bl('Einsatz', p.eins) + bl('Logistik', p.log) + bl('Führungsunterstützung', p.fu)],
-      ['Standorte', tx(r.standort)]];
-    const k = Math.min(n, 4);
-    h += `<div class="ap-pr" id="ap-pr"><div class="ap-ph"><i>${k + 1}</i><b>${SL[k][0]}</b><span class="ap-pn"><button data-app="-1" title="Zurück">‹</button><em>${k + 1}/5</em><button data-app="1" title="Weiter">›</button><button data-apfs="1" title="Vollbild">⤢</button></span></div><div class="ap-pc">${SL[k][1] || '<p class="empty">–</p>'}</div></div>`;
+      ['Standorte', mp('LRU', 'U').replace('@@', tx(r.standort))]], NS = SL.length, NO = [1, 1, 1, 2, 3, 4, 5];
+    const k = Math.min(n, NS - 1);
+    h += `<div class="ap-pr" id="ap-pr"><div class="ap-ph"><i>${NO[k]}</i><b>${k < 3 ? 'Orientierung · ' : ''}${SL[k][0]}</b><span class="ap-pn"><button data-app="-1" title="Zurück">‹</button><em>${k + 1}/${NS}</em><button data-app="1" title="Weiter">›</button><button data-apfs="1" title="Vollbild">⤢</button></span></div><div class="ap-pc">${SL[k][1] || '<p class="empty">–</p>'}</div></div>`;
   }
   return h + '</div>'; }
-const AP_IB = '<svg class="hic" viewBox="0 0 28 20" width="24" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="1.5" y="1.5" width="25" height="17" rx="1"/><path d="M14 6v8M10 10h8"/></svg>', AP_IR = '<svg class="hic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.8l10.2 10.2L12 22.2 1.8 12z"/><path d="M12 8v8M8 12h8"/></svg>', AP_ID = '<svg class="hic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 20c2.5-3 4.5 1.5 7-1.5s2.5-5 5-6"/><path d="M14 13l1-3.5 6.5-6.5 2 2-6.5 6.5z"/></svg>';
-const AP_NB = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#0071e3" stroke-width="2"><rect x="3" y="6" width="14" height="10" rx="1"/><path d="M20 3v6M17 6h6"/></svg>', AP_NR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#e30613" stroke-width="2"><path d="M10 4l7 7-7 7-7-7z"/><path d="M20 3v6M17 6h6"/></svg>';
-const apTpl = () => { const k = ui.apT === 'nR' ? 'R' : 'B', o = ui.apTpl || (ui.apTpl = {}); return o[k] || (o[k] = normSig({ fn: 'unit', mods: ['inf'], size: 'zug' })); };
-const apSgw = () => `<div class="ap-sgw"><button class="sh-x fl-x" data-apt="mv" title="Schliessen">✕</button><div class="sh-b fl-b">${window.fkSigEd(apTpl(), ui.apT === 'nR' ? 'R' : 'B')}</div></div>`;
-function apSgRe() { const w = document.querySelector('#view .ap-sgw'); if (w) w.outerHTML = apSgw(); }
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.ap-sgw button'); if (!b || b.dataset.apt || !window.fkSigApply) return; const g = window.fkSigApply(apTpl(), b); if (g) { ui.apTpl[ui.apT === 'nR' ? 'R' : 'B'] = g; apSgRe(); } });
-document.addEventListener('input', ev => { const t = ev.target; if (!t.dataset || !t.dataset.sgf || !t.closest('.ap-sgw')) return; const g = apTpl(); g[t.dataset.sgf] = t.value; });
-function apTop() { const F = document.getElementById('fk-ftabs'), on = currentTab === 'aktion' && !MOBQ() && F && !F.hidden; document.body.classList.toggle('fk-aptop', !!on); if (!F) return;
-  if (!on) { F.style.removeProperty('top'); F.style.removeProperty('right'); return; } const g = [...document.querySelectorAll('header.app-head .hdr-icons > *, #fk-gear')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.left > innerWidth / 2), x = g.length ? Math.min(...g.map(r => r.left)) : innerWidth - 8, y = g.length ? g[0].top + g[0].height / 2 : 30;
-  F.style.top = Math.max(4, y - F.offsetHeight / 2) + 'px'; F.style.right = (innerWidth - x + 8) + 'px'; }
-addEventListener('resize', () => { if (currentTab === 'aktion') apTop(); });
+function apTop() { const F = document.getElementById('fk-ftabs'), hi = document.querySelector('header.app-head .hdr-icons'); if (!F || !hi) return; const on = document.body.classList.contains('fk-full') && !MOBQ() && !F.hidden;
+  document.body.classList.toggle('fk-aptop', on); const tgt = on ? hi : document.body; if (F.parentElement === tgt) return; if (on) hi.prepend(F); else document.body.appendChild(F); F.style.removeProperty('top'); F.style.removeProperty('right');
+  const v = document.getElementById('view'); if (v) { const n = document.createTextNode(''); v.appendChild(n); n.remove(); } }
+addEventListener('resize', () => apTop());
+var AP_EMB = null;
+function apEmb() { const h = document.querySelector('#view .ap-fk'); if (!h || currentTab !== 'aktion' || !window.fkEmbed) return; const c = apC(); if (!c.t || !c.ed) return; const A = apGet(c), V = A.vars[apVi(A)];
+  if (D.meta.tag !== c.t.datum) D.meta.tag = c.t.datum; AP_EMB = V.id; window.fkEmbed(h, V.id + '|' + c.t.id, toMin(c.t.von) || 0); }
+window.apWrap = fn => { if (!AP_EMB || AP_SW || currentTab !== 'aktion') return fn(); apSwap(AP_EMB); try { return fn(); } finally { apUnswap(); } };
 const MOBQ = () => matchMedia('(max-width:900px)').matches;
 const CAL_IC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 let AP_M = [];
-function apMount(v) { AP_M.forEach(m => { try { m.remove(); } catch (e) {} }); AP_M = []; befGrow(v); setTimeout(apTop, 0); if (currentTab !== 'aktion' || typeof L === 'undefined' || !window.fkAp) return;
-  v.querySelectorAll('[data-apmap]').forEach(el => apMap(el, +el.dataset.apmap, el.dataset.ed === '1')); }
-function apMap(el, vi, ed) { const I = window.fkAp(), Vx = () => apGet(apC()).vars[vi]; if (!Vx()) return;
-  const m = L.map(el, { zoomControl: false, attributionControl: false, dragging: ed, scrollWheelZoom: ed, touchZoom: ed, doubleClickZoom: false, boxZoom: false, keyboard: false });
-  L.tileLayer(I.tile, { maxZoom: 19, maxNativeZoom: 18, opacity: I.opac ?? .5 }).addTo(m); const GR = L.layerGroup().addTo(m); AP_M.push(m); const G = L.layerGroup().addTo(m), gI = sigIcon(normSig({ fn: 'unit', mods: ['inf'], size: 'zug' }), 'Rot', 34);
-  const ll0 = () => { const V = Vx(), o = []; I.units.forEach(u => o.push(V.u[u.id] || [u.ll.lat, u.ll.lng])); (V.g || []).forEach(g => o.push(g.ll)); (V.d || []).forEach(d => o.push(...d.p)); return o; };
-  const V0 = Vx(); if (ed && V0.c) m.setView(V0.c, V0.z); else { const o = ll0(); if (o.length > 1) m.fitBounds(L.latLngBounds(o).pad(.3), { maxZoom: 16 }); else m.setView(I.c, I.z); }
-  const ic = (html, w) => L.divIcon({ className: 'ap-di', html, iconSize: [w, w], iconAnchor: [w / 2, w / 2] });
-  let tmp = [], tl = null;
-  const head = (p, col) => { const a = m.latLngToLayerPoint(p[p.length - 2]), b = m.latLngToLayerPoint(p[p.length - 1]), an = Math.atan2(b.y - a.y, b.x - a.x), s = 16;
-    const q = d => m.layerPointToLatLng(L.point(b.x - s * Math.cos(an + d), b.y - s * Math.sin(an + d))); return L.polygon([b, q(.5), q(-.5)].map(x => x.lat != null ? x : m.layerPointToLatLng(x)), { color: col, fillColor: col, fillOpacity: 1, weight: 1 }); };
-  const grid = () => { GR.clearLayers(); if (!I.ll2lv) return; const pts = []; apGet(apC()).vars.forEach(V => { I.units.forEach(u => pts.push(V.u[u.id] || [u.ll.lat, u.ll.lng])); (V.g || []).forEach(g => pts.push(g.ll)); (V.d || []).forEach(d => pts.push(...d.p)); }); if (!pts.length) return;
-    const lv = pts.map(p => I.ll2lv(p[0], p[1])), E = lv.map(x => x[0]), N = lv.map(x => x[1]), pad = 300, e0 = Math.min(...E) - pad, e1 = Math.max(...E) + pad, n0 = Math.min(...N) - pad, n1 = Math.max(...N) + pad, ext = Math.max(e1 - e0, n1 - n0, 1000);
-    const cs = [100, 250, 500, 1000, 2000, 5000].find(x => ext / x <= 16) || 10000, ea = Math.floor(e0 / cs) * cs, eb = Math.ceil(e1 / cs) * cs, na = Math.floor(n0 / cs) * cs, nb = Math.ceil(n1 / cs) * cs, o = { color: '#1d1d1f', weight: 1, opacity: .45, interactive: false }, P = (e, n) => I.lv2ll(e, n);
-    for (let e = ea; e <= eb; e += cs) L.polyline([P(e, na), P(e, nb)], o).addTo(GR); for (let n = na; n <= nb; n += cs) L.polyline([P(ea, n), P(eb, n)], o).addTo(GR);
-    const lb = (ll, t) => L.marker(ll, { icon: L.divIcon({ className: 'ap-gl', html: t, iconSize: [24, 16], iconAnchor: [12, 8] }), interactive: false, keyboard: false }).addTo(GR);
-    for (let i = 0, e = ea; e < eb; e += cs, i++) lb(P(e + cs / 2, nb - cs * .12), colLetter(i)); for (let j = 0, n = nb; n > na; n -= cs, j++) lb(P(ea + cs * .12, n - cs / 2), j + 1); };
-  const draw = () => { G.clearLayers(); grid(); const V = Vx(); if (!V) return; const del = (fn) => ev => { if ((ui.apT || 'mv') !== 'x' || !ed) return; L.DomEvent.stop(ev); apW(A => fn(A.vars[vi])); draw(); };
-    (V.d || []).forEach(d => { const col = d.s === 'R' ? '#e30613' : '#0071e3', ln = L.polyline(d.p, { color: col, weight: d.k === 'p' ? 5 : 3, dashArray: d.k === 'l' ? null : null }).addTo(G); const rm = del(W => { W.d = W.d.filter(x => x.id !== d.id); }); ln.on('click', rm);
-      if (d.k === 'p' && d.p.length > 1) head(d.p, col).addTo(G).on('click', rm); });
-    (V.g || []).forEach(g => { const mk = L.marker(g.ll, { icon: ic(`<div class="ap-u">${g.sg ? sigIcon(g.sg, g.s === 'B' ? 'Blau' : 'Rot', 40) : gI}</div>`, 44), draggable: ed }).addTo(G);
-      mk.on('click', del(W => { W.g = W.g.filter(x => x.id !== g.id); })); mk.on('dragend', () => { const p = mk.getLatLng(); apW(A => { const x = A.vars[vi].g.find(y => y.id === g.id); if (x) x.ll = [p.lat, p.lng]; }); }); });
-    I.units.forEach(u => { const p = V.u[u.id] || [u.ll.lat, u.ll.lng], mk = L.marker(p, { icon: ic(`<div class="ap-u">${u.svg}</div>`, 44), draggable: ed }).addTo(G);
-      mk.on('dragend', () => { const q = mk.getLatLng(); apW(A => { const W = A.vars[vi]; W.u = Object.assign({}, W.u, { [u.id]: [q.lat, q.lng] }); }); }); });
-    if (tmp.length) { const T = ui.apT, col = T === 'pR' ? '#e30613' : '#0071e3'; tl = L.polyline(tmp, { color: col, weight: 3, dashArray: '6 6' }).addTo(G); } };
-  draw(); m.on('zoomend', draw);
-  if (!ed) return;
-  m.on('moveend', () => { const c = m.getCenter(), V = Vx(); if (V.c && Math.abs(V.c[0] - c.lat) < 1e-7 && Math.abs(V.c[1] - c.lng) < 1e-7 && V.z === m.getZoom()) return; apW(A => { A.vars[vi].c = [c.lat, c.lng]; A.vars[vi].z = m.getZoom(); }); });
-  const fin = () => { const T = ui.apT; if (tmp.length > 1) apW(A => { const W = A.vars[vi]; W.d = (W.d || []).concat([{ id: uid(), k: T === 'lB' ? 'l' : 'p', s: T === 'pR' ? 'R' : 'B', p: tmp }]); }); tmp = []; draw(); };
-  const place = ev => { const T = ui.apT || '', sg = JSON.parse(JSON.stringify(apTpl())); apW(A => { const W = A.vars[vi]; W.g = (W.g || []).concat([{ id: uid(), ll: [ev.latlng.lat, ev.latlng.lng], sg, s: T === 'nR' ? 'R' : 'B' }]); }); ui.apT = 'mv'; render(); };
-  m.on('click', ev => { const T = ui.apT || 'mv', p = [ev.latlng.lat, ev.latlng.lng];
-    if (/^[lp]/.test(T)) { const l = tmp[tmp.length - 1]; if (l && m.latLngToLayerPoint(l).distanceTo(m.latLngToLayerPoint(p)) < 6) return fin(); tmp.push(p); draw(); } });
-  m.on('contextmenu', ev => { if (/^n/.test(ui.apT || '')) { L.DomEvent.preventDefault(ev.originalEvent); return place(ev); } if (/^[lp]/.test(ui.apT || '')) { L.DomEvent.preventDefault(ev.originalEvent); if (tmp.length) { tmp.push([ev.latlng.lat, ev.latlng.lng]); } fin(); } });
-  m.on('dblclick', ev => { if (/^n/.test(ui.apT || '')) return place(ev); if (/^[lp]/.test(ui.apT || '')) fin(); });
-  el._apFin = fin; el.classList.toggle('drw', /^[lpn]/.test(ui.apT || '')); }
+function apMount(v) { AP_M.forEach(m => { try { m.remove(); } catch (e) {} }); AP_M = []; befGrow(v); setTimeout(apTop, 0); AP_EMB = null; if (currentTab === 'aktion') setTimeout(apEmb, 0); if (currentTab !== 'aktion' || typeof L === 'undefined' || !window.fkAp) return;
+  v.querySelectorAll('[data-apmap]').forEach(el => apMap(el, +el.dataset.apmap)); }
+function apMap(el, vi) { const I = window.fkAp(), c = apC(), V = apGet(c).vars[vi]; if (!V || !window.fkApSnap) return; const t = c.t, T = tmAbs(t, 'bis') / 60000 - 1, S = window.fkApSnap(V.id, T), ly = el.dataset.ly || 'LRU', hi = el.dataset.hi || '';
+  const m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, touchZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false });
+  L.tileLayer(I.tile, { maxZoom: 19, maxNativeZoom: 18, opacity: I.opac ?? .5 }).addTo(m); AP_M.push(m);
+  const its = S.items.filter(x => ly.includes(x.c)), op = x => !hi || hi.includes(x.c) ? 1 : .35, pts = its.flatMap(x => x.p || [x.ll]);
+  if (pts.length > 1) m.fitBounds(L.latLngBounds(pts).pad(.2), { maxZoom: 16 }); else m.setView(I.c, I.z);
+  its.forEach(x => { const o = op(x); if (x.p) { const col = x.red ? '#e30613' : '#0071e3', st = { color: col, weight: x.pf ? 5 : 3, opacity: o, fillOpacity: x.raum ? .12 * o : 0, interactive: false }; (x.raum ? L.polygon(x.p, st) : L.polyline(x.p, st)).addTo(m);
+      if (x.pf && x.p.length > 1) { const a = m.latLngToLayerPoint(x.p[x.p.length - 2]), b = m.latLngToLayerPoint(x.p[x.p.length - 1]), an = Math.atan2(b.y - a.y, b.x - a.x), q = d => m.layerPointToLatLng(L.point(b.x - 18 * Math.cos(an + d), b.y - 18 * Math.sin(an + d))); L.polygon([m.layerPointToLatLng(b), q(.5), q(-.5)], { color: col, fillColor: col, fillOpacity: o, opacity: o, weight: 1, interactive: false }).addTo(m); } }
+    else L.marker(x.ll, { icon: L.divIcon({ className: 'ap-di', html: `<div class="ap-u${hi && hi.includes(x.c) ? ' hi' : ''}" style="opacity:${o}">${x.svg}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }), interactive: false, keyboard: false }).addTo(m); }); }
 document.addEventListener('input', ev => { const e = ev.target, k = e.dataset && e.dataset.apf; if (k == null || !e.closest('#view')) return;
   apW((A, r) => { const p = k.split('.'); let o = A; if (p[0] === 'r') { p.shift(); o = r; } else if (p[0] === 'teil') { o = A.teil.find(x => x.id === p[1]); p.splice(0, 2); } else if (p[0] === 'var') { o = A.vars[+p[1]]; p.splice(0, 2); }
     if (!o) return; while (p.length > 1) { const q = p.shift(); o = o[q] = Object.assign({}, o[q]); } o[p[0]] = e.value; });
@@ -2054,12 +2029,11 @@ document.addEventListener('input', ev => { const e = ev.target; if (!e.dataset |
   });
 document.addEventListener('change', ev => { const e = ev.target; if (!e.dataset || !e.closest('#view')) return;
   if (e.dataset.aptm && /\|(datum|von)$/.test(e.dataset.aptm)) render(); });
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-aps],[data-apvi],[data-apvadd],[data-apvdel],[data-apt],[data-apteil],[data-apteildel],[data-aptm2],[data-aptmadd],[data-aptmdel],[data-apsel],[data-apo],[data-app],[data-apfs]'); if (!b || !b.closest('#view')) return; const d = b.dataset;
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-aps],[data-apvi],[data-apvadd],[data-apvdel],[data-apteil],[data-apteildel],[data-aptm2],[data-aptmadd],[data-aptmdel],[data-apsel],[data-apo],[data-app],[data-apfs]'); if (!b || !b.closest('#view')) return; const d = b.dataset;
   if (d.aps) { ui.apS = +d.aps; ui.apO = 1; ui.apBar = null; ui.apP = 0; }
   else if (d.apvi) { const A = apGet(apC()); ui.apV = (A.vars[+d.apvi] || {}).id; ui.apBar = null; }
-  else if (d.apvadd) apW(A => { const V0 = A.vars[apVi(A)], V = JSON.parse(JSON.stringify(V0)); V.id = uid(); D.apterm = (D.apterm || []).concat((D.apterm || []).filter(x => x.apv === V0.id).map(x => NEW(Object.assign(JSON.parse(JSON.stringify(x)), { id: 't' + uid(), apv: V.id })))); V.n = 'Variante ' + (A.vars.length + 1); V.st = ''; V.sw = ''; A.vars.push(V); ui.apV = V.id; });
-  else if (d.apvdel) { apW(A => { const V = A.vars.splice(+d.apvdel, 1)[0]; if (A.sel === V.id) A.sel = null; ui.apV = null; D.apterm = (D.apterm || []).filter(x => { if (x.apv !== V.id) return true; tombstone(x.id); return false; }); }); apSync(); }
-  else if (d.apt) { const T = ui.apT || 'mv', pal = /^(d|lB|pB|pR|x)$/; ui.apT = d.apt === 'd' ? (pal.test(T) ? 'mv' : 'd') : (T === d.apt ? (pal.test(T) ? 'd' : 'mv') : d.apt); const mp = document.querySelector('.ap-map[data-ed="1"]'); if (mp && mp._apFin) mp._apFin(); }
+  else if (d.apvadd) apW(A => { const V0 = A.vars[apVi(A)], V = JSON.parse(JSON.stringify(V0)); V.id = uid(); [['apterm', 't'], ['aplage', 'l'], ['aplin', 'L']].forEach(([k, pf]) => { D[k] = (D[k] || []).concat((D[k] || []).filter(x => x.apv === V0.id).map(x => apCp(x, pf + uid(), V.id))); }); V.n = 'Variante ' + (A.vars.length + 1); V.st = ''; V.sw = ''; A.vars.push(V); ui.apV = V.id; });
+  else if (d.apvdel) { apW(A => { const V = A.vars.splice(+d.apvdel, 1)[0]; if (A.sel === V.id) A.sel = null; ui.apV = null; ['apterm', 'aplage', 'aplin'].forEach(k => { D[k] = (D[k] || []).filter(x => { if (x.apv !== V.id) return true; tombstone(x.id); return false; }); }); }); apSync(); }
   else if (d.apteil) apW(A => { A.teil.push({ id: uid(), t: '', prod: '', hr: '', del: '' }); });
   else if (d.apteildel) apW(A => { A.teil = A.teil.filter(x => x.id !== d.apteildel); });
   else if (d.aptm2 || d.aptmadd) { const c = apC(); if (!c.ed) return; const x = d.aptm2 ? apGet(c).teil.find(y => y.id === d.aptm2) : null;
@@ -2069,32 +2043,40 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   else if (d.aptmdel) { D.termine = D.termine.filter(x => x.id !== d.aptmdel); tombstone(d.aptmdel); touch(); }
   else if (d.apsel) { apW(A => { const V = A.vars[+d.apsel]; A.sel = A.sel === V.id ? null : V.id; }); apSync(); }
   else if (d.apo) ui.apO = +d.apo;
-  else if (d.app) ui.apP = Math.max(0, Math.min(4, (ui.apP || 0) + +d.app));
+  else if (d.app) ui.apP = Math.max(0, Math.min(6, (ui.apP || 0) + +d.app));
   else if (d.apfs) { const e = document.getElementById('ap-pr'); if (document.fullscreenElement) document.exitFullscreen(); else if (e && e.requestFullscreen) e.requestFullscreen(); return; }
   render(); });
 function link0Termin(id) { const t = D.termine.find(x => x.id === id); if (!t) return; currentTab = 'termine'; D.meta.tag = t.datum || D.meta.tag; ui.editTermin = id; render(); }
 document.addEventListener('keydown', ev => { if (currentTab !== 'aktion' || (ui.apS || 1) !== 5 || /INPUT|TEXTAREA|SELECT/.test((ev.target.tagName || ''))) return; const k = ev.key, s = k === 'ArrowRight' || k === 'PageDown' || k === ' ' ? 1 : k === 'ArrowLeft' || k === 'PageUp' ? -1 : 0; if (!s) return; ev.preventDefault();
-  const n = Math.max(0, Math.min(4, (ui.apP || 0) + s)); if (n === (ui.apP || 0)) return; ui.apP = n; const fs = document.fullscreenElement; render(); if (fs) { const e = document.getElementById('ap-pr'); if (e && e.requestFullscreen) e.requestFullscreen().catch(() => {}); } });
+  const n = Math.max(0, Math.min(6, (ui.apP || 0) + s)); if (n === (ui.apP || 0)) return; ui.apP = n; const fs = document.fullscreenElement; render(); if (fs) { const e = document.getElementById('ap-pr'); if (e && e.requestFullscreen) e.requestFullscreen().catch(() => {}); } });
 /* Zeitplan der Variante = normaler Zeitplan (viewKalender) auf D.apterm der Variante, Zeitraum = Kp-Termin; Wechsel der Daten nur während Darstellung und Bedienung */
 var AP_SW = null, AP_DR = false;
+const apCp = (x, id, vid) => NEW(Object.assign(JSON.parse(JSON.stringify(x)), { id, apv: vid }));
 function apSwap(vid) { if (AP_SW) return; const c = apC(); if (!c.t) return; const t = c.t, v0 = toMin(t.von) || 0, b0 = toMin(t.bis), h0 = Math.floor(v0 / 60), h1 = Math.min(24, Math.max(h0 + 1, Math.ceil((b0 != null && b0 > v0 ? b0 : 1440) / 60)));
-  AP_SW = { real: D.termine, vid, tid: t.id, m: { tag: D.meta.tag, startH: D.meta.startH, endH: D.meta.endH, extern: D.meta.extern }, u: { calDays: ui.calDays, calFilter: ui.calFilter } };
-  D.termine = (D.apterm || (D.apterm = [])).filter(x => x.apv === vid); Object.assign(D.meta, { tag: t.datum, startH: h0, endH: h1, extern: [{ id: 'apg', name: 'Gegner' }] }); ui.calDays = 1; ui.calFilter = 'all'; _elCache = null; }
-function apUnswap() { const S = AP_SW; if (!S) return; AP_SW = null; const cur = D.termine; D.termine = S.real; Object.assign(D.meta, S.m); if (S.m.extern === undefined) delete D.meta.extern; Object.assign(ui, S.u); _elCache = null;
-  const was = (D.apterm || []).filter(x => x.apv === S.vid); cur.forEach(x => { x.apv = S.vid; x.ap = S.tid; });
-  if (was.length !== cur.length || was.some((x, i) => !cur.includes(x)) || cur.some(x => !was.includes(x))) D.apterm = (D.apterm || []).filter(x => x.apv !== S.vid).concat(cur);
+  if (c.ed && !(apGet(c).vars.find(v => v.id === vid) || {}).init) apW(A => { const W = A.vars.find(v => v.id === vid); if (!W || W.init) return; W.init = 1; W.fku = JSON.parse(JSON.stringify(D.fkU || {}));
+    D.aplage = (D.aplage || []).concat((D.lage || []).filter(l => l.aktiv !== false).map(l => Object.assign(apCp(l, 'l' + uid(), vid), { apo: 1 }))); D.aplin = (D.aplin || []).concat((D.linien || []).filter(l => !l.rahmen).map(l => Object.assign(apCp(l, 'L' + uid(), vid), { apo: 1 }))); });
+  const V = apGet(apC()).vars.find(v => v.id === vid) || {};
+  AP_SW = { real: D.termine, rl: D.lage, rn: D.linien, rf: D.fkU, fk: JSON.stringify(V.fku || null), vid, tid: t.id, m: { tag: D.meta.tag, startH: D.meta.startH, endH: D.meta.endH, extern: D.meta.extern }, u: { calDays: ui.calDays, calFilter: ui.calFilter } };
+  D.termine = (D.apterm || (D.apterm = [])).filter(x => x.apv === vid); D.lage = (D.aplage || (D.aplage = [])).filter(x => x.apv === vid); D.linien = (D.aplin || (D.aplin = [])).filter(x => x.apv === vid); D.fkU = JSON.parse(JSON.stringify(V.fku || D.fkU || {}));
+  Object.assign(D.meta, { tag: t.datum, startH: h0, endH: h1, extern: [{ id: 'apg', name: 'Gegner' }] }); ui.calDays = 1; ui.calFilter = 'all'; _elCache = null; }
+function apUnswap() { const S = AP_SW; if (!S) return; AP_SW = null; const ct = D.termine, cl = D.lage, cn = D.linien, cf = D.fkU; D.termine = S.real; D.lage = S.rl; D.linien = S.rn; D.fkU = S.rf; Object.assign(D.meta, S.m); if (S.m.extern === undefined) delete D.meta.extern; Object.assign(ui, S.u); _elCache = null;
+  const put = (k, cur, ex) => { const was = (D[k] || []).filter(x => x.apv === S.vid); cur.forEach(x => { x.apv = S.vid; Object.assign(x, ex); }); if (was.length !== cur.length || cur.some(x => !was.includes(x))) D[k] = (D[k] || []).filter(x => x.apv !== S.vid).concat(cur); };
+  put('apterm', ct, { ap: S.tid }); put('aplage', cl, {}); put('aplin', cn, {});
+  if (JSON.stringify(cf) !== S.fk) { const r = (D.befehle || []).find(x => x.id === 'bef|' + S.tid), W = r && r.ap && r.ap.vars.find(v => v.id === S.vid); if (W) { W.fku = cf; stamp(r); touch(); } }
   const A = apGet(apC()); if (A.sel === S.vid) apSync(); }
-function apSync() { const c = apC(); if (!c.t) return; const A = apGet(c), V = A.vars.find(v => v.id === A.sel), src = V ? (D.apterm || []).filter(x => x.apv === V.id && x.element !== 'apg') : [], ids = new Set(src.map(x => 'ap~' + x.id)); let ch = false;
-  D.termine = D.termine.filter(x => { if (x.apsrc === c.t.id && !ids.has(x.id)) { tombstone(x.id); ch = true; return false; } return true; });
-  src.forEach(x => { const id = 'ap~' + x.id, o = D.termine.find(y => y.id === id); if (o && o.apu === x.upd) return; const n = Object.assign(JSON.parse(JSON.stringify(x)), { id, apsrc: c.t.id, apu: x.upd, upd: nowISO(), by: ROLE }); delete n.apv; delete n.ap; if (o) { Object.keys(o).forEach(k => delete o[k]); Object.assign(o, n); } else D.termine.push(n); ch = true; });
+function apSync() { const c = apC(); if (!c.t) return; const A = apGet(c), V = A.vars.find(v => v.id === A.sel), ab = tmAbs(c.t, 'von') / 60000; let ch = false;
+  [['apterm', 'termine', x => x.element !== 'apg'], ['aplage', 'lage', x => !x.apo], ['aplin', 'linien', x => !x.apo]].forEach(([k, r, f]) => { const src = V ? (D[k] || []).filter(x => x.apv === V.id && f(x)) : [], ids = new Set(src.map(x => 'ap~' + x.id)), T = D[r] || (D[r] = []);
+    D[r] = T.filter(x => { if (x.apsrc === c.t.id && !ids.has(x.id)) { tombstone(x.id); ch = true; return false; } return true; });
+    src.forEach(x => { const id = 'ap~' + x.id, o = D[r].find(y => y.id === id); if (o && o.apu === x.upd) return; const n = Object.assign(JSON.parse(JSON.stringify(x)), { id, apsrc: c.t.id, apu: x.upd, upd: nowISO(), by: ROLE }, r === 'termine' ? {} : { apab: ab }); delete n.apv; delete n.ap; delete n.apo; if (o) { Object.keys(o).forEach(q => delete o[q]); Object.assign(o, n); } else D[r].push(n); ch = true; }); });
   if (ch) touch(); }
 function apCal(V, ro) { const was = !!AP_SW, e0 = ui.editTermin; if (!was) apSwap(V.id); if (ro) ui.editTermin = null; let h = '';
   try { h = viewKalender(''); } finally { if (ro) ui.editTermin = e0; if (!was) apUnswap(); }
   if (ro) h = h.replace(/ id="[^"]*"/g, '');
   return `<div class="ap-cal${ro ? ' ro' : ''}" data-apv="${esc(V.id)}">${h}</div>`; }
 ['pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mousemove', 'mouseup', 'click', 'dblclick', 'input', 'change', 'keydown', 'focusout', 'contextmenu', 'touchstart', 'touchend', 'touchmove'].forEach(k => {
-  window.addEventListener(k, ev => { if (currentTab !== 'aktion' || AP_SW) return; const t = ev.target, cal = document.querySelector('#view .ap-cal:not(.ro)'); if (!cal) return; const inn = !!(t && t.closest && t.closest('.ap-cal:not(.ro)'));
-    if (k === 'pointerdown' || k === 'mousedown' || k === 'touchstart') AP_DR = inn; if (!inn && !AP_DR) return; apSwap(cal.dataset.apv); setTimeout(apUnswap, 0); }, true);
+  window.addEventListener(k, ev => { if (currentTab !== 'aktion' || AP_SW) return; const t = ev.target, cal = document.querySelector('#view .ap-cal:not(.ro)'), vid = AP_EMB || (cal && cal.dataset.apv); if (!vid) return;
+    const inn = !!(t && t.closest && (t.closest('.ap-cal:not(.ro)') || (AP_EMB && t.closest('#fk,#fk-tm,.leaflet-container')))) || (AP_EMB && k === 'keydown' && (t === document.body || !t.closest || !t.closest('#view')));
+    if (k === 'pointerdown' || k === 'mousedown' || k === 'touchstart') AP_DR = inn; if (!inn && !AP_DR) return; apSwap(vid); setTimeout(apUnswap, 0); }, true);
   window.addEventListener(k, () => { apUnswap(); if (k === 'click') AP_DR = false; }); });
 /* /ap */
 function viewBefehl() { let c = befCtx(); if (!c.t && c.list.length) { const n = Date.now(); ui.bef = (c.list.find(x => tmAbs(x, 'bis') > n) || c.list[c.list.length - 1]).id; c = befCtx(); }
@@ -2963,6 +2945,7 @@ function render() {
   const v = $('#view');
   const fn = { 'p-zfhr': viewPrint, pend: () => ui.fuPend ? viewFuehrung() : '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewBefehl, aktion: viewAktion, termine: viewTermine, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
+  if (window.fkEmbed) fkEmbed(null);
   v.innerHTML = fn();
   if (BM) titleRow(v);
   const cw2 = v.querySelector('.cal-wrap'); if (cw2) cw2.scrollLeft = sx;
@@ -3041,7 +3024,7 @@ function viewVerband() {
   const ps = D.personen.filter(p => p.gruppeId === ui.persGr);
   const s = ui.persGr ? grStatus(ui.persGr) : null;
   const kdo = `<div class="zug-card kdo-c${mob && !egO.kp ? ' eg-zu' : ''}">${mob ? `<button class="mob-item eg-tog" data-egtog="kp"><span class="mi-t"><b>Kp Kdo</b><small>${esc([D.meta.kdt, D.meta.kdtStv].filter(Boolean).join(' · ') || 'Kdt · Stv')}</small></span><span class="mi-go">${egO.kp ? '▾' : '▸'}</span></button>` : ''}<div class="zh"><b>Kp Kdo</b><input data-meta="verband" value="${esc(D.meta.verband || '')}" placeholder="Verband" title="Verband" style="width:220px"${kd}></div><div class="zh"><label class="hint" style="margin:0">Kp Kdt <input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label><label class="hint" style="margin:0">Kp Kdt Stv <input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label></div></div>`;
-  return `<div class="card"><h2>Einsatzgliederung</h2>${glBar()}${isKp() ? kdo : ''}<div class="zug-cols">${zc}</div>${isKp() ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : ''}</div>`;
+  return `<div class="card"><h2>Einsatzgliederung</h2>${BM && isKp() ? (() => { const gb = glBar(), pt = pgTools('gl', ''); return kdo.replace(/<\/div>$/, '<div class="gl-kdo">' + gb.replace(pt, '') + '</div></div>'); })() : glBar() + (isKp() ? kdo : '')}<div class="zug-cols">${zc}</div>${isKp() ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : ''}</div>`;
 }
 
 
@@ -4793,7 +4776,7 @@ function loadKarte(file) {
   img.src = url;
 }
 /* ===================== Zusammenführen und Ordner-Abgleich ===================== */
-const ARRS = ['befehle', 'termine', 'auftraege', 'lage', 'antraege', 'personen', 'zuege', 'linien', 'ausb', 'pend', 'lektionen', 'lbew', 'kader', 'hkader', 'glStore', 'apterm'];
+const ARRS = ['befehle', 'termine', 'auftraege', 'lage', 'antraege', 'personen', 'zuege', 'linien', 'ausb', 'pend', 'lektionen', 'lbew', 'kader', 'hkader', 'glStore', 'apterm', 'aplage', 'aplin'];
 const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail'];
 const clone = o => JSON.parse(JSON.stringify(o));
 function mergeData(a, b) {
