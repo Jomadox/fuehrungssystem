@@ -1882,6 +1882,7 @@ function befAuto(c) { const t = c.t, R = lstEval(c.kind, c.id), L = lstMeld(c.na
   return { rot: L[1].replace(/^Lage Rot: /, ''), blau: L[2].replace(/^Lage Blau: /, ''), absicht: '', auf, ba, standort: t.ort ? 'Kdt: ' + t.ort : '' }; }
 function befRec(c) { if (c.rec) return c.rec; const r = Object.assign({ id: 'bef|' + c.t.id, tid: c.t.id }, befAuto(c)); (D.befehle || (D.befehle = [])).push(r); c.rec = r; return r; }
 const befLbl = x => fmtDayShort(x.datum) + ' ' + (x.von || '') + ' ' + (x.taetigkeit || x.kategorie || 'Termin');
+function viewAktion() { return `<div class="card"><h2>Aktionsplanung</h2></div>`; }
 function viewBefehl() { let c = befCtx(); if (!c.t && c.list.length) { const n = Date.now(); ui.bef = (c.list.find(x => tmAbs(x, 'bis') > n) || c.list[c.list.length - 1]).id; c = befCtx(); }
   const has = x => (D.befehle || []).some(r => r.id === 'bef|' + x.id);
   const pick = `<select id="bef-t">${c.list.map(x => `<option value="${esc(x.id)}"${c.t && x.id === c.t.id ? ' selected' : ''}>${has(x) ? '● ' : ''}${esc(befLbl(x))}</option>`).join('')}</select>`;
@@ -2746,7 +2747,7 @@ function render() {
   if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage' || (currentTab === 'pend' && !ui.fuPend));
   renderTabs(); renderHeader();
   const v = $('#view');
-  const fn = { 'p-zfhr': viewPrint, pend: () => ui.fuPend ? viewFuehrung() : '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewBefehl, termine: viewTermine, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
+  const fn = { 'p-zfhr': viewPrint, pend: () => ui.fuPend ? viewFuehrung() : '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewBefehl, aktion: viewAktion, termine: viewTermine, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
   v.innerHTML = fn();
   if (BM) titleRow(v);
