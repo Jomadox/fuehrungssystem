@@ -2349,7 +2349,13 @@ function geoBackground(W, H, vg) {
   return s;
 }
 // Rahmen ändern: Lageeinträge und Linien geografisch mitführen (nur wenn der alte Rahmen schon georeferenziert war)
+function geoSnap(g) { if (!g) return g; const C = D.meta.rasterCols || 20, R = D.meta.rasterRows || 20, raw = g.w / C;
+  const nice = [50, 100, 125, 200, 250, 500, 1000, 2000, 2500, 5000].reduce((a, b) => Math.abs(b - raw) < Math.abs(a - raw) ? b : a), cs = Math.abs(nice - raw) / raw <= .12 ? nice : raw, st = cs === nice ? cs : 100;
+  const w = cs * C, h = cs * R, emin = Math.round((g.e - w / 2) / st) * st, nmax = Math.round((g.n + h / 2) / st) * st;
+  return Object.assign({}, g, { w, h, e: emin + w / 2, n: nmax - h / 2 }); }
+const geoOk = g => { const s = geoSnap(g); return ['e', 'n', 'w', 'h'].every(k => Math.abs(s[k] - g[k]) < .01); };
 function setGeo(ng) {
+  ng = geoSnap(ng);
   const old = D.geo;
   if (old) {
     const ob = geoBox(old), nb = geoBox(ng), C = D.meta.rasterCols, Rr = D.meta.rasterRows;
@@ -2709,6 +2715,7 @@ function render() {
   if (D.meta) { if (D.meta.kdt === 'Hptm Dossenbach | Einh BO') D.meta.kdt = ''; if (D.meta.verband === 'Inf DD RS Kp 14-1/1') D.meta.verband = ''; }
   if (!GR_MODE) { try { glAuto(); } catch (e) {} }
   if (GR_MODE) return grRender();
+  if (D.geo && D.meta && !geoOk(D.geo)) { setGeo(Object.assign({}, D.geo)); return; }
   _elCache = null;
   try { syncAutoPend(); } catch (e) {}
   if (currentTab === 'kader' && !isBMr()) currentTab = 'pend';
