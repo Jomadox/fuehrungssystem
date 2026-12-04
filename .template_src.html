@@ -1144,13 +1144,15 @@ const LS_KEY = GR_MODE ? 'fuehrungssystem_grfhr_v1' : UOS ? 'fuehrungssystem_uos
 if (BM && !GR_MODE) try { const o = localStorage.getItem('fuehrungssystem_kp_v1'); if (!localStorage.getItem(LS_KEY) && o) localStorage.setItem(LS_KEY, o); } catch (e) {} // Daten der bisherigen Kp-Version übernehmen
 const DEMO_MAP = "__DEMO_MAP__";
 const DEMO_MAP_W = __DEMO_MAP_W__, DEMO_MAP_H = __DEMO_MAP_H__;
-const KAT = ['Einsatz','Ausbildung','Verpflegung','Ruhe','ID','WEB','Sport','Logistik','Sanität','Rapport','Meldung','Besonderes'];
+const KAT = ['Einsatz','Ausbildung','Ressource','Befehlsausgabe'], RES_ART = ['Verpflegung','Ruhe','ID','WEB','Sport'];
+const KAT_ALT = { Verpflegung: 'Ressource', Ruhe: 'Ressource', ID: 'Ressource', WEB: 'Ressource', Sport: 'Ressource', Rapport: 'Befehlsausgabe', Meldung: 'Befehlsausgabe', Logistik: 'Einsatz', 'Sanität': 'Einsatz', Besonderes: 'Einsatz', Entscheidpunkt: 'Einsatz' };
+const katNorm = x => { const n = KAT_ALT[x.kategorie]; if (n) { if (n === 'Ressource') x.res = x.kategorie; x.kategorie = n; } return x; };
 const BTR_COL = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00897b', '#6d4c41', '#d81b60'];
 const btrCol = k => { const i = (D.meta.betreuer || []).indexOf(k); return BTR_COL[(i < 0 ? 7 : i) % BTR_COL.length]; };
 const btrDot = (k, big) => k ? `<span class="btr-dot${big ? ' big' : ''}" style="background:${btrCol(k)}" title="Betreuung ${esc(k)}"></span>` : '';
 const btrOpts = cur => { const l = (D.meta.betreuer || []).slice(); if (cur && !l.includes(cur)) l.push(cur); return [['', '–'], ...l.map(x => [x, x])]; };
-const KAT_CLASS = {'Einsatz':'k-ein','Verpflegung':'k-res','Ruhe':'k-res','ID':'k-res','WEB':'k-res','Sport':'k-res','Ausbildung':'k-auftrag','Logistik':'k-log','Sanität':'k-san','Rapport':'k-rap','Meldung':'k-mdg','Besonderes':'k-bes'};
-const CROSS = [['Logistik','Logistik'],['Sanität','Sanität'],['Rapport','Rapporte'],['Meldung','Meldungen'],['Besonderes','Besonderes'],['Ressource','Ressourcen']];
+const KAT_CLASS = {'Ressource':'k-res','Befehlsausgabe':'k-rap','Einsatz':'k-ein','Verpflegung':'k-res','Ruhe':'k-res','ID':'k-res','WEB':'k-res','Sport':'k-res','Ausbildung':'k-auftrag','Logistik':'k-log','Sanität':'k-san','Rapport':'k-rap','Meldung':'k-mdg','Besonderes':'k-bes'};
+const CROSS = [['Befehlsausgabe','Befehlsausgaben'],['Ressource','Ressourcen']];
 const P_STATUS = ['einsatzfähig','abwesend','verletzt (selbständig)','verletzt (nicht selbständig)'];
 const S_STATUS = ['ok','eingeschränkt','ausgefallen','n/a'];
 const ART = ['Auftrag','Absicht','Besondere Anordnung'];
@@ -1265,7 +1267,7 @@ function demoData() {
   const S = Z('Servizio').id, A = Z('Ambos').id, B = Z('Bivio').id, C = Z('Canale').id;
   Z('Ambos').fuehrer = 'Lt Muster'; Z('Bivio').fuehrer = 'Lt Beispiel'; Z('Canale').fuehrer = 'Lt Vorlage'; Z('Servizio').fuehrer = 'Hptfw Probe';
   Z('Ambos').stv = 'Wm Muster'; Z('Bivio').stv = 'Wm Beispiel'; Z('Canale').stv = 'Wm Vorlage'; Z('Servizio').stv = 'Fw Probe';
-  const T = (datum, von, bis, element, kategorie, taetigkeit, ort = '', abhaengig = '') => d.termine.push({ id: 't' + uid(), datum, von, bis, element, kategorie, taetigkeit, ort, abhaengig });
+  const T = (datum, von, bis, element, kategorie, taetigkeit, ort = '', abhaengig = '') => d.termine.push(katNorm({ id: 't' + uid(), datum, von, bis, element, kategorie, taetigkeit, ort, abhaengig }));
   const day = '2026-10-19', day2 = '2026-10-20';
   T(day,'06:00','06:15','kp','Ausbildung','Hauptverlesen','F7');
   T(day,'06:30','07:00','kp','Rapport','Kaderrapport Kp','KP F7');
@@ -1346,7 +1348,7 @@ function uosDemo() {
   d.karte = DEMO_MAP; d.karteW = DEMO_MAP_W; d.karteH = DEMO_MAP_H;
   const K = d.zuege[0], [G1, G2, G3] = K.gruppen.map(g => g.id);
   K.fuehrer = 'Hptm Muster'; K.stv = 'Oblt Beispiel'; K.gruppen[0].fuehrer = 'Kpl Keller'; K.gruppen[1].fuehrer = 'Kpl Meier'; K.gruppen[2].fuehrer = 'Kpl Brunner';
-  const T = (datum, von, bis, element, kategorie, taetigkeit, ort = '') => d.termine.push({ id: 't' + uid(), datum, von, bis, element, kategorie, taetigkeit, ort, abhaengig: '' });
+  const T = (datum, von, bis, element, kategorie, taetigkeit, ort = '') => d.termine.push(katNorm({ id: 't' + uid(), datum, von, bis, element, kategorie, taetigkeit, ort, abhaengig: '' }));
   const day = '2026-10-19', day2 = '2026-10-20';
   T(day, '06:00', '06:15', K.id, 'Ausbildung', 'Hauptverlesen', 'F7');
   T(day, '06:30', '07:00', K.id, 'Rapport', 'Tagesbefehl Klasse', 'Theorieraum');
@@ -1435,7 +1437,7 @@ function migrate(d) {
   if (!d.tomb) d.tomb = {};
   bmDefGeo(d);
   if (!d.meta.wmDef) { d.personen.forEach(p => { if (p.funktion === 'Gfhr' && !p.grad) p.grad = 'Wm'; }); d.meta.wmDef = 1; }
-  (d.termine || []).forEach(x => { if (x.kategorie === 'Auftrag/Ausbildung' || x.kategorie === 'Auftrag') x.kategorie = 'Ausbildung'; else if (x.kategorie === 'Entscheidpunkt') x.kategorie = 'Besonderes'; });
+  (d.termine || []).forEach(x => { if (x.kategorie === 'Auftrag/Ausbildung' || x.kategorie === 'Auftrag') x.kategorie = 'Ausbildung'; katNorm(x); });
   (d.lage || []).forEach(l => { if (l.partei !== 'Rot' && l.partei !== 'Blau') l.partei = 'Rot'; });
   if (!Array.isArray(d.meta.ausbStoff) || !d.meta.ausbStoff.length) d.meta.ausbStoff = JSON.parse(JSON.stringify(STOFF_INF));
   if (!d.meta.sysMi && Array.isArray(d.meta.systemTypen)) { d.meta.systemTypen = d.meta.systemTypen.filter(x => !['Fz', 'LMg', 'Mun', 'Betr.Stoff'].includes(x)); d.meta.sysMi = 1; } /* jetzt Mittel (Leistung) */
@@ -1479,7 +1481,7 @@ const lstCode = v => { const r = LST.find(x => x[0] === v || x[2].includes(v)); 
 const lstName = c => (LST.find(x => x[0] === c) || ['', c || '–'])[1];
 const lstTip = c => { const r = LST.find(x => x[0] === c); return r ? (c[0] === 'B' ? 'Bewegung: ' : 'Wirkung: ') + r[1] + (r[2].length ? ' (' + r[2].join(', ') + ')' : '') : ''; };
 const RES_KAT = ['Verpflegung', 'Ruhe', 'ID', 'WEB', 'Sport'], LAST_KAT = ['Einsatz', 'Ausbildung'];
-const katGrp = k => RES_KAT.includes(k) ? 'Ressource' : k;
+const katGrp = k => RES_KAT.includes(k) ? 'Ressource' : k, resArt = t => t.kategorie === 'Ressource' ? t.res || '' : t.kategorie;
 const miRec = gid => D.systeme[gid] || (D.systeme[gid] = { bem: '' });
 /* Fahrer automatisch aus der Kompetenz (Stoffplan 96 MTF, 97 GMTF, 98 SPz) */
 const FZ_KOMP = { mtf: '96', gmtf: '97', spz: '98' };
@@ -1572,8 +1574,8 @@ function lstEval0(kind, id) {
   if (R.auf) { R.aufC = lstCode(R.auf.leistung); R.aufOk = R.lv(R.aufC) !== 'r'; }
   const h = { last: 0, res: 0, ruhe: 0 }, e24 = now + 864e5;
   T.forEach(t => { const s = Math.max(now, tmAbs(t, 'von')), e = Math.min(e24, tmAbs(t, 'bis')); if (e <= s) return; const d = (e - s) / 36e5;
-    if (LAST_KAT.includes(t.kategorie)) h.last += d; else if (RES_KAT.includes(t.kategorie)) { h.res += d; if (t.kategorie === 'Ruhe') h.ruhe += d; } });
-  const web = T.filter(t => t.kategorie === 'WEB' && tmAbs(t, 'bis') > now).sort((a, b) => tmAbs(a, 'bis') - tmAbs(b, 'bis'))[0];
+    if (LAST_KAT.includes(t.kategorie)) h.last += d; else if (katGrp(t.kategorie) === 'Ressource') { h.res += d; if (resArt(t) === 'Ruhe') h.ruhe += d; } });
+  const web = T.filter(t => resArt(t) === 'WEB' && tmAbs(t, 'bis') > now).sort((a, b) => tmAbs(a, 'bis') - tmAbs(b, 'bis'))[0];
   R.zeit = Object.assign(h, { web: web ? tmAbs(web, 'bis') : null, ruheMin: M.ruheMin || 6 });
   return R; }
 /* Leistungs-Signaturen nach Regl 52.003 (S. 30–35) */
@@ -1752,9 +1754,7 @@ function rowsWeek(day) {
   D.zuege.forEach(z => rows.push({ label: z.name, items: it.filter(x => isMain(x.t) && (x.t.element === z.id || el(x.t.element).zugId === z.id && x.t.element !== z.id)).map(x => withPrefix(x, x.t.element !== z.id ? el(x.t.element).short : '')) }));
   extList().filter(x => extOn(x, day)).forEach(x => rows.push({ label: x.name, items: it.filter(y => isMain(y.t) && y.t.element === x.id) }));
   const pf = x => withPrefix(x, x.t.element !== 'kp' ? el(x.t.element).name : '');
-  rows.push({ label: 'Log / San', items: it.filter(x => x.t.kategorie === 'Logistik' || x.t.kategorie === 'Sanität').map(pf) });
-  rows.push({ label: 'Rap / Mdg', items: it.filter(x => x.t.kategorie === 'Rapport' || x.t.kategorie === 'Meldung').map(pf) });
-  rows.push({ label: 'Besonderes', items: it.filter(x => x.t.kategorie === 'Besonderes').map(pf) });
+  rows.push({ label: 'Befehlsausgaben', items: it.filter(x => x.t.kategorie === 'Befehlsausgabe').map(pf) });
   rows.push({ label: 'Ressourcen', items: it.filter(x => katGrp(x.t.kategorie) === 'Ressource').map(pf) });
   return rows;
 }
@@ -3498,15 +3498,27 @@ function komPanel(t, ro, a) {
     ${ro ? '' : `<select id="tm-komp-add" data-id="${esc(t.id)}"><option value="">+ Kompetenz hinzufügen …</option>${kats.map(k => `<optgroup label="${esc(k)}">${STOFF_INF.filter(o => o.kat === k).map(o => `<option value="${o.nr}"${nrs.includes(String(o.nr)) ? ' disabled' : ''}>${o.nr} ${esc(o.titel.length > 60 ? o.titel.slice(0, 58) + '…' : o.titel)}</option>`).join('')}</optgroup>`).join('')}</select>`}
     ${list.length ? `<ul class="tm-komp">${list.map(o => `<li><b>${esc(o.nr)}</b> ${esc(o.titel)}</li>`).join('')}</ul>` : ''}`;
 }
+/* Vorschläge Tätigkeit: früher eingetippte Tätigkeiten (häufigste zuerst), dann Leistungen */
+function tmVs(t) { const n = {}; D.termine.forEach(x => { const v = (x.taetigkeit || '').trim(); if (v && x !== t) n[v] = (n[v] || 0) + 1; });
+  const L = LST_OPT.map(x => x[0]).filter(Boolean), alt = Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b));
+  return `<datalist id="tm-vs">${[...alt, ...L.filter(v => !n[v])].map(v => `<option value="${esc(v)}">`).join('')}</datalist>`; }
+function tmLeist(t) { const v = (t.taetigkeit || '').trim(); if (!v) return ''; const L = LST_OPT.map(x => x[0]).filter(Boolean), k = L.find(x => x.toLowerCase() === v.toLowerCase()); if (k) return k;
+  const p = D.termine.filter(x => x !== t && (x.taetigkeit || '').trim() === v && x.leistung).pop(); return p ? p.leistung : ''; }
+document.addEventListener('change', ev => { const i = ev.target; if (!i.dataset || i.dataset.tbl !== 'termine' || i.dataset.key !== 'taetigkeit') return; const t = D.termine.find(x => x.id === i.dataset.id); if (!t || !canEdit('termine', t)) return;
+  setTimeout(() => { if (t.leistung) return; const p = D.termine.filter(x => x !== t && (x.taetigkeit || '').trim() === (t.taetigkeit || '').trim() && x.kategorie).pop(), l = tmLeist(t); let ch = false;
+    if (p && !LAST_KAT.includes(t.kategorie) && p.kategorie !== t.kategorie) { t.kategorie = p.kategorie; if (p.res) t.res = p.res; ch = true; }
+    if (l && (LAST_KAT.includes(t.kategorie) || !p)) { if (!LAST_KAT.includes(t.kategorie)) t.kategorie = 'Einsatz'; t.leistung = l; ch = true; }
+    if (!ch) return; stamp(t); touch(); const w = document.getElementById('fk-tm'); if (w && !w.hidden && typeof FK !== 'undefined' && FK.tm) FK.tm(); else render(); }, 0); });
 function calPanel(t) {
   const ro = !canEdit('termine', t);
   const a = k => `data-tbl="termine" data-id="${esc(t.id)}" data-key="${k}"${ro ? ' disabled' : ''}`;
   return `<div class="cal-panel noprint" id="cal-panel">
     <div class="cp-h"><h3>Termin${ro ? ' <span class="lock">🔒 nur lesen (' + esc(el(t.element).name) + ')</span>' : ''}</h3>${ro ? '' : `<button class="cp-ic danger" data-del="termine" data-id="${esc(t.id)}" title="Löschen (Entf)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`}<button class="cp-ic" id="cal-close" title="Fertig (Enter)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
-    <label>Tätigkeit<input ${a('taetigkeit')} value="${esc(t.taetigkeit)}" id="cal-first" placeholder="z.B. Ortskampf Ausbildung"></label>
+    <label>Tätigkeit<input ${a('taetigkeit')} value="${esc(t.taetigkeit)}" id="cal-first" list="tm-vs" autocomplete="off" placeholder="z.B. Ortskampf Ausbildung">${tmVs(t)}</label>
     <div class="two tp-dt"><label>Datum<input type="date" ${a('datum')} value="${esc(t.datum)}"></label><label>Von<input type="time" step="300" ${a('von')} value="${esc(t.von)}"></label><label>Bis<input type="time" step="300" ${a('bis')} value="${esc(t.bis)}"></label></div>
     <label>Element (wer führt aus)${sel(t.element, elementOptions({ full: ro }), a('element'))}</label>
     <label>Kategorie${sel(t.kategorie, KAT, a('kategorie'))}</label>
+    ${t.kategorie === 'Ressource' ? `<label>Art${sel(t.res || '', [['', '–'], ...RES_ART.map(x => [x, x])], a('res'))}</label>` : ''}
     ${LAST_KAT.includes(t.kategorie) ? `<label>Leistung${sel(t.leistung || '', LST_OPT, a('leistung'))}</label>` : ''}
     ${t.kategorie === 'Ausbildung' ? komPanel(t, ro, a) : ''}
     <label>Ort / Rasterfeld<span class="row ort-row"><input ${a('ort')} value="${esc(t.ort)}" placeholder="z.B. Grossmatt F7">${!ro && BM && typeof FK !== 'undefined' ? `<button class="ort-pick" data-ortpick="${esc(t.id)}" title="Ort auf der Karte antippen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>` : ''}</span></label>
@@ -3708,7 +3720,7 @@ function elMembers(id) {
 function pendTermin(r) {
   let tm = r.ptId && D.termine.find(x => x.id === r.ptId);
   if (r.bis && r.von && toMin(r.von) != null && !r.erledigt) {
-    if (!tm) { tm = NEW({ id: 't' + uid(), datum: r.bis, von: r.von, bis: fmtMin(toMin(r.von) + 30), element: 'kp', kategorie: 'Besonderes', taetigkeit: r.text || 'Pendenz', ort: '', abhaengig: '', pendId: r.id }); D.termine.push(tm); r.ptId = tm.id; stamp(r); }
+    if (!tm) { tm = NEW({ id: 't' + uid(), datum: r.bis, von: r.von, bis: fmtMin(toMin(r.von) + 30), element: 'kp', kategorie: 'Einsatz', taetigkeit: r.text || 'Pendenz', ort: '', abhaengig: '', pendId: r.id }); D.termine.push(tm); r.ptId = tm.id; stamp(r); }
     else { const d = toMin(tm.bis) != null && toMin(tm.von) != null ? Math.max(15, toMin(tm.bis) - toMin(tm.von)) : 30; if (tm.datum !== r.bis || tm.von !== r.von || tm.taetigkeit !== (r.text || 'Pendenz')) { tm.datum = r.bis; tm.von = r.von; tm.bis = fmtMin(toMin(r.von) + d); tm.taetigkeit = r.text || 'Pendenz'; stamp(tm); } }
   } else if (tm && !r.erledigt) { D.termine.splice(D.termine.indexOf(tm), 1); tombstone(tm.id); r.ptId = ''; stamp(r); }
   touch();
