@@ -1042,6 +1042,7 @@ body.fk-full .mob-back{display:none!important}
 #fk .mtabs button{flex:1 1 auto!important;padding:0 8px!important}
 .eg-zu .gr-end{display:none!important}
 /* /harmon */
+/* fs-toast */#fs-toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-30px);opacity:0;z-index:5000;background:#1d1d1f;color:#fff;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:11px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);transition:.2s;pointer-events:none}#fs-toast.on{opacity:1;transform:translate(-50%,0)}#fs-toast.bad{background:#c62828}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -4082,8 +4083,13 @@ const FSYNC = (() => {
       try { localStorage.setItem('fsSyncSeen', JSON.stringify(sn)); } catch (e) {}
       S.last = new Date(); S.n += n; S.state = 'ok'; } catch (e) { S.state = 'err'; } finally { S.busy = false; upd(); } if (S.state === 'ok' && S.wsig !== sig(D)) queue(500); }
   /* eigene Datei schreiben (nur wenn sich die Daten geändert haben, verhindert Hin-und-her) */
-  async function write() { if (!S.dir || S.busy || S.state !== 'ok' || GR_MODE) return; const s = sig(D); if (s === S.wsig) return; S.busy = true;
-    try { const h = await S.dir.getFileHandle(myName(), { create: true }), w = await h.createWritable(); await w.write(JSON.stringify(exportObj())); await w.close(); S.wsig = s; S.wlast = new Date(); } catch (e) { S.state = 'err'; } finally { S.busy = false; upd(); } }
+  async function write(force) { if (!S.dir || S.state !== 'ok' || GR_MODE) return false; if (S.busy) { if (force) { await new Promise(r => setTimeout(r, 300)); return write(force); } return false; } const s = sig(D); if (s === S.wsig && !force) return true; S.busy = true;
+    try { const h = await S.dir.getFileHandle(myName(), { create: true }), w = await h.createWritable(); await w.write(JSON.stringify(exportObj())); await w.close(); S.wsig = s; S.wlast = new Date(); } catch (e) { S.state = 'err'; } finally { S.busy = false; upd(); } return S.state === 'ok'; }
+  function toast(txt, bad) { let e = document.getElementById('fs-toast'); if (!e) { e = document.createElement('div'); e.id = 'fs-toast'; document.body.appendChild(e); } e.textContent = txt; e.className = bad ? 'bad' : ''; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 1800); }
+  async function saveNow() { if (GR_MODE) return; if (!ok) { toast('Ordner-Abgleich nur in Edge/Chrome am PC', true); return; }
+    if (!S.dir) { await pick(); if (!S.dir) return; } if (S.state !== 'ok' && !(await perm(true))) { toast('Ordner nicht freigegeben', true); return; }
+    clearTimeout(S.wT); const r = await write(true); toast(r ? '✓ Gespeichert in «' + S.dir.name + '»' : 'Speichern fehlgeschlagen', !r); }
+  document.addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === 's' || ev.key === 'S')) { ev.preventDefault(); const a = document.activeElement; if (a && a.blur && /INPUT|TEXTAREA/.test(a.tagName)) a.dispatchEvent(new Event('change', { bubbles: true })); saveNow(); } }, true);
   function queue(ms) { if (!S.dir) return; clearTimeout(S.wT); S.wT = setTimeout(write, ms || 3000); }
   async function pick() { if (!ok) return; try { const d = await window.showDirectoryPicker({ id: 'fsync', mode: 'readwrite' }); S.dir = d; await idb('readwrite', s => s.put(d, 'dir')); try { localStorage.removeItem('fsSyncSeen'); } catch (e) {} S.state = 'ok'; await tick(); } catch (e) {} upd(); }
   async function drop() { S.dir = null; S.state = 'none'; S.last = null; try { await idb('readwrite', s => s.delete('dir')); localStorage.removeItem('fsSyncSeen'); } catch (e) {} upd(); }
@@ -4091,7 +4097,7 @@ const FSYNC = (() => {
   if (ok) { (async () => { try { S.dir = await idb('readonly', s => s.get('dir')) || null; } catch (e) {} if (S.dir) { await perm(false); upd(); tick(); } })();
     setInterval(tick, 10000); window.addEventListener('focus', () => tick());
     document.addEventListener('click', function once() { if (S.dir && S.state === 'need') { document.removeEventListener('click', once, true); grant(); } }, true); }
-  return { ok, S, pick, drop, grant, tick, queue, write, myName };
+  return { ok, S, pick, drop, grant, tick, queue, write, myName, saveNow };
 })();
 window.FSYNC = FSYNC;
 function importData(file) {
