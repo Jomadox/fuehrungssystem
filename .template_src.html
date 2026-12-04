@@ -1464,8 +1464,12 @@ const lstTip = c => { const r = LST.find(x => x[0] === c); return r ? (c[0] === 
 const RES_KAT = ['Verpflegung', 'Ruhe', 'ID', 'WEB', 'Sport'], LAST_KAT = ['Einsatz', 'Ausbildung'];
 const katGrp = k => RES_KAT.includes(k) ? 'Ressource' : k;
 const miRec = gid => D.systeme[gid] || (D.systeme[gid] = { bem: '' });
-const miSoll = (gid, k) => +(((D.systeme[gid] || {}).mi || {})[k] || 0);
-const miIst = (gid, k) => { const r = (D.systeme[gid] || {}).miIst || {}; return r[k] == null || r[k] === '' ? miSoll(gid, k) : +r[k]; };
+/* Fahrer automatisch aus der Kompetenz (Stoffplan 96 MTF, 97 GMTF, 98 SPz) */
+const FZ_KOMP = { mtf: '96', gmtf: '97', spz: '98' };
+const drvOf = (gid, ef) => { const ok = {}; (D.ausb || []).forEach(a => { if (a.st === 'ok') (ok[a.pid] = ok[a.pid] || new Set()).add(String(a.thema)); });
+  return D.personen.filter(p => p.gruppeId === gid && (!ef || p.status === 'einsatzfähig' || !p.status)).map(p => Object.keys(FZ_KOMP).filter(k => ok[p.id] && ok[p.id].has(FZ_KOMP[k]))).filter(t => t.length); };
+const miSoll = (gid, k) => k === 'fahrer' ? drvOf(gid).length : +(((D.systeme[gid] || {}).mi || {})[k] || 0);
+const miIst = (gid, k) => { if (k === 'fahrer') return drvOf(gid, true).length; const r = (D.systeme[gid] || {}).miIst || {}; return r[k] == null || r[k] === '' ? miSoll(gid, k) : +r[k]; };
 const tmAbs = (t, k) => { const s = Date.parse(t.datum + 'T' + (t.von || '00:00')); if (k === 'von') return s; const e = Date.parse(t.datum + 'T' + (t.bis || t.von || '00:00')); return e <= s ? e + 864e5 : e; };
 /* Umfang: Gruppen-Ids und Termin-Elemente eines Verbands (gr / zug / kp) */
 function lstScope(kind, id) {
@@ -1473,7 +1477,7 @@ function lstScope(kind, id) {
   if (kind === 'zug') { const z = D.zuege.find(x => x.id === id); const g = z ? z.gruppen.map(x => x.id) : []; return { gids: g, els: [id, 'kp', ...g], own: [id], zids: [id] }; }
   const g = D.zuege.flatMap(z => z.gruppen.map(x => x.id)); return { gids: g, els: ['kp', ...D.zuege.map(z => z.id), ...g], own: ['kp'], zids: D.zuege.map(z => z.id) }; }
 function lstAgg(gids) {
-  const A = { soll: {}, ist: {}, ef: 0, gv: 0, lg: 0, best: 0, nG: gids.length, funk: 'ok' };
+  const A = { soll: {}, ist: {}, drv: gids.flatMap(g => drvOf(g, true)), ef: 0, gv: 0, lg: 0, best: 0, nG: gids.length, funk: 'ok' };
   MI.forEach(([k]) => { A.soll[k] = 0; A.ist[k] = 0; });
   const km = [];
   gids.forEach(gid => { MI.forEach(([k]) => { if (k === 'km') { if (miSoll(gid, k) || miIst(gid, k)) km.push([miSoll(gid, k), miIst(gid, k)]); return; } A.soll[k] += miSoll(gid, k); A.ist[k] += miIst(gid, k); });
@@ -1498,8 +1502,11 @@ function lstEval0(kind, id) {
   const mi = k => ck(MI_L(k), lvP(A.ist[k], A.soll[k]), A.ist[k], A.soll[k], MI_L(k) + ' +' + Math.max(1, A.soll[k] - A.ist[k]));
   const geh = A.ef + A.gv, fuss = 3 * G, schutz = 5 * G, trag = geh - 4 * A.lg, need = geh + 3 * A.lg;
   const komp = code => { const k = lstKomp(S, code); if (!k) return null; const c = ck('Kompetenz ' + code, k.n * 100 / k.of >= M.gelb ? 'g' : 'y', k.n, k.of, ''); c.komp = k.miss; return c; };
-  const seats = keys => { const v = []; keys.forEach(k => { for (let i = 0; i < A.ist[k]; i++) v.push(FZ_PL[k]); }); v.sort((a, b) => b - a); const d = A.ist.fahrer; return { pl: v.slice(0, d).reduce((s, x) => s + x, 0), idle: Math.max(0, v.length - d), v }; };
-  const fzCk = (keys, lbl) => { const s = seats(keys); let ant = []; if (s.pl < need) { let miss = need - s.pl; const idle = s.v.slice(A.ist.fahrer); let f = 0; while (miss > 0 && f < idle.length) { miss -= idle[f]; f++; } if (f) ant.push('Fahrer +' + f); if (miss > 0 && A.lg) { const a = Math.min(A.lg, Math.ceil(miss / 3)); ant.push('Abschub ' + a + ' liegend'); miss -= a * 3; } if (miss > 0) ant.push(lbl + ' +' + Math.ceil(miss / (FZ_PL[keys[keys.length - 1]] || 8))); }
+  const seats = keys => { const v = []; keys.forEach(k => { for (let i = 0; i < A.ist[k]; i++) v.push(k); }); v.sort((a, b) => FZ_PL[b] - FZ_PL[a]);
+    const dr = A.drv.slice(), idle = []; let pl = 0;
+    v.forEach(k => { let bi = -1; dr.forEach((t, i) => { if (t.includes(k) && (bi < 0 || t.length < dr[bi].length)) bi = i; }); if (bi >= 0) { dr.splice(bi, 1); pl += FZ_PL[k]; } else idle.push(k); });
+    return { pl, idle }; };
+  const fzCk = (keys, lbl) => { const s = seats(keys); let ant = []; if (s.pl < need) { let miss = need - s.pl; const fn = {}; let f = 0; while (miss > 0 && f < s.idle.length) { const k = s.idle[f]; miss -= FZ_PL[k]; fn[k] = (fn[k] || 0) + 1; f++; } Object.keys(fn).forEach(k => ant.push('Fahrer ' + (k === 'mtf' ? 'MTF' : k.toUpperCase()) + ' +' + fn[k])); if (miss > 0 && A.lg) { const a = Math.min(A.lg, Math.ceil(miss / 3)); ant.push('Abschub ' + a + ' liegend'); miss -= a * 3; } if (miss > 0) ant.push(lbl + ' +' + Math.ceil(miss / (FZ_PL[keys[keys.length - 1]] || 8))); }
     return ck('Plätze ' + lbl, s.pl >= need ? 'g' : 'r', s.pl, need, ant.join(', ')); };
   const kmCk = () => ck('Kraftstoff', A.soll.km > 0 ? lvP(A.ist.km, A.soll.km) : (A.ist.km > 0 ? 'g' : 'r'), A.ist.km, A.soll.km, 'Kraftstoff +' + Math.max(1, A.soll.km - A.ist.km) + ' km');
   const def = {
@@ -1581,10 +1588,10 @@ function lstBlock(kind, id, name, opt = {}) {
 /* Mittel-Eingabe (Ist) für Statusübersicht */
 const miStep = (gid, k) => Math.max(1, Math.round(miSoll(gid, k) / 10));
 const miCell = (gid, k, ro) => { const s = miSoll(gid, k), i = miIst(gid, k), p = s ? i * 100 / s : (i ? 100 : 0), lv = !s && !i ? 'n' : p >= D.meta.gelb ? 'g' : p >= D.meta.rot ? 'y' : 'r';
-  return `<span class="mi-c lv-${lv}"><input type="number" min="0" step="${miStep(gid, k)}" data-mist="${gid}|${k}" value="${i}"${ro ? ' disabled' : ''}><small>/${s}</small></span>`; };
+  return `<span class="mi-c lv-${lv}"><input type="number" min="0" step="${miStep(gid, k)}" data-mist="${gid}|${k}" value="${i}"${ro || k === 'fahrer' ? ' disabled' : ''}><small>/${s}</small></span>`; };
 const miUsed = gids => MI.filter(([k]) => gids.some(g => miSoll(g, k) || miIst(g, k)));
 /* Anfangsbestand in der Einsatzgliederung */
-const miGl = (gid, ro) => `<details class="mi-gl"><summary>Mittel <small>${MI.filter(([k]) => miSoll(gid, k)).length || ''}</small></summary><div class="mi-grid">${['Pers', 'Wf', 'Mun', 'Fz', 'San'].map(gp => `<div class="mi-gp"><b>${gp}</b>${MI.filter(x => x[2] === gp).map(([k, l]) => `<label>${esc(l)}<input type="number" min="0" data-misoll="${gid}|${k}" value="${miSoll(gid, k) || ''}"${ro ? ' disabled' : ''}></label>`).join('')}</div>`).join('')}</div></details>`;
+const miGl = (gid, ro) => `<details class="mi-gl"><summary>Mittel <small>${MI.filter(([k]) => miSoll(gid, k)).length || ''}</small></summary><div class="mi-grid">${['Pers', 'Wf', 'Mun', 'Fz', 'San'].map(gp => `<div class="mi-gp"><b>${gp}</b>${MI.filter(x => x[2] === gp).map(([k, l]) => `<label>${esc(l)}<input type="number" min="0" data-misoll="${gid}|${k}" value="${miSoll(gid, k) || ''}"${ro || k === 'fahrer' ? ' disabled' : ''}${k === 'fahrer' ? ' title="aus Kompetenz Fahrer (Stoffplan 96–98)"' : ''}></label>`).join('')}</div>`).join('')}</div></details>`;
 document.addEventListener('change', ev => {
   const t = ev.target; if (!t || !t.dataset) return;
   if (t.dataset.misoll) { const [g, k] = t.dataset.misoll.split('|'); if (!inZug(g)) return; const r = miRec(g); r.mi = Object.assign({}, r.mi, { [k]: Math.max(0, +t.value || 0) }); stamp(r); touch(); render(); return; }
