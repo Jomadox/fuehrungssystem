@@ -1106,6 +1106,17 @@ body.fk-full .mob-back{display:none!important}
 /* rdcenter */#qr-modal.rd-m{display:flex!important;align-items:center!important;justify-content:center!important}#qr-modal.rd-m[hidden]{display:none!important}#qr-modal.rd-m .qr-box{margin:auto!important}
 body:has(#qr-modal:not([hidden])) #fk-ftabs{display:none!important}
 /* akhide */.ak-eye{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;border:0;border-radius:10px!important;background:#f0f0f3;color:#86868b;cursor:pointer}.ak-eye.on{color:#1d1d1f}.ak-eye i{font-style:normal;font-size:12px;font-weight:700;color:#30b350}
+/* vors */#cal-panel .kt-g{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex-direction:initial}
+#cal-panel .kt-b{border:0!important;border-left:4px solid var(--kb,#c7c7cc)!important;background:var(--kc,#fff)!important;border-radius:10px!important;padding:9px 6px;font:600 12px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#1d1d1f;cursor:pointer;text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cal-panel .kt-b.k-ein{--kc:var(--c-ein);--kb:var(--b-ein)}#cal-panel .kt-b.k-auftrag{--kc:var(--c-auftrag);--kb:var(--b-auftrag)}#cal-panel .kt-b.k-res{--kc:var(--c-res);--kb:var(--b-res)}#cal-panel .kt-b.k-rap{--kc:var(--c-rap);--kb:var(--b-rap)}#cal-panel .kt-b.k-log{--kc:var(--c-log);--kb:var(--b-log)}#cal-panel .kt-b.k-bes{--kc:var(--c-bes);--kb:var(--b-bes)}
+#cal-panel .kt-b.on{background:var(--kb)!important;color:#fff!important}
+.ka-stb{border:0;background:none;padding:3px 8px;margin:-3px 0;border-radius:8px!important;font:inherit;color:inherit;cursor:pointer}.ka-stb:hover{background:#f0f0f3}.ka-stb.on{background:#1d1d1f;color:#fff}
+.ka-foc{display:inline-flex;flex-direction:row;font-weight:inherit}.lek-d .ka-foc{font-size:inherit}
+@media (max-width:700px){#btn-druckmenu,.druck-wrap:not(.more-wrap),#bef-print,[data-kaprint],[data-karangprint],[data-hkprint]{display:none!important}}
+/* akzug */.ak-ovt tr.ak-ovz th{font-size:17px!important;font-weight:700;color:#1d1d1f;padding-top:24px!important}.ak-ovt tr.ak-ovz td{padding-top:18px}
+.ak-ovt tr.ak-ovz th .ak-foc{border:0!important;border-left:5px solid var(--zc)!important;border-radius:0 8px 8px 0!important;margin-left:0;padding:4px 10px}
+.ak-ovt tr.ak-ovz .ak-ov{height:28px!important}
+.ak-ovt tbody tr:not(.ak-ovz) th{padding-left:20px;font-weight:500;color:#515154}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -2813,7 +2824,7 @@ function viewVerband() {
         ${ed ? `<button class="ic-add small" data-addmember="${g.id}" title="Mitglied hinzufügen">+</button><button class="small fz-add" data-addfz="${g.id}" title="Fahrzeug hinzufügen">+ ${lstIco('B2')}</button>` : ''} <span class="hint" style="margin:0">${mem.length} Mitglieder</span></div>${miGl(g.id)}</div>`; }).join('')}</div>${isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div>`).join('');
   const ps = D.personen.filter(p => p.gruppeId === ui.persGr);
   const s = ui.persGr ? grStatus(ui.persGr) : null;
-  const kdo = `<div class="zug-card"><div class="zh"><b>Kp Kdo</b><input data-meta="verband" value="${esc(D.meta.verband || '')}" placeholder="Verband" title="Verband" style="width:220px"${kd}></div><div class="zh"><label class="hint" style="margin:0">Kp Kdt <input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label><label class="hint" style="margin:0">Kp Kdt Stv <input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label></div></div>`;
+  const kdo = `<div class="zug-card kdo-c${mob && !egO.kp ? ' eg-zu' : ''}">${mob ? `<button class="mob-item eg-tog" data-egtog="kp"><span class="mi-t"><b>Kp Kdo</b><small>${esc([D.meta.kdt, D.meta.kdtStv].filter(Boolean).join(' · ') || 'Kdt · Stv')}</small></span><span class="mi-go">${egO.kp ? '▾' : '▸'}</span></button>` : ''}<div class="zh"><b>Kp Kdo</b><input data-meta="verband" value="${esc(D.meta.verband || '')}" placeholder="Verband" title="Verband" style="width:220px"${kd}></div><div class="zh"><label class="hint" style="margin:0">Kp Kdt <input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label><label class="hint" style="margin:0">Kp Kdt Stv <input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label></div></div>`;
   return `<div class="card"><h2>Einsatzgliederung</h2>${glBar()}${isKp() ? kdo : ''}<div class="zug-cols">${zc}</div>${isKp() ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : ''}</div>`;
 }
 
@@ -2986,20 +2997,26 @@ function kaForm(x) {
   </div>`;
 }
 const kaTop = b => `<h2>Selektion</h2><div class="seg ka-bereich">${[['uof', 'Anwärter Uof'], ['hk', 'Höhere Kader (Of / Hptfw / Four)']].map(([k, l]) => `<button class="${b === k ? 'on' : ''}" data-kabereich="${k}">${l}</button>`).join('')}</div>`;
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ktv],[data-kafoc],[data-kaback],[data-kast]'); if (!b) return; ev.preventDefault();
+  if (b.dataset.ktv) { const s = b.closest('.kt-w').querySelector('select'); if (!s || s.value === b.dataset.ktv) return; s.value = b.dataset.ktv; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); return; }
+  const f = ui.ka || (ui.ka = { zug: 'all', gr: 'all', st: 'all', mode: 'liste', grfhr: false });
+  if (b.dataset.kafoc != null) { const [z, g] = b.dataset.kafoc.split('|'); f.zug = z; f.gr = g || 'all'; }
+  else if (b.dataset.kast) f.st = f.st === b.dataset.kast ? 'all' : b.dataset.kast;
+  else { f.zug = 'all'; f.gr = 'all'; f.st = 'all'; }
+  render(); window.scrollTo(0, 0); }, true);
 function viewKader() {
   if (ui.ka && ui.ka.bereich === 'hk') return viewHK();
   const f = ui.ka || (ui.ka = { zug: 'all', gr: 'all', st: 'all', mode: 'liste', grfhr: false });
   const open = ui.kaOpen || (ui.kaOpen = new Set());
-  const zOpts = [['all', 'alle Züge'], ...D.zuege.map(z => [z.id, z.name])];
-  const gOpts = [['all', 'alle Gruppen'], ...D.zuege.filter(z => f.zug === 'all' || z.id === f.zug).flatMap(z => z.gruppen.map(g => [g.id, (f.zug === 'all' ? z.name + ' ' : '') + g.name]))];
   const all = kaPeople(f), done = all.filter(x => kaDone(x.r)), offen = all.filter(x => !kaDone(x.r));
   const pc = n => done.filter(x => kaPrio(x.r) === n).length;
-  let h = `<div class="card">${kaTop('uof')}
+  const kaF = f.zug !== 'all' || f.gr !== 'all' || f.st !== 'all', kaZ = f.zug !== 'all' && zugOf(f.zug) ? zugOf(f.zug).name : '', kaG = f.gr !== 'all' ? (D.zuege.flatMap(z => z.gruppen).find(g => g.id === f.gr) || {}).name || '' : '';
+  const kaC = [kaZ, kaG, f.st === 'done' ? 'gesprochen' : f.st === 'offen' ? 'offen' : ''].filter(Boolean).map(esc).join(' · ');
+  let h = `<div class="card">${kaTop('uof').replace('<h2>Selektion</h2>', `<h2 class="ak-h2">${kaF ? '<button class="ak-back" data-kaback title="Alle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}Selektion${kaC ? `<small class="ak-crumb">${kaC}</small>` : ''}</h2>`)}
     <div class="toolbar"><div class="seg">${[['liste', 'Gespräch 1'], ['prio', 'Anwärterliste 1'], ['g2', 'Gespräch 2'], ['rang', 'Anwärterliste 2']].map(([k, l]) => `<button class="${f.mode === k ? 'on' : ''}" data-kamode="${k}">${l}</button>`).join('')}</div>
-    <label>${sel(f.zug, zOpts, 'data-kaflt="zug"')}</label><label>${sel(f.gr, gOpts, 'data-kaflt="gr"')}</label>
-    ${f.mode === 'liste' ? `<label>${sel(f.st, [['all', 'alle Stände'], ['offen', 'noch offen'], ['done', 'gesprochen']], 'data-kaflt="st"')}</label>` : ''}
+
     <label class="ks-cb"><input type="checkbox" data-kaflt="grfhr"${f.grfhr ? ' checked' : ''}> Grfhr einbeziehen</label></div>
-    <div class="ka-sum"><span><b>${done.length}</b> von ${all.length} gesprochen</span><span class="ka-bar"><i style="width:${all.length ? done.length / all.length * 100 : 0}%"></i></span><span><b>${offen.length}</b> offen</span>
+    <div class="ka-sum"><button class="ka-stb${f.st === 'done' ? ' on' : ''}" data-kast="done"><b>${done.length}</b> von ${all.length} gesprochen</button><span class="ka-bar"><i style="width:${all.length ? done.length / all.length * 100 : 0}%"></i></span><button class="ka-stb${f.st === 'offen' ? ' on' : ''}" data-kast="offen"><b>${offen.length}</b> offen</button>
       ${[1, 2, 3, 4].map(n => `<span class="ka-prio" style="background:${KA_PRIO[n][1]}">Prio ${n}: <b>${pc(n)}</b></span>`).join('')}</div>
     <datalist id="ks-btr">${(D.meta.betreuer || []).map(b => `<option value="${esc(b)}">`).join('')}</datalist>`;
   if (!all.length) return h + '<p class="hint">Keine AdA in dieser Auswahl (Einsatzgliederung).</p></div>';
@@ -3034,9 +3051,9 @@ function viewKader() {
   }
   const shown = all.filter(x => f.st === 'all' || (f.st === 'done') === kaDone(x.r));
   D.zuege.forEach(z => { const zz = shown.filter(x => x.z === z); if (!zz.length) return;
-    h += `<h3 class="lek-d">${esc(z.name)}${z.fuehrer ? ' · ' + esc(z.fuehrer) : ''} <small class="hint" style="margin:0">${zz.filter(x => kaDone(x.r)).length} / ${zz.length} gesprochen</small></h3>`;
+    h += `<h3 class="lek-d"><button class="ak-foc ka-foc" data-kafoc="${esc(z.id)}|">${esc(z.name)}${z.fuehrer ? ' · ' + esc(z.fuehrer) : ''}</button> <small class="hint" style="margin:0">${zz.filter(x => kaDone(x.r)).length} / ${zz.length} gesprochen</small></h3>`;
     z.gruppen.forEach(g => { const gg = zz.filter(x => x.g === g); if (!gg.length) return;
-      h += `<div class="ka-gr">${esc(g.name)}</div>` + gg.map(x => `<details class="ka-p${kaDone(x.r) ? ' done' : ''}" data-kap="${esc(x.p.id)}"${open.has(x.p.id) ? ' open' : ''}><summary><span class="ka-st">${kaDone(x.r) ? '✓' : '○'}</span><b>${esc(nameNV(x.p))}</b><small>${esc(x.p.funktion || '')}</small>${kaBadge(x.r)}${kaDone(x.r) ? `<small class="ka-dt">${esc(fmtDayShort(x.r.g1))}</small>` : '<small class="ka-dt">offen</small>'}</summary>${open.has(x.p.id) ? kaForm(x) : ''}</details>`).join(''); }); });
+      h += `<div class="ka-gr"><button class="ak-foc ka-foc" data-kafoc="${esc(z.id)}|${esc(g.id)}">${esc(g.name)}</button></div>` + gg.map(x => `<details class="ka-p${kaDone(x.r) ? ' done' : ''}" data-kap="${esc(x.p.id)}"${open.has(x.p.id) ? ' open' : ''}><summary><span class="ka-st">${kaDone(x.r) ? '✓' : '○'}</span><b>${esc(nameNV(x.p))}</b><small>${esc(x.p.funktion || '')}</small>${kaBadge(x.r)}${kaDone(x.r) ? `<small class="ka-dt">${esc(fmtDayShort(x.r.g1))}</small>` : '<small class="ka-dt">offen</small>'}</summary>${open.has(x.p.id) ? kaForm(x) : ''}</details>`).join(''); }); });
   if (!shown.length) h += '<p class="hint">Keine AdA in dieser Auswahl.</p>';
   return h + '</div>';
 }
@@ -3293,7 +3310,7 @@ function viewAusbildung() {
     h += `<div class="ak-wrap"><table class="ak-ovt"><thead><tr><th></th>${kats.map(k => `<th><button class="ak-ovh" data-akov="${esc(k)}||" title="${esc(k)}">${akIc(k, 22)}<span>${esc(k)}</span></button></th>`).join('')}<th>Total</th></tr></thead><tbody>`;
     let cz = null;
     grs.forEach(x => { if (!x.mem.length) return;
-      if (cz !== x.z) { cz = x.z; const zm = grs.filter(y => y.z === x.z).flatMap(y => y.mem), t = akPct(zm, all); h += `<tr class="ak-ovz"><th><button class="ak-foc" data-akfoc="${esc(x.z.id)}|">${esc(x.z.name)}</button></th>${kats.map(k => cellO(zm, k, '', x.z.id)).join('')}<td class="ak-ovtot" title="${t.v}%">${akBar(t.v, '120px')}</td></tr>`; }
+      if (cz !== x.z) { cz = x.z; const zm = grs.filter(y => y.z === x.z).flatMap(y => y.mem), t = akPct(zm, all); h += `<tr class="ak-ovz"><th style="--zc:${zCol(x.z) || '#1d1d1f'}"><button class="ak-foc" data-akfoc="${esc(x.z.id)}|">${esc(x.z.name)}</button></th>${kats.map(k => cellO(zm, k, '', x.z.id)).join('')}<td class="ak-ovtot" title="${t.v}%">${akBar(t.v, '120px')}</td></tr>`; }
       const t = akPct(x.mem, all);
       h += `<tr><th><button class="ak-foc" data-akfoc="${esc(x.z.id)}|${esc(x.g.id)}">${esc(x.g.name)}<small>${x.mem.length} AdA</small></button></th>${kats.map(k => cellO(x.mem, k, x.g.id, x.z.id)).join('')}<td class="ak-ovtot" title="${t.v}%">${akBar(t.v, '120px')}</td></tr>`; });
     return h + `</tbody></table></div></div>`;
@@ -3629,7 +3646,7 @@ function calPanel(t) {
   return `<div class="cal-panel noprint" id="cal-panel">
     <div class="cp-h"><h3 class="cp-el">${ro ? `<span class="tme"><span class="tme-b on">${(window.fkSigIcon && fkSigIcon(t.element)) || ''}<span>${esc(el(t.element).name)} 🔒</span></span></span>` : tmElSig(t)}</h3>${ro ? '' : `<button class="cp-ic danger" data-del="termine" data-id="${esc(t.id)}" title="Löschen (Entf)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`}<button class="cp-ic" id="cal-close" title="Fertig (Enter)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
     <div class="two tp-dt"><label>Datum<input type="date" ${a('datum')} value="${esc(t.datum)}"></label><label>Von<input type="time" step="300" ${a('von')} value="${esc(t.von)}"></label><label>Bis<input type="time" step="300" ${a('bis')} value="${esc(t.bis)}"></label></div>
-    <label>Kategorie${sel(t.kategorie, KAT.map(k => [k, k === 'Ressource' ? 'Retablierung' : k]), a('kategorie'))}</label>
+    <div class="lp-w kt-w"><span class="lp-t">Kategorie</span><div class="lp kt-g">${KAT.map(k => `<button type="button" class="kt-b ${KAT_CLASS[k] || ''}${t.kategorie === k ? ' on' : ''}" data-ktv="${esc(k)}"${ro ? ' disabled' : ''}>${k === 'Ressource' ? 'Retablierung' : esc(k)}</button>`).join('')}</div><span hidden>${sel(t.kategorie, KAT.map(k => [k, k]), a('kategorie'))}</span></div>
     ${artList(t) ? `<div class="lp-w" data-key="res"><span class="lp-t">Art</span><div class="lp ra-g">${artList(t).map(x => `<button type="button" class="ra-b${t.res === x ? ' on' : ''}" data-raset="${esc(t.id)}|${esc(x)}" title="${esc(artLbl(x))}"${ro ? ' disabled' : ''}>${esc(x)}</button>`).join('')}${ro ? '' : ui.raAdd === t.id ? `<input class="ra-in" data-rain="${esc(t.id)}" placeholder="Art" maxlength="14">` : `<button type="button" class="ra-b ra-add" data-raadd="${esc(t.id)}" title="Art hinzufügen">+</button>`}</div></div>` : ''}
     ${t.kategorie === 'Einsatz' ? `<div class="lp-w"><span class="lp-t">Leistung</span>${lstPick(t, ro)}</div>` : ''}
     ${t.kategorie === 'Ausbildung' ? komPanel(t, ro, a) : ''}
