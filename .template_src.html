@@ -1246,7 +1246,7 @@ const myEl = () => isKp() ? 'kp' : ROLE;
 
 /* ===================== Datenmodell ===================== */
 // BM: swisstopo-Karte als Standard, Birmensdorf im Zentrum (1:10'000 auf A3)
-const BM_GEO_DEF = () => ({ e: 2675000, n: 1245650, w: 2500, h: 2500, layer: 'ch.swisstopo.pixelkarte-farbe' });
+const BM_GEO_DEF = () => ({ e: 2674000, n: 1249000, w: 5000, h: 5000, layer: 'ch.swisstopo.pixelkarte-farbe' });
 const bmDefGeo = d => { if (BM && !d.geo && (!d.karte || d.karte === DEMO_MAP)) { const g = BM_GEO_DEF(), m = d.meta || {}; g.h = Math.round(g.w * (m.rasterRows || 20) / (m.rasterCols || 20)); d.geo = g; d.geoUpd = d.geoUpd || '2026-11-27T00:00:00.000Z'; } return d; };
 function blankData() {
   return {
@@ -2109,8 +2109,8 @@ function sigIcon(sg, partei, px = 40, extra = '', nr) {
 }
 
 /* ===================== Lage / Karte ===================== */
-const colLetter = i => String.fromCharCode(65 + i);
-function parseFeld(f, F) { const NC = F ? F.cols : D.meta.rasterCols, NR = F ? F.rows : D.meta.rasterRows; const m = /^\s*([A-Za-z])\s*(\d{1,2})\s*$/.exec(f || ''); if (!m) return null; const c = m[1].toUpperCase().charCodeAt(0) - 65, r = +m[2] - 1; if (c < 0 || c >= NC || r < 0 || r >= NR) return null; return { c, r }; }
+const colLetter = i => (i >= 26 ? colLetter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + i % 26);
+function parseFeld(f, F) { const NC = F ? F.cols : 702, NR = F ? F.rows : 99; const m = /^\s*([A-Za-z]{1,2})\s*(\d{1,2})\s*$/.exec(f || ''); if (!m) return null; const L = m[1].toUpperCase(), c = L.length > 1 ? (L.charCodeAt(0) - 64) * 26 + L.charCodeAt(1) - 65 : L.charCodeAt(0) - 65, r = +m[2] - 1; if (c < 0 || c >= NC || r < 0 || r >= NR) return null; return { c, r }; }
 const lageCode = l => (P_CODE[l.partei] || '?') + (l.nr || '?');
 function lageFor(level, ctx) {
   const act = D.lage.filter(l => l.aktiv !== false);
@@ -2716,6 +2716,12 @@ function render() {
   if (D.meta) { if (D.meta.kdt === 'Hptm Dossenbach | Einh BO') D.meta.kdt = ''; if (D.meta.verband === 'Inf DD RS Kp 14-1/1') D.meta.verband = ''; }
   if (!GR_MODE) { try { glAuto(); } catch (e) {} }
   if (GR_MODE) return grRender();
+  if (D.geo && D.meta && !D.meta.geoBir) { D.meta.geoBir = 1; const g = D.geo; if (Math.abs(g.e - 2675000) < 400 && Math.abs(g.n - 1245640) < 400 && g.w === 2500) {
+      const nb = Object.assign({}, g, BM_GEO_DEF(), { layer: g.layer }), ob = geoBox(g), C = D.meta.rasterCols || 20, Rr = D.meta.rasterRows || 20, cs = nb.w / C, nbx = geoBox(nb);
+      (D.termine || []).forEach(x => { if (x.lat != null) return; const s = String(x.ort || ''), m = /\b([A-Za-z])\s?(\d{1,2})\b/.exec(s); if (!m) return; const f = parseFeld(m[1] + m[2]); if (!f || f.c >= C || f.r >= Rr) return;
+        const E = ob.emin + (f.c + .5) * g.w / C, N = ob.nmax - (f.r + .5) * g.h / Rr, c = Math.floor((E - nbx.emin) / cs), r = Math.floor((nbx.nmax - N) / cs); if (c < 0 || r < 0) return;
+        x.ort = s.slice(0, m.index) + colLetter(c) + (r + 1) + s.slice(m.index + m[0].length); stamp(x); });
+      setGeo(nb); return; } }
   if (D.geo && D.meta && !geoOk(D.geo)) { setGeo(Object.assign({}, D.geo)); return; }
   _elCache = null;
   try { syncAutoPend(); } catch (e) {}
