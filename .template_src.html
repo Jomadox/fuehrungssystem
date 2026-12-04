@@ -420,7 +420,8 @@ table.ak .ak-c button{width:30px;height:24px;border:0;background:transparent;cur
 .mi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 16px;margin-top:6px}.mi-gp{display:flex;flex-direction:column;gap:3px;min-width:0}.mi-gp b{font-size:11px;color:#86868b;text-transform:uppercase;letter-spacing:.04em}
 .mi-gl .mi-gp label{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;margin:0!important;text-align:left;color:#1d1d1f}.mi-gl .mi-gp input{width:64px!important;min-width:0!important;flex:none;height:28px;padding:2px 6px!important;text-align:right;font-size:13px}
 table.mx .mx-mi th.mx-l{font-weight:500}table.mx .mx-lh th{font-size:11px;color:#86868b;text-transform:uppercase;letter-spacing:.04em;padding-top:10px;text-align:left}
-.lst-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:12px}.lst-card{border:1px solid var(--line,#e5e5ea);border-radius:12px;padding:10px 12px}.lst-card h3{margin:0 0 4px;font-size:15px}
+.lst-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:4px 0 14px}.mx-lst{display:inline-flex;flex-direction:column;gap:3px;align-items:center}tr.mx-tog{cursor:pointer}tr.mx-tog th{user-select:none}.mx-car2{display:inline-block;width:14px}.lst-gap{font-size:12px;color:#3a3a3c;line-height:1.4}.lst-gap b{color:#1d1d1f}.lst-web{align-self:flex-start}
+.mx-pers .pill{font-size:13px}.mx-pers small{display:block}.lst-card{border:1px solid var(--line,#e5e5ea);border-radius:12px;padding:10px 12px}.lst-card h3{margin:0 0 4px;font-size:15px}
 .sm-ep{position:absolute;font-size:6.8pt;white-space:nowrap;font-weight:700;display:flex;align-items:center;gap:.6mm}
 .sm-ep i{display:inline-block;width:2.4mm;height:2.4mm;background:#000;transform:rotate(45deg);flex:none}
 
@@ -1208,7 +1209,7 @@ function blankData() {
   return {
     meta: { verband: '', kdt: '', beilage: '', tag: isoDay(new Date()), version: 1, stand: null,
       startH: 5, endH: 24, rasterCols: 20, rasterRows: 20, gelb: 85, rot: 70, karteOpac: 60,
-      systemTypen: ['Führung','Fz','VBR','LMg','Breacher','SMW','Funk','Mun','Betr.Stoff'], betreuer: ['DOJ','HUJ','PUR','STM','CAM','SNJ'], ausbThemen: [], ausbStoff: JSON.parse(JSON.stringify(STOFF_INF)), dsid: 'ds' + uid() + uid(), fresh: true },
+      systemTypen: ['Führung','VBR','Breacher','SMW','Funk'], betreuer: ['DOJ','HUJ','PUR','STM','CAM','SNJ'], ausbThemen: [], ausbStoff: JSON.parse(JSON.stringify(STOFF_INF)), dsid: 'ds' + uid() + uid(), fresh: true },
     zuege: [], personen: [], systeme: {}, termine: [], auftraege: [], lage: [], antraege: [], linien: [], ausb: [], pend: [], lektionen: [], lbew: [], kader: [], hkader: [], glStore: [],
     karte: null, karteW: 1000, karteH: 1000, karteGeo: null, geo: BM ? BM_GEO_DEF() : null, geoUpd: BM ? '2026-11-27T00:00:00.000Z' : '', tomb: {}
   };
@@ -1421,6 +1422,7 @@ function migrate(d) {
   (d.termine || []).forEach(x => { if (x.kategorie === 'Auftrag/Ausbildung' || x.kategorie === 'Auftrag') x.kategorie = 'Ausbildung'; else if (x.kategorie === 'Entscheidpunkt') x.kategorie = 'Besonderes'; });
   (d.lage || []).forEach(l => { if (l.partei !== 'Rot' && l.partei !== 'Blau') l.partei = 'Rot'; });
   if (!Array.isArray(d.meta.ausbStoff) || !d.meta.ausbStoff.length) d.meta.ausbStoff = JSON.parse(JSON.stringify(STOFF_INF));
+  if (!d.meta.sysMi && Array.isArray(d.meta.systemTypen)) { d.meta.systemTypen = d.meta.systemTypen.filter(x => !['Fz', 'LMg', 'Mun', 'Betr.Stoff'].includes(x)); d.meta.sysMi = 1; } /* jetzt Mittel (Leistung) */
   if (!d.meta.dsid) d.meta.dsid = 'ds' + uid() + uid();
   delete d._from; delete d._fromName;
   return d;
@@ -1429,6 +1431,160 @@ function migrate(d) {
 /* ===================== Status-Berechnung ===================== */
 const SYS_RANK = { 'n/a': 0, 'ok': 1, 'eingeschränkt': 2, 'ausgefallen': 3 };
 const AMP_RANK = { na: 0, gruen: 1, gelb: 2, rot: 3 };
+/* ---- Leistung (04.12.2026, Konzept Joshua): Mittel ↔ taktische Leistungen nach BFA 17 (Reglement 50.041) ----
+   Zwei Achsen: Bewegung B0–B3, Wirkung W0–W6. Anfangsbestand der Mittel = Einsatzgliederung (D.systeme[gid].mi),
+   Ist = D.systeme[gid].miIst (fehlt ein Wert, gilt der Anfangsbestand). Kompetenz aus Ausbildungsterminen.
+   Termine: Einsatz/Ausbildung = Belastung, Verpflegung/Ruhe/ID/WEB/Sport = Ressource. */
+const MI = [
+  ['fahrer', 'Fahrer', 'Pers'],
+  ['lmg', 'LMG', 'Wf'], ['rgw', 'RGW', 'Wf'], ['zf', 'Zf', 'Wf'], ['mw', '6 cm Mw', 'Wf'], ['rakp', 'Rak Pist', 'Wf'],
+  ['mStgw', 'Stgw', 'Mun'], ['mLmg', 'LMG', 'Mun'], ['mHg', 'HG', 'Mun'], ['mIk', 'IK', 'Mun'], ['mNbk', 'NBK', 'Mun'], ['mRgw', 'RGW', 'Mun'], ['mSpr', 'Sprengladung', 'Mun'], ['mLeu', 'Leucht', 'Mun'],
+  ['mtf', 'Mannschaftstransporter', 'Fz'], ['gmtf', 'GMTF', 'Fz'], ['spz', 'SPz', 'Fz'], ['km', 'Kraftstoff (km)', 'Fz'],
+  ['san', 'San-Material', 'San']];
+const MI_L = k => { const r = MI.find(x => x[0] === k); return r ? (r[2] === 'Mun' ? 'Mun ' : '') + r[1] : k; };
+const FZ_PL = { mtf: 10, gmtf: 8, spz: 7 };
+const LST = [
+  ['B0', 'ortsfest', ['sich bereithalten']],
+  ['B1', 'zu Fuss', ['Marsch zu Fuss', 'sich lösen', 'zurückziehen', 'umgehen', 'infiltrieren', 'exfiltrieren', 'erkunden']],
+  ['B2', 'mot', ['Marsch mot', 'verschieben', 'transportieren', 'evakuieren', 'Aufnahme']],
+  ['B3', 'geschützt mot', ['Annäherung', 'eskortieren', 'offenhalten', 'öffnen']],
+  ['W0', 'Selbstschutz', []],
+  ['W1', 'Beobachten', ['beobachten', 'überwachen', 'beleuchten']],
+  ['W2', 'Schützen', ['sichern', 'bewachen', 'kontrollieren', 'Checkpoint', 'durchsuchen', 'absperren']],
+  ['W3', 'Abwehr Inf', ['halten', 'Stützpunkt', 'Gegenstoss', 'binden']],
+  ['W4', 'Abwehr mech', ['sperren', 'stoppen', 'kanalisieren']],
+  ['W5', 'Angriffsaktion', ['überfallen', 'Hinterhalt', 'gewaltsam aufklären']],
+  ['W6', 'Angriff', ['nehmen', 'Handstreich', 'säubern', 'Gegenangriff', 'verfolgen']]];
+const LST_KOMP = { B1: [26, 28, 99, 108], B2: [96, 99], B3: [97, 98], W1: [25, 29, 30, 31, 93, 94, 95], W2: [32, 33, 34, 37, 39, 40, 41, 100],
+  W3: [45, 46, 47, 48, 51, 52, 65, 66, 67, 79, 80, 82, 87, 88, 101, 103], W4: [89, 90, 91, 102], W5: [83, 86, 104, 105], W6: [81, 84, 85, 92, 106, 107] };
+const LST_OPT = [['', '–'], ...LST.flatMap(([c, n, vs]) => vs.map(v => [v, c + ' · ' + v]))];
+const lstCode = v => { const r = LST.find(x => x[0] === v || x[2].includes(v)); return r ? r[0] : ''; };
+const lstName = c => (LST.find(x => x[0] === c) || ['', c])[1];
+const RES_KAT = ['Verpflegung', 'Ruhe', 'ID', 'WEB', 'Sport'], LAST_KAT = ['Einsatz', 'Ausbildung'];
+const katGrp = k => RES_KAT.includes(k) ? 'Ressource' : k;
+const miRec = gid => D.systeme[gid] || (D.systeme[gid] = { bem: '' });
+const miSoll = (gid, k) => +(((D.systeme[gid] || {}).mi || {})[k] || 0);
+const miIst = (gid, k) => { const r = (D.systeme[gid] || {}).miIst || {}; return r[k] == null || r[k] === '' ? miSoll(gid, k) : +r[k]; };
+const tmAbs = (t, k) => { const s = Date.parse(t.datum + 'T' + (t.von || '00:00')); if (k === 'von') return s; const e = Date.parse(t.datum + 'T' + (t.bis || t.von || '00:00')); return e <= s ? e + 864e5 : e; };
+/* Umfang: Gruppen-Ids und Termin-Elemente eines Verbands (gr / zug / kp) */
+function lstScope(kind, id) {
+  if (kind === 'gr') { const z = D.zuege.find(x => x.gruppen.some(g => g.id === id)); return { gids: [id], els: [id, z ? z.id : '', 'kp'], own: [id], zids: z ? [z.id] : [] }; }
+  if (kind === 'zug') { const z = D.zuege.find(x => x.id === id); const g = z ? z.gruppen.map(x => x.id) : []; return { gids: g, els: [id, 'kp', ...g], own: [id], zids: [id] }; }
+  const g = D.zuege.flatMap(z => z.gruppen.map(x => x.id)); return { gids: g, els: ['kp', ...D.zuege.map(z => z.id), ...g], own: ['kp'], zids: D.zuege.map(z => z.id) }; }
+function lstAgg(gids) {
+  const A = { soll: {}, ist: {}, ef: 0, gv: 0, lg: 0, best: 0, nG: gids.length, funk: 'ok' };
+  MI.forEach(([k]) => { A.soll[k] = 0; A.ist[k] = 0; });
+  const km = [];
+  gids.forEach(gid => { MI.forEach(([k]) => { if (k === 'km') { if (miSoll(gid, k) || miIst(gid, k)) km.push([miSoll(gid, k), miIst(gid, k)]); return; } A.soll[k] += miSoll(gid, k); A.ist[k] += miIst(gid, k); });
+    D.personen.filter(p => p.gruppeId === gid).forEach(p => { A.best++; if (p.status === 'einsatzfähig' || !p.status) A.ef++; else if (p.status === 'verletzt (selbständig)') A.gv++; else if (p.status === 'verletzt (nicht selbständig)') A.lg++; });
+    const f = (D.systeme[gid] || {}).Funk; if (f === 'ausgefallen' || (f === 'eingeschränkt' && A.funk === 'ok')) A.funk = f; });
+  if (km.length) { A.soll.km = Math.min(...km.map(x => x[0])); A.ist.km = Math.min(...km.map(x => x[1])); } /* Reichweite = kleinste im Verband */
+  return A; }
+function lstKomp(S, code) {
+  const nrs = LST_KOMP[code] || []; if (!nrs.length || !S.gids.length) return null;
+  const now = Date.now(), done = new Set();
+  D.termine.forEach(t => { if (t.kategorie === 'Ausbildung' && t.kompetenzen && S.els.includes(t.element) && tmAbs(t, 'bis') <= now) parseKomp(t.kompetenzen).forEach(n => done.add(+n)); });
+  const okP = {}; (D.ausb || []).forEach(a => { if (a.st === 'ok') (okP[a.thema] = okP[a.thema] || new Set()).add(a.pid); });
+  let n = 0; const miss = [];
+  nrs.forEach(nr => { let ok = done.has(nr); if (!ok) { const P = D.personen.filter(p => S.gids.includes(p.gruppeId)); ok = P.length && (okP[String(nr)] ? P.filter(p => okP[String(nr)].has(p.id)).length * 2 >= P.length : false); } if (ok) n++; else miss.push(nr); });
+  return { n, of: nrs.length, miss }; }
+const _lstC = new Map();
+function lstEval(kind, id) { const ck0 = kind + '|' + id; if (_lstC.has(ck0)) return _lstC.get(ck0); if (!_lstC.size) setTimeout(() => _lstC.clear(), 0); const R0 = lstEval0(kind, id); _lstC.set(ck0, R0); return R0; }
+function lstEval0(kind, id) {
+  const S = lstScope(kind, id), A = lstAgg(S.gids), G = Math.max(1, A.nG), M = D.meta, R = { S, A, L: {} };
+  const lvP = (ist, soll) => soll > 0 ? (ist * 100 / soll >= M.gelb ? 'g' : ist * 100 / soll >= M.rot ? 'y' : 'r') : (ist > 0 ? 'g' : 'r');
+  const ck = (lbl, lv, ist, soll, ant) => ({ lbl, lv, ist, soll, ant: lv === 'g' ? '' : ant || '' });
+  const mi = k => ck(MI_L(k), lvP(A.ist[k], A.soll[k]), A.ist[k], A.soll[k], MI_L(k) + ' +' + Math.max(1, A.soll[k] - A.ist[k]));
+  const geh = A.ef + A.gv, fuss = 3 * G, schutz = 5 * G, trag = geh - 4 * A.lg, need = geh + 3 * A.lg;
+  const komp = code => { const k = lstKomp(S, code); if (!k) return null; const c = ck('Kompetenz ' + code, k.n * 100 / k.of >= M.gelb ? 'g' : 'y', k.n, k.of, ''); c.komp = k.miss; return c; };
+  const seats = keys => { const v = []; keys.forEach(k => { for (let i = 0; i < A.ist[k]; i++) v.push(FZ_PL[k]); }); v.sort((a, b) => b - a); const d = A.ist.fahrer; return { pl: v.slice(0, d).reduce((s, x) => s + x, 0), idle: Math.max(0, v.length - d), v }; };
+  const fzCk = (keys, lbl) => { const s = seats(keys); let ant = []; if (s.pl < need) { let miss = need - s.pl; const idle = s.v.slice(A.ist.fahrer); let f = 0; while (miss > 0 && f < idle.length) { miss -= idle[f]; f++; } if (f) ant.push('Fahrer +' + f); if (miss > 0 && A.lg) { const a = Math.min(A.lg, Math.ceil(miss / 3)); ant.push('Abschub ' + a + ' liegend'); miss -= a * 3; } if (miss > 0) ant.push(lbl + ' +' + Math.ceil(miss / (FZ_PL[keys[keys.length - 1]] || 8))); }
+    return ck('Plätze ' + lbl, s.pl >= need ? 'g' : 'r', s.pl, need, ant.join(', ')); };
+  const kmCk = () => ck('Kraftstoff', A.soll.km > 0 ? lvP(A.ist.km, A.soll.km) : (A.ist.km > 0 ? 'g' : 'r'), A.ist.km, A.soll.km, 'Kraftstoff +' + Math.max(1, A.soll.km - A.ist.km) + ' km');
+  const def = {
+    B0: { ck: [] },
+    B1: { ck: [ck('Tragkraft', trag >= fuss ? 'g' : 'r', trag, fuss, A.lg ? 'Abschub ' + Math.min(A.lg, Math.ceil((fuss - trag) / 4)) + ' liegend' : 'Pers +' + (fuss - trag)), komp('B1')] },
+    B2: { pre: 'B1', ck: [fzCk(['mtf', 'gmtf', 'spz'], 'Fz'), kmCk(), komp('B2')] },
+    B3: { pre: 'B1', ck: [fzCk(['gmtf', 'spz'], 'gesch Fz'), kmCk(), komp('B3')] },
+    W0: { ck: [ck('Personal', A.ef >= 1 ? 'g' : 'r', A.ef, 1, 'Pers')] },
+    W1: { pre: 'W0', ck: [ck('Personal', A.ef >= 2 ? 'g' : 'r', A.ef, 2, 'Pers +' + (2 - A.ef)), komp('W1')] },
+    W2: { pre: 'W1', ck: [ck('Personal', A.ef >= schutz ? 'g' : 'r', A.ef, schutz, 'Pers +' + (schutz - A.ef)), ck('Funk', A.funk === 'ausgefallen' ? 'r' : A.funk === 'eingeschränkt' ? 'y' : 'g', '', '', 'Funk instand'), komp('W2')] },
+    W3: { pre: 'W2', ck: [mi('lmg'), mi('mStgw'), mi('mLmg'), mi('mHg'), komp('W3')] },
+    W4: { pre: 'W3', ck: [mi('rgw'), mi('mRgw'), mi('mSpr'), komp('W4')] },
+    W5: { pre: 'W3', ck: [ck('Personal', lvP(A.ef, A.best), A.ef, A.best, 'Pers +' + (A.best - A.ef)), ck('Bewegung', 'g', '', '', ''), komp('W5')] },
+    W6: { pre: 'W5', ck: [mi('mSpr'), ck('Liegende', A.lg ? 'r' : 'g', A.lg, 0, 'Abschub ' + A.lg + ' liegend'), komp('W6')] } };
+  const rank = { g: 0, y: 1, r: 2 }, worst = l => l.reduce((a, b) => rank[b] > rank[a] ? b : a, 'g');
+  const ev = c => { if (R.L[c]) return R.L[c]; const d = def[c], own = d.ck.filter(Boolean); if (c === 'W5') { const b1 = ev('B1'); own[1].lv = b1.lv; own[1].ant = b1.lv === 'g' ? '' : 'zu Fuss (B1)'; }
+    const p = d.pre ? ev(d.pre) : null, lv = worst([...own.map(x => x.lv), p ? p.lv : 'g']);
+    return (R.L[c] = { c, lv, ck: own, pre: d.pre || '' }); };
+  LST.forEach(([c]) => ev(c));
+  if (!A.best) LST.forEach(([c]) => { R.L[c].lv = c === 'B0' ? 'g' : 'r'; });
+  const top = ax => { let b = null; LST.filter(x => x[0][0] === ax).forEach(([c]) => { if (R.L[c].lv !== 'r') b = c; }); return b; };
+  R.B = top('B'); R.W = top('W');
+  R.lv = c => c && R.L[c] ? R.L[c].lv : 'r';
+  /* Engpass: erste nicht erfüllte Stufe je Achse (mit Vorstufen) */
+  const gap = c => { const out = []; let x = R.L[c]; while (x) { x.ck.forEach(k => { if (k.lv !== 'g') out.push(k); }); x = x.pre ? R.L[x.pre] : null; } return out; };
+  R.gap = gap;
+  const nxt = ax => { const L = LST.filter(x => x[0][0] === ax).map(x => x[0]), i = L.indexOf(ax === 'B' ? R.B : R.W); return L.slice(i + 1).find(c => R.L[c].lv === 'r') || null; };
+  R.nB = nxt('B'); R.nW = nxt('W');
+  /* Nächster Auftrag (Termin mit Leistung) und Zeit (Belastung/Ressource in den nächsten 24 h) */
+  const now = Date.now(), T = D.termine.filter(t => S.els.includes(t.element) && t.datum);
+  R.auf = T.filter(t => t.leistung && S.own.concat(kind === 'gr' ? S.zids : []).includes(t.element) && tmAbs(t, 'bis') > now).sort((a, b) => tmAbs(a, 'von') - tmAbs(b, 'von'))[0] || null;
+  if (R.auf) { R.aufC = lstCode(R.auf.leistung); R.aufOk = R.lv(R.aufC) !== 'r'; }
+  const h = { last: 0, res: 0, ruhe: 0 }, e24 = now + 864e5;
+  T.forEach(t => { const s = Math.max(now, tmAbs(t, 'von')), e = Math.min(e24, tmAbs(t, 'bis')); if (e <= s) return; const d = (e - s) / 36e5;
+    if (LAST_KAT.includes(t.kategorie)) h.last += d; else if (RES_KAT.includes(t.kategorie)) { h.res += d; if (t.kategorie === 'Ruhe') h.ruhe += d; } });
+  const web = T.filter(t => t.kategorie === 'WEB' && tmAbs(t, 'bis') > now).sort((a, b) => tmAbs(a, 'bis') - tmAbs(b, 'bis'))[0];
+  R.zeit = Object.assign(h, { web: web ? tmAbs(web, 'bis') : null, ruheMin: M.ruheMin || 6 });
+  return R; }
+const lstChip = (R, c, big) => c ? `<span class="lst-c lv-${R.lv(c)}${big ? ' big' : ''}" title="${esc(c + ' ' + lstName(c))}">${c}<small>${esc(lstName(c))}</small></span>` : '<span class="lst-c lv-r">–</span>';
+const lstHm = ms => { const d = new Date(ms); return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+function pad2(n) { return String(n).padStart(2, '0'); }
+/* Meldung nach oben: Stufe · nächster Auftrag · Engpass · Antrag */
+function lstMeld(name, R) {
+  const L = [], z = R.zeit, nowS = lstHm(Date.now());
+  L.push(name + ' · ' + nowS + ' · ' + (R.B || '–') + ' ' + lstName(R.B) + ' / ' + (R.W || '–') + ' ' + lstName(R.W) + (R.A.ist.km ? ' · ' + R.A.ist.km + ' km' : ''));
+  if (R.auf) L.push('Nächster Auftrag: ' + R.auf.leistung + ' (' + R.aufC + ') ' + (R.aufOk ? '✓' : '✗'));
+  const ant = [];
+  [['B', R.nB], ['W', R.nW]].concat(R.auf && !R.aufOk ? [['A', R.aufC]] : []).forEach(([ax, c]) => { if (!c) return; const g = R.gap(c).filter(k => k.lv === 'r');
+    if (ax !== 'A' || !(c === R.nB || c === R.nW)) if (g.length) L.push('Engpass ' + c + ': ' + g.map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', '));
+    g.forEach(k => { if (k.ant && !ant.some(a => a[0] === k.ant)) ant.push([k.ant, c]); }); });
+  if (R.auf) { const kc = R.L[R.aufC].ck.find(k => k.komp && k.lv !== 'g'); if (kc) L.push('Ausbildungsstand ' + R.aufC + ': ' + kc.ist + '/' + kc.soll); }
+  ant.forEach((a, i) => L.push('Antrag ' + (i + 1) + ': ' + a[0] + ' → ' + a[1]));
+  if (z.last > 0 && z.ruhe < z.ruheMin) L.push('Ruhe 24 h: ' + z.ruhe.toFixed(1) + '/' + z.ruheMin + ' h');
+  if (z.web) L.push('WEB bis ' + lstHm(z.web));
+  return L.join('\n'); }
+/* Block für Statusübersicht und Blatt: Achsen, Auftrag, Zeit, Meldung */
+function lstBlock(kind, id, name, opt = {}) {
+  const R = lstEval(kind, id), z = R.zeit, chips = ax => LST.filter(x => x[0][0] === ax).map(([c]) => `<span class="lst-s lv-${R.lv(c)}" title="${esc(c + ' ' + lstName(c) + (R.lv(c) === 'g' ? '' : ': ' + R.gap(c).filter(k => k.lv !== 'g').map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', ')))}">${c}</span>`).join('');
+  const m = lstMeld(name, R);
+  return `<div class="lst-b"><div class="lst-ax"><span class="lst-al">Bewegung</span>${chips('B')}</div><div class="lst-ax"><span class="lst-al">Wirkung</span>${chips('W')}</div>
+    ${R.auf ? `<div class="lst-auf ${R.aufOk ? 'ok' : 'no'}"><b>${R.aufOk ? '✓' : '✗'}</b> ${esc(R.auf.leistung)} <small>${esc(R.aufC)} · ${esc(lstHm(tmAbs(R.auf, 'von')))}</small></div>` : ''}
+    ${[R.nB, R.nW].filter(Boolean).map(c => { const g = R.gap(c).filter(k => k.lv === 'r'); return g.length ? `<div class="lst-gap"><b>${c}</b> ${esc(g.map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(' · '))}</div>` : ''; }).join('')}
+    <div class="lst-z"><span title="Belastung nächste 24 h">▲ ${z.last.toFixed(1)} h</span><span title="Ressource nächste 24 h">▼ ${z.res.toFixed(1)} h</span><span class="${z.last > 0 && z.ruhe < z.ruheMin ? 'bad' : ''}" title="Ruhe nächste 24 h">☾ ${z.ruhe.toFixed(1)}/${z.ruheMin} h</span>${z.web ? `<span title="WEB bis">↺ ${esc(lstHm(z.web))}</span>` : ''}</div>
+    ${opt.web && opt.web.some(g => inZug(g)) ? `<button class="small lst-web" data-miweb="${opt.web.join(',')}" title="Ist aller Gruppen = Anfangsbestand">↺ WEB</button>` : ''}${opt.meld === false ? '' : `<details class="lst-m"><summary>Meldung</summary><pre>${esc(m)}</pre><button class="small" data-mcopy="${esc(m)}">Kopieren</button></details>`}</div>`; }
+/* Mittel-Eingabe (Ist) für Statusübersicht */
+const miStep = (gid, k) => Math.max(1, Math.round(miSoll(gid, k) / 10));
+const miCell = (gid, k, ro) => { const s = miSoll(gid, k), i = miIst(gid, k), p = s ? i * 100 / s : (i ? 100 : 0), lv = !s && !i ? 'n' : p >= D.meta.gelb ? 'g' : p >= D.meta.rot ? 'y' : 'r';
+  return `<span class="mi-c lv-${lv}"><input type="number" min="0" step="${miStep(gid, k)}" data-mist="${gid}|${k}" value="${i}"${ro ? ' disabled' : ''}><small>/${s}</small></span>`; };
+const miUsed = gids => MI.filter(([k]) => gids.some(g => miSoll(g, k) || miIst(g, k)));
+/* Anfangsbestand in der Einsatzgliederung */
+const miGl = (gid, ro) => `<details class="mi-gl"><summary>Mittel <small>${MI.filter(([k]) => miSoll(gid, k)).length || ''}</small></summary><div class="mi-grid">${['Pers', 'Wf', 'Mun', 'Fz', 'San'].map(gp => `<div class="mi-gp"><b>${gp}</b>${MI.filter(x => x[2] === gp).map(([k, l]) => `<label>${esc(l)}<input type="number" min="0" data-misoll="${gid}|${k}" value="${miSoll(gid, k) || ''}"${ro ? ' disabled' : ''}></label>`).join('')}</div>`).join('')}</div></details>`;
+document.addEventListener('change', ev => {
+  const t = ev.target; if (!t || !t.dataset) return;
+  if (t.dataset.misoll) { const [g, k] = t.dataset.misoll.split('|'); if (!inZug(g)) return; const r = miRec(g); r.mi = Object.assign({}, r.mi, { [k]: Math.max(0, +t.value || 0) }); stamp(r); touch(); render(); return; }
+  if (t.dataset.mist) { const [g, k] = t.dataset.mist.split('|'); if (!inZug(g)) return; const r = miRec(g); r.miIst = Object.assign({}, r.miIst, { [k]: Math.max(0, +t.value || 0) }); stamp(r); touch(); render(); if (window.FK && FK.refresh) FK.refresh(); return; }
+  if (t.dataset.key === 'leistung' && t.dataset.tbl === 'termine') { const tm = D.termine.find(x => x.id === t.dataset.id); const c = tm && lstCode(tm.leistung);
+    if (tm && c && tm.kategorie === 'Ausbildung' && LST_KOMP[c]) { const l = parseKomp(tm.kompetenzen); LST_KOMP[c].forEach(n => { if (!l.includes(String(n))) l.push(String(n)); }); l.sort((a, b) => a - b); tm.kompetenzen = l.join(', '); stamp(tm); touch(); }
+    render(); return; }
+});
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-mcopy],[data-miweb],[data-mxtog]'); if (!b) return;
+  if (b.dataset.mxtog) { const o = ui.mxOpen || (ui.mxOpen = { mi: 1 }); o[b.dataset.mxtog] = !o[b.dataset.mxtog]; render(); return; }
+  if (b.dataset.mcopy != null) { const s = b.dataset.mcopy; (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => { b.textContent = 'Kopiert ✓'; }).catch(() => { b.textContent = '–'; }); return; }
+  if (b.dataset.miweb) { const ids = b.dataset.miweb.split(',').filter(g => inZug(g)); ids.forEach(g => { const r = miRec(g); r.miIst = {}; stamp(r); }); touch(); render(); }
+});
+
 function grStatus(gid) {
   const ps = D.personen.filter(p => p.gruppeId === gid);
   const best = ps.length;
@@ -1444,6 +1600,7 @@ function grStatus(gid) {
   if (!best) amp = 'na';
   else if (ratio < D.meta.rot || sys.includes('ausgefallen')) amp = 'rot';
   else if (ratio < D.meta.gelb || sys.includes('eingeschränkt') || mat || mun) amp = 'gelb';
+  if (best && amp !== 'rot') { const mv = MI.map(([k]) => [miSoll(gid, k), miIst(gid, k)]).filter(x => x[0] > 0).map(([so, is]) => is * 100 / so); if (mv.some(v => v < D.meta.rot)) amp = 'rot'; else if (mv.some(v => v < D.meta.gelb)) amp = 'gelb'; }
   return { best, ef, abw, verl, mat, mun, sys, amp, bem: sysObj.bem || '', ps };
 }
 function sumStatus(list) {
@@ -3027,156 +3184,6 @@ function viewSystemeMob() {
     <label class="mf-w">Bemerkung<textarea rows="3" ${a('bem')}>${esc(p.bem || '')}</textarea></label></div>`; }
   return h + (d.back ? `<div class="row-actions">${d.back}</div>` : '') + '</div>';
 }
-/* ---- Leistung (04.12.2026, Konzept Joshua): Mittel ↔ taktische Leistungen nach BFA 17 (Reglement 50.041) ----
-   Zwei Achsen: Bewegung B0–B3, Wirkung W0–W6. Anfangsbestand der Mittel = Einsatzgliederung (D.systeme[gid].mi),
-   Ist = D.systeme[gid].miIst (fehlt ein Wert, gilt der Anfangsbestand). Kompetenz aus Ausbildungsterminen.
-   Termine: Einsatz/Ausbildung = Belastung, Verpflegung/Ruhe/ID/WEB/Sport = Ressource. */
-const MI = [
-  ['fahrer', 'Fahrer', 'Pers'],
-  ['lmg', 'LMG', 'Wf'], ['rgw', 'RGW', 'Wf'], ['zf', 'Zf', 'Wf'], ['mw', '6 cm Mw', 'Wf'], ['rakp', 'Rak Pist', 'Wf'],
-  ['mStgw', 'Stgw', 'Mun'], ['mLmg', 'LMG', 'Mun'], ['mHg', 'HG', 'Mun'], ['mIk', 'IK', 'Mun'], ['mNbk', 'NBK', 'Mun'], ['mRgw', 'RGW', 'Mun'], ['mSpr', 'Sprengladung', 'Mun'], ['mLeu', 'Leucht', 'Mun'],
-  ['mtf', 'Mannschaftstransporter', 'Fz'], ['gmtf', 'GMTF', 'Fz'], ['spz', 'SPz', 'Fz'], ['km', 'Kraftstoff (km)', 'Fz'],
-  ['san', 'San-Material', 'San']];
-const MI_L = k => { const r = MI.find(x => x[0] === k); return r ? (r[2] === 'Mun' ? 'Mun ' : '') + r[1] : k; };
-const FZ_PL = { mtf: 10, gmtf: 8, spz: 7 };
-const LST = [
-  ['B0', 'ortsfest', ['sich bereithalten']],
-  ['B1', 'zu Fuss', ['Marsch zu Fuss', 'sich lösen', 'zurückziehen', 'umgehen', 'infiltrieren', 'exfiltrieren', 'erkunden']],
-  ['B2', 'mot', ['Marsch mot', 'verschieben', 'transportieren', 'evakuieren', 'Aufnahme']],
-  ['B3', 'geschützt mot', ['Annäherung', 'eskortieren', 'offenhalten', 'öffnen']],
-  ['W0', 'Selbstschutz', []],
-  ['W1', 'Beobachten', ['beobachten', 'überwachen', 'beleuchten']],
-  ['W2', 'Schützen', ['sichern', 'bewachen', 'kontrollieren', 'Checkpoint', 'durchsuchen', 'absperren']],
-  ['W3', 'Abwehr Inf', ['halten', 'Stützpunkt', 'Gegenstoss', 'binden']],
-  ['W4', 'Abwehr mech', ['sperren', 'stoppen', 'kanalisieren']],
-  ['W5', 'Angriffsaktion', ['überfallen', 'Hinterhalt', 'gewaltsam aufklären']],
-  ['W6', 'Angriff', ['nehmen', 'Handstreich', 'säubern', 'Gegenangriff', 'verfolgen']]];
-const LST_KOMP = { B1: [26, 28, 99, 108], B2: [96, 99], B3: [97, 98], W1: [25, 29, 30, 31, 93, 94, 95], W2: [32, 33, 34, 37, 39, 40, 41, 100],
-  W3: [45, 46, 47, 48, 51, 52, 65, 66, 67, 79, 80, 82, 87, 88, 101, 103], W4: [89, 90, 91, 102], W5: [83, 86, 104, 105], W6: [81, 84, 85, 92, 106, 107] };
-const LST_OPT = [['', '–'], ...LST.flatMap(([c, n, vs]) => vs.map(v => [v, c + ' · ' + v]))];
-const lstCode = v => { const r = LST.find(x => x[0] === v || x[2].includes(v)); return r ? r[0] : ''; };
-const lstName = c => (LST.find(x => x[0] === c) || ['', c])[1];
-const RES_KAT = ['Verpflegung', 'Ruhe', 'ID', 'WEB', 'Sport'], LAST_KAT = ['Einsatz', 'Ausbildung'];
-const katGrp = k => RES_KAT.includes(k) ? 'Ressource' : k;
-const miRec = gid => D.systeme[gid] || (D.systeme[gid] = { bem: '' });
-const miSoll = (gid, k) => +(((D.systeme[gid] || {}).mi || {})[k] || 0);
-const miIst = (gid, k) => { const r = (D.systeme[gid] || {}).miIst || {}; return r[k] == null || r[k] === '' ? miSoll(gid, k) : +r[k]; };
-const tmAbs = (t, k) => { const s = Date.parse(t.datum + 'T' + (t.von || '00:00')); if (k === 'von') return s; const e = Date.parse(t.datum + 'T' + (t.bis || t.von || '00:00')); return e <= s ? e + 864e5 : e; };
-/* Umfang: Gruppen-Ids und Termin-Elemente eines Verbands (gr / zug / kp) */
-function lstScope(kind, id) {
-  if (kind === 'gr') { const z = D.zuege.find(x => x.gruppen.some(g => g.id === id)); return { gids: [id], els: [id, z ? z.id : '', 'kp'], own: [id], zids: z ? [z.id] : [] }; }
-  if (kind === 'zug') { const z = D.zuege.find(x => x.id === id); const g = z ? z.gruppen.map(x => x.id) : []; return { gids: g, els: [id, 'kp', ...g], own: [id], zids: [id] }; }
-  const g = D.zuege.flatMap(z => z.gruppen.map(x => x.id)); return { gids: g, els: ['kp', ...D.zuege.map(z => z.id), ...g], own: ['kp'], zids: D.zuege.map(z => z.id) }; }
-function lstAgg(gids) {
-  const A = { soll: {}, ist: {}, ef: 0, gv: 0, lg: 0, best: 0, nG: gids.length, funk: 'ok' };
-  MI.forEach(([k]) => { A.soll[k] = 0; A.ist[k] = 0; });
-  const km = [];
-  gids.forEach(gid => { MI.forEach(([k]) => { if (k === 'km') { if (miSoll(gid, k) || miIst(gid, k)) km.push([miSoll(gid, k), miIst(gid, k)]); return; } A.soll[k] += miSoll(gid, k); A.ist[k] += miIst(gid, k); });
-    D.personen.filter(p => p.gruppeId === gid).forEach(p => { A.best++; if (p.status === 'einsatzfähig' || !p.status) A.ef++; else if (p.status === 'verletzt (selbständig)') A.gv++; else if (p.status === 'verletzt (nicht selbständig)') A.lg++; });
-    const f = (D.systeme[gid] || {}).Funk; if (f === 'ausgefallen' || (f === 'eingeschränkt' && A.funk === 'ok')) A.funk = f; });
-  if (km.length) { A.soll.km = Math.min(...km.map(x => x[0])); A.ist.km = Math.min(...km.map(x => x[1])); } /* Reichweite = kleinste im Verband */
-  return A; }
-function lstKomp(S, code) {
-  const nrs = LST_KOMP[code] || []; if (!nrs.length || !S.gids.length) return null;
-  const now = Date.now(), done = new Set();
-  D.termine.forEach(t => { if (t.kategorie === 'Ausbildung' && t.kompetenzen && S.els.includes(t.element) && tmAbs(t, 'bis') <= now) parseKomp(t.kompetenzen).forEach(n => done.add(+n)); });
-  const okP = {}; (D.ausb || []).forEach(a => { if (a.st === 'ok') (okP[a.thema] = okP[a.thema] || new Set()).add(a.pid); });
-  let n = 0; const miss = [];
-  nrs.forEach(nr => { let ok = done.has(nr); if (!ok) { const P = D.personen.filter(p => S.gids.includes(p.gruppeId)); ok = P.length && (okP[String(nr)] ? P.filter(p => okP[String(nr)].has(p.id)).length * 2 >= P.length : false); } if (ok) n++; else miss.push(nr); });
-  return { n, of: nrs.length, miss }; }
-function lstEval(kind, id) {
-  const S = lstScope(kind, id), A = lstAgg(S.gids), G = Math.max(1, A.nG), M = D.meta, R = { S, A, L: {} };
-  const lvP = (ist, soll) => soll > 0 ? (ist * 100 / soll >= M.gelb ? 'g' : ist * 100 / soll >= M.rot ? 'y' : 'r') : (ist > 0 ? 'g' : 'r');
-  const ck = (lbl, lv, ist, soll, ant) => ({ lbl, lv, ist, soll, ant: lv === 'g' ? '' : ant || '' });
-  const mi = k => ck(MI_L(k), lvP(A.ist[k], A.soll[k]), A.ist[k], A.soll[k], MI_L(k) + ' +' + Math.max(1, A.soll[k] - A.ist[k]));
-  const geh = A.ef + A.gv, fuss = 3 * G, schutz = 5 * G, trag = geh - 4 * A.lg, need = geh + 3 * A.lg;
-  const komp = code => { const k = lstKomp(S, code); if (!k) return null; const c = ck('Kompetenz ' + code, k.n * 100 / k.of >= M.gelb ? 'g' : 'y', k.n, k.of, ''); c.komp = k.miss; return c; };
-  const seats = keys => { const v = []; keys.forEach(k => { for (let i = 0; i < A.ist[k]; i++) v.push(FZ_PL[k]); }); v.sort((a, b) => b - a); const d = A.ist.fahrer; return { pl: v.slice(0, d).reduce((s, x) => s + x, 0), idle: Math.max(0, v.length - d), v }; };
-  const fzCk = (keys, lbl) => { const s = seats(keys); let ant = []; if (s.pl < need) { let miss = need - s.pl; const idle = s.v.slice(A.ist.fahrer); let f = 0; while (miss > 0 && f < idle.length) { miss -= idle[f]; f++; } if (f) ant.push('Fahrer +' + f); if (miss > 0 && A.lg) { const a = Math.min(A.lg, Math.ceil(miss / 3)); ant.push('Abschub ' + a + ' liegend'); miss -= a * 3; } if (miss > 0) ant.push(lbl + ' +' + Math.ceil(miss / (FZ_PL[keys[keys.length - 1]] || 8))); }
-    return ck('Plätze ' + lbl, s.pl >= need ? 'g' : 'r', s.pl, need, ant.join(', ')); };
-  const kmCk = () => ck('Kraftstoff', A.soll.km > 0 ? lvP(A.ist.km, A.soll.km) : (A.ist.km > 0 ? 'g' : 'r'), A.ist.km, A.soll.km, 'Kraftstoff +' + Math.max(1, A.soll.km - A.ist.km) + ' km');
-  const def = {
-    B0: { ck: [] },
-    B1: { ck: [ck('Tragkraft', trag >= fuss ? 'g' : 'r', trag, fuss, A.lg ? 'Abschub ' + Math.min(A.lg, Math.ceil((fuss - trag) / 4)) + ' liegend' : 'Pers +' + (fuss - trag)), komp('B1')] },
-    B2: { pre: 'B1', ck: [fzCk(['mtf', 'gmtf', 'spz'], 'Fz'), kmCk(), komp('B2')] },
-    B3: { pre: 'B1', ck: [fzCk(['gmtf', 'spz'], 'gesch Fz'), kmCk(), komp('B3')] },
-    W0: { ck: [ck('Personal', A.ef >= 1 ? 'g' : 'r', A.ef, 1, 'Pers')] },
-    W1: { pre: 'W0', ck: [ck('Personal', A.ef >= 2 ? 'g' : 'r', A.ef, 2, 'Pers +' + (2 - A.ef)), komp('W1')] },
-    W2: { pre: 'W1', ck: [ck('Personal', A.ef >= schutz ? 'g' : 'r', A.ef, schutz, 'Pers +' + (schutz - A.ef)), ck('Funk', A.funk === 'ausgefallen' ? 'r' : A.funk === 'eingeschränkt' ? 'y' : 'g', '', '', 'Funk instand'), komp('W2')] },
-    W3: { pre: 'W2', ck: [mi('lmg'), mi('mStgw'), mi('mLmg'), mi('mHg'), komp('W3')] },
-    W4: { pre: 'W3', ck: [mi('rgw'), mi('mRgw'), mi('mSpr'), komp('W4')] },
-    W5: { pre: 'W3', ck: [ck('Personal', lvP(A.ef, A.best), A.ef, A.best, 'Pers +' + (A.best - A.ef)), ck('Bewegung', 'g', '', '', ''), komp('W5')] },
-    W6: { pre: 'W5', ck: [mi('mSpr'), ck('Liegende', A.lg ? 'r' : 'g', A.lg, 0, 'Abschub ' + A.lg + ' liegend'), komp('W6')] } };
-  const rank = { g: 0, y: 1, r: 2 }, worst = l => l.reduce((a, b) => rank[b] > rank[a] ? b : a, 'g');
-  const ev = c => { if (R.L[c]) return R.L[c]; const d = def[c], own = d.ck.filter(Boolean); if (c === 'W5') { const b1 = ev('B1'); own[1].lv = b1.lv; own[1].ant = b1.lv === 'g' ? '' : 'zu Fuss (B1)'; }
-    const p = d.pre ? ev(d.pre) : null, lv = worst([...own.map(x => x.lv), p ? p.lv : 'g']);
-    return (R.L[c] = { c, lv, ck: own, pre: d.pre || '' }); };
-  LST.forEach(([c]) => ev(c));
-  if (!A.best) LST.forEach(([c]) => { R.L[c].lv = c === 'B0' ? 'g' : 'r'; });
-  const top = ax => { let b = null; LST.filter(x => x[0][0] === ax).forEach(([c]) => { if (R.L[c].lv !== 'r') b = c; }); return b; };
-  R.B = top('B'); R.W = top('W');
-  R.lv = c => c && R.L[c] ? R.L[c].lv : 'r';
-  /* Engpass: erste nicht erfüllte Stufe je Achse (mit Vorstufen) */
-  const gap = c => { const out = []; let x = R.L[c]; while (x) { x.ck.forEach(k => { if (k.lv !== 'g') out.push(k); }); x = x.pre ? R.L[x.pre] : null; } return out; };
-  R.gap = gap;
-  const nxt = ax => { const L = LST.filter(x => x[0][0] === ax).map(x => x[0]), i = L.indexOf(ax === 'B' ? R.B : R.W); return L.slice(i + 1).find(c => R.L[c].lv === 'r') || null; };
-  R.nB = nxt('B'); R.nW = nxt('W');
-  /* Nächster Auftrag (Termin mit Leistung) und Zeit (Belastung/Ressource in den nächsten 24 h) */
-  const now = Date.now(), T = D.termine.filter(t => S.els.includes(t.element) && t.datum);
-  R.auf = T.filter(t => t.leistung && S.own.concat(kind === 'gr' ? S.zids : []).includes(t.element) && tmAbs(t, 'bis') > now).sort((a, b) => tmAbs(a, 'von') - tmAbs(b, 'von'))[0] || null;
-  if (R.auf) { R.aufC = lstCode(R.auf.leistung); R.aufOk = R.lv(R.aufC) !== 'r'; }
-  const h = { last: 0, res: 0, ruhe: 0 }, e24 = now + 864e5;
-  T.forEach(t => { const s = Math.max(now, tmAbs(t, 'von')), e = Math.min(e24, tmAbs(t, 'bis')); if (e <= s) return; const d = (e - s) / 36e5;
-    if (LAST_KAT.includes(t.kategorie)) h.last += d; else if (RES_KAT.includes(t.kategorie)) { h.res += d; if (t.kategorie === 'Ruhe') h.ruhe += d; } });
-  const web = T.filter(t => t.kategorie === 'WEB' && tmAbs(t, 'bis') > now).sort((a, b) => tmAbs(a, 'bis') - tmAbs(b, 'bis'))[0];
-  R.zeit = Object.assign(h, { web: web ? tmAbs(web, 'bis') : null, ruheMin: M.ruheMin || 6 });
-  return R; }
-const lstChip = (R, c, big) => c ? `<span class="lst-c lv-${R.lv(c)}${big ? ' big' : ''}" title="${esc(c + ' ' + lstName(c))}">${c}<small>${esc(lstName(c))}</small></span>` : '<span class="lst-c lv-r">–</span>';
-const lstHm = ms => { const d = new Date(ms); return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
-function pad2(n) { return String(n).padStart(2, '0'); }
-/* Meldung nach oben: Stufe · nächster Auftrag · Engpass · Antrag */
-function lstMeld(name, R) {
-  const L = [], z = R.zeit, nowS = lstHm(Date.now());
-  L.push(name + ' · ' + nowS + ' · ' + (R.B || '–') + ' ' + lstName(R.B) + ' / ' + (R.W || '–') + ' ' + lstName(R.W) + (R.A.ist.km ? ' · ' + R.A.ist.km + ' km' : ''));
-  if (R.auf) L.push('Nächster Auftrag: ' + R.auf.leistung + ' (' + R.aufC + ') ' + (R.aufOk ? '✓' : '✗'));
-  const ant = [];
-  [['B', R.nB], ['W', R.nW]].concat(R.auf && !R.aufOk ? [['A', R.aufC]] : []).forEach(([ax, c]) => { if (!c) return; const g = R.gap(c).filter(k => k.lv === 'r');
-    if (ax !== 'A' || !(c === R.nB || c === R.nW)) if (g.length) L.push('Engpass ' + c + ': ' + g.map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', '));
-    g.forEach(k => { if (k.ant && !ant.some(a => a[0] === k.ant)) ant.push([k.ant, c]); }); });
-  if (R.auf) { const kc = R.L[R.aufC].ck.find(k => k.komp && k.lv !== 'g'); if (kc) L.push('Ausbildungsstand ' + R.aufC + ': ' + kc.ist + '/' + kc.soll); }
-  ant.forEach((a, i) => L.push('Antrag ' + (i + 1) + ': ' + a[0] + ' → ' + a[1]));
-  if (z.last > 0 && z.ruhe < z.ruheMin) L.push('Ruhe 24 h: ' + z.ruhe.toFixed(1) + '/' + z.ruheMin + ' h');
-  if (z.web) L.push('WEB bis ' + lstHm(z.web));
-  return L.join('\n'); }
-/* Block für Statusübersicht und Blatt: Achsen, Auftrag, Zeit, Meldung */
-function lstBlock(kind, id, name, opt = {}) {
-  const R = lstEval(kind, id), z = R.zeit, chips = ax => LST.filter(x => x[0][0] === ax).map(([c]) => `<span class="lst-s lv-${R.lv(c)}" title="${esc(c + ' ' + lstName(c) + (R.lv(c) === 'g' ? '' : ': ' + R.gap(c).filter(k => k.lv !== 'g').map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', ')))}">${c}</span>`).join('');
-  const m = lstMeld(name, R);
-  return `<div class="lst-b"><div class="lst-ax"><span class="lst-al">Bewegung</span>${chips('B')}</div><div class="lst-ax"><span class="lst-al">Wirkung</span>${chips('W')}</div>
-    ${R.auf ? `<div class="lst-auf ${R.aufOk ? 'ok' : 'no'}"><b>${R.aufOk ? '✓' : '✗'}</b> ${esc(R.auf.leistung)} <small>${esc(R.aufC)} · ${esc(lstHm(tmAbs(R.auf, 'von')))}</small></div>` : ''}
-    <div class="lst-z"><span title="Belastung nächste 24 h">▲ ${z.last.toFixed(1)} h</span><span title="Ressource nächste 24 h">▼ ${z.res.toFixed(1)} h</span><span class="${z.last > 0 && z.ruhe < z.ruheMin ? 'bad' : ''}" title="Ruhe nächste 24 h">☾ ${z.ruhe.toFixed(1)}/${z.ruheMin} h</span>${z.web ? `<span title="WEB bis">↺ ${esc(lstHm(z.web))}</span>` : ''}</div>
-    ${opt.meld === false ? '' : `<details class="lst-m"><summary>Meldung</summary><pre>${esc(m)}</pre><button class="small" data-mcopy="${esc(m)}">Kopieren</button></details>`}</div>`; }
-/* Mittel-Eingabe (Ist) für Statusübersicht */
-const miStep = (gid, k) => Math.max(1, Math.round(miSoll(gid, k) / 10));
-const miCell = (gid, k, ro) => { const s = miSoll(gid, k), i = miIst(gid, k), p = s ? i * 100 / s : (i ? 100 : 0), lv = !s && !i ? 'n' : p >= D.meta.gelb ? 'g' : p >= D.meta.rot ? 'y' : 'r';
-  return `<span class="mi-c lv-${lv}"><input type="number" min="0" step="${miStep(gid, k)}" data-mist="${gid}|${k}" value="${i}"${ro ? ' disabled' : ''}><small>/${s}</small></span>`; };
-const miUsed = gids => MI.filter(([k]) => gids.some(g => miSoll(g, k) || miIst(g, k)));
-/* Anfangsbestand in der Einsatzgliederung */
-const miGl = (gid, ro) => `<details class="mi-gl"><summary>Mittel <small>${MI.filter(([k]) => miSoll(gid, k)).length || ''}</small></summary><div class="mi-grid">${['Pers', 'Wf', 'Mun', 'Fz', 'San'].map(gp => `<div class="mi-gp"><b>${gp}</b>${MI.filter(x => x[2] === gp).map(([k, l]) => `<label>${esc(l)}<input type="number" min="0" data-misoll="${gid}|${k}" value="${miSoll(gid, k) || ''}"${ro ? ' disabled' : ''}></label>`).join('')}</div>`).join('')}</div></details>`;
-document.addEventListener('change', ev => {
-  const t = ev.target; if (!t || !t.dataset) return;
-  if (t.dataset.misoll) { const [g, k] = t.dataset.misoll.split('|'); if (!inZug(g)) return; const r = miRec(g); r.mi = Object.assign({}, r.mi, { [k]: Math.max(0, +t.value || 0) }); stamp(r); touch(); render(); return; }
-  if (t.dataset.mist) { const [g, k] = t.dataset.mist.split('|'); if (!inZug(g)) return; const r = miRec(g); r.miIst = Object.assign({}, r.miIst, { [k]: Math.max(0, +t.value || 0) }); stamp(r); touch(); render(); if (window.FK && FK.refresh) FK.refresh(); return; }
-  if (t.dataset.key === 'leistung' && t.dataset.tbl === 'termine') { const tm = D.termine.find(x => x.id === t.dataset.id); const c = tm && lstCode(tm.leistung);
-    if (tm && c && tm.kategorie === 'Ausbildung' && LST_KOMP[c]) { const l = parseKomp(tm.kompetenzen); LST_KOMP[c].forEach(n => { if (!l.includes(String(n))) l.push(String(n)); }); l.sort((a, b) => a - b); tm.kompetenzen = l.join(', '); stamp(tm); touch(); }
-    render(); return; }
-});
-document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('[data-mcopy],[data-miweb]'); if (!b) return;
-  if (b.dataset.mcopy != null) { const s = b.dataset.mcopy; (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => { b.textContent = 'Kopiert ✓'; }).catch(() => { b.textContent = '–'; }); return; }
-  if (b.dataset.miweb) { const ids = b.dataset.miweb.split(',').filter(g => inZug(g)); ids.forEach(g => { const r = miRec(g); r.miIst = {}; stamp(r); }); touch(); render(); }
-});
-
 /* BM PC: Matrix mit Verbänden oben (Zug › Gruppe) und Mitteln links */
 function viewSystemeMx() {
   const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id) && (!ui.statZug || z.id === ui.statZug || !zugOf(ui.statZug))), grs = zs.flatMap(z => z.gruppen.map(g => ({ z, g, s: grStatus(g.id) })));
@@ -3184,23 +3191,22 @@ function viewSystemeMx() {
   const zl = z => z.gruppen.length, zS = z => sumStatus(z.gruppen.map(g => grStatus(g.id)));
   const ampTxt = a => a === 'na' ? '–' : a;
   let h = setPanel('status', 'Einstellungen Statusübersicht', `Ampel gelb < ${D.meta.gelb} %, rot < ${D.meta.rot} % · ${st.length} Systemtypen`, metaF('gelb', 'Ampel gelb unter % einsatzfähig', 'number', 'min="0" max="100"') + metaF('rot', 'Ampel rot unter % einsatzfähig', 'number', 'min="0" max="100"') + metaF('ruheMin', 'Ruhe mindestens (h pro 24 h)', 'number', 'min="0" max="24"') + metaL('systemTypen', 'Systemtypen (mit Komma getrennt)') + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-reset-status">Status zurücksetzen</button></div>' : ''));
-  h += `<div class="card"><div class="mx-head"><h2 style="margin:0">Statusübersicht</h2><span style="flex:1"></span>${pgTools('status', '')}</div>
-  <div class="tbl-wrap"><table class="mx"><thead><tr><th class="mx-l" rowspan="2"></th>${zs.map(z => { const t = zS(z); return `<th class="mx-z" colspan="${zl(z)}"><span>${esc(z.name)}</span> <span class="pill amp-${t.amp}">${t.ef}/${t.best}</span> ${(R => lstChip(R, R.B) + ' ' + lstChip(R, R.W))(lstEval('zug', z.id))}</th>`; }).join('')}</tr>
+  h += `<div class="card"><div class="mx-head"><h2 style="margin:0">Statusübersicht</h2><span style="flex:1"></span>${pgTools('status', '')}</div>`;
+  h += `<div class="lst-cards">${isKp() && !ui.statZug ? `<div class="lst-card"><h3>${esc(D.meta.verband || 'Kp')}</h3>${lstBlock('kp', 'kp', D.meta.verband || 'Kp')}</div>` : ''}${zs.map(z => `<div class="lst-card"><h3>${esc(z.name)}</h3>${lstBlock('zug', z.id, 'Z ' + z.name, { web: z.gruppen.map(g => g.id) })}</div>`).join('')}${selG ? (x => `<div class="lst-card"><h3>${esc(x.z.name)} › ${esc(x.g.name)}</h3>${lstBlock('gr', x.g.id, x.g.name)}</div>`)(grs.find(y => y.g.id === selG)) : ''}</div>`;
+  h += `
+  ${''}<div class="tbl-wrap"><table class="mx"><thead><tr><th class="mx-l" rowspan="2"></th>${zs.map(z => { const t = zS(z); return `<th class="mx-z" colspan="${zl(z)}"><span>${esc(z.name)}</span> <span class="pill amp-${t.amp}">${t.ef}/${t.best}</span> ${(R => lstChip(R, R.B) + ' ' + lstChip(R, R.W))(lstEval('zug', z.id))}</th>`; }).join('')}</tr>
   <tr>${grs.map((x, i) => `<th class="mx-g${x.g.id === selG ? ' on' : ''}${i && grs[i - 1].z !== x.z ? ' mx-zb' : ''}"><button data-statsel="${x.g.id}" title="Soldaten von ${esc(x.g.name)} anzeigen">${esc(x.g.name)}<span class="mx-car">${x.g.id === selG ? '▴' : '▾'}</span></button></th>`).join('')}</tr></thead><tbody>`;
   const row = (lbl, fn, cls = '') => `<tr class="${cls}"><th class="mx-l">${lbl}</th>${grs.map((x, i) => `<td class="${x.g.id === selG ? 'on ' : ''}${i && grs[i - 1].z !== x.z ? 'mx-zb' : ''}">${fn(x)}</td>`).join('')}</tr>`;
-  h += row('Ampel', x => `<span class="mx-dot amp-${x.s.amp}" title="${ampTxt(x.s.amp)}"></span>`, 'mx-amp');
   { const RG = {}; grs.forEach(x => { RG[x.g.id] = lstEval('gr', x.g.id); });
-    h += row('Bewegung', x => lstChip(RG[x.g.id], RG[x.g.id].B)); h += row('Wirkung', x => lstChip(RG[x.g.id], RG[x.g.id].W));
-    h += row('Auftrag', x => { const R = RG[x.g.id]; return R.auf ? `<span class="lst-c lv-${R.aufOk ? 'g' : 'r'}" title="${esc(R.auf.leistung)}">${R.aufOk ? '✓' : '✗'} ${esc(R.aufC)}</span>` : ''; }); }
-  h += row('Personal', x => `<button class="mx-pers" data-statsel="${x.g.id}"><b>${x.s.ef}/${x.s.best}</b>${x.s.abw || x.s.verl ? `<small>${[x.s.abw ? x.s.abw + ' abw' : '', x.s.verl ? x.s.verl + ' verl' : ''].filter(Boolean).join(' · ')}</small>` : ''}</button>`);
-  h += row('Material', x => x.s.mat ? `<span class="mx-c mx-c-bad" title="${x.s.mat} Mangel">${x.s.mat}</span>` : '<span class="mx-c mx-c-ok" title="ok"></span>');
-  h += row('Munition', x => x.s.mun ? `<span class="mx-c mx-c-bad" title="${x.s.mun} Mangel">${x.s.mun}</span>` : '<span class="mx-c mx-c-ok" title="ok"></span>');
-  st.forEach(t => { h += row(esc(t), x => { const v = (D.systeme[x.g.id] || {})[t] || 'ok', sd = inZug(x.g.id) ? '' : ' disabled'; return sel(v, [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']], `title="${esc(t)}: ${esc(v)}" class="mx-sel mx-${v.replace(/[^a-z]/g, '')}" data-sys="${x.g.id}" data-t="${esc(t)}"${sd}`); }, 'mx-sys'); });
-  { const U = miUsed(grs.map(x => x.g.id)); if (U.length) { h += `<tr class="mx-lh"><th colspan="${grs.length + 1}">Mittel · Ist / Anfangsbestand</th></tr>`; U.forEach(([k]) => { h += row(esc(MI_L(k)), x => miCell(x.g.id, k, !inZug(x.g.id)), 'mx-mi'); });
-    h += row('WEB', x => inZug(x.g.id) ? `<button class="small" data-miweb="${x.g.id}" title="Ist = Anfangsbestand">↺</button>` : '', 'mx-mi'); } }
+    h += row('Leistung', x => `<span class="mx-lst">${lstChip(RG[x.g.id], RG[x.g.id].B)}${lstChip(RG[x.g.id], RG[x.g.id].W)}</span>`);
+    if (grs.some(x => RG[x.g.id].auf)) h += row('Auftrag', x => { const R = RG[x.g.id]; return R.auf ? `<span class="lst-c lv-${R.aufOk ? 'g' : 'r'}" title="${esc(R.auf.leistung)}">${R.aufOk ? '✓' : '✗'} ${esc(R.aufC)}</span>` : ''; }); }
+  h += row('Personal', x => `<button class="mx-pers" data-statsel="${x.g.id}" title="Soldaten anzeigen"><span class="pill amp-${x.s.amp}">${x.s.ef}/${x.s.best}</span>${x.s.abw || x.s.verl || x.s.mat || x.s.mun ? `<small>${[x.s.abw ? x.s.abw + ' abw' : '', x.s.verl ? x.s.verl + ' verl' : '', x.s.mat ? 'Mat ' + x.s.mat : '', x.s.mun ? 'Mun ' + x.s.mun : ''].filter(Boolean).join(' · ')}</small>` : ''}</button>`);
+  const MO = ui.mxOpen || (ui.mxOpen = { mi: 1 }), tog = (k, lbl, info) => `<tr class="mx-lh mx-tog" data-mxtog="${k}"><th colspan="${grs.length + 1}"><span class="mx-car2">${MO[k] ? '▾' : '▸'}</span>${lbl}${info ? ` <small>${info}</small>` : ''}</th></tr>`;
+  { const bad = grs.reduce((n, x) => n + st.filter(q => ['eingeschränkt', 'ausgefallen'].includes((D.systeme[x.g.id] || {})[q])).length, 0); h += tog('sys', 'Systeme', bad ? bad + ' nicht ok' : 'alle ok'); }
+  if (MO.sys) st.forEach(t => { h += row(esc(t), x => { const v = (D.systeme[x.g.id] || {})[t] || 'ok', sd = inZug(x.g.id) ? '' : ' disabled'; return sel(v, [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']], `title="${esc(t)}: ${esc(v)}" class="mx-sel mx-${v.replace(/[^a-z]/g, '')}" data-sys="${x.g.id}" data-t="${esc(t)}"${sd}`); }, 'mx-sys'); });
+  { const U = miUsed(grs.map(x => x.g.id)); if (U.length) { const low = grs.reduce((n, x) => n + U.filter(([k]) => miSoll(x.g.id, k) && miIst(x.g.id, k) * 100 / miSoll(x.g.id, k) < D.meta.gelb).length, 0); h += tog('mi', 'Mittel', 'Ist / Anfangsbestand' + (low ? ' · ' + low + ' tief' : '')); if (MO.mi) U.forEach(([k]) => { h += row(esc(MI_L(k)), x => miCell(x.g.id, k, !inZug(x.g.id)), 'mx-mi'); }); } }
   h += row('Bemerkung', x => `<input class="mx-bem" data-sys="${x.g.id}" data-t="bem" value="${esc((D.systeme[x.g.id] || {}).bem || '')}" placeholder="…"${inZug(x.g.id) ? '' : ' disabled'}>`);
   h += '</tbody></table></div>';
-  h += `<div class="lst-cards">${isKp() && !ui.statZug ? `<div class="lst-card"><h3>${esc(D.meta.verband || 'Kp')}</h3>${lstBlock('kp', 'kp', D.meta.verband || 'Kp')}</div>` : ''}${zs.map(z => `<div class="lst-card"><h3>${esc(z.name)}</h3>${lstBlock('zug', z.id, 'Z ' + z.name)}</div>`).join('')}${selG ? (x => `<div class="lst-card"><h3>${esc(x.z.name)} › ${esc(x.g.name)}</h3>${lstBlock('gr', x.g.id, x.g.name)}</div>`)(grs.find(y => y.g.id === selG)) : ''}</div>`;
   if (selG) { const x = grs.find(y => y.g.id === selG), ps = D.personen.filter(p => p.gruppeId === selG), ed = inZug(selG);
     h += `<div class="mx-det"><div class="mx-head"><h3 style="margin:0">${esc(x.z.name)} › ${esc(x.g.name)}${x.g.fuehrer ? ` <span class="hint" style="margin:0">${esc(x.g.fuehrer)}</span>` : ''}</h3><span style="flex:1"></span><button class="small" data-statsel="${selG}">✕ schliessen</button></div>
     ${ps.length ? editTable('personen', ps, [
