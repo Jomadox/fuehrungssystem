@@ -1186,6 +1186,10 @@ body.fk-aptop #fk-ftabs{position:static!important;bottom:auto!important;left:aut
 .ap-al section.bef-s:first-of-type textarea{min-height:120px}
 body.fk-aptop .ap h2.ap-hd .ap-auf{flex-direction:row;align-items:center;gap:12px;height:36px;box-sizing:border-box;padding:0 16px 0 12px;border-radius:10px;border-left-width:5px;max-width:calc(100vw - 740px);width:calc(100vw - 740px);white-space:nowrap;overflow:hidden}
 body.fk-aptop .ap h2.ap-hd .ap-auf small{font-size:10.5px;flex:none}body.fk-aptop .ap h2.ap-hd .ap-auf b{font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}body.fk-aptop .ap h2.ap-hd .ap-auf span{font-size:12.5px;flex:none;margin-left:auto}
+.ap-steps{align-items:center}.ap-steps .ap-var{display:flex;gap:6px;align-items:center;margin:0;flex:none;flex-wrap:nowrap}.ap-steps .ap-var>button.ic-add{flex:none}.ap-vsep{width:1px;height:22px;background:#d2d2d7;margin:0 4px}
+@media(max-width:700px){.ap-steps{flex-wrap:wrap;overflow:visible}.ap-vsep{display:none}}
+.ap-s4w{grid-template-columns:minmax(260px,24vw) minmax(0,1fr)}.ap-s4w .ap-ot{flex-wrap:wrap}.ap-s4w .ap-ot button:not(.on) span{display:none}.ap-s4w .ap-vn{margin:0 0 8px}
+@media(min-width:901px){.ap-pg.rt{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.ap-pg.rt>.ap-map{order:-1}}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -1980,8 +1984,8 @@ function viewAktion() { const c = apC(), t = c.t;
     const elo = v => `<option value="kp">Kdt</option>` + c.sub.map(([z, n]) => `<option value="${esc(z)}"${v === z ? ' selected' : ''}>${esc(n)}</option>`).join('');
     const iz = its.map(x => `<div class="ap-iz"><input type="date" data-aptm="${esc(x.id)}|datum" value="${esc(x.datum || '')}"${ro}><input type="time" data-aptm="${esc(x.id)}|von" value="${esc(x.von || '')}"${ro}><input type="time" data-aptm="${esc(x.id)}|bis" value="${esc(x.bis || '')}"${ro}><input data-aptm="${esc(x.id)}|taetigkeit" value="${esc(x.taetigkeit || '')}" placeholder="Tätigkeit"${ro}><select data-aptm="${esc(x.id)}|element"${c.ed ? '' : ' disabled'}>${elo(x.element)}</select>${c.ed ? `<button class="ap-x" data-aptmdel="${esc(x.id)}" title="Löschen">✕</button>` : ''}</div>`).join('');
     h += `<div class="ap-g2 ap-s1"><div>${sec(0, 'Teilprobleme', tp, c.ed ? '<button class="ic-add" data-apteil="1" title="Teilproblem">+</button>' : '')}</div><div>${sec(0, 'Interner Zeitplan', iz, c.ed ? '<button class="ic-add" data-aptmadd="1" title="Termin">+</button>' : '')}${sec(0, 'Sofortmassnahmen', ta('sofort', A.sofort, ''))}</div></div>`;
-  } else if (S === 2) { const vi = apVi(A), V = A.vars[vi], a = A.a;
-    h += `<div class="ap-s2"><div class="ap-mr"><div class="ap-mw">${c.ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-apmap="${vi}" data-ed="0"></div>`}</div>${apCal(V, !c.ed)}</div><div class="ap-al">${vchips(vi, c.ed)}
+  } else if (S === 2) { const vi = apVi(A), V = A.vars[vi], a = A.a; h = h.replace('</nav></h2>', '<span class="ap-vsep"></span>' + vchips(vi, c.ed) + '</nav></h2>');
+    h += `<div class="ap-s2"><div class="ap-mr"><div class="ap-mw">${c.ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-apmap="${vi}" data-ed="0"></div>`}</div>${apCal(V, !c.ed)}</div><div class="ap-al">
       ${sec('A', 'Auftrag', ta('a.leist', a.leist, 'Erwartete Leistung') + ta('a.bed', a.bed, 'Bedeutung im Gesamtrahmen') + ta('a.unt', a.unt, 'Unterstützung'))}
       </div></div>`;
   } else if (S === 3) {
@@ -1990,13 +1994,13 @@ function viewAktion() { const c = apC(), t = c.t;
     const O = ui.apO || 1, OS = [['Orientierung', () => ta('p.lage', p.lage, 'Lage') + ta('p.erh', p.erh ?? [t.taetigkeit, t.bem].filter(Boolean).join('\n'), 'Erhaltener Auftrag') + ta('p.blem', p.blem || 'Der Gegner kann ', 'Bedrohung · Bestimmende Lageentwicklungsmöglichkeit') + ta('p.wlem', p.wlem || 'Weiter kann der Gegner ', 'Bedrohung · Weitere Lageentwicklungsmöglichkeiten') + ta('p.iaf', p.iaf || 'In allen Fällen kann der Gegner ', 'Bedrohung · In allen Fällen')],
       ['Absicht', () => ta('r.absicht', r.absicht || 'Ich will ')], ['Aufträge', () => c.sub.map(([z, n]) => ta('r.auf.' + z, auf[z] || apDauf(t, V, z), n)).join('')],
       ['Besondere Anordnungen', () => ta('p.pers', p.pers, 'Personelles') + ta('p.nd', p.nd, 'Nachrichtendienst') + ta('p.eins', p.eins, 'Einsatz') + ta('p.log', p.log, 'Logistik') + ta('p.fu', p.fu, 'Führungsunterstützung')], ['Standorte', () => ta('r.standort', r.standort)]];
-    h += `<div class="ap-s4"><div class="ap-s4l"><div class="ap-vn">${esc(V.n)}</div><div class="ap-map s4" data-apmap="${vi}" data-ed="0"></div>${apCal(V, true)}</div><div class="ap-s4r"><nav class="ap-ot">${OS.map(([n], i) => `<button data-apo="${i + 1}" class="${O === i + 1 ? 'on' : ''}"><i>${i + 1}</i><span>${n}</span></button>`).join('')}</nav><div class="ap-of">${OS[O - 1][1]()}</div></div></div>`;
+    h += `<div class="ap-s2 ap-s4w"><div class="ap-mr"><div class="ap-mw">${c.ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-apmap="${vi}" data-ed="0"></div>`}</div>${apCal(V, !c.ed)}</div><div class="ap-al"><div class="ap-vn">${esc(V.n)}</div><nav class="ap-ot">${OS.map(([n], i) => `<button data-apo="${i + 1}" class="${O === i + 1 ? 'on' : ''}"><i>${i + 1}</i><span>${n}</span></button>`).join('')}</nav><div class="ap-of">${OS[O - 1][1]()}</div></div></div>`;
   } else { const vi = apSelV(A), p = A.p, auf = r.auf || {}, n = ui.apP || 0;
     const tx = s => s ? `<p>${esc(s).replace(/\n/g, '<br>')}</p>` : '';
     const bl = (lab, s) => s ? `<div class="ap-pb"><span>${esc(lab)}</span>${tx(s)}</div>` : '';
-    const mp = (ly, hi) => `<div class="ap-pg">${'@@'}<div class="ap-map pm" data-apmap="${vi}" data-ed="0" data-ly="${ly}" data-hi="${hi}"></div></div>`;
+    const mp = (ly, hi, rt) => `<div class="ap-pg${rt ? ' rt' : ''}">${'@@'}<div class="ap-map pm" data-apmap="${vi}" data-ed="0" data-ly="${ly}" data-hi="${hi}"></div></div>`;
     const SL = [['Lage', mp('L', 'L').replace('@@', bl('Lage', p.lage))], ['Erhaltener Auftrag', mp('L', 'L').replace('@@', tx(p.erh ?? [t.taetigkeit, t.bem].filter(Boolean).join('\n')))],
-      ['Bedrohung', mp('LR', 'R').replace('@@', bl('Bestimmende Lageentwicklungsmöglichkeit', p.blem) + bl('Weitere Lageentwicklungsmöglichkeiten', p.wlem) + bl('In allen Fällen', p.iaf))],
+      ['Bedrohung', mp('LR', 'R', 1).replace('@@', bl('Bestimmende Lageentwicklungsmöglichkeit', p.blem) + bl('Weitere Lageentwicklungsmöglichkeiten', p.wlem) + bl('In allen Fällen', p.iaf))],
       ['Absicht', mp('LRU', 'U').replace('@@', tx(r.absicht))],
       ['Aufträge', mp('LRU', 'U').replace('@@', c.sub.map(([z, nm]) => `<div class="ap-pb" style="--zc:${zCol(D.zuege.find(x => x.id === z)) || '#0071e3'}"><span>${esc(nm)}</span>${tx(auf[z] || apDauf(t, A.vars[vi], z))}</div>`).join(''))],
       ['Besondere Anordnungen', bl('Personelles', p.pers) + bl('Nachrichtendienst', p.nd) + bl('Einsatz', p.eins) + bl('Logistik', p.log) + bl('Führungsunterstützung', p.fu)],
@@ -2010,7 +2014,7 @@ function apTop() { const F = document.getElementById('fk-ftabs'), hi = document.
   const v = document.getElementById('view'); if (v) { const n = document.createTextNode(''); v.appendChild(n); n.remove(); } }
 addEventListener('resize', () => apTop());
 var AP_EMB = null;
-function apEmb() { const h = document.querySelector('#view .ap-fk'); if (!h || currentTab !== 'aktion' || !window.fkEmbed) return; const c = apC(); if (!c.t || !c.ed) return; const A = apGet(c), V = A.vars[apVi(A)];
+function apEmb() { const h = document.querySelector('#view .ap-fk'); if (!h || currentTab !== 'aktion' || !window.fkEmbed) return; const c = apC(); if (!c.t || !c.ed) return; const A = apGet(c), V = A.vars[(ui.apS || 1) === 4 ? apSelV(A) : apVi(A)];
   if (D.meta.tag !== c.t.datum) D.meta.tag = c.t.datum; AP_EMB = V.id; window.fkEmbed(h, V.id + '|' + c.t.id, toMin(c.t.von) || 0); }
 window.apWrap = fn => { if (!AP_EMB || AP_SW || currentTab !== 'aktion') return fn(); apSwap(AP_EMB); try { return fn(); } finally { apUnswap(); } };
 const MOBQ = () => matchMedia('(max-width:900px)').matches;
