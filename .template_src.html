@@ -136,6 +136,7 @@ details.hk-entfbox{margin-top:12px}
 .role-dlg .rd-t{flex:1;display:flex;flex-direction:column;min-width:0}.role-dlg .rd-t b{font-size:16px;font-weight:600}.role-dlg .rd-t small{font-size:13px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .role-dlg .rd-ok{flex:none}
 .role-dlg .rd-gr{display:flex;align-items:center;justify-content:flex-start;gap:6px;margin-top:6px;border:0;background:transparent;color:#6e6e73;font-size:13px;padding:8px;cursor:pointer}.role-dlg .rd-gr:hover{color:#1d1d1f}
+.bef-row{display:flex;gap:8px}.bef-row>.bef-go{flex:1 1 0;min-width:0}
 </style>
 <style>
 :root{
@@ -1973,16 +1974,20 @@ const apVi = A => { const i = A.vars.findIndex(v => v.id === ui.apV); return i <
 const apDauf = (t, V, z) => (D.apterm || []).filter(x => x.apv === V.id && laneOf(x.element) === z).sort((x, y) => tmAbs(x, 'von') - tmAbs(y, 'von')).map(x => (x.von || '') + '–' + (x.bis || '') + ' ' + (x.taetigkeit || '') + (x.ort ? ' in ' + x.ort : '')).join('\n');
 const apSelV = A => { const i = A.vars.findIndex(v => v.id === A.sel); return i < 0 ? 0 : i; };
 const apL = () => (D.befehle || []).filter(r => r.ap && /^bef\|/.test(r.id)).map(r => [r, D.termine.find(x => x.id === r.id.slice(4))]).filter(([, t]) => t).sort((x, y) => tmAbs(y[1], 'von') - tmAbs(x[1], 'von'));
-const apItems = (at) => apL().map(([r, t]) => { const A = r.ap, dn = [A.teil.some(x => x.t), Object.values(A.a || {}).some(Boolean), !!A.sel, Object.values(A.p || {}).some(Boolean) || !!r.absicht, !!A.fin];
+const apItems = (at, op) => apL().filter(([r]) => !op || !r.ap.fin).map(([r, t]) => { const A = r.ap, dn = [A.teil.some(x => x.t), Object.values(A.a || {}).some(Boolean), !!A.sel, Object.values(A.p || {}).some(Boolean) || !!r.absicht, !!A.fin];
     return `<button class="ap-auf ap-li ${KAT_CLASS[t.kategorie] || 'k-bes'}" ${at}="${esc(t.id)}"><small>${esc(t.kategorie === 'Ressource' ? 'Retablierung' : t.kategorie || 'Auftrag')}</small><b>${esc(t.taetigkeit || t.kategorie || 'Termin')}</b><span>${esc(fmtDay(t.datum))} · ${esc(t.von || '')}–${esc(t.bis || '')}${t.ort ? ' · ' + esc(t.ort) : ''}</span><em class="ap-ld">${dn.map((d, i) => `<i class="${d ? 'dn' : ''}">${i + 1}</i>`).join('')}</em></button>`; }).join('') || '<p class="empty">–</p>';
-function apPop(btn) { let P = document.getElementById('ap-pop'); if (P) { P.remove(); return; } P = document.createElement('div'); P.id = 'ap-pop'; P.innerHTML = apItems('data-apopen'); document.body.appendChild(P);
+function apPop(btn) { let P = document.getElementById('ap-pop'); if (P) { P.remove(); return; } P = document.createElement('div'); P.id = 'ap-pop'; P.innerHTML = apItems('data-apopen', 1); document.body.appendChild(P);
   const r = btn.getBoundingClientRect(), W = document.documentElement.clientWidth, w = Math.min(340, W - 16); P.style.width = w + 'px'; P.style.left = Math.max(8, Math.min(W - w - 8, r.right - w)) + 'px'; P.style.bottom = Math.round(innerHeight - r.top + 8) + 'px'; }
 document.addEventListener('click', ev => { const P = document.getElementById('ap-pop'), b = ev.target.closest && ev.target.closest('#fk-ftabs [data-ft="akt"]');
-  if (b && !document.body.classList.contains('fk-full')) { ev.preventDefault(); ev.stopImmediatePropagation(); apPop(b); return; }
+  if (b && currentTab !== 'aktion') { const O = apL().filter(([r]) => !r.ap.fin); if (O.length === 1) { ev.preventDefault(); ev.stopImmediatePropagation(); if (P) P.remove(); const x = document.createElement('span'); x.dataset.apopen = O[0][1].id; x.hidden = true; document.body.appendChild(x); x.click(); x.remove(); return; }
+    if (!document.body.classList.contains('fk-full')) { ev.preventDefault(); ev.stopImmediatePropagation(); apPop(b); return; } }
   if (P && !(ev.target.closest && ev.target.closest('#ap-pop'))) P.remove(); else if (P && ev.target.closest('[data-apopen]')) setTimeout(() => P.remove(), 0); }, true);
+window.apOpenN = () => apL().filter(([r]) => !r.ap.fin).length;
 function apList() {
   return `<div class="card ap"><h2 class="ap-hd"><span class="ap-lt">Aktionsplanung</span></h2><div class="ap-list">${apItems('data-apgo')}</div></div>`; }
-function viewAktion() { if (!ui.ap || !(AP_SW ? AP_SW.real : D.termine).some(x => x.id === ui.ap)) return apList(); const c = apC(), t = c.t;
+var AP5 = null;
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ap5]'); if (b) AP5 = b.dataset.apopen; else if (ev.target.closest && ev.target.closest('#fk-tm [data-apopen],#cal-panel [data-apopen]') && (ui.apS || 1) === 5) ui.apS = 4; }, true);
+function viewAktion() { if (AP5 && AP5 === ui.ap) { ui.apS = 5; ui.apP = 0; AP5 = null; } if (!ui.ap || !(AP_SW ? AP_SW.real : D.termine).some(x => x.id === ui.ap)) return apList(); const c = apC(), t = c.t;
   if (!t) return `<div class="card ap"><h2>Aktionsplanung</h2><p class="empty">–</p></div>`;
   const A = apGet(c), r = c.rec || {}, S = ui.apS || 1, ro = c.ed ? '' : ' readonly';
   const dn = [A.teil.some(x => x.t), Object.values(A.a).some(Boolean), !!A.sel, Object.values(A.p).some(Boolean) || !!r.absicht, false];
@@ -3882,8 +3887,7 @@ function calPanel(t) {
     <label>Ort / Rasterfeld<span class="row ort-row"><input ${a('ort')} value="${esc(t.ort)}" placeholder="z.B. Grossmatt F7">${!ro && BM && typeof FK !== 'undefined' ? `<button class="ort-pick" data-ortpick="${esc(t.id)}" title="Ort auf der Karte antippen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>` : ''}</span></label>
     <div class="btb-w"><span class="lp-t">Betreuung</span><span class="btb">${btrBtns(t, ro)}${t.betreuung ? `<button class="btb-m" data-inv="${esc(t.id)}" title="Einladung an ${esc(t.betreuung)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>` : ''}</span></div>
     <label>Besondere Anordnungen<textarea rows="2" ${a('bem')} placeholder="z.B. Gehörschutz obligatorisch">${esc(t.bem || '')}</textarea></label>
-    ${typeof FK !== 'undefined' && BM ? `<button class="bef-go" data-befopen="${esc(t.id)}">${BEF_IC}<b>Befehlsausgabe</b>${(D.befehle || []).some(r => r.id === 'bef|' + t.id) ? '<i class="bef-dot"></i>' : ''}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}
-    ${typeof FK !== 'undefined' && BM && t.element === 'kp' ? `<button class="bef-go" data-apopen="${esc(t.id)}">${AP_IC}<b>Aktionsplanung</b>${((D.befehle || []).find(r => r.id === 'bef|' + t.id) || {}).ap ? '<i class="bef-dot"></i>' : ''}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}
+    ${typeof FK !== 'undefined' && BM ? (() => { const ap = ((D.befehle || []).find(r => r.id === 'bef|' + t.id) || {}).ap; return `<div class="bef-row">${t.element === 'kp' ? `<button class="bef-go" data-apopen="${esc(t.id)}">${AP_IC}<b>Aktionsplanung</b>${ap ? '<i class="bef-dot"></i>' : ''}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>${ap && ap.fin ? `<button class="bef-go" data-apopen="${esc(t.id)}" data-ap5="1">${BEF_IC}<b>Befehlsausgabe</b><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}` : `<button class="bef-go" data-befopen="${esc(t.id)}">${BEF_IC}<b>Befehlsausgabe</b>${(D.befehle || []).some(r => r.id === 'bef|' + t.id) ? '<i class="bef-dot"></i>' : ''}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>`}</div>`; })() : ''}
 </div>`;
 }
 let calDrag = null;
