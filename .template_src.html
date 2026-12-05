@@ -3896,9 +3896,9 @@ document.addEventListener('keydown', ev => { if (!ui.editTermin || !document.get
   const a = document.activeElement, tg = a && a.tagName, inp = tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (a && a.isContentEditable);
   if (ev.key === 'Enter' && tg !== 'TEXTAREA' && !ev.shiftKey) { ev.preventDefault(); if (inp) a.blur(); setTimeout(() => { const c = document.getElementById('cal-close'); if (c) c.click(); }, 0); return; }
   if ((ev.key === 'Delete' || ev.key === 'Backspace') && !inp) { const d = document.querySelector('#cal-panel [data-del="termine"]'); if (d) { ev.preventDefault(); d.click(); } } });
-document.addEventListener('mousemove', ev => { if (currentTab === 'termine') calMouse = [ev.clientX, ev.clientY]; }, { passive: true });
+document.addEventListener('mousemove', ev => { if (currentTab === 'termine' || currentTab === 'aktion') calMouse = [ev.clientX, ev.clientY]; }, { passive: true });
 document.addEventListener('keydown', ev => {
-  if (currentTab !== 'termine' || !(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return;
+  if ((currentTab !== 'termine' && !(currentTab === 'aktion' && typeof AP_SW !== 'undefined' && AP_SW)) || !(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return;
   const tg = ev.target; if (tg && (/INPUT|TEXTAREA|SELECT/.test(tg.tagName) || tg.isContentEditable)) return;
   const k = (ev.key || '').toLowerCase();
   if (k === 'c') { const s = ui.editTermin && D.termine.find(x => x.id === ui.editTermin); if (!s) return; ev.preventDefault(); calClip = clone(s); return; }
