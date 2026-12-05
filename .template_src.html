@@ -1181,7 +1181,7 @@ body.fk-aptop #fk-ftabs{position:static!important;bottom:auto!important;left:aut
 .ap h2.ap-hd{font-size:inherit!important;font-weight:normal!important;color:inherit!important;margin:0 0 10px!important;display:flex;align-items:center;gap:10px;flex-wrap:wrap;letter-spacing:0}.ap h2.ap-hd>#fk-full-x{display:none!important}body.fk-aptop .ap h2.ap-hd{flex-direction:column!important;align-items:flex-start!important;gap:8px}body.fk-aptop .ap h2.ap-hd .ap-auf{max-width:calc(100vw - 720px)}.ap-of .bef-ta{font-size:16px;min-height:56px}.ap-fk{position:relative;height:calc(100vh - 250px);min-height:420px;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #e5e5ea}body.fk-emb #fk{position:absolute!important;inset:0!important;z-index:1!important;height:auto!important}.ap-u.hi{filter:drop-shadow(0 0 6px #0071e3) drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 @media(max-width:900px){.ap-fk{height:62vh}}
 
-.gl-kdo{margin-top:10px;padding-top:10px;border-top:1px solid #e5e5ea}.gl-kdo .gl-bm{display:flex;gap:6px;align-items:center;justify-content:flex-start!important}.gl-kdo .gl-bm .pg-tools{display:none}.gl-kdo .gl-bm>label{flex:0 1 auto}.gl-kdo .gl-bm{margin:0}
+.gl-kdo{margin-top:10px;padding-top:10px;border-top:1px solid #e5e5ea}.gl-kdo .gl-bm{display:flex;gap:6px;align-items:center;justify-content:flex-start!important}.gl-kdo .gl-bm .pg-tools{display:none}.gl-kdo .gl-bm>label{flex:0 1 auto}.gl-kdo .gl-bm{margin:0}body.fk-emb #fk #clock,body.fk-emb #fk #btn-exp,body.fk-emb #fk #btn-imp,body.fk-emb #fk #fk-print,body.fk-emb #fk #fk-set{display:none!important}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -1951,17 +1951,19 @@ const befLbl = x => fmtDayShort(x.datum) + ' ' + (x.von || '') + ' ' + (x.taetig
 /* ---- Aktionsplanung 5+2 (je Kp-Termin, gespeichert in D.befehle 'bef|<tid>'.ap) ---- */
 const AP_ST = ['Problemerfassung', 'Beurteilung der Lage', 'Entschluss', 'Planentwicklung', 'Befehlsausgabe'];
 const AP_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>';
-const apNew = () => ({ teil: [], sofort: '', a: {}, vars: [{ id: uid(), n: 'Variante 1', u: {}, g: [], d: [], tl: [], st: '', sw: '' }], sel: null, p: {} });
+var AP_PEND = {};
+const apT3 = () => [0, 1, 2].map(() => ({ id: uid(), t: '', prod: '', hr: '', del: '' }));
+const apNew = () => ({ teil: apT3(), sofort: '', a: {}, vars: [{ id: uid(), n: 'Variante 1', u: {}, g: [], d: [], tl: [], st: '', sw: '' }], sel: null, p: {} });
 function apC() { const o = ui.bef, sw = AP_SW, cur = D.termine; if (sw) D.termine = sw.real; ui.bef = ui.ap; try { return befCtx(); } finally { ui.bef = o; if (sw) D.termine = cur; } }
-const apGet = c => (c.rec && c.rec.ap) || c._a || (c._a = apNew());
-function apW(fn) { const c = apC(); if (!c.t || !c.ed) return; const r = befRec(c); if (!r.ap) r.ap = apNew(); fn(r.ap, r); stamp(r); touch(); }
+const apGet = c => { const k = c.t ? c.t.id : '_', A = (c.rec && c.rec.ap) || AP_PEND[k] || (AP_PEND[k] = apNew()); if (!A.teil.length) A.teil = apT3(); return A; };
+function apW(fn) { const c = apC(); if (!c.t || !c.ed) return; const r = befRec(c); if (!r.ap) { r.ap = AP_PEND[c.t.id] || apNew(); delete AP_PEND[c.t.id]; } fn(r.ap, r); stamp(r); touch(); }
 const apVi = A => { const i = A.vars.findIndex(v => v.id === ui.apV); return i < 0 ? 0 : i; };
 const apDauf = (t, V, z) => (D.apterm || []).filter(x => x.apv === V.id && laneOf(x.element) === z).sort((x, y) => tmAbs(x, 'von') - tmAbs(y, 'von')).map(x => (x.von || '') + '–' + (x.bis || '') + ' ' + (x.taetigkeit || '') + (x.ort ? ' in ' + x.ort : '')).join('\n');
 const apSelV = A => { const i = A.vars.findIndex(v => v.id === A.sel); return i < 0 ? 0 : i; };
 function viewAktion() { const c = apC(), t = c.t;
   if (!t) return `<div class="card ap"><h2>Aktionsplanung</h2><p class="empty">–</p></div>`;
   const A = apGet(c), r = c.rec || {}, S = ui.apS || 1, ro = c.ed ? '' : ' readonly';
-  const dn = [A.teil.length, Object.values(A.a).some(Boolean), !!A.sel, Object.values(A.p).some(Boolean) || !!r.absicht, false];
+  const dn = [A.teil.some(x => x.t), Object.values(A.a).some(Boolean), !!A.sel, Object.values(A.p).some(Boolean) || !!r.absicht, false];
   const ta = (k, val, lab, ph) => `<label class="bef-f"><span>${esc(lab || '')}</span><textarea class="bef-ta" rows="1" data-apf="${esc(k)}"${ro}${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(val || '')}</textarea></label>`;
   const sec = (n, lab, inner, x = '') => `<section class="bef-s"><h3>${n ? `<i>${n}</i>` : ''}${esc(lab)}${x}</h3>${inner}</section>`;
   let h = `<div class="card ap"><h2 class="ap-hd"><div class="ap-auf ${KAT_CLASS[t.kategorie] || 'k-bes'}"><small>${esc(t.kategorie === 'Ressource' ? 'Retablierung' : t.kategorie || 'Auftrag')}${t.leistung ? ' · ' + esc(t.leistung) : ''}</small><b>${esc(t.taetigkeit || t.kategorie || 'Termin')}</b><span>${esc(fmtDay(t.datum))} · ${esc(t.von || '')}–${esc(t.bis || '')}${t.ort ? ' · ' + esc(t.ort) : ''}</span></div>
