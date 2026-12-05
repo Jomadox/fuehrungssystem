@@ -2400,12 +2400,25 @@ const LINIEN_TYP = [['grenze', 'Abschnittsgrenze'], ['phase', 'Phasenlinie (PhL)
 const LIN_ABBR = { phase: 'PhL', al: 'AL', fkl: 'FKL', az: 'AZ', zz: 'ZZ', stp: '', sperre: '', bek: '', fu: '', flot: '', flet: '', sichern: '', bewachen: '', feuerg: '', feuers: '', pfeil: '' };
 // Regl 52.003 Ziff 3.3: FLOT = Bogenkette, FLET = doppelte Bogenkette (Bögen links der Zeichnungsrichtung, also Richtung Gegner zeichnen)
 const LIN_SCALLOP = { flot: { col: '#0b5cad', dbl: false }, flet: { col: '#d01c1c', dbl: true } }; // Stp/Sperre/Bek/FU: nur Zeichen, Text nur wenn ein Name erfasst ist
-const LIN_AREA = { az: 1, zz: 1, stp: 1, sichern: 1, bewachen: 1, feuerg: 1, feuers: 1 };
+const FREE_COL = [['#1565c0', 'blau'], ['#c62828', 'rot'], ['#2e7d32', 'grün'], ['#ef6c00', 'orange'], ['#6a1b9a', 'violett'], ['#000', 'schwarz']];
+const FREE_TYP = { fpoly: 'Fläche', flin: 'Linie', fpf: 'Pfeil' };
+const LIN_AREA = { fpoly: 1, az: 1, zz: 1, stp: 1, sichern: 1, bewachen: 1, feuerg: 1, feuers: 1 };
 const LIN_TICKS = { stp: 1, sperre: 1, bewachen: 'kurz', sichern: 'zacken' }; // Regl S. 35: Bewachen = kurze Striche, Sichern = Zacken nach aussen // Striche: Stützpunkt nach aussen, Sperre links der Zeichnungsrichtung // Flächen (Regl 52.003 Ziff 3.3): immer geschlossen, Beschriftung innen
+function freeSVG(l, P, sw, hl, draft) { const c = l.col || '#1565c0', lw = Math.max(1.5, sw * 2.2), poly = l.typ === 'fpoly' && P.length >= 3, d = 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + (poly ? 'Z' : '');
+  let s = `<g ${l.id ? `data-linie="${esc(l.id)}"` : ''} stroke-linejoin="round" stroke-linecap="round">`;
+  if (hl) s += `<path d="${d}" fill="none" stroke="#f0a400" stroke-width="${lw * 4}" stroke-opacity=".6"/>`;
+  s += `<path d="${d}" fill="${poly ? c : 'none'}" fill-opacity="${poly ? .14 : 0}" stroke="${c}" stroke-width="${lw}"${draft ? ' stroke-dasharray="6 4"' : ''}/>`;
+  if (l.typ === 'fpf' && P.length >= 2) { const [x2, y2] = P[P.length - 1], [x1, y1] = P[P.length - 2], a = Math.atan2(y2 - y1, x2 - x1), h = lw * 5.5, w = lw * 3.2;
+    const bx = x2 - Math.cos(a) * h, by = y2 - Math.sin(a) * h, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+    s += `<path d="M${x2.toFixed(1)} ${y2.toFixed(1)}L${(bx + nx).toFixed(1)} ${(by + ny).toFixed(1)}L${(bx - nx).toFixed(1)} ${(by - ny).toFixed(1)}Z" fill="${c}" stroke="${c}" stroke-width="${lw * .6}"/>`; }
+  if (l.name && P.length) { let x, y; if (poly) { x = P.reduce((a, p) => a + p[0], 0) / P.length; y = P.reduce((a, p) => a + p[1], 0) / P.length; } else { const m = P[Math.floor((P.length - 1) / 2)], n = P[Math.min(P.length - 1, Math.floor((P.length - 1) / 2) + 1)]; x = (m[0] + n[0]) / 2; y = (m[1] + n[1]) / 2 - lw * 3; }
+    s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.max(11, sw * 11).toFixed(1)}" font-weight="700" fill="${c}" stroke="#fff" stroke-width="3" paint-order="stroke" style="font-family:-apple-system,system-ui,sans-serif">${esc(l.name)}</text>`; }
+  return s + '</g>'; }
 function linieSVG(l, W, H, cell, sw, hl, draft) {
   if (!l.typ || l.typ === 'grenze') return grenzeSVG(l, W, H, cell, sw, hl, draft);
   const P = (l.pts || []).map(([x, y]) => [x * W, y * H]); if (!P.length) return '';
   if (l.typ === 'pfeil') return pfeilSVG(l, P, cell, sw, hl, draft);
+  if (FREE_TYP[l.typ]) return freeSVG(l, P, sw, hl, draft);
   const area = LIN_AREA[l.typ] && P.length >= 3;
   const lw = sw * 3.2, d = 'M' + P.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + (area ? 'Z' : '');
   let s = `<g ${l.id ? `data-linie="${esc(l.id)}"` : ''} fill="none" stroke-linejoin="round" stroke-linecap="round">`;
@@ -4170,7 +4183,7 @@ function viewPend() {
 /* ---- Lage ---- */
 const SIG_GRP_DONE = { 'p-irr': 1, 'p-text': 1, 'p-fix': 1, 'p-posten': 1, 'p-einr': 1, 'p-sperre': 1, 'p-pers': 1, 'p-waffe': 1, 'p-pzfz': 1, 'p-fz': 1, 'p-hind': 1, 'p-ied': 1 };
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sigsub]'); if (!b) return; ui.sigSub = ui.sigSub === b.dataset.sigsub ? '' : b.dataset.sigsub; render(); });
-const linMin = typ => typ === 'pfeil' ? 4 : LIN_AREA[typ] ? 3 : 2;
+const linMin = typ => typ === 'pfeil' ? 4 : LIN_AREA[typ] ? 3 : 2; LINIEN_TYP.push(...Object.entries(FREE_TYP).filter(([k]) => !LINIEN_TYP.some(x => x[0] === k)));
 
 /* Kartendarstellung Zug: z.kmode = 'kp' (Ausschnitt Kp) | 'aus' (Ausschnitt innerhalb Kp, Kp-Raster) | 'eigen' (eigener Rahmen mit eigenem Raster)
    'aus':   z.ausschnitt = { e, n, w } (swisstopo) bzw. { cx, cy, f } (Kartendatei), Anteile des Kp-Rahmens.
