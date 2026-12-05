@@ -1182,6 +1182,8 @@ body.fk-aptop #fk-ftabs{position:static!important;bottom:auto!important;left:aut
 @media(max-width:900px){.ap-fk{height:62vh}}
 
 .gl-kdo{margin-top:10px;padding-top:10px;border-top:1px solid #e5e5ea}.gl-kdo .gl-bm{display:flex;gap:6px;align-items:center;justify-content:flex-start!important}.gl-kdo .gl-bm .pg-tools{display:none}.gl-kdo .gl-bm>label{flex:0 1 auto}.gl-kdo .gl-bm{margin:0}body.fk-emb #fk #clock,body.fk-emb #fk #btn-exp,body.fk-emb #fk #btn-imp,body.fk-emb #fk #fk-print,body.fk-emb #fk #fk-set{display:none!important}
+
+.ap-al section.bef-s:first-of-type textarea{min-height:120px}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -1979,7 +1981,7 @@ function viewAktion() { const c = apC(), t = c.t;
   } else if (S === 2) { const vi = apVi(A), V = A.vars[vi], a = A.a;
     h += `<div class="ap-s2"><div class="ap-mr"><div class="ap-mw">${c.ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-apmap="${vi}" data-ed="0"></div>`}</div>${apCal(V, !c.ed)}</div><div class="ap-al">${vchips(vi, c.ed)}
       ${sec('A', 'Auftrag', ta('a.leist', a.leist, 'Erwartete Leistung') + ta('a.bed', a.bed, 'Bedeutung im Gesamtrahmen') + ta('a.unt', a.unt, 'Unterstützung'))}
-      ${sec('U', 'Umwelt', ta('a.u', a.u))}${sec('E', 'Eigene Mittel', ta('a.e', a.e))}${sec('G', 'Gegnerische Mittel', ta('a.g', a.g))}${sec('Z', 'Zeitverhältnisse', ta('a.z', a.z))}</div></div>`;
+      ${sec('Z', 'Zeitverhältnisse', ta('a.z', a.z))}</div></div>`;
   } else if (S === 3) {
     h += `<div class="ap-vc">${A.vars.map((v, i) => `<div class="ap-vk${A.sel === v.id ? ' sel' : ''}"><div class="ap-vh"><input data-apf="var.${i}.n" value="${esc(v.n)}"${ro}>${c.ed ? `<button class="ap-ok${A.sel === v.id ? ' on' : ''}" data-apsel="${i}" title="Entschluss">✓</button>` : ''}</div><div class="ap-map sm" data-apmap="${i}" data-ed="0"></div>${apCal(v, true)}<div class="ap-ss">${ta('var.' + i + '.st', v.st, 'Stärken')}${ta('var.' + i + '.sw', v.sw, 'Schwächen')}</div></div>`).join('')}</div>`;
   } else if (S === 4) { const vi = apSelV(A), V = A.vars[vi], p = A.p, auf = r.auf || {};
