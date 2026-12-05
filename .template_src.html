@@ -1181,7 +1181,7 @@ body.fk-aptop #fk-ftabs{position:static!important;bottom:auto!important;left:aut
 .ap h2.ap-hd{font-size:inherit!important;font-weight:normal!important;color:inherit!important;margin:0 0 10px!important;display:flex;align-items:center;gap:10px;flex-wrap:wrap;letter-spacing:0}.ap h2.ap-hd>#fk-full-x{display:none!important}body.fk-aptop .ap h2.ap-hd{flex-direction:column!important;align-items:flex-start!important;gap:8px}body.fk-aptop .ap h2.ap-hd .ap-auf{max-width:calc(100vw - 720px)}.ap-of .bef-ta{font-size:16px;min-height:56px}.ap-fk{position:relative;height:calc(100vh - 250px);min-height:420px;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #e5e5ea}body.fk-emb #fk{position:absolute!important;inset:0!important;z-index:1!important;height:auto!important}.ap-u.hi{filter:drop-shadow(0 0 6px #0071e3) drop-shadow(0 1px 2px rgba(0,0,0,.35))}
 @media(max-width:900px){.ap-fk{height:62vh}}
 
-.gl-kdo{margin-top:10px;padding-top:10px;border-top:1px solid #e5e5ea}.gl-kdo .gl-bm{display:flex;gap:6px;align-items:center;justify-content:flex-start!important}.gl-kdo .gl-bm .pg-tools{display:none}.gl-kdo .gl-bm>label{flex:0 1 auto}.gl-kdo .gl-bm{margin:0}body.fk-emb #fk #clock,body.fk-emb #fk #btn-exp,body.fk-emb #fk #btn-imp,body.fk-emb #fk #fk-print,body.fk-emb #fk #fk-set{display:none!important}
+.gl-kdo{margin-top:10px;padding-top:10px;border-top:1px solid #e5e5ea}.gl-kdo .gl-bm{display:flex;gap:6px;align-items:center;justify-content:flex-start!important}.gl-kdo .gl-bm .pg-tools{display:none}.gl-kdo .gl-bm>label{flex:0 1 auto}.gl-kdo .gl-bm{margin:0}body.fk-emb #fk #fk-role,body.fk-emb #fk #clock,body.fk-emb #fk #btn-exp,body.fk-emb #fk #btn-imp,body.fk-emb #fk #fk-print,body.fk-emb #fk #fk-set{display:none!important}
 
 .ap-al section.bef-s:first-of-type textarea{min-height:120px}
 body.fk-aptop .ap h2.ap-hd .ap-auf{flex-direction:row;align-items:center;gap:12px;height:36px;box-sizing:border-box;padding:0 16px 0 12px;border-radius:10px;border-left-width:5px;max-width:calc(100vw - 740px);width:calc(100vw - 740px);white-space:nowrap;overflow:hidden}
@@ -1983,7 +1983,7 @@ function viewAktion() { const c = apC(), t = c.t;
   } else if (S === 2) { const vi = apVi(A), V = A.vars[vi], a = A.a;
     h += `<div class="ap-s2"><div class="ap-mr"><div class="ap-mw">${c.ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-apmap="${vi}" data-ed="0"></div>`}</div>${apCal(V, !c.ed)}</div><div class="ap-al">${vchips(vi, c.ed)}
       ${sec('A', 'Auftrag', ta('a.leist', a.leist, 'Erwartete Leistung') + ta('a.bed', a.bed, 'Bedeutung im Gesamtrahmen') + ta('a.unt', a.unt, 'Unterstützung'))}
-      ${sec('Z', 'Zeitverhältnisse', ta('a.z', a.z))}</div></div>`;
+      </div></div>`;
   } else if (S === 3) {
     h += `<div class="ap-vc">${A.vars.map((v, i) => `<div class="ap-vk${A.sel === v.id ? ' sel' : ''}"><div class="ap-vh"><input data-apf="var.${i}.n" value="${esc(v.n)}"${ro}>${c.ed ? `<button class="ap-ok${A.sel === v.id ? ' on' : ''}" data-apsel="${i}" title="Entschluss">✓</button>` : ''}</div><div class="ap-map sm" data-apmap="${i}" data-ed="0"></div>${apCal(v, true)}<div class="ap-ss">${ta('var.' + i + '.st', v.st, 'Stärken')}${ta('var.' + i + '.sw', v.sw, 'Schwächen')}</div></div>`).join('')}</div>`;
   } else if (S === 4) { const vi = apSelV(A), V = A.vars[vi], p = A.p, auf = r.auf || {};
@@ -2036,7 +2036,7 @@ document.addEventListener('input', ev => { const e = ev.target; if (!e.dataset |
 document.addEventListener('change', ev => { const e = ev.target; if (!e.dataset || !e.closest('#view')) return;
   if (e.dataset.aptm && /\|(datum|von)$/.test(e.dataset.aptm)) render(); });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-aps],[data-apvi],[data-apvadd],[data-apvdel],[data-apteil],[data-apteildel],[data-aptm2],[data-aptmadd],[data-aptmdel],[data-apsel],[data-apo],[data-app],[data-apfs]'); if (!b || !b.closest('#view')) return; const d = b.dataset;
-  if (d.aps) { ui.apS = +d.aps; ui.apO = 1; ui.apBar = null; ui.apP = 0; }
+  if (d.aps) { if (+d.aps === 5 && apC().ed && !apGet(apC()).fin) { apW(A => { A.fin = true; }); apSync(); } ui.apS = +d.aps; ui.apO = 1; ui.apBar = null; ui.apP = 0; }
   else if (d.apvi) { const A = apGet(apC()); ui.apV = (A.vars[+d.apvi] || {}).id; ui.apBar = null; }
   else if (d.apvadd) apW(A => { const V0 = A.vars[apVi(A)], V = JSON.parse(JSON.stringify(V0)); V.id = uid(); [['apterm', 't'], ['aplage', 'l'], ['aplin', 'L']].forEach(([k, pf]) => { D[k] = (D[k] || []).concat((D[k] || []).filter(x => x.apv === V0.id).map(x => apCp(x, pf + uid(), V.id))); }); V.n = 'Variante ' + (A.vars.length + 1); V.st = ''; V.sw = ''; A.vars.push(V); ui.apV = V.id; });
   else if (d.apvdel) { apW(A => { const V = A.vars.splice(+d.apvdel, 1)[0]; if (A.sel === V.id) A.sel = null; ui.apV = null; ['apterm', 'aplage', 'aplin'].forEach(k => { D[k] = (D[k] || []).filter(x => { if (x.apv !== V.id) return true; tombstone(x.id); return false; }); }); }); apSync(); }
@@ -2070,7 +2070,7 @@ function apUnswap() { const S = AP_SW; if (!S) return; AP_SW = null; const ct = 
   put('apterm', ct, { ap: S.tid }); put('aplage', cl, {}); put('aplin', cn, {});
   if (JSON.stringify(cf) !== S.fk) { const r = (D.befehle || []).find(x => x.id === 'bef|' + S.tid), W = r && r.ap && r.ap.vars.find(v => v.id === S.vid); if (W) { W.fku = cf; stamp(r); touch(); } }
   const A = apGet(apC()); if (A.sel === S.vid) apSync(); }
-function apSync() { const c = apC(); if (!c.t) return; const A = apGet(c), V = A.vars.find(v => v.id === A.sel), ab = tmAbs(c.t, 'von') / 60000; let ch = false;
+function apSync() { const c = apC(); if (!c.t) return; const A = apGet(c), V = A.fin ? A.vars.find(v => v.id === A.sel) : null, ab = tmAbs(c.t, 'von') / 60000; let ch = false;
   [['apterm', 'termine', x => x.element !== 'apg'], ['aplage', 'lage', x => !x.apo], ['aplin', 'linien', x => !x.apo]].forEach(([k, r, f]) => { const src = V ? (D[k] || []).filter(x => x.apv === V.id && f(x)) : [], ids = new Set(src.map(x => 'ap~' + x.id)), T = D[r] || (D[r] = []);
     D[r] = T.filter(x => { if (x.apsrc === c.t.id && !ids.has(x.id)) { tombstone(x.id); ch = true; return false; } return true; });
     src.forEach(x => { const id = 'ap~' + x.id, o = D[r].find(y => y.id === id); if (o && o.apu === x.upd) return; const n = Object.assign(JSON.parse(JSON.stringify(x)), { id, apsrc: c.t.id, apu: x.upd, upd: nowISO(), by: ROLE }, r === 'termine' ? {} : { apab: ab }); delete n.apv; delete n.ap; delete n.apo; if (o) { Object.keys(o).forEach(q => delete o[q]); Object.assign(o, n); } else D[r].push(n); ch = true; }); });
