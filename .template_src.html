@@ -1170,7 +1170,7 @@ body:has(#qr-modal:not([hidden])) #fk-ftabs{display:none!important}
 .ap .bef-s{padding:8px 10px;margin:0 0 6px}.ap .bef-s h3{font-size:13px;margin:0 0 4px;gap:7px}.ap .bef-s h3 i{width:20px;height:20px;font-size:11px}.ap .bef-f>span{font-size:10px}.ap .bef-f{margin:0 0 5px}
 @media(min-width:901px){.ap-s2{align-items:stretch}.ap-s2 .ap-map{height:calc(100vh - 310px);min-height:380px}
 .ap-al .ap-var{margin:0 0 6px}}
-.ap-cal .toolbar>:not(#cal-add),.ap-cal .ag-days,.ap-cal .ag-chips,.ap-cal [data-apopen],.ap-cal [data-befopen],.ap-cal [data-ortpick],.ap-cal details,.ap-cal .calh-day>.calh-lbl{display:none!important}.ap-cal .toolbar{margin:0}.ap-cal{margin-top:10px}.ap-cal.ro{pointer-events:none}.ap-cal.ro .cal-wrap{overflow:hidden}.ap-cal .cal-wrap{max-width:100%}
+.ap-cal .toolbar>:not(#cal-add),.ap-cal .ag-days,.ap-cal .ag-chips,.ap-cal [data-apopen],.ap-cal [data-befopen],.ap-cal [data-ortpick],.ap-cal details{display:none!important}.ap-cal .calh-day>.calh-lbl{font-size:0!important;background:#fafafa!important}.ap-cal .calh-day>.calh-lbl>*{display:none!important}.ap-cal .toolbar{margin:0}.ap-cal{margin-top:10px}.ap-cal.ro{pointer-events:none}.ap-cal.ro .cal-wrap{overflow:hidden}.ap-cal .cal-wrap{max-width:100%}
 .ap-var>button{display:inline-flex;align-items:center;gap:6px}.ap-vx{font-style:normal;font-size:14px;line-height:1;width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;opacity:.55}.ap-vx:hover{opacity:1;background:rgba(127,127,127,.25)}
 .ap-auf{display:flex;flex-direction:column;gap:1px;padding:8px 16px 8px 14px;border-radius:12px;border-left:6px solid;min-width:0;flex:0 1 auto}.ap-auf small{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.75}.ap-auf b{font-size:18px;letter-spacing:-.01em}.ap-auf span{font-size:13px;opacity:.85}
 body.fk-aptop #fk-ftabs{position:static!important;bottom:auto!important;left:auto!important;transform:none!important;box-shadow:none!important;background:#f5f5f7!important;margin-right:6px;max-width:none}body.fk-aptop .ap{padding-bottom:20px!important}
@@ -1191,6 +1191,8 @@ body.fk-aptop .ap h2.ap-hd .ap-auf small{font-size:10.5px;flex:none}body.fk-apto
 .ap-s4w{grid-template-columns:minmax(260px,24vw) minmax(0,1fr)}.ap-s4w .ap-ot{flex-wrap:wrap}.ap-s4w .ap-ot button:not(.on) span{display:none}.ap-s4w .ap-vn{margin:0 0 8px}
 @media(min-width:901px){.ap-pg.rt{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.ap-pg.rt>.ap-map{order:-1}}
 .ap-sof{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-left:5px solid;border-radius:10px;padding:8px 12px;margin:0 0 6px;font:inherit;font-size:14px;cursor:pointer}.ap-sof b{font-weight:600;flex:none}.ap-sof span{flex:none;font-weight:600}.ap-sof em{font-style:normal;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ap-lt{font-size:24px;font-weight:700;letter-spacing:-.02em}.ap-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ap-li{position:relative;text-align:left;font:inherit;cursor:pointer;border-top:0;border-right:0;border-bottom:0;width:100%}.ap-ld{display:flex;gap:4px;margin-top:6px;font-style:normal}.ap-ld i{font-style:normal;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.12);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}.ap-ld i.dn{background:#34c759}
+.ap-cal .ext-b{display:none!important}
 </style>
 <style>/*__LEAFLET_CSS__*/</style>
 <style>/*__FK_CSS__*/</style>
@@ -1969,7 +1971,10 @@ function apW(fn) { const c = apC(); if (!c.t || !c.ed) return; const r = befRec(
 const apVi = A => { const i = A.vars.findIndex(v => v.id === ui.apV); return i < 0 ? 0 : i; };
 const apDauf = (t, V, z) => (D.apterm || []).filter(x => x.apv === V.id && laneOf(x.element) === z).sort((x, y) => tmAbs(x, 'von') - tmAbs(y, 'von')).map(x => (x.von || '') + '–' + (x.bis || '') + ' ' + (x.taetigkeit || '') + (x.ort ? ' in ' + x.ort : '')).join('\n');
 const apSelV = A => { const i = A.vars.findIndex(v => v.id === A.sel); return i < 0 ? 0 : i; };
-function viewAktion() { const c = apC(), t = c.t;
+function apList() { const L = (D.befehle || []).filter(r => r.ap && /^bef\|/.test(r.id)).map(r => [r, D.termine.find(x => x.id === r.id.slice(4))]).filter(([, t]) => t).sort((x, y) => tmAbs(y[1], 'von') - tmAbs(x[1], 'von'));
+  return `<div class="card ap"><h2 class="ap-hd"><span class="ap-lt">Aktionsplanung</span></h2><div class="ap-list">${L.map(([r, t]) => { const A = r.ap, dn = [A.teil.some(x => x.t), Object.values(A.a || {}).some(Boolean), !!A.sel, Object.values(A.p || {}).some(Boolean) || !!r.absicht, !!A.fin];
+    return `<button class="ap-auf ap-li ${KAT_CLASS[t.kategorie] || 'k-bes'}" data-apgo="${esc(t.id)}"><small>${esc(t.kategorie === 'Ressource' ? 'Retablierung' : t.kategorie || 'Auftrag')}</small><b>${esc(t.taetigkeit || t.kategorie || 'Termin')}</b><span>${esc(fmtDay(t.datum))} · ${esc(t.von || '')}–${esc(t.bis || '')}${t.ort ? ' · ' + esc(t.ort) : ''}</span><em class="ap-ld">${dn.map((d, i) => `<i class="${d ? 'dn' : ''}">${i + 1}</i>`).join('')}</em></button>`; }).join('') || '<p class="empty">–</p>'}</div></div>`; }
+function viewAktion() { if (!ui.ap || !(AP_SW ? AP_SW.real : D.termine).some(x => x.id === ui.ap)) return apList(); const c = apC(), t = c.t;
   if (!t) return `<div class="card ap"><h2>Aktionsplanung</h2><p class="empty">–</p></div>`;
   const A = apGet(c), r = c.rec || {}, S = ui.apS || 1, ro = c.ed ? '' : ' readonly';
   const dn = [A.teil.some(x => x.t), Object.values(A.a).some(Boolean), !!A.sel, Object.values(A.p).some(Boolean) || !!r.absicht, false];
@@ -2040,7 +2045,7 @@ document.addEventListener('input', ev => { const e = ev.target; if (!e.dataset |
   });
 document.addEventListener('change', ev => { const e = ev.target; if (!e.dataset || !e.closest('#view')) return;
   if (e.dataset.aptm && /\|(datum|von)$/.test(e.dataset.aptm)) render(); });
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-aps],[data-apvi],[data-apvadd],[data-apvdel],[data-apteil],[data-apteildel],[data-aptm2],[data-aptmadd],[data-aptmdel],[data-apsel],[data-apo],[data-app],[data-apfs],[data-apsof],[data-apsofadd]'); if (!b || !b.closest('#view')) return; const d = b.dataset;
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-aps],[data-apvi],[data-apvadd],[data-apvdel],[data-apteil],[data-apteildel],[data-aptm2],[data-aptmadd],[data-aptmdel],[data-apsel],[data-apo],[data-app],[data-apfs],[data-apsof],[data-apsofadd],[data-apgo]'); if (!b || !b.closest('#view')) return; const d = b.dataset;
   if (d.aps) { if (+d.aps === 5 && apC().ed && !apGet(apC()).fin) { apW(A => { A.fin = true; }); apSync(); } ui.apS = +d.aps; ui.apO = 1; ui.apBar = null; ui.apP = 0; }
   else if (d.apvi) { const A = apGet(apC()); ui.apV = (A.vars[+d.apvi] || {}).id; ui.apBar = null; }
   else if (d.apvadd) apW(A => { const V0 = A.vars[apVi(A)], V = JSON.parse(JSON.stringify(V0)); V.id = uid(); [['apterm', 't'], ['aplage', 'l'], ['aplin', 'L']].forEach(([k, pf]) => { D[k] = (D[k] || []).concat((D[k] || []).filter(x => x.apv === V0.id).map(x => apCp(x, pf + uid(), V.id))); }); V.n = 'Variante ' + (A.vars.length + 1); V.st = ''; V.sw = ''; A.vars.push(V); ui.apV = V.id; });
@@ -2051,6 +2056,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
     if (x && x.tm && D.termine.some(y => y.id === x.tm)) { link0Termin(x.tm); return; }
     const n = new Date(), v = pad(n.getHours()) + ':' + pad(Math.floor(n.getMinutes() / 15) * 15), tm = NEW({ id: 't' + uid(), datum: n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()), von: v, bis: fmtMin(toMin(v) + 30), element: x && x.del ? x.del : 'kp', kategorie: 'Besonderes', taetigkeit: x ? x.t : '', ort: '', abhaengig: '', ap: c.t.id });
     D.termine.push(tm); if (x) apW(A => { const y = A.teil.find(z => z.id === x.id); if (y) y.tm = tm.id; }); else touch(); }
+  else if (d.apgo) { ui.ap = d.apgo; ui.apS = 1; ui.apV = null; ui.apBar = null; ui.apP = 0; }
   else if (d.apsof) { ui.apRet = true; link0Termin(d.apsof); return; }
   else if (d.apsofadd) { const c = apC(); if (!c.ed) return; const n = new Date(), v = pad(n.getHours()) + ':' + pad(Math.floor(n.getMinutes() / 15) * 15), tm = NEW({ id: 't' + uid(), datum: n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()), von: v, bis: fmtMin(Math.min(toMin(v) + 60, 1439)), element: (c.sub[0] || ['kp'])[0], kategorie: 'Einsatz', taetigkeit: '', ort: '', abhaengig: '', apsof: c.t.id });
     D.termine.push(tm); touch(); ui.apRet = true; link0Termin(tm.id); return; }
@@ -3688,6 +3694,7 @@ function calLanes() {
   const lanes = UOS ? [] : [{ id: 'kp', name: 'Kp' }];
   D.zuege.forEach(z => { if (f === 'all' || f === z.id) { lanes.push({ id: z.id, name: UOS ? 'Klasse ' + z.name : z.name }); if (!isKp()) z.gruppen.forEach(g => lanes.push({ id: g.id, name: UOS ? g.name : grLbl(z, g), gr: true })); } });
   extList().forEach(x => lanes.push({ id: x.id, name: x.name, ext: true, tag: x.tag || '' }));
+  if (typeof AP_SW !== 'undefined' && AP_SW) return lanes.filter(l => l.id !== (isKp() ? 'kp' : ROLE));
   return lanes;
 }
 const laneOf = id => { const e = el(id); if (e.type === 'ext') return id; if (e.type === 'kp') return UOS && D.zuege[0] ? D.zuege[0].id : 'kp'; if (!isKp() && e.type === 'gr' && inZug(id)) return id; return e.zugId || 'kp'; };
