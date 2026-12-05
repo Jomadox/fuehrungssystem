@@ -1317,8 +1317,6 @@ const nowISO = () => new Date().toISOString();
 const NEW = r => { r.upd = nowISO(); r.by = ROLE; return r; };
 const stamp = r => { if (r) { r.upd = nowISO(); r.by = ROLE; } };
 const tombstone = id => { if (!D.tomb) D.tomb = {}; D.tomb[id] = nowISO(); };
-const myScope = () => { const z = roleZug(); return new Set(['kp', ...(z ? [z.id, ...z.gruppen.map(g => g.id)] : [])]); };
-const visLage = l => (l.sig && normSig(l.sig).fn === 'p-text') ? visLin(l) : (isKp() || myScope().has(l.betrifft || 'kp') || myScope().has(l.quelle));
 // Zeichnungen (Linien, Räume, Text): sichtbar für die zeichnende Stufe und ihre Unterstellten, nicht für Vorgesetzte (02.12.2026)
 const visLin = l => { const q = l.quelle || 'kp'; return q === 'kp' || q === myEl(); };
 function inZug(id) { if (isAdm() || isExt(id)) return true; const z = roleZug(); if (!z) return false; return id === z.id || z.gruppen.some(g => g.id === id); }
@@ -2989,7 +2987,7 @@ function render() {
   if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage' || (currentTab === 'pend' && !ui.fuPend));
   renderTabs(); renderHeader();
   const v = $('#view');
-  const fn = { 'p-zfhr': viewPrint, pend: () => ui.fuPend ? viewFuehrung() : '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewBefehl, aktion: viewAktion, termine: viewTermine, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
+  const fn = { 'p-zfhr': viewPrint, pend: () => '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewBefehl, aktion: viewAktion, termine: viewTermine, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
   if (window.fkEmbed) fkEmbed(null);
   v.innerHTML = fn();
@@ -3007,14 +3005,6 @@ function render() {
 const FK_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M3 6l6-2 6 2 6-2v10M3 6v14l6-2 6 2M9 4v14M15 6v6"/><circle cx="18" cy="18" r="3.2"/><path d="M18 16.5V18l1 .8"/></svg>';
 
 /* ---- generischer Tabelleneditor ---- */
-function elementOptions(opt = {}) {
-  const list = [];
-  const own = !isKp() && !opt.full;
-  if (opt.bat && !own) list.push(['bat', 'Bat (übergeordnet)']);
-  if (opt.alle) list.push(['', 'alle']);
-  elements().filter(e => UOS ? e.id !== 'kp' : (!own || inZug(e.id) || (opt.kp && e.id === 'kp'))).forEach(e => list.push([e.id, e.type === 'kp' ? 'Kp (ganze Kompanie)' : e.type === 'zug' ? (UOS ? e.name : 'Zug ' + e.name) : e.type === 'ext' ? e.name + ' (zusätzlich)' : ' ' + e.name]));
-  return list;
-}
 function sel(val, options, attrs) {
   return `<select ${attrs}>${options.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}"${String(v) === String(val ?? '') ? ' selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
 }
@@ -3298,7 +3288,7 @@ function viewKader() {
   D.zuege.forEach(z => { const zz = shown.filter(x => x.z === z); if (!zz.length) return;
     h += `<h3 class="lek-d"><button class="ak-foc ka-foc" data-kafoc="${esc(z.id)}|">${esc(z.name)}${z.fuehrer ? ' · ' + esc(z.fuehrer) : ''}</button> <small class="hint" style="margin:0">${zz.filter(x => kaDone(x.r)).length} / ${zz.length} gesprochen</small></h3>`;
     z.gruppen.forEach(g => { const gg = zz.filter(x => x.g === g); if (!gg.length) return;
-      h += `<div class="ka-gr"><button class="ak-foc ka-foc" data-kafoc="${esc(z.id)}|${esc(g.id)}">${esc(g.name)}</button></div>` + gg.map(x => `<details class="ka-p${kaDone(x.r) ? ' done' : ''}" data-kap="${esc(x.p.id)}"${open.has(x.p.id) ? ' open' : ''}><summary><span class="ka-st">${kaDone(x.r) ? '✓' : '○'}</span><b>${esc(nameNV(x.p))}</b><small>${esc(x.p.funktion || '')}</small>${kaBadge(x.r)}${kaDone(x.r) ? `<small class="ka-dt">${esc(fmtDayShort(x.r.g1))}</small>` : '<small class="ka-dt">offen</small>'}</summary>${open.has(x.p.id) ? kaForm(x) : ''}</details>`).join(''); }); });
+      h += `<div class="ka-gr"><button class="ak-foc ka-foc" data-kafoc="${esc(z.id)}|${esc(g.id)}">${esc(g.name)}</button></div>` + gg.map(x => `<details class="ka-p${kaDone(x.r) ? ' done' : ''}" data-kap="${esc(x.p.id)}"${open.has(x.p.id) ? ' open' : ''}><summary><span class="ka-st">${kaDone(x.r) ? '✓' : '○'}</span><b>${esc(nameNV(x.p))}</b><small>${esc(x.p.funktion || '')}</small>${kaBadge(x.r)}${kaDone(x.r) ? `<small class="ka-dt">${esc(fmtDayShort(x.r.g1))}</small>` : ''}</summary>${open.has(x.p.id) ? kaForm(x) : ''}</details>`).join(''); }); });
   if (!shown.length) h += '<p class="hint">Keine AdA in dieser Auswahl.</p>';
   return h + '</div>';
 }
@@ -3395,7 +3385,7 @@ function viewHK() {
   const ord = { '': 0, of: 1, hptfw: 2, four: 3, kein: 4 };
   const row = x => { const r = x.r, k = 'hk:' + x.p.id, A = kk => `data-hkf="${kk}" data-pid="${esc(x.p.id)}"`;
     return `<details class="ka-p${r.int ? ' done' : ''}${r.entf ? ' hk-entf' : ''}" data-kap="${esc(k)}"${open.has(k) ? ' open' : ''}><summary><span class="ka-st">${r.int ? '✓' : '○'}</span><b>${esc(nameNV(x.p))}</b><small>${esc((x.p.grad ? x.p.grad + ' · ' : '') + x.z.name + ' · ' + x.g.name)}</small>
-      ${r.int ? `<span class="ka-prio" style="background:${HK_INT[r.int][1]}">${HK_INT[r.int][0]}</span>` : '<small class="ka-dt">offen</small>'}
+      ${r.int ? `<span class="ka-prio" style="background:${HK_INT[r.int][1]}">${HK_INT[r.int][0]}</span>` : ''}
       ${r.int === 'kein' && !r.entf ? `<button class="small danger" data-hkentf="${esc(x.p.id)}" title="aus der Liste entfernen">entfernen</button>` : ''}${r.entf ? `<button class="small" data-hkback="${esc(x.p.id)}">zurückholen</button>` : ''}</summary>
       ${open.has(k) ? `<div class="ka-form"><span class="ka-l">Interesse</span><div class="ka-erg">${Object.entries(HK_INT).map(([kk, [l, c]]) => `<button class="${r.int === kk ? 'on' : ''}" style="--c:${c}" data-hkint="${kk}" data-pid="${esc(x.p.id)}">${l}</button>`).join('')}</div>
         <div class="hk-txt"><label class="ka-full">Stärken<textarea rows="3" ${A('staerken')}>${esc(r.staerken || '')}</textarea></label><label class="ka-full">Schwächen<textarea rows="3" ${A('schwaechen')}>${esc(r.schwaechen || '')}</textarea></label></div>
@@ -4124,61 +4114,12 @@ function syncAutoPend() {
 }
 /* jede Minute prüfen, ob ein Termin zu Ende ist (Pendenz «Ausbildungskontrolle nachführen») */
 setInterval(() => { try { if (syncAutoPend()) { renderTabs(); const a = document.activeElement; if (currentTab === 'pend' && !(a && a.matches && a.matches('input,textarea,select'))) render(); } } catch (e) {} }, 60000);
-function viewFuehrung() {
-  const sc = isKp() ? null : myScope(), WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
-  const now = new Date(), tdy = now.toISOString().slice(0, 10), base = D.meta.tag || tdy, nowM = base === tdy ? now.getHours() * 60 + now.getMinutes() : 0;
-  const toM = v => { const [h, m] = String(v || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
-  const tms = (D.termine || []).filter(t => t.datum && (!sc || sc.has(t.element) || t.element === 'kp') && (t.datum > base || (t.datum === base && toM(t.bis || t.von) >= nowM)))
-    .sort((a, b) => (a.datum + (a.von || '')).localeCompare(b.datum + (b.von || ''))).slice(0, 6);
-  const zeit = tms.length ? `<div class="fu-tl">${tms.map(t => { const d = parseDay(t.datum);
-      return `<button class="fu-t ${KAT_CLASS[t.kategorie] || ''}" data-pendtermin="${esc(t.id)}"><span class="fu-td"><b>${WD[d.getDay()]} ${fmtDayShort(t.datum)}</b><small>${esc(t.von || '')}${t.bis ? '–' + esc(t.bis) : ''}</small></span><span class="fu-tx"><b>${esc(t.taetigkeit || t.kategorie || '')}</b><small>${esc([el(t.element).short || el(t.element).name, t.ort].filter(Boolean).join(' · '))}</small></span></button>`; }).join('')}</div>` : '<p class="hint">Keine weiteren Termine.</p>';
-  let raum = '';
-  try { const mz = isKp() ? null : roleZug(); raum = inFrame(mz, () => mapSVG(D.lage.filter(l => l.aktiv !== false && visLage(l)), { id: 'fu-map', linF: visLin, view: zugView(mz), screen: lageScreen(mz) })); } catch (e) { raum = '<p class="hint">Karte nicht verfügbar.</p>'; }
-  const zs = D.zuege.filter(z => isKp() || inZug(z.id)), ST = D.meta.systemTypen;
-  const iss = s => [s.abw ? s.abw + ' abw' : '', s.verl ? s.verl + ' verl' : '', s.mat ? 'Mat ' + s.mat : '', s.mun ? 'Mun ' + s.mun : '', ...ST.map((t, i) => s.sys[i] === 'ausgefallen' ? t + ' ✗' : s.sys[i] === 'eingeschränkt' ? t + ' !' : '')].filter(Boolean).join(' · ');
-  const kraft = `<div class="fu-kr">${zs.map(z => { const t = sumStatus(z.gruppen.map(g => grStatus(g.id))), pr = z.gruppen.map(g => [g, grStatus(g.id)]).filter(([, s]) => iss(s));
-      return `<div class="fu-z"><span class="fu-zn">${esc(z.name)}</span><span class="pill amp-${t.amp}">${t.ef}/${t.best}</span><span class="fu-gs">${z.gruppen.map(g => { const s = grStatus(g.id); return `<span class="fu-g" title="${esc(g.name)}: ${s.ef}/${s.best}"><span class="mx-dot amp-${s.amp}"></span><small>${esc(g.name)}</small></span>`; }).join('')}</span>${pr.length ? `<div class="fu-iss">${pr.map(([g, s]) => `<span class="amp-t-${s.amp}"><b>${esc(g.name)}</b> ${esc(iss(s))}</span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
-  const pv = (D.pend || []).filter(r => !r.erledigt && (isKp() || inZug(r.element) || r.by === ROLE || r.element === 'kp')).sort((a, b) => (a.bis || '9999').localeCompare(b.bis || '9999')).slice(0, 8);
-  const pend = `<div class="fu-pl">${pv.map(r => { const ok = canEdit('pend', r), A = k => `data-tbl="pend" data-id="${esc(r.id)}" data-key="${k}"${ok ? '' : ' disabled'}`, lk = r.ptId || r.terminId;
-      return `<div class="fu-p${r.bis && r.bis < tdy ? ' late' : r.prio === 'hoch' ? ' hoch' : ''}"><input type="checkbox" ${A('erledigt')} title="erledigt"><input class="fu-pt" ${A('text')} value="${esc(r.text || '')}" title="${esc(r.text || '')}">${sel(r.element || 'kp', fuEl(), `class="fu-el" ${A('element')} title="zugewiesen an"`)}<input type="date" ${A('bis')} value="${esc(r.bis || '')}"><input type="time" ${A('von')} value="${esc(r.von || '')}"${r.auto ? ' disabled' : ''}>${lk ? `<button class="fu-pl-t" data-pendtermin="${esc(lk)}" title="Termin öffnen">📅</button>` : '<span class="fu-pl-t"></span>'}</div>`; }).join('')}
-    <div class="fu-p fu-add"><span class="fu-plus">+</span><input class="fu-pt" id="fu-nt" placeholder="Neue Pendenz">${sel(ui.fuNe || myEl(), fuEl(), 'class="fu-el" id="fu-ne" title="zuweisen an"')}<input type="date" id="fu-nd"><input type="time" id="fu-nz"><button class="fu-pl-t" id="fu-add" title="hinzufügen">↵</button></div></div>`;
-  const akK = [...new Set(STOFF_INF.map(o => o.kat))], akM = z => z.gruppen.flatMap(g => D.personen.filter(p => p.gruppeId === g.id && !noAusb(p)));
-  const ausb = `<div class="fu-ak">${zs.map(z => { const ps = akM(z); if (!ps.length) return ''; const t = akPct(ps, STOFF_INF), lo = akK.map(k => [k, akPct(ps, STOFF_INF.filter(o => o.kat === k))]).filter(x => x[1].R).sort((a, b) => a[1].v - b[1].v)[0];
-      return `<div class="fu-akr" title="${t.n} von ${t.R} erfüllt (${t.v}%)"><span class="fu-zn">${esc(z.name)}</span>${akBar(t.v)}${lo && lo[1].v < 100 ? `<small>Lücke: ${esc(lo[0])}</small>` : ''}</div>`; }).join('')}</div>`;
-  const box = (tab, title, body, cls = '') => `<div class="card fu-card ${cls}"><button class="fu-h" data-fugo="${tab}"><h2>${title}</h2><span>›</span></button>${body}</div>`;
-  if (ui.fuPend) return `<div class="row-actions" style="margin:0 0 8px"><button class="small" data-fugo="pend">‹ Führung</button></div>` + viewPend();
-  return `<div class="fu-dash"><div class="fu-col fu-l">${box('lage', 'Raum', `<div class="fu-map" data-fugo="lage">${raum}</div>`, 'fu-raum')}</div><div class="fu-col">${box('pendall', 'Aufträge', pend + `<div class="fu-sub">Nächste Termine</div>` + zeit, 'fu-auf')}</div><div class="fu-col">${box('verband', 'Kraft', kraft)}${box('ausbildung', 'Kompetenz', ausb)}</div></div>`;
-}
-const fuEl = () => elements().filter(e => e.type !== 'ext' && (isKp() || inZug(e.id) || e.id === 'kp')).map(e => [e.id, e.type === 'kp' ? (isKp() ? 'Kp' : 'Kp Kdt') : e.type === 'zug' ? e.name : '\u00a0\u00a0' + e.name]);
 function fuAdd() { const t = $('#fu-nt'); if (!t || !t.value.trim()) { if (t) t.focus(); return; }
   const ne = ($('#fu-ne') || {}).value || myEl(); ui.fuNe = ne;
   const r = NEW({ id: 'pd' + uid(), text: t.value.trim(), wer: '', element: ne, bis: ($('#fu-nd') || {}).value || '', von: ($('#fu-nz') || {}).value || '', prio: 'normal', erledigt: false, by: ROLE });
   D.pend.push(r); pendTermin(r); touch(); render(); setTimeout(() => { const n = $('#fu-nt'); if (n) n.focus(); }, 0); }
 document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('#fu-add')) fuAdd(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target && ev.target.closest && ev.target.closest('.fu-add')) { ev.preventDefault(); fuAdd(); } });
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-fugo]'); if (!b || !b.closest('#view')) return; const g = b.dataset.fugo; ui.fuPend = g === 'pendall'; currentTab = g === 'pendall' ? 'pend' : g; if (currentTab === 'verband') ui.glMode = 'status'; render(); window.scrollTo(0, 0); });
-function viewPend() {
-  const today = new Date().toISOString().slice(0, 10);
-  const vis = (D.pend || []).filter(r => isKp() || inZug(r.element) || r.by === ROLE || r.element === 'kp');
-  const pr = { hoch: 0, normal: 1, tief: 2 };
-  const rows = vis.filter(r => !r.erledigt)
-    .sort((a, b) => ((a.bis || '9999') < (b.bis || '9999') ? -1 : (a.bis || '9999') > (b.bis || '9999') ? 1 : 0) || (pr[a.prio] ?? 1) - (pr[b.prio] ?? 1));
-  const nOpen = vis.filter(r => !r.erledigt).length, nLate = vis.filter(r => !r.erledigt && r.bis && r.bis < today).length;
-  return `<div class="card"><h2>Pendenzen</h2>
-    
-    <div class="toolbar">${BM ? '' : '<button id="add-pend" class="ic-add primary" title="Pendenz hinzufügen">+</button>'}
-      <span class="hint" style="margin:0">${nOpen} offen${nLate ? ` · <b style="color:#c62828">${nLate} überfällig</b>` : ''}</span></div>
-    ${rows.length ? editTable('pend', rows, [
-      { key: 'erledigt', label: '✓', type: 'checkbox', w: '34px' },
-      { key: 'text', label: 'Pendenz', type: 'textarea' },
-      { key: 'tlink', label: 'Termin', type: 'html', w: '60px', html: r => { const tm = (r.terminId || r.ptId) && D.termine.find(x => x.id === (r.terminId || r.ptId)); return tm ? `<button class="small" data-pendtermin="${esc(tm.id)}" title="Termin in der Synchromatrix öffnen">📅</button>` : ''; } },
-      { key: 'wer', label: 'Verantwortlich', w: '170px', ph: 'Grad Name / Fkt' },
-      { key: 'element', label: 'Betrifft', type: 'select', options: () => elementOptions({ kp: true }), w: '170px' },
-      { key: 'bis', label: 'Termin', type: 'date', w: '140px' },
-      { key: 'von', label: 'Zeit', type: 'time', w: '100px' },
-      { key: 'prio', label: 'Prio', type: 'select', options: PEND_PRIO, w: '100px' }
-    ], { rowClass: r => r.bis && r.bis < today ? 'pend-late' : r.prio === 'hoch' ? 'pend-hoch' : '' }) : `<p class="hint">Keine offenen Pendenzen.</p>`}</div>`;
-}
 
 /* ---- Lage ---- */
 const SIG_GRP_DONE = { 'p-irr': 1, 'p-text': 1, 'p-fix': 1, 'p-posten': 1, 'p-einr': 1, 'p-sperre': 1, 'p-pers': 1, 'p-waffe': 1, 'p-pzfz': 1, 'p-fz': 1, 'p-hind': 1, 'p-ied': 1 };
@@ -4235,7 +4176,6 @@ function placeIn(l, T) {
 }
 function placeLin(l, T) { const S = frameOfRec(l); if (!S) return null; T = T || curFrame(); if (S.id === T.id) return l; if (!S.geo || !T.geo) return null; return Object.assign({}, l, { pts: (l.pts || []).map(([x, y]) => convPt(S, T, x, y)) }); }
 const feldLbl = l => { const q = placeIn(l); return q ? q.feld : (l.feld ? l.feld + '*' : ''); };
-const withRahmen = (r, o) => { if (r) o.rahmen = r; return o; };
 // Eigenen Rahmen ändern: Einträge dieses Rahmens bleiben am selben Ort im Gelände
 function zrSet(z, patch) {
   const S = zugFrame(z.id), nr = Object.assign({ cols: 10, rows: 10 }, z.rahmen || {}, patch);
@@ -4316,26 +4256,6 @@ const MT_I = {
 function lageCan() { const adm = isAdm(), z = adm ? null : roleZug(), m = z ? kmode(z) : 'kp';
   return { adm, z, m, search: adm || m === 'eigen', upload: adm, druck: adm ? !!D.geo : (m === 'aus' || (m === 'eigen' && !!(z.rahmen && z.rahmen.geo))) }; }
 // Bildschirmansicht (ui.mv, Einheiten des Rahmens) und Vorschlag Druckbereich
-function lageScreen(mz) {
-  const { W, H } = mapDims(), V = zugView(mz), PA = V ? { x: V.fx * W, y: V.fy * H, w: V.fw * W, h: V.fh * H } : { x: 0, y: 0, w: W, h: H };
-  const ar = ui.mapAr || 1.5, key = [ROLE, mz ? kmode(mz) : 'kp', W, H, PA.x, PA.y, PA.w, D.geo ? [D.geo.e, D.geo.n, D.geo.w].join(',') : ''].join('|');
-  // Karte füllt das ganze Fenster: Start so, dass der Druckbereich die Fläche ausfüllt (überstehende Teile abgeschnitten)
-  const coverW = Math.min(PA.w, PA.h * ar);
-  if (!ui.mv || ui.mv.key !== key || ui.mv.ar !== ar) { const keep = ui.mv && ui.mv.key === key;
-    ui.mv = keep ? Object.assign(ui.mv, { ar }) : { key, ar, cx: PA.x + PA.w / 2, cy: PA.y + PA.h / 2, w: coverW }; }
-  const mv0 = ui.mv; mv0.minW = W * .02; mv0.maxW = D.geo ? W * 12 : Math.min(W, H * ar);
-  if (!D.geo) { // Kartenbild ohne swisstopo: nie über den Bildrand hinaus, damit keine leeren Ränder entstehen
-    mv0.w = Math.min(mv0.w, mv0.maxW); const hh = mv0.w / ar;
-    mv0.cx = Math.max(mv0.w / 2, Math.min(W - mv0.w / 2, mv0.cx)); mv0.cy = Math.max(hh / 2, Math.min(H - hh / 2, mv0.cy)); }
-  const mv = ui.mv, w = mv.w, h = w / ar, kp = !mz || kmode(mz) === 'kp', pw = kp && isKp() ? MAP_PRINT_W : MAP_PRINT_W_GR;
-  const sc = { x: mv.cx - w / 2, y: mv.cy - h / 2, w, h, lbl: D.geo ? 'Druckbereich ' + fmtScale(Math.round(PA.w / W * D.geo.w / pw / 500) * 500) : '' };
-  ui.dbProp = null;
-  if (ui.dbMode) { const asp = PA.h / PA.w; let dw = Math.min(w * .8, h * .8 / asp), scale = null;
-    if (D.geo) { const list = isAdm() ? GEO_SCALES : ZR_SCALES, m = dw / W * D.geo.w; scale = list.filter(x => x * pw <= m).pop() || list[0]; dw = scale * pw / D.geo.w * W; }
-    const dh = dw * asp; ui.dbProp = { cx: mv.cx, cy: mv.cy, w: dw, h: dh, scale, pw, W, H };
-    sc.db = { x: mv.cx - dw / 2, y: mv.cy - dh / 2, w: dw, h: dh, lbl: 'Neuer Druckbereich' + (scale ? ' ' + fmtScale(scale) : '') }; }
-  return sc;
-}
 function dbApply() {
   const c = lageCan(), d = ui.dbProp; if (!d) return;
   if (c.adm) { const g = D.geo, b = geoBox(g), w = Math.round(d.scale * MAP_PRINT_W); setGeo({ e: Math.round(b.emin + d.cx / d.W * g.w), n: Math.round(b.nmax - d.cy / d.H * g.h), w, h: Math.round(w * D.meta.rasterRows / D.meta.rasterCols), layer: g.layer }); }
@@ -4528,48 +4448,19 @@ document.addEventListener('click', ev => {
     case 'help-btn': { const h = $('#help-pop'); h.hidden = !h.hidden; if (!h.hidden) { const ht = currentTab === 'verband' && ui.glMode === 'status' ? 'systeme' : currentTab; h.querySelectorAll('details[data-help]').forEach(d => d.open = d.dataset.help === ht); } break; }
     case 'help-close': $('#help-pop').hidden = true; break;
     case 'btn-export': exportData(); break;
-    case 'geo-search': { const q = ($('#geo-q') || {}).value || ''; ui.geoQ = q; const c = geoParseCoord(q); if (c) { const w = D.geo ? D.geo.w : (ui.geoW || GEO_DEF_W); setGeo({ e: Math.round(c[0]), n: Math.round(c[1]), w, h: Math.round(w * D.meta.rasterRows / D.meta.rasterCols), layer: D.geo ? D.geo.layer : (ui.geoLayer || GEO_LAYERS[0][0]) }); } else if (q.trim()) geoSearch(q.trim()); break; }
-    case 'geo-offline': geoSaveOffline(); break;
-    case 'geo-off': if (confirm('swisstopo-Karte ausschalten? Es gilt dann wieder die Kartendatei bzw. eine leere Karte.')) { if (D.karte && sameGeo(D.karteGeo, D.geo)) { /* gespeicherter Ausschnitt bleibt als Datei */ } D.geo = null; D.geoUpd = nowISO(); touch(); render(); } break;
     case 'btn-import': $('#file-import').click(); break;
-    case 'btn-karte': $('#file-karte').click(); break;
-    case 'btn-karte-del': if (confirm('Karte entfernen?')) { D.karte = null; D.karteUpd = nowISO(); touch(); render(); } break;
     case 'btn-clear-ops': if (confirm('Alle Termine löschen (auch Aufträge und Anträge)? Lagekarte, Verband und Personal bleiben.')) { [...D.termine, ...D.auftraege, ...D.antraege].forEach(r => tombstone(r.id)); D.termine = []; D.auftraege = []; D.antraege = []; ui.editTermin = null; touch(); render(); } break;
     case 'btn-reset-status': if (confirm('Alle Personen auf einsatzfähig und alle Systeme auf ok setzen?')) { D.personen.forEach(p => { p.status = 'einsatzfähig'; p.mat = 'ok'; p.mun = 'ok'; stamp(p); }); Object.values(D.systeme).forEach(s => { D.meta.systemTypen.forEach(t => { if (s[t] !== 'n/a') s[t] = 'ok'; }); stamp(s); }); touch(); render(); } break;
-    case 'btn-demo': if (confirm('Beispieldaten laden? Die aktuellen Daten werden ersetzt.')) { D = demoData(); touch(); render(); } break;
     case 'btn-new': if (confirm(UOS ? 'Wirklich alles löschen und mit einer leeren Klasse (drei Gruppen à 10 AdA) neu beginnen?' : 'Wirklich alles löschen und mit der Grundstruktur der Kp neu beginnen?')) { D = blankData(); defaultStructure(D); touch(); render(); } break;
     case 'stat-open-all': ui.statOpen = {}; D.zuege.forEach(z => z.gruppen.forEach(g => ui.statOpen[g.id] = true)); render(); break;
     case 'stat-close-all': ui.statOpen = {}; D.zuege.forEach(z => z.gruppen.forEach(g => ui.statOpen[g.id] = false)); render(); break;
-    case 'add-person': if (!inZug(ui.persGr)) break; D.personen.push(NEW({ id: 'p' + uid(), gruppeId: ui.persGr, funktion: '', grad: '', name: '', mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' })); touch(); render(); break;
-    case 'pers-prev': case 'pers-next': {
-      const ids = []; D.zuege.filter(z => inZug(z.id)).forEach(z => z.gruppen.forEach(g => ids.push(g.id)));
-      const i = ids.indexOf(ui.persGr); ui.persGr = ids[(i + (b.id === 'pers-next' ? 1 : ids.length - 1)) % ids.length]; render(); break;
-    }
     case 'cal-add': { const day = D.meta.tag, last = D.termine.filter(t => t.datum === day && t.bis).sort((a, b) => a.bis.localeCompare(b.bis)).slice(-1)[0], v = last ? last.bis : '08:00', m = Math.min(parseInt(v) * 60 + +v.slice(3) + 60, 1439);
       const t = NEW({ id: 't' + uid(), datum: day, von: v, bis: fmtMin(m), element: isMob() && isKp() && ui.calFilter && ui.calFilter !== 'all' && zugOf(ui.calFilter) ? ui.calFilter : myEl(), kategorie: 'Ausbildung', taetigkeit: '', ort: '', abhaengig: '' }); D.termine.push(t); ui.editTermin = t.id; touch(); render(); focusPanel(); break; }
-    case 'add-termin': { const last = D.termine.filter(t => t.datum === D.meta.tag).slice(-1)[0]; D.termine.push(NEW({ id: 't' + uid(), datum: D.meta.tag, von: last ? last.bis : '08:00', bis: '', element: myEl(), kategorie: 'Ausbildung', taetigkeit: '', ort: '', abhaengig: '' })); touch(); render(); break; }
-    case 'term-sort': D.termine.sort((a, b) => (a.datum + a.von).localeCompare(b.datum + b.von)); touch(); render(); break;
     case 'add-pend': D.pend.push(NEW({ id: 'pd' + uid(), text: '', wer: '', element: myEl(), bis: '', prio: 'normal', erledigt: false })); touch(); render(); { const ta = document.querySelectorAll('textarea[data-tbl="pend"]'); const last = [...ta].find(x => !x.value); if (last) last.focus(); } break;
-    case 'add-auftrag': D.auftraege.push(NEW({ id: 'a' + uid(), datum: D.meta.tag, von: myEl(), an: '', art: 'Auftrag', bereich: 'Allgemein', text: '' })); touch(); render(); break;
-    case 'add-lage': D.lage.push(NEW({ id: 'l' + uid(), partei: newLagePartei, nr: nextNr(newLagePartei), feld: '', bezeichnung: '', anzahl: '', mittel: '', taetigkeit: '', zeit: nowLocal(), quelle: myEl(), betrifft: isKp() ? 'kp' : ROLE, aktiv: true, x: null, y: null, sig: normSig(ui.sigTpl) })); touch(); render(); break;
-    case 'lage-disarm': armedLage = null; render(); break;
-    case 'sig-done': ui.sigTarget = null; render(); break;
-    case 'grenz-start': { const ni = $('#lin-name'); if (ni) ui.linName = ni.value.trim(); } ui.draw = { typ: ui.linTyp || 'grenze', ebene: ui.grenzEbene || 'zug', name: ui.linName || '', pts: [] }; ui.sigTarget = null; armedLage = null; render(); break;
-    case 'grenz-undo': if (ui.draw) { ui.draw.pts.pop(); render(); } break;
-    case 'grenz-cancel': if (ui.draw && ui.draw.pts.length) ui.draw.pts = []; else ui.draw = null; render(); break;
-    case 'lb-export': exportLagebild(); break;
-    case 'tm-export': exportTermine(); break;
-    case 'tm-import': if (isAdm()) $('#file-termine').click(); break;
-    case 'lb-import': if (isAdm()) $('#file-lagebild').click(); break;
-    case 'karte-leeren': karteLeeren(); break;
-    case 'grenz-ok': if (ui.draw && ui.draw.pts.length >= linMin(ui.draw.typ)) { if (!D.linien) D.linien = []; D.linien.push(withRahmen(ui.draw.rahmen, NEW(ui.draw.typ === 'grenze' ? { id: 'g' + uid(), typ: 'grenze', ebene: ui.draw.ebene, pts: ui.draw.pts, links: '', rechts: '', quelle: myEl() } : ui.draw.typ === 'pfeil' ? { id: 'g' + uid(), typ: 'pfeil', v: 2, pm: ui.draw.pm, partei: ui.draw.partei, name: ui.draw.name, pts: ui.draw.pts, quelle: myEl() } : { id: 'g' + uid(), typ: ui.draw.typ, name: ui.draw.name, pts: ui.draw.pts, quelle: myEl() }))); ui.draw = { typ: ui.draw.typ, ebene: ui.draw.ebene, pm: ui.draw.pm, partei: ui.draw.partei, name: '', pts: [] }; touch(); } render(); break;
-    case 'add-antrag': D.antraege.push(NEW({ id: 'r' + uid(), zeit: nowLocal(), von: myEl(), an: 'kp', typ: 'Nachschub Mun/Mat', text: '', status: 'offen' })); touch(); render(); break;
-    case 'add-aenderung': D.antraege.push(NEW({ id: 'r' + uid(), zeit: nowLocal(), von: myEl(), an: '', typ: 'Änderung', text: '', status: 'erledigt' })); touch(); render(); break;
     case 'btn-print': doPrint(b.dataset.fmt); break;
     case 'cal-prev': D.meta.tag = addDays(D.meta.tag, isMob() ? -1 : -7); touch(); render(); break;
     case 'cal-next': D.meta.tag = addDays(D.meta.tag, isMob() ? 1 : 7); touch(); render(); break;
     case 'cal-close': ui.editTermin = null; render(); break;
-    case 'cal-dup': { const s = D.termine.find(x => x.id === ui.editTermin); if (s && canEdit('termine', s)) { const c = NEW(Object.assign({}, s, { id: 't' + uid() })); D.termine.push(c); ui.editTermin = c.id; touch(); render(); } break; }
   }
 });
 function onField(ev) {
@@ -4610,58 +4501,15 @@ function onField(ev) {
   if (t.dataset.sys) { if (!inZug(t.dataset.sys)) return; const so = (D.systeme[t.dataset.sys] = D.systeme[t.dataset.sys] || {}); so[t.dataset.t] = t.value; stamp(so); touch(); if (ev.type === 'change' && t.tagName === 'SELECT') render(); return; }
   if (ev.type !== 'change') return;
   switch (t.id) {
-    case 'hdr-druck': if (t.value) { currentTab = t.value; armedLage = null; ui.editTermin = null; ui.sigTarget = null; render(); window.scrollTo(0, 0); } break;
     case 'hdr-tag': if (t.value) { D.meta.tag = t.value; touch(); render(); } break;
-    case 'pers-gr': ui.persGr = t.value; render(); break;
-    case 'term-all': ui.termAll = t.checked; render(); break;
     case 'cal-filter': ui.calFilter = t.value; render(); break;
     case 'cal-days': ui.calDays = +t.value; render(); break;
-    case 'lage-partei': newLagePartei = t.value; break;
-    case 'grenz-ebene': ui.grenzEbene = t.value; if (ui.draw) { ui.draw.ebene = t.value; render(); } break;
-    case 'lin-typ': ui.linTyp = t.value;
-      if (!t.value) ui.draw = null; else if (ui.draw) ui.draw.typ = t.value; else { ui.draw = { typ: t.value, ebene: ui.grenzEbene || 'zug', name: '', pts: [] }; ui.sigTarget = null; armedLage = null; }
-      render(); break;
-    case 'lin-name': if (ui.draw) ui.draw.name = t.value.trim(); break;
-    case 'sig-bez': case 'sig-vgs': case 'sig-txt': {
-      const tgt = ui.sigTarget && D.lage.find(l => l.id === ui.sigTarget);
-      if (tgt && !canEdit('lage', tgt)) break;
-      const o = tgt ? (tgt.sig = normSig(tgt.sig)) : (ui.sigTpl = normSig(ui.sigTpl));
-      o[t.id.slice(4)] = t.value.trim();
-      if (tgt) { stamp(tgt); touch(); }
-      const pv = document.querySelector('.sigprev'); if (pv) pv.innerHTML = sigIcon(o.fn === 'p-text' ? { fn: 'p-text' } : o, tgt ? tgt.partei : newLagePartei, 52, '', tgt ? tgt.nr : 8) + ' <span class="hint">' + esc(sigName(o)) + '</span>';
-      if (ev.type === 'change' && tgt) setTimeout(() => { const id = (document.activeElement || {}).id; render(); if (id) { const e2 = document.getElementById(id); if (e2) e2.focus(); } }, 0);
-      break;
-    }
-    case 'sig-size': case 'sig-st': case 'sig-mot': {
-      const tgt = ui.sigTarget && D.lage.find(l => l.id === ui.sigTarget);
-      const o = tgt ? (tgt.sig = normSig(tgt.sig)) : (ui.sigTpl = normSig(ui.sigTpl));
-      if (tgt && !canEdit('lage', tgt)) break;
-      if (t.id === 'sig-size') o.size = t.value; else if (t.id === 'sig-st') o.st = t.value; else o.mot = t.checked;
-      if (tgt) { stamp(tgt); touch(); }
-      render(); break;
-    }
     case 'sel-zfhr': if (t.value === '__all') ui.zfhrAll = true; else { ui.zfhrAll = false; ui.zfhrZug = t.value; } render(); break;
     case 'sel-grfhr': ui.grfhrGr = t.value; render(); break;
     case 'file-import': importData(t.files[0]); t.value = ''; break;
-    case 'role-sel': {
-      if (t.value.startsWith('__gr:')) { const gid = t.value.slice(5), r = grOf(gid); if (!r || !confirm('Rolle dieses Geräts auf «Grfhr ' + grLbl(r.z, r.g) + '» ändern?')) { t.value = ROLE; break; }
-        let ok = false; for (const wm of [true, false]) { try { localStorage.setItem(GRPKG_KEY, JSON.stringify(buildGrPkg(gid, wm))); ok = true; break; } catch (e) {} }
-        if (ok) setModus('gr'); else { alert('Gruppenpaket konnte nicht übergeben werden (Speicher voll).'); t.value = ROLE; } break; }
-      const nv = t.value, name = nv === 'bm' ? 'BM' : nv === 'kp' ? 'Kp Kdt' : 'Zfhr ' + (zugOf(nv) || {}).name;
-      if (!confirm('Rolle dieses Geräts auf «' + name + '» ändern?')) { t.value = ROLE; break; }
-      ROLE = nv; try { localStorage.setItem(ROLE_KEY, ROLE); } catch (e) {}
-      ui.calFilter = isKp() ? 'all' : ROLE; ui.persGr = null; ui.editTermin = null; render(); break;
-    }
-    case 'file-karte': loadKarte(t.files[0]); t.value = ''; break;
-    case 'file-lagebild': importLagebild(t.files[0]); t.value = ''; break;
     case 'file-termine': importTermine(t.files[0]); t.value = ''; break;
-    case 'raster-on': if (!isAdm()) break; D.meta.rasterOn = t.checked; D.meta.upd = nowISO(); touch(); render(); break;
-    case 'karte-opac': if (!isAdm()) break; D.meta.karteOpac = +t.value; D.meta.upd = nowISO(); touch(); break;
     case 'tm-komp-add': if (ev.type !== 'change' || !t.value) break; { const tm = D.termine.find(x => x.id === t.dataset.id); if (!tm || !canEdit('termine', tm)) break; const l = parseKomp(tm.kompetenzen); if (!l.includes(t.value)) l.push(t.value); l.sort((x, y) => x - y); tm.kompetenzen = l.join(', '); stamp(tm); touch(); render(); } break;
     case 'ausb-sel-clear': if (ui.ausbSel) ui.ausbSel.clear(); render(); break;
-    case 'geo-q': ui.geoQ = t.value; break;
-    case 'geo-w': if (ev.type !== 'change') break; ui.geoW = +t.value; if (D.geo) { const g = D.geo, w = +t.value; setGeo(Object.assign({}, g, { w, h: Math.round(g.h * w / g.w) })); } break;
-    case 'geo-layer': if (ev.type !== 'change') break; ui.geoLayer = t.value; if (D.geo) { D.geo = Object.assign({}, D.geo, { layer: t.value }); D.geoUpd = nowISO(); touch(); render(); } break;
   }
 }
 document.addEventListener('input', ev => {
@@ -4680,18 +4528,6 @@ function exportData(ziel) {
   const d = new Date();
   const o = exportObj();
   return shareFile(o, `Fuehrung_${roleFileBase()}_${D.meta.tag}_${pad(d.getHours())}${pad(d.getMinutes())}.json`);
-}
-function exportTermine() {
-  const d = new Date();
-  const name = prompt('Bezeichnung (z.B. «Synchromatrix KW 48» oder «Variante Schiessen»):', 'Synchromatrix ' + D.meta.tag.split('-').reverse().join('.'));
-  if (name === null) return;
-  const o = { type: 'termine', version: 1, name: name.trim(), zeit: d.toISOString(), verband: D.meta.verband || '', tag: D.meta.tag, von: ROLE,
-    zeitraster: { startH: D.meta.startH, endH: D.meta.endH }, betreuer: clone(D.meta.betreuer || []), termine: clone(D.termine) };
-  const blob = new Blob([JSON.stringify(o, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  const nm = (o.name || '').replace(/[^\wäöüÄÖÜ\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 40);
-  a.download = `Termine_${nm ? nm + '_' : ''}${pad(d.getHours())}${pad(d.getMinutes())}.json`;
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function applyTermine(o) {
   if (!o || o.type !== 'termine' || !Array.isArray(o.termine)) throw new Error('Format');
@@ -4724,30 +4560,6 @@ function exportLagebild() {
   const nm = (o.name || '').replace(/[^\wäöüÄÖÜ\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 40);
   a.download = `Lagebild_${nm ? nm + '_' : ''}${D.meta.tag}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
-function applyLagebild(o) {
-  if (!o || o.type !== 'lagebild' || !Array.isArray(o.lage)) throw new Error('Format');
-  [...D.lage, ...(D.linien || [])].forEach(r => tombstone(r.id));
-  const fresh = (r, pre) => NEW(Object.assign(clone(r), { id: pre + uid() }));
-  D.lage = o.lage.map(r => fresh(r, 'l')); D.linien = (o.linien || []).map(r => fresh(r, 'g'));
-  if (o.raster && o.raster.cols && o.raster.rows) { D.meta.rasterCols = o.raster.cols; D.meta.rasterRows = o.raster.rows; }
-  if (o.karteOpac !== undefined) D.meta.karteOpac = o.karteOpac;
-  D.meta.upd = nowISO();
-  if (o.karte && o.karte.bild) { D.karte = o.karte.bild; D.karteW = o.karte.w; D.karteH = o.karte.h; D.karteGeo = o.karte.geo || null; D.karteUpd = nowISO(); }
-  D.geo = o.geo ? clone(o.geo) : null; D.geoUpd = nowISO();
-  ui.sigTarget = null; armedLage = null; ui.hlLine = null; ui.draw = null;
-  touch(true); render();
-}
-function importLagebild(file) {
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    let o; try { o = JSON.parse(r.result); if (!o || o.type !== 'lagebild' || !Array.isArray(o.lage)) throw 0; } catch (e) { alert('Die Datei ist kein gespeichertes Lagebild (.json).'); return; }
-    const z = o.zeit ? new Date(o.zeit) : null;
-    if (!confirm(`Lagebild «${o.name || file.name}»${z ? ' vom ' + z.toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' }) : ''} laden?\n\n${o.lage.length} Signaturen und ${(o.linien || []).length} Linien ersetzen die aktuelle Lagekarte (${D.lage.length} Signaturen, ${(D.linien || []).length} Linien). Tipp: aktuelles Lagebild vorher speichern.`)) return;
-    try { applyLagebild(o); } catch (e) { alert('Das Lagebild konnte nicht geladen werden.'); }
-  };
-  r.readAsText(file);
 }
 function grDevice(p) {
   if (!confirm('Dieses Gerät wird zum Grfhr-Gerät. Fortfahren?')) return;
@@ -4805,21 +4617,6 @@ function importData(file) {
     } catch (e) { alert('Die Datei konnte nicht gelesen werden. Ist es eine gesicherte Führungsdaten-Datei (.json)?'); }
   };
   r.readAsText(file);
-}
-function loadKarte(file) {
-  if (!file) return;
-  const img = new Image();
-  const url = URL.createObjectURL(file);
-  img.onload = () => {
-    const max = 2200; let w = img.naturalWidth, h = img.naturalHeight;
-    const k = Math.min(1, max / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
-    D.karte = c.toDataURL('image/jpeg', 0.82); D.karteW = w; D.karteH = h; D.karteGeo = null; D.karteUpd = nowISO(); if (D.geo) { D.geo = null; D.geoUpd = nowISO(); }
-    URL.revokeObjectURL(url); touch(); render();
-  };
-  img.onerror = () => alert('Das Bild konnte nicht geladen werden.');
-  img.src = url;
 }
 /* ===================== Zusammenführen und Ordner-Abgleich ===================== */
 const ARRS = ['befehle', 'termine', 'auftraege', 'lage', 'antraege', 'personen', 'zuege', 'linien', 'ausb', 'pend', 'lektionen', 'lbew', 'kader', 'hkader', 'glStore', 'apterm', 'aplage', 'aplin'];
