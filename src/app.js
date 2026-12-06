@@ -793,13 +793,14 @@ addEventListener('resize', () => apTop());
 var AP_EMB = null;
 function apEmb() { const h = document.querySelector('#view .ap-fk'); if (!h || currentTab !== 'aktion' || !window.fkEmbed) return; const c = apC(); if (!c.t || !c.ed) return; const A = apGet(c), V = A.vars[(ui.apS || 1) === 4 ? apSelV(A) : apVi(A)];
   if (D.meta.tag !== c.t.datum) D.meta.tag = c.t.datum; AP_EMB = V.id; window.fkEmbed(h, V.id + '|' + c.t.id, toMin(c.t.von) || 0); }
-window.apWrap = fn => { if (!AP_EMB || AP_SW || currentTab !== 'aktion') return fn(); apSwap(AP_EMB); try { return fn(); } finally { apUnswap(); } };
+window.apWrap = fn => { if (!AP_EMB || AP_SW || !apTab()) return fn(); apSwap(AP_EMB); try { return fn(); } finally { apUnswap(); } };
 const MOBQ = () => matchMedia('(max-width:900px)').matches;
 const CAL_IC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 let AP_M = [];
-function apMount(v) { AP_M.forEach(m => { try { m.remove(); } catch (e) {} }); AP_M = []; befGrow(v); setTimeout(apTop, 0); AP_EMB = null; if (currentTab === 'aktion') setTimeout(apEmb, 0); if (currentTab !== 'aktion' || typeof L === 'undefined' || !window.fkAp) return;
+function apMount(v) { AP_M.forEach(m => { try { m.remove(); } catch (e) {} }); AP_M = []; befGrow(v); setTimeout(apTop, 0); AP_EMB = null; if (currentTab === 'aktion') setTimeout(apEmb, 0); if (currentTab === 'uebung') { setTimeout(ukEmb, 0); if (typeof L !== 'undefined' && window.fkAp) v.querySelectorAll('[data-ukmap]').forEach(el => ukMap(el)); return; } if (currentTab !== 'aktion' || typeof L === 'undefined' || !window.fkAp) return;
   v.querySelectorAll('[data-apmap]').forEach(el => apMap(el, +el.dataset.apmap)); }
-function apMap(el, vi) { const I = window.fkAp(), c = apC(), V = apGet(c).vars[vi]; if (!V || !window.fkApSnap) return; const t = c.t, T = tmAbs(t, 'bis') / 60000 - 1, S = window.fkApSnap(V.id, T), ly = el.dataset.ly || 'LRU', hi = el.dataset.hi || '';
+function apMap(el, vi) { const c = apC(), V = apGet(c).vars[vi]; if (V) apMapV(el, V.id, tmAbs(c.t, 'bis') / 60000 - 1); }
+function apMapV(el, vid, T) { const I = window.fkAp(); if (!window.fkApSnap) return; const S = window.fkApSnap(vid, T), ly = el.dataset.ly || 'LRU', hi = el.dataset.hi || '';
   const m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, touchZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false });
   L.tileLayer(I.tile, { maxZoom: 19, maxNativeZoom: 18, opacity: I.opac ?? .5 }).addTo(m); AP_M.push(m);
   const its = S.items.filter(x => ly.includes(x.c)), op = x => !hi || hi.includes(x.c) ? 1 : .35, pts = its.flatMap(x => x.p || [x.ll]);
@@ -844,16 +845,18 @@ document.addEventListener('keydown', ev => { if (currentTab !== 'aktion' || (ui.
 /* Zeitplan der Variante = normaler Zeitplan (viewKalender) auf D.apterm der Variante, Zeitraum = Kp-Termin; Wechsel der Daten nur während Darstellung und Bedienung */
 var AP_SW = null, AP_DR = false;
 const apCp = (x, id, vid) => NEW(Object.assign(JSON.parse(JSON.stringify(x)), { id, apv: vid }));
-function apSwap(vid) { if (AP_SW) return; const c = apC(); if (!c.t) return; const t = c.t, v0 = toMin(t.von) || 0, b0 = toMin(t.bis), h0 = Math.floor(v0 / 60), h1 = Math.min(24, Math.max(h0 + 1, Math.ceil((b0 != null && b0 > v0 ? b0 : 1440) / 60)));
-  if (c.ed && !(apGet(c).vars.find(v => v.id === vid) || {}).init) apW(A => { const W = A.vars.find(v => v.id === vid); if (!W || W.init) return; W.init = 1; W.fku = JSON.parse(JSON.stringify(D.fkU || {}));
+const lyUK = vid => /^uk/.test(vid || ''), apTab = () => currentTab === 'aktion' || currentTab === 'uebung';
+function apSwap(vid) { if (AP_SW) return; const uk = lyUK(vid), c = uk ? ukC() : apC(); if (!c.t) return; const t = c.t, v0 = toMin(t.von) || 0, b0 = toMin(t.bis), h0 = Math.floor(v0 / 60), h1 = Math.min(24, Math.max(h0 + 1, Math.ceil((b0 != null && b0 > v0 ? b0 : 1440) / 60)));
+  if (!uk && c.ed && !(apGet(c).vars.find(v => v.id === vid) || {}).init) apW(A => { const W = A.vars.find(v => v.id === vid); if (!W || W.init) return; W.init = 1; W.fku = JSON.parse(JSON.stringify(D.fkU || {}));
     D.aplage = (D.aplage || []).concat((D.lage || []).filter(l => l.aktiv !== false).map(l => Object.assign(apCp(l, 'l' + uid(), vid), { apo: 1 }))); D.aplin = (D.aplin || []).concat((D.linien || []).filter(l => !l.rahmen).map(l => Object.assign(apCp(l, 'L' + uid(), vid), { apo: 1 }))); });
-  const V = apGet(apC()).vars.find(v => v.id === vid) || {};
+  const V = uk ? ((ukGet(t).lym || {})[vid] || {}) : apGet(apC()).vars.find(v => v.id === vid) || {};
   AP_SW = { real: D.termine, rl: D.lage, rn: D.linien, rf: D.fkU, fk: JSON.stringify(V.fku || null), vid, tid: t.id, m: { tag: D.meta.tag, startH: D.meta.startH, endH: D.meta.endH, extern: D.meta.extern }, u: { calDays: ui.calDays, calFilter: ui.calFilter } };
   D.termine = (D.apterm || (D.apterm = [])).filter(x => x.apv === vid); D.lage = (D.aplage || (D.aplage = [])).filter(x => x.apv === vid); D.linien = (D.aplin || (D.aplin = [])).filter(x => x.apv === vid); D.fkU = JSON.parse(JSON.stringify(V.fku || D.fkU || {}));
   Object.assign(D.meta, { tag: t.datum, startH: h0, endH: h1, extern: [{ id: 'apg', name: 'Gegner' }] }); ui.calDays = 1; ui.calFilter = 'all'; _elCache = null; }
 function apUnswap() { const S = AP_SW; if (!S) return; AP_SW = null; const ct = D.termine, cl = D.lage, cn = D.linien, cf = D.fkU; D.termine = S.real; D.lage = S.rl; D.linien = S.rn; D.fkU = S.rf; Object.assign(D.meta, S.m); if (S.m.extern === undefined) delete D.meta.extern; Object.assign(ui, S.u); _elCache = null;
   const put = (k, cur, ex) => { const was = (D[k] || []).filter(x => x.apv === S.vid); cur.forEach(x => { x.apv = S.vid; Object.assign(x, ex); }); if (was.length !== cur.length || cur.some(x => !was.includes(x))) D[k] = (D[k] || []).filter(x => x.apv !== S.vid).concat(cur); };
   put('apterm', ct, { ap: S.tid }); put('aplage', cl, {}); put('aplin', cn, {});
+  if (lyUK(S.vid)) { if (JSON.stringify(cf) !== S.fk) ukW(R => { (R.lym || (R.lym = {}))[S.vid] = { fku: cf }; }); return; }
   if (JSON.stringify(cf) !== S.fk) { const r = (D.befehle || []).find(x => x.id === 'bef|' + S.tid), W = r && r.ap && r.ap.vars.find(v => v.id === S.vid); if (W) { W.fku = cf; stamp(r); touch(); } }
   const A = apGet(apC()); if (A.sel === S.vid) apSync(); }
 function apSync() { const c = apC(); if (!c.t) return; const A = apGet(c), V = A.fin ? A.vars.find(v => v.id === A.sel) : null, ab = tmAbs(c.t, 'von') / 60000; let ch = false;
@@ -866,11 +869,126 @@ function apCal(V, ro) { const was = !!AP_SW, e0 = ui.editTermin; if (!was) apSwa
   if (ro) h = h.replace(/ id="[^"]*"/g, '');
   return `<div class="ap-cal${ro ? ' ro' : ''}" data-apv="${esc(V.id)}">${h}</div>`; }
 ['pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mousemove', 'mouseup', 'click', 'dblclick', 'input', 'change', 'keydown', 'focusout', 'contextmenu', 'touchstart', 'touchend', 'touchmove'].forEach(k => {
-  window.addEventListener(k, ev => { if (currentTab !== 'aktion' || AP_SW) return; const t = ev.target, cal = document.querySelector('#view .ap-cal:not(.ro)'), vid = AP_EMB || (cal && cal.dataset.apv); if (!vid) return;
+  window.addEventListener(k, ev => { if (!apTab() || AP_SW) return; const t = ev.target, cal = document.querySelector('#view .ap-cal:not(.ro)'), vid = AP_EMB || (cal && cal.dataset.apv); if (!vid) return;
     const inn = !!(t && t.closest && (t.closest('.ap-cal:not(.ro)') || (AP_EMB && t.closest('#fk,#fk-tm,.leaflet-container')))) || (AP_EMB && k === 'keydown' && (t === document.body || !t.closest || !t.closest('#view')));
     if (k === 'pointerdown' || k === 'mousedown' || k === 'touchstart') AP_DR = inn; if (!inn && !AP_DR) return; apSwap(vid); setTimeout(apUnswap, 0); }, true);
   window.addEventListener(k, () => { apUnswap(); if (k === 'click') AP_DR = false; }); });
 /* /ap */
+/* ---- Übungskonzept (Verbandsausbildung, je Ausbildungstermin, D.uebung 'uk|<tid>'; Karten = eigene Zeichnungsebenen 'uk…' in D.aplage/D.aplin, nie in der Einsatzlage) ---- */
+const ukSv = (d, s) => `<svg viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const UK_IC = ukSv('<path d="M2 20l6-8 4 5 3-3 7 6z"/><path d="M14 11V3l5 2.5-5 2.5"/>');
+const UK_TB = [['Technisches', '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'], ['Taktisches', '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>'],
+  ['Entwicklung', '<path d="M3 19h5v-5h5V9h5V5h3"/>'], ['Übungsleiterrapport', '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M10 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/>'], ['Einführung', '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M10 8l4 2-4 2z"/>']];
+const UK_GEF = [['gs', 'Gefechtsschiessen', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>'], ['eu', 'Einsatzübung', '<path d="M4 21V4h13l-2.5 4L17 12H4"/>']];
+const UK_BU = [['umw', 'Umwelt', '<path d="M12 22V12"/><path d="M12 12C7 12 5 9 5 4c5 0 7 3 7 8zM12 14c4 0 6-2.5 6-6.5-4 0-6 2.5-6 6.5z"/>'], ['eig', 'Eigene Mittel', '<rect x="2" y="6" width="20" height="12" rx="1" fill="#86d4f2" stroke="#1565c0"/>'], ['geg', 'Gegnerische Mittel', '<path d="M12 2l10 10-10 10L2 12z" fill="#f2687e" stroke="#c62828"/>']];
+const UK_R = [['ul', 'Übungsleiter'], ['reg', 'C Regie'], ['rot', 'C Rot'], ['sr', 'Schiedsrichter'], ['opf', 'Opfor'], ['zrb', 'Zielraumbeobachter'], ['abs', 'Absperrung']];
+const UK_ZC = ['#0071e3', '#ff9500', '#34c759', '#af52de', '#ff2d55', '#30b0c7', '#a2845e'];
+const UK_KP = '<path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><path d="M9.5 11l2 2 3.5-3.5"/>', UK_MK = '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>';
+var UK_PEND = {};
+const ukT = () => (AP_SW ? AP_SW.real : D.termine).find(x => x.id === ui.uk);
+function ukC() { const t = ukT(); return { t, ed: t ? canEdit('termine', t) : false }; }
+const ukHas = tid => (D.uebung || []).some(r => r.id === 'uk|' + tid);
+const ukNew = t => ({ id: 'uk|' + t.id, tid: t.id, gef: '', thema: '', inh: '', vz: '', fz: (isKp() ? ['Zfhr', 'Grfhr', 'AdA'] : ['Grfhr', 'Trp Fhr', 'AdA']).map(f => ({ id: uid(), f, z: '' })), bu: {},
+  org: { n: {}, fl: { reg: 'ul', rot: 'ul', sr: 'ul', opf: 'rot', zrb: 'reg', abs: 'reg' }, fk: [['ul', 'reg'], ['ul', 'rot'], ['ul', 'sr'], ['rot', 'opf'], ['reg', 'zrb'], ['reg', 'abs']], off: {} },
+  tak: { ly: 'uk' + uid(), p: {} }, ph: [{ id: uid(), ly: 'uk' + uid(), n: 'Phase 1', abl: '', kp: [] }], lym: {} });
+function ukGet(t) { return (D.uebung || []).find(r => r.id === 'uk|' + t.id) || UK_PEND[t.id] || (UK_PEND[t.id] = ukNew(t)); }
+function ukW(fn) { const c = ukC(); if (!c.t || !c.ed) return; let R = (D.uebung || []).find(r => r.id === 'uk|' + c.t.id); if (!R) { R = UK_PEND[c.t.id] || ukNew(c.t); delete UK_PEND[c.t.id]; (D.uebung || (D.uebung = [])).push(R); } fn(R); stamp(R); touch(); }
+function ukSet(R, path, v) { const p = path.split('.'); let o = R; while (p.length > 1) { const q = p.shift(); let n = Array.isArray(o) ? o.find(x => x.id === q) : o[q]; if (n == null) { if (Array.isArray(o)) return; n = o[q] = {}; } o = n; } if (o && !Array.isArray(o)) o[p[0]] = v; }
+const ukPh = R => (R.ph || []).find(x => x.id === ui.ukPh) || R.ph[0];
+const ukZiele = R => [{ id: 'vz', n: 'Verband', z: R.vz, c: '#1d1d1f', vb: 1 }].concat((R.fz || []).map((f, i) => ({ id: f.id, n: f.f || '–', z: f.z, c: UK_ZC[i % UK_ZC.length] })));
+const ukSub = e => e === 'kp' ? D.zuege.map(x => [x.id, 'Z ' + x.name]) : ((D.zuege.find(x => x.id === e) || {}).gruppen || []).map(x => [x.id, x.name]);
+/* Organigramm der Übungsleitung: Führung = Linie, Funk = gestrichelt mit Funksymbol */
+function ukOrg(R, ed) { const o = R.org || {}, off = o.off || {}, act = UK_R.map(r => r[0]).filter(k => !off[k]), fl = o.fl || {};
+  const par = k => { const p = fl[k]; return p && p !== k && act.includes(p) ? p : null; }, kids = k => act.filter(c => par(c) === k);
+  const W = 132, H = 48, GX = 14, GY = 54, P = 14; let x = 0, md = 0; const pos = {}, seen = new Set();
+  const place = (k, d) => { if (seen.has(k)) return; seen.add(k); md = Math.max(md, d); const ch = kids(k).filter(c => !seen.has(c)); ch.forEach(c => place(c, d + 1)); const pc = ch.filter(c => pos[c]);
+    if (!pc.length) { pos[k] = { x, y: d }; x += W + GX; } else pos[k] = { x: (pos[pc[0]].x + pos[pc[pc.length - 1]].x) / 2, y: d }; };
+  act.filter(k => !par(k)).forEach(k => place(k, 0)); act.forEach(k => place(k, 0));
+  const VW = Math.max(W, x - GX) + 2 * P, VH = (md + 1) * (H + GY) - GY + 2 * P, C = k => [P + pos[k].x + W / 2, P + pos[k].y * (H + GY) + H / 2];
+  let g = '';
+  (o.fk || []).forEach(([a, b]) => { if (!pos[a] || !pos[b]) return; const [x1, y1] = C(a), [x2, y2] = C(b), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, cx = (x1 + x2) / 2 - dy / L * 30, cy = (y1 + y2) / 2 + dx / L * 30, qx = (x1 + 2 * cx + x2) / 4, qy = (y1 + 2 * cy + y2) / 4;
+    g += `<path class="uk-fk" d="M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}"/><g class="uk-fki" transform="translate(${qx.toFixed(1)} ${qy.toFixed(1)})"><circle r="10"/><path d="M-4.5 3a6 6 0 0 1 0-6M4.5-3a6 6 0 0 1 0 6"/><circle r="1.4" class="d"/></g>`; });
+  act.forEach(k => { const p = par(k); if (!p || !pos[p]) return; const [x1, y1] = C(p), [x2, y2] = C(k), ym = y1 + H / 2 + GY / 2; g += `<path class="uk-fl" d="M${x1} ${y1 + H / 2}V${ym}H${x2}V${y2 - H / 2}"/>`; });
+  act.forEach(k => { const X = P + pos[k].x, Y = P + pos[k].y * (H + GY), nm = (o.n || {})[k] || '', cl = k === 'rot' || k === 'opf' ? ' rd' : k === 'ul' ? ' ul' : '';
+    g += `<g class="uk-n${cl}${ed && ui.ukOs === k ? ' on' : ''}"${ed ? ` data-ukorg="${k}"` : ''}><rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="10"/><text x="${X + W / 2}" y="${Y + (nm ? 20 : 29)}">${esc(UK_R.find(r => r[0] === k)[1])}</text>${nm ? `<text x="${X + W / 2}" y="${Y + 37}" class="m">${esc(nm.length > 21 ? nm.slice(0, 20) + '…' : nm)}</text>` : ''}</g>`; });
+  const svg = `<svg class="uk-org" viewBox="0 0 ${VW} ${VH}" style="max-width:${VW}px">${g}</svg>`;
+  if (!ed) return `<div class="uk-ow">${svg}</div>`;
+  const s = ui.ukOs && act.includes(ui.ukOs) ? ui.ukOs : null, hid = UK_R.filter(r => off[r[0]]);
+  return `<div class="uk-ow">${svg}</div>${s ? `<div class="uk-os"><b>${esc(UK_R.find(r => r[0] === s)[1])}</b><input data-ukf="org.n.${s}" value="${esc((o.n || {})[s] || '')}" placeholder="Name"><button class="ap-x" data-ukc="off|${s}" title="Ausblenden">✕</button></div>` : ''}${hid.length ? `<div class="uk-ooff">${hid.map(([k, n]) => `<button data-ukc="off|${k}">+ ${esc(n)}</button>`).join('')}</div>` : ''}`; }
+const UK_OM = () => `<span class="uk-om"><button data-ukc="om|f" class="${(ui.ukOm || 'f') === 'f' ? 'on' : ''}" title="Führung">${ukSv('<rect x="8" y="3" width="8" height="5" rx="1"/><rect x="2" y="16" width="8" height="5" rx="1"/><rect x="14" y="16" width="8" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>')}</button><button data-ukc="om|k" class="k${ui.ukOm === 'k' ? ' on' : ''}" title="Funk">${ukSv('<path d="M5.5 15a8 8 0 0 1 0-8M18.5 7a8 8 0 0 1 0 8M8.5 13a4 4 0 0 1 0-4M15.5 9a4 4 0 0 1 0 4"/><circle cx="12" cy="11" r="1.2"/><path d="M12 13v8"/>')}</button></span>`;
+function ukMap(el) { const c = ukC(); if (c.t) apMapV(el, el.dataset.ukmap, tmAbs(c.t, 'bis') / 60000 - 1); }
+function ukEmb() { const h = document.querySelector('#view .ap-fk'); if (!h || currentTab !== 'uebung' || !window.fkEmbed) return; const c = ukC(); if (!c.t || !c.ed) return; const R = ukGet(c.t), ly = (ui.ukR || 1) === 3 ? ukPh(R).ly : R.tak.ly;
+  if (D.meta.tag !== c.t.datum) D.meta.tag = c.t.datum; AP_EMB = ly; window.fkEmbed(h, ly + '|' + c.t.id, toMin(c.t.von) || 0); }
+/* Präsentation: Übungsleiterrapport und Einführung */
+function ukSlides(R, t, kind) { const p = R.tak.p || {}, tl = R.tak.ly, tx = s => s ? `<p>${esc(s).replace(/\n/g, '<br>')}</p>` : '', bl = (lab, s) => s ? `<div class="ap-pb"><span>${esc(lab)}</span>${tx(s)}</div>` : '';
+  const mp = (ly, hi, body, rt) => `<div class="ap-pg${rt ? ' rt' : ''}"><div>${body}</div><div class="ap-map pm" data-ukmap="${esc(ly)}" data-hi="${hi}"></div></div>`, G = UK_GEF.find(g => g[0] === R.gef);
+  const ul = s => (s || '').split('\n').filter(x => x.trim()).length ? `<ul class="uk-ul">${s.split('\n').filter(x => x.trim()).map(x => `<li>${esc(x.replace(/^[-•·]\s*/, ''))}</li>`).join('')}</ul>` : '';
+  const sig = (window.fkSigIcon && fkSigIcon(t.element)) || '';
+  const thema = ['Übung', `<div class="uk-hero">${G ? ukSv(G[2], 56) : UK_IC.replace(/width="18" height="18"/, 'width="56" height="56"')}<div>${G ? `<small>${esc(G[1])}</small>` : ''}<h1>${esc(R.thema || t.taetigkeit || 'Verbandsausbildung')}</h1></div></div>${ul(R.inh)}`];
+  const ziele = ['Ziele', `<div class="uk-zg">${ukZiele(R).filter(z => z.vb || z.z).map(z => `<div class="uk-zc${z.vb ? ' vb' : ''}" style="--zc:${z.c}"><b>${z.vb ? sig : ''}${esc(z.n)}</b>${tx(z.z) || '<p>–</p>'}</div>`).join('')}</div>`];
+  const subs = ukSub(t.element), auf = p.auf || {};
+  const tak = [['Lage', mp(tl, '', bl('Lage', p.lage))], p.erh && ['Erhaltener Auftrag', mp(tl, '', tx(p.erh))], (p.blem || p.wlem || p.iaf) && ['Bedrohung', mp(tl, 'R', bl('Bestimmende Lageentwicklungsmöglichkeit', p.blem) + bl('Weitere Lageentwicklungsmöglichkeiten', p.wlem) + bl('In allen Fällen', p.iaf), 1)],
+    p.absicht && ['Absicht', mp(tl, 'U', tx(p.absicht))], subs.some(([z]) => auf[z]) && ['Aufträge', mp(tl, 'U', subs.filter(([z]) => auf[z]).map(([z, n]) => `<div class="ap-pb" style="--zc:${zCol(D.zuege.find(x => x.id === z)) || '#0071e3'}"><span>${esc(n)}</span>${tx(auf[z])}</div>`).join(''))],
+    (p.pers || p.nd || p.eins || p.log || p.fu) && ['Besondere Anordnungen', bl('Personelles', p.pers) + bl('Nachrichtendienst', p.nd) + bl('Einsatz', p.eins) + bl('Logistik', p.log) + bl('Führungsunterstützung', p.fu)], p.standort && ['Standorte', mp(tl, 'U', tx(p.standort))]].filter(Boolean).map(([n, h]) => ['Taktischer Rahmen · ' + n, h]);
+  if (kind === 'ein') { const P0 = R.ph[0]; return [thema, ...tak, ziele, ['Ausgangslage', mp(P0.ly, '', tx(P0.abl))]]; }
+  const bu = ['Übungsbestimmungen', `<div class="uk-bu3">${UK_BU.map(([k, n, ic]) => `<div><b>${ukSv(ic, 22)}${esc(n)}</b>${tx((R.bu || {})[k]) || '<p>–</p>'}</div>`).join('')}</div>`];
+  const ZL = ukZiele(R), ph = R.ph.map((P, i) => ['Entwicklung · ' + (P.n || 'Phase ' + (i + 1)), mp(P.ly, '', tx(P.abl) + ZL.map(z => { const L = (P.kp || []).filter(k => k.z === z.id && (k.k || k.m)); return L.length ? `<div class="uk-kpg" style="--zc:${z.c}"><b>${esc(z.n)}</b>${L.map(k => `<div class="uk-kpr"><span>${ukSv(UK_KP, 16)}${esc(k.k || '–')}</span><span>${ukSv(UK_MK, 16)}${esc(k.m || '–')}</span></div>`).join('')}</div>` : ''; }).join(''))]);
+  return [thema, ziele, bu, ['Organisation Übungsleitung', ukOrg(R, false)], ...tak, ...ph]; }
+function viewUebung() { const c = ukC(), t = c.t; if (!t) return `<div class="card ap"><h2>Übungskonzept</h2><p class="empty">–</p></div>`;
+  if (c.ed && !ukHas(t.id)) ukW(() => { if (!(t.taetigkeit || '').trim()) { t.taetigkeit = 'Verbandsausbildung'; stamp(t); } });
+  const R = ukGet(t), ed = c.ed, ro = ed ? '' : ' readonly', S = ui.ukR || 1;
+  const ta = (k, v, lab, ph) => `<label class="bef-f">${lab ? `<span>${esc(lab)}</span>` : ''}<textarea class="bef-ta" rows="1" data-ukf="${esc(k)}"${ro} placeholder="${esc(ph || lab || '')}">${esc(v || '')}</textarea></label>`;
+  const sec = (lab, inner, x = '', cl = '', st = '') => `<section class="bef-s${cl}"${st}><h3>${lab}${x}</h3>${inner}</section>`, add = (a, ti) => ed ? `<button class="ic-add" data-ukc="${a}" title="${ti}">+</button>` : '';
+  const map = ly => ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-ukmap="${esc(ly)}"></div>`;
+  let h = `<div class="card ap uk"><h2 class="ap-hd"><div class="ap-auf ap-auf1 ${KAT_CLASS[t.kategorie] || 'k-bes'}"><b>${esc(R.thema || t.taetigkeit || 'Verbandsausbildung')}</b><span>${esc(fmtDayShort(t.datum))} ${esc(t.von || '')}–${esc(t.bis || '')}${t.ort ? ' · ' + esc(t.ort) : ''}</span></div>
+    <nav class="ap-steps uk-tabs">${UK_TB.map(([n, ic], i) => `<button data-ukc="r|${i + 1}" class="${S === i + 1 ? 'on' : ''}" title="${esc(n)}"><i>${ukSv(ic, 14)}</i><span>${n}</span></button>`).join('')}</nav></h2>`;
+  if (S === 1) { const sig = (window.fkSigIcon && fkSigIcon(t.element)) || '';
+    const gef = `<div class="uk-gef">${UK_GEF.map(([k, n, ic]) => `<button data-ukc="gef|${k}" class="${R.gef === k ? 'on' : ''}"${ed ? '' : ' disabled'}>${ukSv(ic, 24)}<span>${n}</span></button>`).join('')}</div>`;
+    const zl = `<div class="uk-z" style="--zc:#1d1d1f"><span class="uk-zb">${sig}<span>Verband</span></span>${ta('vz', R.vz, '', 'Verbandsziel')}</div>` + R.fz.map((f, i) => `<div class="uk-z" style="--zc:${UK_ZC[i % UK_ZC.length]}"><input class="uk-zb" data-ukf="fz.${f.id}.f" value="${esc(f.f)}" placeholder="Funktion"${ro}>${ta('fz.' + f.id + '.z', f.z, '', 'Ziel')}${ed ? `<button class="ap-x" data-ukc="fzdel|${f.id}" title="Löschen">✕</button>` : ''}</div>`).join('');
+    h += `<div class="uk-g2"><div>${sec('Übung', gef + `<input class="uk-th" data-ukf="thema" value="${esc(R.thema)}" placeholder="Schulungsthema"${ro}>` + ta('inh', R.inh, '', 'Schulungsinhalte'))}${sec('Schulungsziele', zl, add('fzadd|', 'Ziel'))}</div>
+      <div>${sec('Übungsbestimmungen', UK_BU.map(([k, n, ic]) => `<div class="uk-bu"><span title="${n}">${ukSv(ic, 22)}</span>${ta('bu.' + k, (R.bu || {})[k], '', n)}</div>`).join(''))}${sec('Übungsleitung', ukOrg(R, ed), ed ? UK_OM() : '')}</div></div>`;
+  } else if (S === 2) { const p = R.tak.p || {}, O = ui.ukO || 1, auf = p.auf || {};
+    const OS = [['Orientierung', () => ta('tak.p.lage', p.lage, 'Lage') + ta('tak.p.erh', p.erh, 'Erhaltener Auftrag') + ta('tak.p.blem', p.blem, 'Bedrohung · Bestimmende Lageentwicklungsmöglichkeit', 'Der Gegner kann …') + ta('tak.p.wlem', p.wlem, 'Bedrohung · Weitere Lageentwicklungsmöglichkeiten', 'Weiter kann der Gegner …') + ta('tak.p.iaf', p.iaf, 'Bedrohung · In allen Fällen', 'In allen Fällen kann der Gegner …')],
+      ['Absicht', () => ta('tak.p.absicht', p.absicht, '', 'Ich will …')], ['Aufträge', () => ukSub(t.element).map(([z, n]) => ta('tak.p.auf.' + z, auf[z], n)).join('') || '<p class="empty">–</p>'],
+      ['Besondere Anordnungen', () => ta('tak.p.pers', p.pers, 'Personelles') + ta('tak.p.nd', p.nd, 'Nachrichtendienst') + ta('tak.p.eins', p.eins, 'Einsatz') + ta('tak.p.log', p.log, 'Logistik') + ta('tak.p.fu', p.fu, 'Führungsunterstützung')], ['Standorte', () => ta('tak.p.standort', p.standort, '', 'Standorte')]];
+    h += `<div class="uk-s2"><div class="ap-mw">${map(R.tak.ly)}</div><div class="ap-al uk-fr"><nav class="ap-ot">${OS.map(([n], i) => `<button data-ukc="o|${i + 1}" class="${O === i + 1 ? 'on' : ''}" title="${esc(n)}"><i>${'OAABS'[i]}</i><span>${n}</span></button>`).join('')}</nav><div class="ap-of">${OS[O - 1][1]()}</div></div></div>`;
+  } else if (S === 3) { const P = ukPh(R), ph = R.ph;
+    const chips = `<div class="ap-var uk-ph">${ph.map((x, i) => `<button data-ukc="ph|${x.id}" class="${x === P ? 'on' : ''}"><span>${esc(x.n || 'Phase ' + (i + 1))}</span>${ed && ph.length > 1 ? `<i class="ap-vx" data-ukc="phdel|${x.id}" title="Phase löschen">×</i>` : ''}</button>`).join('')}${add('phadd|', 'Phase')}</div>`;
+    const kps = ukZiele(R).map(z => { const L = (P.kp || []).filter(k => k.z === z.id);
+      return sec(`<span class="uk-zb">${esc(z.n)}</span><em>${esc(z.z || '')}</em>`, L.map(k => `<div class="uk-kp"><label class="uk-f" title="Kontrollpunkt">${ukSv(UK_KP)}<textarea class="bef-ta" rows="1" data-ukf="ph.${P.id}.kp.${k.id}.k"${ro} placeholder="Kontrollpunkt">${esc(k.k || '')}</textarea></label><label class="uk-f" title="Messkriterium">${ukSv(UK_MK)}<textarea class="bef-ta" rows="1" data-ukf="ph.${P.id}.kp.${k.id}.m"${ro} placeholder="Messkriterium">${esc(k.m || '')}</textarea></label>${ed ? `<button class="ap-x" data-ukc="kpdel|${k.id}" title="Löschen">✕</button>` : ''}</div>`).join(''), add('kpadd|' + z.id, 'Kontrollpunkt'), ' uk-zk', ` style="--zc:${z.c}"`); }).join('');
+    h += chips + `<div class="uk-s2"><div class="ap-mw">${map(P.ly)}</div><div class="ap-al uk-fr"><input class="uk-pn" data-ukf="ph.${P.id}.n" value="${esc(P.n || '')}" placeholder="Phase"${ro}>${ta('ph.' + P.id + '.abl', P.abl, '', 'Ablauf / Einspielungen')}${kps}</div></div>`;
+  } else { const SL = ukSlides(R, t, S === 5 ? 'ein' : 'ulr'), key = 'ukP' + S, k = Math.max(0, Math.min(SL.length - 1, ui[key] || 0)); ui[key] = k;
+    h += `<div class="ap-pr uk-pr" id="ap-pr"><div class="ap-ph"><i>${k + 1}</i><b>${esc(SL[k][0])}</b><span class="ap-pn"><button data-ukc="p|-1" title="Zurück">‹</button><em>${k + 1}/${SL.length}</em><button data-ukc="p|1" title="Weiter">›</button><button data-apfs="1" title="Vollbild">⤢</button></span></div><div class="ap-pc">${SL[k][1] || '<p class="empty">–</p>'}</div></div>`; }
+  return h + '</div>'; }
+document.addEventListener('input', ev => { const e = ev.target, k = e.dataset && e.dataset.ukf; if (k == null || currentTab !== 'uebung' || !e.closest('#view')) return; const v = e.value;
+  ukW(R => { ukSet(R, k, v); if (k === 'thema') { const t = ukT(); if (t && !parseKomp(t.kompetenzen).length) { t.taetigkeit = v || 'Verbandsausbildung'; stamp(t); } } });
+  if (e.tagName === 'TEXTAREA') befGrow(e.parentElement);
+  if (/^org\.n\./.test(k)) { const w = document.querySelector('#view .uk-ow'), c = ukC(); if (w && c.t) { const x = document.createElement('div'); x.innerHTML = ukOrg(ukGet(c.t), c.ed); w.replaceWith(x.querySelector('.uk-ow')); } }
+  const m = /^ph\.([^.]+)\.n$/.exec(k); if (m) document.querySelectorAll(`#view .uk-ph [data-ukc="ph|${m[1]}"] span`).forEach(s => { s.textContent = v; }); });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ukc],[data-ukorg]'); if (!b || currentTab !== 'uebung' || !b.closest('#view')) return; ev.preventDefault(); ev.stopPropagation(); const d = b.dataset, fs = !!document.fullscreenElement;
+  if (d.ukorg) { const k = d.ukorg, s = ui.ukOs; if (!s || s === k) ui.ukOs = s === k ? null : k;
+    else { const m = ui.ukOm || 'f'; ukW(R => { const o = R.org; if (m === 'f') { const f = o.fl || (o.fl = {}); if (f[k] === s) delete f[k]; else { let p = s, n = 0; while (p && n++ < 20) { if (p === k) return; p = f[p]; } f[k] = s; } }
+      else { const F = o.fk || (o.fk = []), i = F.findIndex(([a, c]) => (a === s && c === k) || (a === k && c === s)); if (i >= 0) F.splice(i, 1); else F.push([s, k]); } }); ui.ukOs = null; } }
+  else { const [a, v] = d.ukc.split('|'), c = ukC();
+    if (a === 'r') { ui.ukR = +v; ui.ukOs = null; } else if (a === 'o') ui.ukO = +v; else if (a === 'om') ui.ukOm = v; else if (a === 'ph') ui.ukPh = v;
+    else if (a === 'p') { const q = 'ukP' + (ui.ukR || 1); ui[q] = Math.max(0, (ui[q] || 0) + +v); }
+    else if (a === 'gef') ukW(R => { R.gef = R.gef === v ? '' : v; });
+    else if (a === 'fzadd') ukW(R => { R.fz.push({ id: uid(), f: '', z: '' }); });
+    else if (a === 'fzdel') ukW(R => { R.fz = R.fz.filter(x => x.id !== v); R.ph.forEach(p => { p.kp = (p.kp || []).filter(k => k.z !== v); }); });
+    else if (a === 'off') { ukW(R => { const o = R.org.off || (R.org.off = {}); if (o[v]) delete o[v]; else o[v] = 1; }); ui.ukOs = null; }
+    else if (a === 'phadd') ukW(R => { const S0 = ukPh(R), n = { id: uid(), ly: 'uk' + uid(), n: 'Phase ' + (R.ph.length + 1), abl: '', kp: [] };
+      [['aplage', 'l'], ['aplin', 'L']].forEach(([k, pf]) => { D[k] = (D[k] || []).concat((D[k] || []).filter(x => x.apv === S0.ly).map(x => apCp(x, pf + uid(), n.ly))); });
+      if ((R.lym || {})[S0.ly]) R.lym[n.ly] = JSON.parse(JSON.stringify(R.lym[S0.ly])); R.ph.push(n); ui.ukPh = n.id; });
+    else if (a === 'phdel') ukW(R => { if (R.ph.length < 2) return; const P = R.ph.find(x => x.id === v); if (!P) return; R.ph = R.ph.filter(x => x !== P); if (R.lym) delete R.lym[P.ly];
+      ['aplage', 'aplin'].forEach(k => { D[k] = (D[k] || []).filter(x => { if (x.apv !== P.ly) return true; tombstone(x.id); return false; }); }); if (ui.ukPh === v) ui.ukPh = null; });
+    else if (a === 'kpadd') ukW(R => { const P = ukPh(R); (P.kp || (P.kp = [])).push({ id: uid(), z: v, k: '', m: '' }); });
+    else if (a === 'kpdel') ukW(R => { const P = ukPh(R); P.kp = (P.kp || []).filter(k => k.id !== v); });
+    if (!c.t) return; }
+  render(); if (fs) { const e = document.getElementById('ap-pr'); if (e && e.requestFullscreen) e.requestFullscreen().catch(() => {}); }
+  if (d.ukc && /^(fzadd|kpadd)/.test(d.ukc)) setTimeout(() => { const L = document.querySelectorAll(d.ukc.startsWith('fz') ? '#view .uk-z input.uk-zb' : '#view .uk-kp textarea[data-ukf$=".k"]'); if (L.length) L[L.length - 1].focus(); }, 30); }, true);
+document.addEventListener('keydown', ev => { if (currentTab !== 'uebung' || ![4, 5].includes(ui.ukR) || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName || '')) return; const k = ev.key, s = k === 'ArrowRight' || k === 'PageDown' || k === ' ' ? 1 : k === 'ArrowLeft' || k === 'PageUp' ? -1 : 0; if (!s) return; ev.preventDefault();
+  const q = 'ukP' + ui.ukR, n = Math.max(0, (ui[q] || 0) + s); if (n === (ui[q] || 0)) return; ui[q] = n; const fs = document.fullscreenElement; render(); if (fs) { const e = document.getElementById('ap-pr'); if (e && e.requestFullscreen) e.requestFullscreen().catch(() => {}); } });
+/* /uk */
 function befGrow(r) { (r || document).querySelectorAll('textarea.bef-ta').forEach(e => { e.style.height = 'auto'; e.style.height = e.scrollHeight + 2 + 'px'; }); }
 document.addEventListener('input', ev => { const t = ev.target; if (!t.dataset || t.dataset.bef == null || !t.closest('#view')) return; const c = befCtx(); if (!c.t || !c.ed) return; const r = befRec(c), k = t.dataset.bef;
   if (k.startsWith('auf.')) r.auf = Object.assign({}, r.auf, { [k.slice(4)]: t.value }); else r[k] = t.value; stamp(r); touch(); befGrow(t.parentElement); });
@@ -1734,7 +1852,7 @@ function render() {
   if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage' || (currentTab === 'pend' && !ui.fuPend));
   renderTabs(); renderHeader();
   const v = $('#view');
-  const fn = { 'p-zfhr': viewPrint, pend: () => '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewAktion, aktion: viewAktion, termine: viewTermine, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
+  const fn = { 'p-zfhr': viewPrint, pend: () => '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewAktion, aktion: viewAktion, termine: viewTermine, uebung: viewUebung, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
   if (window.fkEmbed) fkEmbed(null);
   v.innerHTML = fn();
@@ -2566,11 +2684,13 @@ const AK_IC = {
   'Handmunition': '<ellipse cx="12" cy="14.5" rx="5" ry="6"/><path d="M10 8.5V6h4v2.5M14 6l3-2M7.5 13h9M7.5 16.5h9"/>',
   'Zusatzsysteme': '<circle cx="12" cy="12" r="7.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1"/>',
   'Kämpfen im Verband': '<circle cx="8" cy="7" r="2.6"/><circle cx="16" cy="7" r="2.6"/><path d="M3 20c0-4 2.2-6.5 5-6.5s5 2.5 5 6.5M11 20c0-4 2.2-6.5 5-6.5s5 2.5 5 6.5"/>',
-  'Verband': '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 6l18 12M21 6L3 18M9 3h6"/>' };
+  'Verband': '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 6l18 12M21 6L3 18M9 3h6"/>',
+  'Verbandsausbildung': '<path d="M2 20l6-8 4 5 3-3 7 6z"/><path d="M14 11V3l5 2.5-5 2.5"/>' };
 const akIc = (k, s) => AK_IC[k] ? `<svg class="ak-ic" viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AK_IC[k]}</svg>` : '';
 function komPick(t, nrs, kats) { const k0 = ui.kpK && ui.kpK.t === t.id ? ui.kpK.k : '';
   const cnt = k => STOFF_INF.filter(o => o.kat === k && nrs.includes(String(o.nr))).length;
-  return `<div class="kp"><div class="kp-k">${kats.map(k => `<button type="button" class="kp-b${k === k0 ? ' on' : ''}${cnt(k) ? ' has' : ''}" data-kpk="${esc(t.id)}|${esc(k)}" title="${esc(k)}">${akIc(k, 22)}<span>${esc(k)}</span>${cnt(k) ? `<i>${cnt(k)}</i>` : ''}</button>`).join('')}</div>${k0 ? `<div class="kp-v">${STOFF_INF.filter(o => o.kat === k0).map(o => `<button type="button" class="kp-c${nrs.includes(String(o.nr)) ? ' on' : ''}" data-kpn="${esc(t.id)}|${o.nr}" title="${esc(o.titel)}"><b>${o.nr}</b> ${esc(typeof akKurz === 'function' ? akKurz(o) : o.titel)}</button>`).join('')}</div>` : ''}</div>`; }
+  const VA = 'Verbandsausbildung', uk = ukHas(t.id); kats = kats.concat(VA);
+  return `<div class="kp"><div class="kp-k">${kats.map(k => `<button type="button" class="kp-b${k === VA ? ' kp-va' : ''}${k === k0 ? ' on' : ''}${cnt(k) || (k === VA && uk) ? ' has' : ''}" data-kpk="${esc(t.id)}|${esc(k)}" title="${esc(k)}">${akIc(k, 22)}<span>${esc(k)}</span>${cnt(k) ? `<i>${cnt(k)}</i>` : ''}</button>`).join('')}</div>${k0 && k0 !== VA ? `<div class="kp-v">${STOFF_INF.filter(o => o.kat === k0).map(o => `<button type="button" class="kp-c${nrs.includes(String(o.nr)) ? ' on' : ''}" data-kpn="${esc(t.id)}|${o.nr}" title="${esc(o.titel)}"><b>${o.nr}</b> ${esc(typeof akKurz === 'function' ? akKurz(o) : o.titel)}</button>`).join('')}</div>` : ''}</div>`; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kpk],[data-kpn]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   const [id, v] = (b.dataset.kpk || b.dataset.kpn).split('|'), t = D.termine.find(x => x.id === id); if (!t || !canEdit('termine', t)) return;
   if (b.dataset.kpk) ui.kpK = { t: id, k: ui.kpK && ui.kpK.t === id && ui.kpK.k === v ? '' : v };
@@ -2580,7 +2700,8 @@ function komPanel(t, ro, a) {
   if (UOS) return '';
   const nrs = parseKomp(t.kompetenzen), list = nrs.map(n => STOFF_INF.find(o => String(o.nr) === n) || { nr: n, titel: '(unbekannte Nr)' });
   const kats = [...new Set(STOFF_INF.map(o => o.kat))];
-  return `<div class="lp-w" data-key="kompetenzen">${ro ? '' : komPick(t, nrs, kats)}</div>${'' && `<select id="tm-komp-add" data-id="${esc(t.id)}"><option value="">+ Kompetenz hinzufügen …</option>${kats.map(k => `<optgroup label="${esc(k)}">${STOFF_INF.filter(o => o.kat === k).map(o => `<option value="${o.nr}"${nrs.includes(String(o.nr)) ? ' disabled' : ''}>${o.nr} ${esc(o.titel.length > 60 ? o.titel.slice(0, 58) + '…' : o.titel)}</option>`).join('')}</optgroup>`).join('')}</select>`}
+  const k0 = ui.kpK && ui.kpK.t === t.id ? ui.kpK.k : '', uk = ukHas(t.id), ukb = (k0 === 'Verbandsausbildung' && !ro) || uk ? `<div class="bef-row"><button class="bef-go" data-ukopen="${esc(t.id)}">${UK_IC}<b>Übungskonzept</b>${uk ? '<i class="bef-dot"></i>' : ''}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>` : '';
+  return `<div class="lp-w" data-key="kompetenzen">${ro ? '' : komPick(t, nrs, kats)}${ukb}</div>${'' && `<select id="tm-komp-add" data-id="${esc(t.id)}"><option value="">+ Kompetenz hinzufügen …</option>${kats.map(k => `<optgroup label="${esc(k)}">${STOFF_INF.filter(o => o.kat === k).map(o => `<option value="${o.nr}"${nrs.includes(String(o.nr)) ? ' disabled' : ''}>${o.nr} ${esc(o.titel.length > 60 ? o.titel.slice(0, 58) + '…' : o.titel)}</option>`).join('')}</optgroup>`).join('')}</select>`}
     ${list.length ? `<ul class="tm-komp">${list.map(o => `<li><b>${esc(o.nr)}</b> ${esc(o.titel)}</li>`).join('')}</ul>` : ''}`;
 }
 /* Vorschläge Tätigkeit: früher eingetippte Tätigkeiten (häufigste zuerst); übernimmt Kategorie/Leistung der früheren */
@@ -3385,7 +3506,7 @@ function importData(file) {
   r.readAsText(file);
 }
 /* ===================== Zusammenführen und Ordner-Abgleich ===================== */
-const ARRS = ['befehle', 'termine', 'auftraege', 'lage', 'antraege', 'personen', 'zuege', 'linien', 'ausb', 'pend', 'lektionen', 'lbew', 'kader', 'hkader', 'glStore', 'apterm', 'aplage', 'aplin'];
+const ARRS = ['befehle', 'termine', 'auftraege', 'lage', 'antraege', 'personen', 'zuege', 'linien', 'ausb', 'pend', 'lektionen', 'lbew', 'kader', 'hkader', 'glStore', 'apterm', 'aplage', 'aplin', 'uebung'];
 const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail'];
 const clone = o => JSON.parse(JSON.stringify(o));
 function mergeData(a, b) {
