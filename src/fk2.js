@@ -122,6 +122,8 @@ function delUnit(u) {
   D.termine.filter(t => all.has(t.element)).forEach(t => tombstone(t.id)); D.termine = D.termine.filter(t => !all.has(t.element));
   if (u.kind === 'zug') D.zuege = D.zuege.filter(x => x !== u.z); else { u.z.gruppen = u.z.gruppen.filter(g => g.id !== u.id); stamp(u.z); }
   tombstone(u.id); if (D.fkU) all.forEach(id => delete D.fkU[id]); }
+function persShort(u) { const A = allPers(u).map(x => x.p); const n = st => A.filter(p => p.st === st).length, v = n('verletzt (selbständig)') + n('verletzt (nicht selbständig)'), ab = n('abwesend'), mm = A.filter(p => p.mat === 'Mangel' || p.mun === 'Mangel').length;
+  const L = [v ? v + ' verletzt' : '', ab ? ab + ' abwesend' : '', mm ? mm + ' Mangel' : ''].filter(Boolean); return `<small class="${L.length ? 'ps-bad' : ''}">${L.length ? esc(L.join(' · ')) : 'einsatzfähig'}</small>`; }
 /* Pendenzen */
 const pendPx = r => px(r, { txt: 'text', unit: 'element' }, { get: { termin: o => o.bis ? o.bis + 'T' + (o.von || '00:00') : '', st: o => o.erledigt ? 'erledigt' : o.inBearb ? 'in Bearbeitung' : 'offen' },
   set: { termin: (o, v) => { const [d, t] = String(v || '').split('T'); o.bis = d || ''; o.von = t && t !== '00:00' ? t : ''; try { pendTermin(o); } catch (e) {} }, st: (o, v) => { o.erledigt = v === 'erledigt'; o.inBearb = v === 'in Bearbeitung'; } } });
@@ -523,10 +525,6 @@ function persSec(u) {
     <div class="row"><label>Gruppe${sel(u.id, grs.map(g => [g.id, (U(g.parent) ? U(g.parent).name + ' ' : '') + g.name]), `data-pmove="${p.id}"`)}</label><button class="small danger" data-pdel="${p.id}" style="align-self:flex-end">Entfernen</button></div></div></details>`; }).join('');
   return h + `<div class="row"><button class="ic-add add" data-padd="1" style="flex:1;width:auto" title="Soldat hinzufügen">+</button>${!P.length ? '<button class="add" data-pstd="1" style="flex:1;width:auto">+ Standardbesetzung</button>' : ''}</div></div>`;
 }
-function persSum(u) { const A = allPers(u).map(x => x.p); if (!A.length) return '';
-  const c = P_ST.slice(1).map(s => [s[1], A.filter(p => p.st === s[0]).length, s[2]]).filter(x => x[1]);
-  const mm = [['Mat', A.filter(p => p.mat === 'Mangel').length], ['Mun', A.filter(p => p.mun === 'Mangel').length]].filter(x => x[1]);
-  return c.length || mm.length ? `<div class="psum">${c.map(([l, n, col]) => `<span><i style="background:${col}"></i>${n} ${esc(l)}</span>`).join('')}${mm.map(([l, n]) => `<span><i style="background:#d32f2f"></i>${n} ${l}-Mangel</span>`).join('')}</div>` : ''; }
 /* Pendenzen */
 const PEND_ST = [['offen', 'offen'], ['in Bearbeitung', 'in Bearbeitung'], ['erledigt', 'erledigt']], PEND_PRIO = [['hoch', 'hoch'], ['normal', 'normal'], ['tief', 'tief']];
 function pendSec(u) { const L = (V.pend || []).filter(x => x.unit === u.id && x.st !== 'erledigt').sort((a, b) => String(a.termin || '~').localeCompare(String(b.termin || '~')));
@@ -749,10 +747,11 @@ function renderSheet() {
       const sysx = Object.entries(st.sys);
       h += `<div class="sec stv${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4>${u.parent && U(u.parent) ? `<button class="li up" data-sel="${u.parent}"><span>‹</span><span>${sigIcon(sigOf(U(u.parent)), 'Blau', 22)}</span><b>${esc(U(u.parent).name || '')}</b></button>` : ''}`;
       h += card(tn, 'Jetzt', false);
-      h += `<div class="stk"><div class="stk-h"><span class="amp amp-${st.amp}"></span><b>${st.ef}<i>/${st.best}</i></b><small>einsatzfähig</small></div>${lstBlock(u.kind === 'kp' ? 'kp' : u.kind, u.kind === 'kp' ? 'kp' : u.id, (u.kind === 'zug' ? 'Z ' : '') + u.name)}${sysx.length ? `<div class="stk-s">${sysx.map(([n, v]) => `<span class="${v === 'ausgefallen' ? 'ausg' : 'eing'}">${esc(n)}</span>`).join('')}</div>` : ''}${persSum(u)}`;
+      const LK = u.kind === 'kp' ? 'kp' : u.kind, LI = u.kind === 'kp' ? 'kp' : u.id, LA = lstEval(LK, LI).auf;
+      h += `<div class="stk"><div class="stk-h"><span class="amp amp-${st.amp}"></span><b>${st.ef}<i>/${st.best}</i></b>${persShort(u)}</div>${lstBlock(LK, LI, (u.kind === 'zug' ? 'Z ' : '') + u.name, { tfull: 1 })}${sysx.length ? `<div class="stk-s">${sysx.map(([n, v]) => `<span class="${v === 'ausgefallen' ? 'ausg' : 'eing'}">${esc(n)}</span>`).join('')}</div>` : ''}`;
       h += '</div>';
       if (u.kind === 'gr') h += `<div class="chips sysg">${sysT().map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : v === 'n/a' ? 'na' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div><input class="sysbem" data-u="bem" value="${esc(u.bem || '')}" placeholder="Bemerkung Systeme">`;
-      h += card(tx, 'Nächster Auftrag', true) + '</div>'; }
+      h += (tx && LA && tx.id === LA.id ? '' : card(tx, 'Nächster Auftrag', true)) + '</div>'; }
     if (u.kind === 'gr') h += persSec(u);
     const ts = tasksOf(u.id).sort((a, b) => (a.day + a.von).localeCompare(b.day + b.von));
     h += `<div class="sec${shut('Aufträge')}"><h4 data-fold="Aufträge"><span>Aufträge</span><small>${ts.length || ''}</small></h4>${ts.map((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
