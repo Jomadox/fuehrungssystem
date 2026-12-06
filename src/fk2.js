@@ -629,6 +629,7 @@ function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" widt
  ${H(F('komp'), 'Kompetenz: Balken grün/gelb/rot, antippen zum Bearbeiten.')}
  ${H(F('sel'), 'Selektion: 1 Gespräch, 2 Liste, 3 Kader.')}
  ${H(F('akt'), 'Aktionsplanung: im Termin öffnen, Schritte 1–5.')}
+ ${H(I('0 0 24 24', '<path d="M2 20l6-8 4 5 3-3 7 6z"/><path d="M14 11V3l5 2.5-5 2.5"/>', 2), 'Übungskonzept: Termin Ausbildung → Verbandsausbildung. Übungsleitung: Rolle antippen, dann zweite Rolle = Führung bzw. Funk verbinden. Karten haben eigene Zeichnungen (nicht in der Lage). Neue Phase übernimmt die Zeichnungen der aktuellen.')}
  ${H(I('0 0 24 24', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>', 2), 'Einstellungen: Ordner-Abgleich, Export/Import, Drucken, Karte, Betreuung.')}</div>`; }
 /* Drucken: Produkt wählen, Kartenbereich als Rechteck auf der Karte (Mitte = Kartenmitte), Massstab */
 const PR_PROD = () => isKp() ? [['p-kp', 'Tagesbefehl', 1], ['p-woche', 'Wochenarbeitsplan', 0]] : [['p-zfhr', 'Zfhr-Dokument', 1]];
