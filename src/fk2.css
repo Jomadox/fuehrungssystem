@@ -620,3 +620,25 @@ body.fk-ftmap #fk-ftabs{z-index:1200}
 .dp-col{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}#fk .dp-col .dcol{width:28px!important;height:28px!important;min-width:0!important;min-height:0!important;padding:0!important;flex:none!important;border-radius:50%!important;background:var(--c)!important;border:3px solid #fff!important;box-shadow:0 0 0 1px #d2d2d7!important}#fk .dp-col .dcol.on{box-shadow:0 0 0 2.5px var(--c)!important}
 
 #fk #btn-exp,#fk #btn-imp{display:none!important}.dsec .d-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* simp30: Zeit nicht jetzt */
+#fk header .clock.notnow{background:#fff4e5!important;box-shadow:inset 0 0 0 2px #ff9500!important;color:#b25000}
+#fk header #ck-now{background:#ff9500!important;color:#fff!important;font-weight:700;font-size:13px;padding:0 10px!important;border-radius:10px!important;width:auto!important;min-width:0!important}
+#fk header #ck-now[hidden]{display:none!important}
+
+/* simp30: Leiste mit Symbolen */
+#fk-ftabs button{display:flex!important;align-items:center;gap:6px}
+#fk-ftabs .fti{flex:none;opacity:.75}#fk-ftabs button.on .fti{opacity:1}
+#fk-ftabs button.on{background:#0a84ff!important;color:#fff!important}
+@media (max-width:700px){#fk-ftabs button{flex-direction:column;gap:1px;padding:3px 5px!important;font-size:10px!important;line-height:12px!important;min-width:46px}#fk-ftabs .fti{width:18px;height:18px}}
+#fk #fk-print{display:none!important}
+#fk .pr-sc{display:flex;align-items:center;gap:10px;margin:4px 0 8px}#fk .pr-sc .chip{width:36px;height:34px;padding:0;font-size:18px;font-weight:600;justify-content:center;display:inline-flex;align-items:center}#fk .pr-sc b{min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+#fk .sgp-c,.sgp-c{position:relative}
+.sgp-more{position:absolute;right:-6px;bottom:-4px;width:28px;height:28px;border-radius:10px;border:0;background:#e5e5ea;color:#1d1d1f;font:700 18px/1 -apple-system,Arial,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}.sgp-more.on{background:#1d1d1f;color:#fff}
+.sg-b.sg-all .sg-dots{font-size:22px;font-weight:700;line-height:34px;height:34px;display:block}
+/* simp30: Zeichnen-Palette: Namen nur bei gewählter Kachel */
+#fk .dp-grid .dp-b>span{display:none}#fk .dp-grid .dp-b.on>span{display:block}
+#fk .dp-rec{padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid #e5e5ea}
+#fk .dp-col .dfree{width:34px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}#fk .dp-col .dp-sep{width:8px}
+#fk .hlp2{flex-direction:row;align-items:center;gap:12px}#fk .hlp2>i{flex:none;width:34px;display:flex;justify-content:center;color:#1d1d1f}#fk .hlp2 span{font-size:13px;color:#3a3a3c}
+#fk .hlp-ck{font-size:12px;background:#fff4e5;box-shadow:inset 0 0 0 2px #ff9500;color:#b25000;border-radius:6px;padding:2px 4px}#fk .hlp-amp{width:14px;height:14px;border-radius:50%;background:#e0a000;box-shadow:10px 0 0 #d32f2f;margin-right:10px}

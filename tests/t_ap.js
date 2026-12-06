@@ -7,7 +7,7 @@ console.log(w,'btn',await m.evaluate(()=>!!document.querySelector('#fk-tm [data-
 await m.click('#fk-tm [data-apopen]');await m.waitForTimeout(500);
 console.log(w,await m.evaluate(()=>currentTab+' '+ui.apS+' steps='+document.querySelectorAll('.ap-steps button').length+' tab='+(document.querySelector('#fk-ftabs .on')||{}).dataset?.ft));
 // Schritt 1
-await m.fill('[data-apf$=".t"]','Sicherung Raum');await m.selectOption('[data-apf$=".del"]',{index:1});
+await m.fill('[data-apf$=".t"]','Sicherung Raum');await m.click('[data-apdel]:nth-child(2)');
 await m.click('[data-aptm2]');await m.waitForTimeout(300);await m.click('[data-aptmadd]');await m.waitForTimeout(300);
 
 console.log(w,'s1',await m.evaluate(id=>{const r=D.befehle.find(x=>x.id==='bef|'+id);return JSON.stringify(r.ap.teil)+' its='+D.termine.filter(x=>x.ap===id).map(x=>x.element+':'+x.taetigkeit).join(',')+' iz='+document.querySelectorAll('.ap-iz').length},tid));

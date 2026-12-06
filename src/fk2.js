@@ -216,8 +216,9 @@ function labOf(u) { const g = sigOf(u); if (g.fn !== 'unit' || u.side === 'R') r
 function symSVG(u, st, px = 64) {
   const P = u.side === 'R' ? (u.partei || 'Rot') : 'Blau', lb = labOf(u), g = Object.assign({}, sigOf(u), { bez: '', vgs: '' }), unit = g.fn === 'unit';
   const ltx = (x, anc, v) => v ? `<text x="${x}" y="${P === 'Blau' ? 50 : 62}" text-anchor="${anc}" font-family="Arial" font-weight="700" font-size="38" fill="#000" stroke="#fff" stroke-width="8" paint-order="stroke">${esc(v)}</text>` : '', lbl = unit ? ltx(P === 'Blau' ? -84 : -70, 'end', lb.bez) + ltx(P === 'Blau' ? 84 : 70, 'start', lb.vgs) : '';
-  const amp = st && st.amp !== 'na' ? `<circle cx="${P === 'Rot' ? 52 : 75}" cy="${P === 'Rot' ? -52 : -50}" r="17" fill="${{ gruen: '#2e7d32', gelb: '#e0a000', rot: '#d32f2f' }[st.amp]}" stroke="#fff" stroke-width="6"/>` : '';
-  const bar = '';
+  const amp = st && (st.amp === 'gelb' || st.amp === 'rot') ? `<circle cx="${P === 'Rot' ? 52 : 75}" cy="${P === 'Rot' ? -52 : -50}" r="17" fill="${{ gruen: '#2e7d32', gelb: '#e0a000', rot: '#d32f2f' }[st.amp]}" stroke="#fff" stroke-width="6"/>` : '';
+  let bar = ''; if (st && typeof LST_ICO !== 'undefined') { const T = nowAbs(), a = tasksOf(u.id).find(t => tAbs(t, 'von') <= T && tAbs(t, 'bis') > T), tm = a && D.termine.find(x => x.id === a.id), c = tm && tm.leistung && lstCode(tm.leistung);
+    if (c && LST_ICO[c]) bar = `<g transform="translate(-104,-112)"><rect width="66" height="48" rx="12" fill="#fff" stroke="#0a84ff" stroke-width="4"/><svg x="7" y="6" width="52" height="36" viewBox="0 0 24 16" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LST_ICO[c]}</svg><title>${esc(tm.leistung)}</title></g>`; }
   const nm = unit ? `<title>${esc(u.name || '')}</title>` : `<text x="0" y="${P === 'Rot' ? 112 : 104}" text-anchor="middle" font-family="-apple-system,Arial" font-weight="700" font-size="34" fill="#1d1d1f" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(String(u.name || '').slice(0, 16))}</text>`;
   return `<svg width="${px}" height="${px * 1.1}" viewBox="-95 -100 190 220" style="overflow:visible">${sigBody(g, P).body}${bar}${amp}${lbl}${nm}</svg>`;
 }
@@ -226,13 +227,16 @@ const PT_LIST = SIG_POINTS.filter(x => !SIG_PT_HIDDEN[x[0]] && x[0] !== 'p-text'
 function sigEditor(g, side, go) {
   g = normSig(g); const P = side === 'R' ? 'Rot' : side === 'B' ? 'Blau' : side, on = (a, b) => a === b ? ' on' : '';
   const fo = g.fn === 'unit', f = (k, ph) => `<input data-sgf="${k}" value="${esc(g[k] || '')}" placeholder="${ph}" title="${ph}">`;
-  const L = fo ? [f('dtg', 'Datum/Zeit'), f('ort', 'Ort'), f('typ', 'Typ/Kaliber'), side !== 'R' ? f('bez', 'Fo Nr') : ''] : [], R = fo ? [f('vv', '+ / –'), f('bem', 'Bemerkung'), f('spr', 'Sprache'), side !== 'R' ? f('vgs', 'Vorg. Stufe') : ''] : [];
+  const fx = (k, ph) => K.sgX || g[k] ? f(k, ph) : '', nX = ['dtg', 'ort', 'typ', 'vv', 'bem', 'spr'].concat(side !== 'R' ? ['bez', 'vgs'] : []).filter(k => !g[k]).length;
+  const L = fo ? [fx('dtg', 'Datum/Zeit'), fx('ort', 'Ort'), fx('typ', 'Typ/Kaliber'), side !== 'R' ? fx('bez', 'Fo Nr') : ''] : [], R = fo ? [fx('vv', '+ / –'), fx('bem', 'Bemerkung'), fx('spr', 'Sprache'), side !== 'R' ? fx('vgs', 'Vorg. Stufe') : ''] : [];
   const pv = sigIcon(Object.assign({}, g, { bez: '', vgs: '', dtg: '', ort: '', typ: '', vv: '', bem: '', spr: '' }), P, 130);
-  let h = `<div class="sg-prev sgp${fo ? '' : ' np'}">${fo ? `<div class="sgp-l">${L.join('')}</div>` : ''}<div class="sgp-c">${pv}</div>${fo ? `<div class="sgp-r">${R.join('')}</div>` : `<b class="sgp-n">${esc(sigName(g))}</b>`}${go ? `<button class="sgp-go ${side === 'R' ? 'rot' : 'blau'}" id="${go}" title="In der Karte setzen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M12 7v6M9 10h6"/></svg></button>` : ''}</div>${fo ? `<div class="sgp-n">${esc(sigName(Object.assign({}, g, { bez: '', vgs: '' })))}</div>` : ''}`;
+  let h = `<div class="sg-prev sgp${fo ? '' : ' np'}">${fo ? `<div class="sgp-l">${L.join('')}</div>` : ''}<div class="sgp-c">${pv}${fo && (nX || K.sgX) ? `<button class="sgp-more${K.sgX ? ' on' : ''}" data-sgx="1" title="${K.sgX ? 'Leere Ergänzungen ausblenden' : 'Ergänzungen (Datum, Ort, Typ, Bemerkung …)'}">${K.sgX ? '−' : '+'}</button>` : ''}</div>${fo ? `<div class="sgp-r">${R.join('')}</div>` : `<b class="sgp-n">${esc(sigName(g))}</b>`}${go ? `<button class="sgp-go ${side === 'R' ? 'rot' : 'blau'}" id="${go}" title="In der Karte setzen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M12 7v6M9 10h6"/></svg></button>` : ''}</div>${fo ? `<div class="sgp-n">${esc(sigName(Object.assign({}, g, { bez: '', vgs: '' })))}</div>` : ''}`;
   h += `<div class="sg-k">Art</div><div class="sg-grid sg-art"><button class="sg-b${on(g.fn, 'unit')}" data-sgfn="unit">${sigIcon({ fn: 'unit', mods: [] }, P, 34)}<span>Formation</span></button>${PT_LIST.map(x => `<button class="sg-b${on(g.fn, x[0])}" data-sgfn="${x[0]}">${sigIcon({ fn: x[0] }, P, 34)}<span>${esc(x[1].split(' / ')[0])}</span></button>`).join('')}</div>`;
   const stk = `<div class="sg-k">Stärke</div><div class="sg-chips">${SIG_SIZES.map(x => `<button class="chip${on(g.size || '', x[0])}" data-sgsize="${x[0]}" title="${esc(x[0] ? x[1].replace(/ \S+$/, '') : 'keine')}">${esc(x[0] ? x[1].split(' ').pop() : '-')}</button>`).join('')}</div>`;
   if (g.fn === 'unit') {
-    h += stk + `<div class="sg-k">Truppengattung</div><div class="sg-grid">${SIG_UNITS.filter(x => x[0] !== 'irr').map(x => `<button class="sg-b${g.mods.includes(x[0]) ? ' on' : ''}" data-sgmod="${x[0]}" title="${esc(x[1])}">${sigIcon({ fn: 'unit', mods: [x[0]] }, P, 34)}<span>${esc(SIG_ABBR[x[0]] || x[1])}</span></button>`).join('')}</div>`;
+    h += stk + `<div class="sg-k">Truppengattung</div><div class="sg-grid">${(() => { const all = SIG_UNITS.filter(x => x[0] !== 'irr'), rec = sgRecent(), keep = new Set([...g.mods, ...rec, 'inf']);
+      const L = K.sgAll ? all : [...rec, ...all.map(x => x[0]).filter(k => keep.has(k) && !rec.includes(k))].map(k => all.find(x => x[0] === k)).filter(Boolean);
+      return L.map(x => `<button class="sg-b${g.mods.includes(x[0]) ? ' on' : ''}" data-sgmod="${x[0]}" title="${esc(x[1])}">${sigIcon({ fn: 'unit', mods: [x[0]] }, P, 34)}<span>${esc(SIG_ABBR[x[0]] || x[1])}</span></button>`).join('') + (L.length < all.length || K.sgAll ? `<button class="sg-b sg-all" data-sgall="1" title="${K.sgAll ? 'weniger' : 'alle Truppengattungen'}"><span class="sg-dots">${K.sgAll ? '−' : '…'}</span></button>` : ''); })()}</div>`;
   } else if (PT_MODS[g.fn]) {
     h += `<div class="sg-k">Typ</div><div class="sg-grid">${PT_MODS[g.fn].map(m => `<button class="sg-b${on(g.pm || '', m[0])}" data-sgpm="${m[0]}">${sigIcon({ fn: g.fn, pm: m[0] }, P, 34)}<span>${esc(m[1])}</span></button>`).join('')}</div>`;
     if (g.fn === 'p-fix') h += `<div class="sg-k">Kappe</div><div class="sg-chips">${FIX_CAP.map(c => `<button class="chip${on(g.cap || '', c[0])}" data-sgcap="${c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
@@ -240,10 +244,13 @@ function sigEditor(g, side, go) {
   if (g.fn === 'p-irr') h += stk;
   return `<div class="sg">${h}</div>`;
 }
+function sgRecent(m) { let r = []; try { r = JSON.parse(localStorage.getItem('fkSgRecent') || '[]'); } catch (e) {} if (m) { r = [m, ...r.filter(x => x !== m)].slice(0, 6); try { localStorage.setItem('fkSgRecent', JSON.stringify(r)); } catch (e) {} } return r; }
 function sigApply(g, b) {
   g = normSig(g);
   if (b.dataset.sgfn != null) { g.fn = b.dataset.sgfn; if (g.fn !== 'unit') g.mods = []; g.pm = ''; }
-  else if (b.dataset.sgmod) { const m = b.dataset.sgmod; g.mods = g.mods.includes(m) ? g.mods.filter(x => x !== m) : [...g.mods, m]; if (m === 'kpfix') g.mods = g.mods.filter(x => x !== 'kpmob'); if (m === 'kpmob') g.mods = g.mods.filter(x => x !== 'kpfix'); }
+  else if (b.dataset.sgx) K.sgX = !K.sgX;
+  else if (b.dataset.sgall) K.sgAll = !K.sgAll;
+  else if (b.dataset.sgmod) { const m = b.dataset.sgmod; sgRecent(m); g.mods = g.mods.includes(m) ? g.mods.filter(x => x !== m) : [...g.mods, m]; if (m === 'kpfix') g.mods = g.mods.filter(x => x !== 'kpmob'); if (m === 'kpmob') g.mods = g.mods.filter(x => x !== 'kpfix'); }
   else if (b.dataset.sgpm != null) g.pm = b.dataset.sgpm;
   else if (b.dataset.sgcap != null) g.cap = b.dataset.sgcap;
   else if (b.dataset.sgsize != null) g.size = b.dataset.sgsize;
@@ -475,15 +482,20 @@ function dpPrev(typ, pm, pa) { const W = 120, H = 70, area = LIN_AREA[typ];
 const FIC = {"fpoly": "<svg viewBox=\"0 0 24 24\" width=\"34\" height=\"34\"><path d=\"M4 8l9-4 7 7-4 9-10-3z\" fill=\"#1565c0\" fill-opacity=\".15\" stroke=\"#1565c0\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/></svg>", "flin": "<svg viewBox=\"0 0 24 24\" width=\"34\" height=\"34\"><path d=\"M3 17L10 9l5 5 6-8\" fill=\"none\" stroke=\"#1565c0\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "fpf": "<svg viewBox=\"0 0 24 24\" width=\"34\" height=\"34\"><path d=\"M3 18L17 7\" fill=\"none\" stroke=\"#1565c0\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M21 4l-7.5 1.6 4 4.6z\" fill=\"#1565c0\"/></svg>"};
 function drawPalSheet() { const t = K.dtpl; if (t.typ === 'punkt' && !t.sig) t.sig = normSig({ fn: 'p-fix' });
   const on = (k, sub) => t.typ === k && (sub == null || (k === 'pfeil' ? t.pm === sub : k === 'punkt' ? normSig(t.sig).fn === sub : true)) ? ' on' : '';
-  const it = (key, img, lbl, k, sub) => `<button class="sg-b dp-b${on(k, sub)}" data-dpi="${key}">${img}<span>${esc(lbl)}</span></button>`;
+  const it = (key, img, lbl, k, sub) => `<button class="sg-b dp-b${on(k, sub)}" data-dpi="${key}" title="${esc(lbl)}">${img}<span>${esc(lbl)}</span></button>`;
+  const IT = {}, reg = (key, img, lbl, k, sub) => { IT[key] = [key, img, lbl, k, sub]; return it(key, img, lbl, k, sub); };
   const sec = (n, items) => `${n ? `<div class="sg-k">${n}</div>` : ''}<div class="sg-grid dp-grid">${items}</div>`;
   let h = `<button class="sh-x fl-x" id="dp-x">✕</button><div class="sh-b fl-b"><button class="ib go-top" id="dp-go">In der Karte zeichnen</button><div class="sg">`;
-  h += sec('Text', it('text', '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>', 'Textfeld', 'text') + Object.entries(FREE_TYP).map(([k, l]) => it(k, FIC[k], l, k)).join('')) + (FREE_TYP[t.typ] ? `<div class="sg-chips dp-col">${FREE_COL.map(([k, l]) => `<button class="chip dcol${(t.col || '#1565c0') === k ? ' on' : ''}" data-dcol="${k}" title="${l}" style="--c:${k}"></button>`).join('')}</div>` : '');
-  DP_SEC.forEach(([n, L]) => { h += sec(n, L.map(k => it(k, dpPrev(k), dpShort(dName(k)), k)).join('')); });
+  h += '\u0000'; let b = '';
+  const fk = FREE_TYP[t.typ] ? t.typ : (K.dpFree || 'fpoly');
+  b += sec('Text', reg('text', '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>', 'Textfeld', 'text') + `<button class="sg-b dp-b${FREE_TYP[t.typ] ? ' on' : ''}" data-dpi="${fk}" title="frei zeichnen">${FIC[fk]}<span>frei</span></button>`) + (FREE_TYP[t.typ] ? `<div class="sg-chips dp-col">${Object.entries(FREE_TYP).map(([k, l]) => `<button class="chip dfree${t.typ === k ? ' on' : ''}" data-dpi="${k}" title="${esc(l)}">${FIC[k].replace(/width="34" height="34"/, 'width="22" height="22"')}</button>`).join('')}<span class="dp-sep"></span>${FREE_COL.map(([k, l]) => `<button class="chip dcol${(t.col || '#1565c0') === k ? ' on' : ''}" data-dcol="${k}" title="${l}" style="--c:${k}"></button>`).join('')}</div>` : '');
+  Object.entries(FREE_TYP).forEach(([k, l]) => { IT[k] = [k, FIC[k], l, k]; });
+  DP_SEC.forEach(([n, L]) => { b += sec(n, L.map(k => reg(k, dpPrev(k), dpShort(dName(k)), k)).join('')); }); h += b;
   { const pa = t.partei || 'Blau'; h += `<div class="sg-k dp-kh"><span>Pfeile</span><span class="sg-chips dp-pa">${[['Blau', 'Freund'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${pa === k ? ' on' : ''} pa-${k}" data-ptpa="${k}">${l}</button>`).join('')}</span></div>`; }
-  h += sec('', PFEIL_PM.map(([k, l]) => it('pfeil|' + k, dpPrev('pfeil', k, t.partei), l.replace('Abgebrochener Angriff', 'Abgebrochen').replace('Abgebrochen und in Stellung', 'In Stellung'), 'pfeil', k)).join(''));
-  h += sec('Punkte', PTD_L.map(([k, l]) => it('punkt|' + k, sigIcon({ fn: k }, t.partei || 'Blau', 34), l, 'punkt', k)).join(''));
+  h += sec('', PFEIL_PM.map(([k, l]) => reg('pfeil|' + k, dpPrev('pfeil', k, t.partei), l.replace('Abgebrochener Angriff', 'Abgebrochen').replace('Abgebrochen und in Stellung', 'In Stellung'), 'pfeil', k)).join(''));
+  h += sec('Punkte', PTD_L.map(([k, l]) => reg('punkt|' + k, sigIcon({ fn: k }, t.partei || 'Blau', 34), l, 'punkt', k)).join(''));
   h += `</div>`;
+  { let r = []; try { r = JSON.parse(localStorage.getItem('fkDpRecent') || '[]'); } catch (e) {} r = r.filter(k => IT[k]).slice(0, 4); h = h.replace('\u0000', r.length ? `<div class="sg-grid dp-grid dp-rec">${r.map(k => it(...IT[k])).join('')}</div>` : ''); }
   if (t.typ === 'grenze') h += `<div class="row"><label>Stufe<select data-dp="ebene">${GRENZ_EBENEN.map(([k, l]) => `<option value="${k}"${t.ebene === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
   if (t.typ === 'punkt') h += ptEd(t.sig, t.partei || 'Blau', true);
   return h + `</div>`; }
@@ -600,19 +612,24 @@ function rkMove(store, grp, pid, d, u) {
   const i = L.findIndex(x => x.p.id === pid), j = i + d; if (i < 0 || j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]];
   L.forEach((x, k) => { (isK ? kaR : hkR)(x.p.id).rang = k; }); commit(); }
 /* Einstellungen */
-function helpSheet() { const H = (t, x) => `<div class="hlp"><b>${t}</b><span>${x}</span></div>`;
-  return `<div class="sh-h"><b style="flex:1">Hilfe</b><button class="sh-x" id="help-x">✕</button></div><div class="sh-b">
-    ${H('Rolle', 'Beim Öffnen wählen. Wechseln über die Kp-Signatur oben.')}
-    ${H('Eigener Verband', 'Signatur oben links antippen.')}
-    ${H('Status', 'Jetzt, Status des Verbands, nächster Auftrag. ⤢ zeigt alle Unterstellten.')}
-    ${H('Gliederung · Zeit · Kompetenz · Selektion', 'Öffnen im Vollbild, ← führt zurück. Verbände nur in der Gliederung hinzufügen.')}
-    ${H('Unterstellte', 'Signatur auf der Karte antippen: gleiche Reiter. ‹ führt zum übergeordneten Verband.')}
-    ${H('Einzeichnen', 'Blau = eigener Verband, Rot = Gegner: Signatur wählen, dann Doppelklick auf die Karte (Handy: lang tippen). Feder = Linien, Räume, Punkte, Text.')}
-    ${H('Verschieben', 'Signatur auf der Karte ziehen. Bei eigenen Verbänden entsteht ein Auftrag mit Ort.')}
-    ${H('Linien und Räume', 'Zeichnen: Punkte setzen, letzten Punkt mit Rechtsklick (Handy: lang tippen). Anklicken: Punkte ziehen, Zwischenpunkt ziehen fügt Punkt ein, Doppelklick auf Punkt löscht ihn, Mitte ziehen verschiebt alles.')}
-    ${H('Lagebild', 'Export sichert alles als Datei, Import liest eine Datei ein. Keine Cloud.')}
-    ${H('Drucken', 'Produkt und Massstab wählen, Karte unter dem roten Rahmen verschieben, dann Drucken.')}
-    ${H('Karte', 'Zoomen mit Scrollrad oder zwei Fingern.')}</div>`; }
+function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" width="26" height="22" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`, H = (ic, x) => `<div class="hlp hlp2"><i>${ic}</i><span>${x}</span></div>`;
+ const F = k => I('0 0 24 24', FTI[k], 2);
+ return `<div class="sh-h"><b style="flex:1">Hilfe</b><button class="sh-x" id="help-x">✕</button></div><div class="sh-b">
+ ${H(I('0 0 24 24', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>', 2), 'Rolle wechseln: eigene Signatur links neben der Uhr.')}
+ ${H('<b class="hlp-ck">08:00</b>', 'Zeit tippen = Zeitregler, Datum tippen = Tag wählen. Orange = nicht jetzt, «Jetzt» springt zurück.')}
+ ${H(I('0 0 28 20', '<rect x="1.5" y="1.5" width="25" height="17" rx="1"/><path d="M14 6v8M10 10h8"/>', 1.6), 'Eigener Verband / Freund: Signatur wählen, dann Doppelklick auf die Karte (Handy: lang tippen).')}
+ ${H(I('0 0 24 24', '<path d="M12 1.8l10.2 10.2L12 22.2 1.8 12z"/><path d="M12 8v8M8 12h8"/>', 1.6), 'Gegner: gleich wie eigener Verband.')}
+ ${H(I('0 0 24 24', '<path d="M2.5 20c2.5-3 4.5 1.5 7-1.5s2.5-5 5-6"/><path d="M14 13l1-3.5 6.5-6.5 2 2-6.5 6.5z"/>', 1.6), 'Zeichnen: Punkte setzen, Rechtsklick (Handy: lang tippen) schliesst ab. Anklicken: Punkte ziehen, Doppelklick löscht einen Punkt.')}
+ ${H('<span class="hlp-amp"></span>', 'Punkt an der Signatur: gelb/rot = Problem im Status. Blaues Symbol = aktuelle Leistung.')}
+ ${H(I('0 0 24 24', '<path d="M5 9l7-6 7 6M12 3v14"/>', 2), 'Verband ziehen = neuer Auftrag mit Ort. Entf löscht, Ctrl+C/V kopiert, Ctrl+S speichert.')}
+ ${H(F('karte'), 'Lage: Statusblatt des gewählten Verbands.')}
+ ${H(F('kraft'), 'Status: alle Unterstellten im Überblick.')}
+ ${H(F('zeit'), 'Zeit: Termine ziehen, Doppelklick = neu. Rote Linie = jetzt.')}
+ ${H(F('gl'), 'Gliederung: Zug antippen zum Bearbeiten. Verbände nur hier hinzufügen.')}
+ ${H(F('komp'), 'Kompetenz: Balken grün/gelb/rot, antippen zum Bearbeiten.')}
+ ${H(F('sel'), 'Selektion: 1 Gespräch, 2 Liste, 3 Kader.')}
+ ${H(F('akt'), 'Aktionsplanung: im Termin öffnen, Schritte 1–5.')}
+ ${H(I('0 0 24 24', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>', 2), 'Einstellungen: Ordner-Abgleich, Export/Import, Drucken, Karte, Betreuung.')}</div>`; }
 /* Drucken: Produkt wählen, Kartenbereich als Rechteck auf der Karte (Mitte = Kartenmitte), Massstab */
 const PR_PROD = () => isKp() ? [['p-kp', 'Tagesbefehl', 1], ['p-woche', 'Wochenarbeitsplan', 0]] : [['p-zfhr', 'Zfhr-Dokument', 1]];
 const PR_SC = [5000, 10000, 15000, 25000, 50000, 100000], prW = () => MAP_PRINT_W;
@@ -651,7 +668,7 @@ function printGo() { const P = PR_PROD().find(p => p[0] === K.print.prod), prod 
 function printSheet() { const P = PR_PROD(), cur = P.find(p => p[0] === K.print.prod) || P[0];
   return `<div class="sh-h"><b style="flex:1">Drucken</b><button class="sh-x" id="pr-x">✕</button></div><div class="sh-b">
     ${P.length > 1 ? `<div class="mtabs" style="margin:0">${P.map(([k, l]) => `<button class="${k === cur[0] ? 'on' : ''}" data-prprod="${k}">${l}</button>`).join('')}</div>` : ''}
-    ${cur[2] ? `<div class="sg-k">Massstab</div><div class="sg-chips">${PR_SC.map(s => `<button class="chip${K.print.sc === s ? ' on' : ''}" data-prsc="${s}">1:${s.toLocaleString('de-CH')}</button>`).join('')}</div>` : ''}
+    ${cur[2] ? `<div class="sg-k">Massstab</div><div class="pr-sc"><button class="chip" data-prsc="${PR_SC[Math.max(0, PR_SC.indexOf(K.print.sc) - 1)]}" title="kleinerer Ausschnitt">−</button><b>1:${K.print.sc.toLocaleString('de-CH')}</b><button class="chip" data-prsc="${PR_SC[Math.min(PR_SC.length - 1, PR_SC.indexOf(K.print.sc) + 1)]}" title="grösserer Ausschnitt">+</button></div>` : ''}
     <button class="ib" id="pr-go" style="height:44px;font-size:15px;margin-top:8px">Drucken</button>
     <div class="sg-k">Vorschau</div><div id="pr-prv" class="pr-prv"></div></div>`; }
 function fsSec() { const F = window.FSYNC; if (!F || !F.ok) return ''; const S = F.S, hm = d => d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
@@ -684,7 +701,7 @@ function pgSecs() { if (!document.body.classList.contains('fk-full') || typeof _
 function setSheet() { const op = V.opac ?? 50;
   const ri = (v, u, l, on) => `<button class="li${on ? ' on' : ''}" data-role="${esc(v)}">${sigIcon(sigOf(u), 'Blau', 24)}<span>${esc(l)}</span></button>`;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x sh-new" data-newall="1" title="Alles neu beginnen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button><button class="sh-x" id="set-help" title="Hilfe">?</button><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">${pgSecs()}
-    ${fsSec()}<div class="sec dsec"><h4><span>Daten</span></h4><div class="d-row"><button class="fs-pick" id="set-exp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Exportieren</button><button class="fs-pick" id="set-imp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg>Importieren</button></div></div>
+    ${fsSec()}<div class="sec dsec"><h4><span>Daten</span></h4><div class="d-row"><button class="fs-pick" id="set-exp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Exportieren</button><button class="fs-pick" id="set-imp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg>Importieren</button>${!document.body.classList.contains('fk-full') && !MOB() ? `<button class="fs-pick" id="set-prt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Drucken</button>` : ''}</div></div>
     <div class="sec"><h4><span>Karte</span></h4><div class="row kt-row"><label><span>Ebene</span><select data-set="layer">${[['ch.swisstopo.pixelkarte-farbe', 'Landeskarte farbig'], ['ch.swisstopo.pixelkarte-grau', 'Landeskarte grau'], ['ch.swisstopo.swissimage', 'SWISSIMAGE']].map(([k, l]) => `<option value="${k}"${(D.meta.karteLayer || GEO().layer || 'ch.swisstopo.pixelkarte-farbe') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label><span>Deckkraft <b id="op-v">${op} %</b></span><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label></div>
     </div>    <div class="sec"><h4><span>Betreuung</span></h4>
     <div class="btrm">${btrL().map((k, i) => `<div class="btr-r" data-bidx="${i}"><span class="btr-h" data-bdrag="${i}" title="ziehen"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span><input data-bk="${i}" value="${esc(k)}" placeholder="Kürzel"><input type="email" data-bm="${esc(k)}" value="${esc(btrMail(k))}" placeholder="E-Mail"><button class="small danger" data-bdel="${i}" title="Entfernen">✕</button></div>`).join('')}${K.btrNew ? `<div class="btr-r"><input data-bk="new" value="" placeholder="Kürzel"><input type="email" disabled placeholder="E-Mail"><span style="width:30px"></span></div>` : ''}<button class="ic-add add" data-badd="1" title="Betreuer hinzufügen">+</button></div></div></div>`; }
@@ -781,6 +798,7 @@ $('#sheet').addEventListener('click', ev => {
   if (!K.sel && K.help) { if (b.id === 'help-x') { K.help = false; renderSheet(); } return; }
   if (!K.sel && K.set) { if (b.id === 'set-x') { K.set = false; renderSheet(); return; }
     if (b.id === 'set-help') { K.set = false; K.help = true; renderSheet(); return; }
+    if (b.id === 'set-prt') { K.set = false; printOpen(); return; }
     if (b.dataset.newall) { const n = document.getElementById('btn-new'); if (n) n.click(); return; }
     if (b.dataset.fs && window.FSYNC) { FSYNC[b.dataset.fs]().then(() => { if (K.set) renderSheet(); }); return; }
     if (b.dataset.badd) { K.btrNew = true; renderSheet(); setTimeout(() => { const e = document.querySelector('#fk [data-bk="new"]'); if (e) e.focus(); }, 30); return; }
@@ -791,7 +809,7 @@ $('#sheet').addEventListener('click', ev => {
     if (d && b.dataset.dcol) { d.col = b.dataset.dcol; commit(); return; }
     if (d && d.typ === 'punkt') { if (b.dataset.ptpa) { d.partei = b.dataset.ptpa; commit(); return; } const g = sigApply(d.sig, b); if (g) { d.sig = g; commit(); } } return; }
   if (!K.sel && K.drawPal) { if (b.id === 'dp-x') { K.drawPal = false; renderSheet(); return; }
-    if (b.dataset.dpi) { const [k, sub] = b.dataset.dpi.split('|'); if (K.dtpl.typ !== k) K.dtpl.name = ''; K.dtpl.typ = k; if (k === 'pfeil') K.dtpl.pm = sub; if (k === 'punkt') K.dtpl.sig = normSig({ fn: sub }); renderSheet(); return; }
+    if (b.dataset.dpi) { const [k, sub] = b.dataset.dpi.split('|'); if (FREE_TYP[k]) K.dpFree = k; try { let r = JSON.parse(localStorage.getItem('fkDpRecent') || '[]'); r = [b.dataset.dpi, ...r.filter(x => x !== b.dataset.dpi)].slice(0, 6); localStorage.setItem('fkDpRecent', JSON.stringify(r)); } catch (e) {} if (K.dtpl.typ !== k) K.dtpl.name = ''; K.dtpl.typ = k; if (k === 'pfeil') K.dtpl.pm = sub; if (k === 'punkt') K.dtpl.sig = normSig({ fn: sub }); renderSheet(); return; }
     if (b.dataset.dcol) { K.dtpl.col = b.dataset.dcol; renderSheet(); return; }
     if (b.dataset.ptpa) { K.dtpl.partei = b.dataset.ptpa; if (b.closest('.dp-pa') && K.dtpl.typ !== 'pfeil') { K.dtpl.typ = 'pfeil'; K.dtpl.pm = K.dtpl.pm || 'haupt'; K.dtpl.name = ''; } renderSheet(); return; }
     { const g = K.dtpl.typ === 'punkt' && sigApply(K.dtpl.sig, b); if (g) { K.dtpl.sig = g; renderSheet(); return; } }
@@ -871,7 +889,7 @@ const TX = m => (m - H0 * 60) / ((H1 - H0) * 60) * 100;
 function renderTL() {
   const tl = $('#tl'), day0 = Date.parse(V.day + 'T00:00') / 60000;
   let hrs = '', grid = ''; for (let h = H0; h < H1; h++) { hrs += `<div class="tl-h" style="left:${TX(h * 60)}%">${h % 2 ? '' : pad(h)}</div>`; grid += `<div class="tl-h" style="left:${TX(h * 60)}%"></div>`; }
-  let h = `<div class="tl-bar"><button class="ib" id="d-prev">‹</button><div class="day">${innerWidth < 700 ? fmtDay(V.day).slice(0, 9) : fmtDay(V.day)}</div><button class="ib" id="d-next">›</button><input type="date" id="d-pick" value="${V.day}"><button class="ib" id="play" title="Abspielen">${K.play ? '❚❚' : '▶'}</button><input type="range" id="t-rng" min="${H0 * 60}" max="${H1 * 60}" step="5" value="${K.t}"></div>`;
+  let h = `<div class="tl-bar"><button class="ib" id="d-prev">‹</button><div class="day">${innerWidth < 700 ? fmtDay(V.day).slice(0, 9) : fmtDay(V.day)}</div><button class="ib" id="d-next">›</button><input type="date" id="d-pick" value="${V.day}"><button class="ib" id="play" title="Abspielen">${K.play ? '❚❚' : '▶'}</button><input type="range" id="t-rng" list="t-snp" min="${H0 * 60}" max="${H1 * 60}" step="5" value="${K.t}"><datalist id="t-snp">${tSnaps().map(s => `<option value="${s}">`).join('')}</datalist></div>`;
   h += `<div class="tl-body"><div class="tl-row tl-head"><div class="tl-lbl"></div><div class="tl-trk" id="t-ruler">${hrs}<div class="tl-now" style="left:${TX(K.t)}%"></div></div></div>`;
   const LN = lanes(); h += LN.length ? '' : '<div class="tl-empty"></div>'; $('#tl').classList.toggle('bare', !LN.length);
   LN.forEach(({ u, lv }) => { const k = kids(u.id).length, st = stat(u), c = colOf(u);
@@ -887,10 +905,16 @@ function setT(m, light) { K.t = Math.max(H0 * 60, Math.min(H1 * 60, Math.round(m
   document.querySelectorAll('.tl-now').forEach(n => n.style.left = TX(K.t) + '%'); renderClock(); if ((D.lage || []).some(l => l.apab) || (D.linien || []).some(l => l.apab)) { build(); renderDraw(); } renderMap(!light); if (!light) renderSheet(); }
 function toNow(quiet) { const d = new Date(); if (V.day !== todayISO()) V.day = todayISO(); K.t = d.getHours() * 60 + d.getMinutes(); if (!quiet) renderAll(); }
 setInterval(() => { const f = FKR(); if (!f || f.hidden || f.classList.contains('tlo') || K.play || V.day !== todayISO()) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m !== K.t) { K.t = m; renderClock(); renderMap(); } }, 30000);
-function renderClock() { const fd = fmtDay(V.day), sp = fd.indexOf(' '); $('#clock').innerHTML = `<span class="ck-d"><span class="ck-wd">${fd.slice(0, sp + 1)}</span>${fd.slice(sp + 1)}</span><span class="ck-t">${fmtMin(K.t)}</span>`; }
+function renderClock() { const fd = fmtDay(V.day), sp = fd.indexOf(' '), ck = $('#clock'); ck.innerHTML = `<span class="ck-d"><span class="ck-wd">${fd.slice(0, sp + 1)}</span>${fd.slice(sp + 1)}</span><span class="ck-t">${fmtMin(K.t)}</span>`;
+  const d = new Date(), nn = V.day !== todayISO() || Math.abs(K.t - (d.getHours() * 60 + d.getMinutes())) > 2; ck.classList.toggle('notnow', nn); const nb = $('#ck-now'); if (nb) nb.hidden = !nn; }
+/* Zeitregler rastet bei Terminbeginnen ein (±10 min) */
+const tSnaps = () => [...new Set((V.tasks || []).filter(x => x.day === V.day && x.von).map(x => toMin(x.von)))];
+const tSnap = m => { let b = m, bd = 11; tSnaps().forEach(s => { const dd = Math.abs(s - m); if (dd < bd) { bd = dd; b = s; } }); return b; };
 { const tl = document.createElement('div'); tl.className = 'topleft'; $('#app').appendChild(tl); 
   const ck = $('#clock'), hd = $('#app>header'), pop = document.createElement('div'); pop.className = 'ckpop'; $('#app').appendChild(pop); pop.append($('#tl'));
   ck.classList.add('ib'); hd.insertBefore(ck, $('#add-b')); hd.insertBefore($('#fk-role'), ck);
+  const nb = document.createElement('button'); nb.id = 'ck-now'; nb.className = 'ib'; nb.title = 'Jetzt'; nb.hidden = true; nb.textContent = 'Jetzt'; hd.insertBefore(nb, $('#add-b'));
+  nb.addEventListener('click', ev => { ev.stopPropagation(); const f = FKR(); f.classList.remove('tlo'); pop.classList.remove('ck-d', 'ck-t'); ck.dataset.m = ''; stopPlay(); toNow(); map.invalidateSize(); renderTL(); });
   const place = () => { const a = $('#app').getBoundingClientRect(), c = ck.getBoundingClientRect(), h = hd.getBoundingClientRect(), t = pop.classList.contains('ck-t'); pop.style.top = Math.round(h.bottom - a.top + 6) + 'px'; pop.style.left = Math.round((t ? h.left : c.left) - a.left) + 'px'; pop.style.width = t ? Math.round(h.width) + 'px' : ''; };
   addEventListener('resize', () => { if (FKR().classList.contains('tlo')) place(); });
   map.on('click', () => { const f = FKR(); if (!f.classList.contains('tlo')) return; f.classList.remove('tlo'); pop.classList.remove('ck-d', 'ck-t'); ck.dataset.m = ''; stopPlay(); toNow(); map.invalidateSize(); renderTL(); });
@@ -898,8 +922,8 @@ function renderClock() { const fd = fmtDay(V.day), sp = fd.indexOf(' '); $('#clo
     if (open && same) { f.classList.remove('tlo'); pop.classList.remove('ck-d', 'ck-t'); ck.dataset.m = ''; stopPlay(); toNow(); }
     else { f.classList.add('tlo'); pop.classList.remove('ck-d', 'ck-t'); pop.classList.add('ck-' + md); ck.dataset.m = md; place(); }
     map.invalidateSize(); renderTL(); }); }
-$('#tl').addEventListener('input', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value, true); });
-$('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(+ev.target.value); if (ev.target.id === 'd-pick' && ev.target.value) { V.day = ev.target.value; save(); renderAll(); fit(true); } });
+$('#tl').addEventListener('input', ev => { if (ev.target.id === 't-rng') setT(tSnap(+ev.target.value), true); });
+$('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(tSnap(+ev.target.value)); if (ev.target.id === 'd-pick' && ev.target.value) { V.day = ev.target.value; save(); renderAll(); fit(true); } });
 $('#tl').addEventListener('click', ev => {
   const b = ev.target.closest('button,[data-tt],[data-sel]'); if (!b) return;
   if (b.id === 'd-prev' || b.id === 'd-next') { V.day = addDays(V.day, b.id === 'd-prev' ? -1 : 1); save(); renderAll(); fit(true); return; }
@@ -999,6 +1023,9 @@ FT.addEventListener('click', ev => { const b = ev.target.closest('[data-ft]'); i
   if (b.classList.contains('on')) return; if (b.dataset.ft === 'karte') { FX.click(); return; } if (K.full && U(K.full.sel)) K.sel = K.full.sel; link(b.dataset.ft); });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-befopen],[data-apopen]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const tm = document.getElementById('fk-tm'); if (tm) tm.hidden = true;
   if (!document.body.classList.contains('fk-full')) { K.full = { sel: K.sel || roleUid(), mt: K.mt }; document.body.classList.add('fk-full'); } link(b.dataset.apopen ? 'ap:' + b.dataset.apopen : 'bef:' + b.dataset.befopen); }, true);
+const FTI = { karte: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>', kraft: '<path d="M3 12h4l3-7 4 14 3-7h4"/>', zeit: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  gl: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/>', komp: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+  sel: '<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2.5.6 4 2.6 4 6"/>', akt: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>' };
 function ftU() { const s = K.sel && U(K.sel); return s && s.side === 'B' ? s : U(roleUid()); }
 function ftMapOk() { const f = FKR(); if (!f || f.hidden) return false; if (!MOB()) return true; const sh = $('#sheet'), tm = document.getElementById('fk-tm');
   return !f.classList.contains('mfull') && !(tm && !tm.hidden) && !(sh && !sh.hidden && !sh.classList.contains('mt')); }
@@ -1007,7 +1034,7 @@ function ftabs() { const full = document.body.classList.contains('fk-full'), map
   const T = [['karte', 'Lage'], ['kraft', 'Status'], ['zeit', 'Zeit'], ['gl', 'Gliederung'], ['komp', 'Kompetenz'], ['sel', 'Selektion'], ['akt', '<span class="ftl">Aktionsplanung</span><span class="fts">Aktion</span>']].filter(([k]) => k !== 'bef' || currentTab === 'befehl').filter(([k]) => k !== 'akt' || currentTab === 'aktion' || (window.apOpenN && apOpenN() > 0)).filter(([k]) => k !== 'gl' || (u && (u.kind === 'kp' || u.z))).filter(([k]) => k !== 'sel' || (u && u.side === 'B' && isBMr()));
   const show = (map0 || full && !/^p-/.test(currentTab || '')) && u && u.side === 'B' && cur; document.body.classList.toggle('fk-ftmap', !!(show && map0));
   document.body.classList.toggle('fk-ft', !!show); if (!show) { FT.hidden = true; return; }
-  const h = T.map(([k, n]) => `<button data-ft="${k}" class="${k === cur ? 'on' : ''}">${n}</button>`).join(''); if (FT.innerHTML !== h) FT.innerHTML = h; FT.hidden = false; }
+  const h = T.map(([k, n]) => `<button data-ft="${k}" class="${k === cur ? 'on' : ''}"><svg class="fti" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FTI[k] || ''}</svg><span class="ftn">${n}</span></button>`).join(''); if (FT._h !== h) { FT.innerHTML = h; FT._h = h; } FT.hidden = false; }
 function placeHdr() { const hd = document.querySelector('header.app-head'); ftabs(); if (!hd) return;
   if (!document.body.classList.contains('fk-full')) { document.body.classList.remove('fk-print'); const x = FX; if (x && x.parentElement !== document.body) document.body.appendChild(x); hd.style.removeProperty('top'); hd.style.removeProperty('right'); return; }
   const v = document.getElementById('view'); if (!v) return;
