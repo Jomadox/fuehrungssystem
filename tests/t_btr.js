@@ -1,0 +1,14 @@
+const {chromium}=require('./pw');(async()=>{const b=await chromium.launch();const errs=[];const m=await (await b.newContext({viewport:{width:390,height:844}})).newPage();m.on('pageerror',e=>errs.push(e.message));m.on('dialog',d=>d.accept());
+await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{try{setRole('bm')}catch(e){};D=demoData();touch();render()});await m.waitForTimeout(400);
+await m.click('#fk-set');await m.waitForTimeout(150);
+const L=()=>m.evaluate(()=>[...document.querySelectorAll('#fk [data-bk]')].map(i=>i.value).join(','));
+console.log('rows',await L(),'comma',await m.evaluate(()=>!!document.querySelector('#fk [data-set="btr"]')));
+await m.click('#fk [data-badd]');await m.fill('#fk [data-bk="new"]','xyz');await m.press('#fk [data-bk="new"]','Tab');await m.waitForTimeout(200);
+console.log('added',await L(),'focus',await m.evaluate(()=>document.activeElement.dataset.bm));
+await m.fill('#fk [data-bm="XYZ"]','x@y.ch');await m.press('#fk [data-bm="XYZ"]','Tab');await m.waitForTimeout(100);
+const i=await m.evaluate(()=>[...document.querySelectorAll('#fk [data-bk]')].findIndex(x=>x.value==='XYZ'));
+await m.fill(`#fk [data-bk="${i}"]`,'ABC');await m.press(`#fk [data-bk="${i}"]`,'Tab');await m.waitForTimeout(150);
+console.log('renamed',await L(),'mail',await m.evaluate(()=>JSON.stringify(D.meta.btrMail)));
+await m.click(`#fk [data-bdel="${i}"]`);await m.waitForTimeout(150);console.log('deleted',await L());
+await m.locator('#fk .btrm').screenshot({path:'b.png'});
+console.log(errs);await b.close()})();

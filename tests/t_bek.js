@@ -1,0 +1,12 @@
+const {chromium}=require('./pw');(async()=>{const b=await chromium.launch();const errs=[];const m=await (await b.newContext({viewport:{width:1400,height:850}})).newPage();m.on('pageerror',e=>errs.push(e.message));
+await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{setRole('bm');D=demoData();touch();render()});await m.waitForTimeout(400);
+const draw=async(dpi,pts)=>{await m.evaluate(()=>document.getElementById('add-d').click());await m.waitForTimeout(250);await m.evaluate(k=>document.querySelector('#sheet [data-dpi="'+k+'"]').click(),dpi);await m.waitForTimeout(150);await m.click('#dp-go');await m.waitForTimeout(250);
+ for(let i=0;i<pts.length;i++){const [x,y]=pts[i];if(i===pts.length-1)await m.mouse.click(x,y,{button:'right'});else await m.mouse.click(x,y);await m.waitForTimeout(150);}await m.waitForTimeout(300);await m.keyboard.press('Escape');await m.evaluate(()=>{const x=document.getElementById('dr-x');x&&x.click()});await m.waitForTimeout(200);};
+await draw('bek',[[150,450],[300,600],[420,560]]);
+await draw('bek',[[150,700],[350,780]]);
+await draw('feuerg',[[350,250],[560,230],[600,420],[380,440]]);
+await draw('feuers',[[620,120],[800,120],[820,300],[640,320]]);
+await draw('pfeil|haupt',[[700,600],[650,620],[650,570],[560,640],[440,600]]);
+await draw('pfeil|schein',[[700,760],[650,760],[650,730],[450,780]]);
+console.log(await m.evaluate(()=>JSON.stringify(D.linien.slice(-6).map(l=>l.typ+':'+l.pts.length))));
+await m.screenshot({path:'bek.png',clip:{x:100,y:80,width:800,height:740}});console.log(errs);await b.close()})();

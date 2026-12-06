@@ -1,0 +1,6 @@
+const {chromium}=require('./pw');(async()=>{const b=await chromium.launch();const m=await (await b.newContext({viewport:{width:1400,height:850}})).newPage();
+await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{setRole('bm');D=demoData();touch();render()});await m.waitForTimeout(500);
+await m.evaluate(()=>{const t=NEW({id:"tap1",datum:D.meta.tag,von:"08:00",bis:"14:00",element:"kp",kategorie:"Einsatz",taetigkeit:"X",ort:"F7",abhaengig:""});D.termine.push(t);touch();__fkT.openTermin(null,t.id);});await m.waitForTimeout(400);
+await m.click('#fk-tm [data-apopen]');await m.waitForTimeout(500);await m.evaluate(s=>document.querySelector('[data-aps="'+s+'"]').click(),process.env.S||'2');await m.waitForTimeout(800);
+console.log(await m.evaluate(()=>{const c=document.querySelector('.ap-cal');const r=e=>{const b=e.getBoundingClientRect();return Math.round(b.left)+'-'+Math.round(b.right)};let o=[];const walk=(e,d)=>{if(d>5)return;o.push(' '.repeat(d)+e.tagName+'.'+e.className+' '+r(e)+' '+(e.children.length?'':e.textContent.slice(0,20)));[...e.children].slice(0,4).forEach(x=>walk(x,d+1))};walk(c,0);return o.join('\n')}));
+await m.evaluate(()=>document.querySelector('.ap-cal').scrollIntoView());await m.screenshot({path:'rev/calhd.png'});await b.close()})();

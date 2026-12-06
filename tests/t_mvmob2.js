@@ -1,0 +1,5 @@
+const {chromium}=require('./pw');(async()=>{const b=await chromium.launch();const errs=[];const m=await (await b.newContext({viewport:{width:390,height:844}})).newPage();m.on('pageerror',e=>errs.push(e.message));
+await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{setRole('bm');D=demoData();touch();render()});await m.waitForTimeout(600);
+await m.evaluate(()=>{const {kids,moveUnit,map,commit,openTermin}=__fkT;const z=kids('kp')[1];const tid=moveUnit(z,map.getCenter());commit();openTermin(z.id,tid)});await m.waitForTimeout(600);
+console.log(await m.evaluate(()=>document.body.classList.contains('fk-full')+' '+currentTab+' '+ui.editTermin+' '+(document.activeElement&&document.activeElement.id)));await m.screenshot({path:'rev/mvmob.png'});
+await m.evaluate(()=>{const x=document.getElementById('fk-full-x');x&&x.click()});await m.waitForTimeout(300);console.log(await m.evaluate(()=>document.body.classList.contains('fk-full')));console.log(errs);await b.close()})();

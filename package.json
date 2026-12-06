@@ -1,0 +1,6 @@
+{
+  "name": "fuehrungssystem",
+  "private": true,
+  "scripts": { "build": "python3 -I build.py" },
+  "devDependencies": { "esbuild": "0.25.0", "playwright": "1.63.0" }
+}
