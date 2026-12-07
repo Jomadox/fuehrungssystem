@@ -617,7 +617,7 @@ const mCell = v => v === 'Mangel' ? '<td class="m-bad">✗</td>' : '<td class="s
 const dDiff = (a, b) => Math.round((Date.parse(b + 'T12:00') - Date.parse(a + 'T12:00')) / 864e5);
 const mdT = t => !!(t && t.bisDatum && t.datum && t.bisDatum > t.datum);
 function shiftT(t, sh) { const mv = (d, hm) => { const m = (toMin(hm) ?? 0) + sh, k = Math.floor(m / 1440); return [addDays(d, k), fmtMin(m - k * 1440)]; };
-  [t.datum, t.von] = mv(t.datum, t.von); if (t.bisDatum) [t.bisDatum, t.bis] = mv(t.bisDatum, t.bis); }
+  [t.datum, t.von] = mv(t.datum, t.von); if (t.bisDatum) [t.bisDatum, t.bis] = mv(t.bisDatum, t.bis); else if (toMin(t.bis) != null) t.bis = fmtMin(toMin(t.bis) + sh); }
 function dayItems(day) {
   const prev = addDays(day, -1), out = [];
   D.termine.forEach(t => {
@@ -2628,7 +2628,11 @@ function viewTermine() {
 }
 
 /* ---- Kalender (Wochenansicht) ---- */
-const HOUR_PX = 46, SNAP = 15, HOUR_W = 66, LANE_H = 42, LBL_W = 112;
+const HOUR_PX = 46, SNAP = 15, LANE_H = 42, LBL_W = 112; let HOUR_W = 66;
+const calN = () => ui.calDays || (typeof AP_SW !== 'undefined' && AP_SW ? 3 : 7);
+/* Stundenbreite: Zeitachse füllt die verfügbare Breite (07.12.2026) */
+const calHourW = hours => { if (typeof AP_SW !== 'undefined' && AP_SW) return 66; const h = document.getElementById('cal-host'), w = (h && h.clientWidth) || (window.innerWidth - 40); return Math.max(48, Math.floor((w - LBL_W - 6) / Math.max(1, hours))); };
+let _calRz = 0; window.addEventListener('resize', () => { clearTimeout(_calRz); _calRz = setTimeout(() => { if (currentTab === 'termine' && document.getElementById('cal-host')) render(); }, 200); });
 function calDays() { const mo = mondayOf(D.meta.tag); return [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mo, i)); }
 let _twc = null;
 function txtPx(str, font) { if (!_twc) _twc = document.createElement('canvas').getContext('2d'); _twc.font = font + ' ' + getComputedStyle(document.body).fontFamily; return _twc.measureText(str).width; }
@@ -2655,14 +2659,14 @@ function calLanes() {
 }
 const laneOf = id => { const e = el(id); if (e.type === 'ext') return id; if (e.type === 'kp') return UOS && D.zuege[0] ? D.zuege[0].id : 'kp'; if (!isKp() && e.type === 'gr' && inZug(id)) return id; return e.zugId || 'kp'; };
 /* weitere Tage beim Scrollen ans Ende */
-function calMoreObs(v) { if (isMob() || (ui.calDays || 3) !== 3 || (typeof AP_SW !== 'undefined' && AP_SW) || (ui.calMore || 0) >= 25 || !window.IntersectionObserver) return; const w = v.querySelector('.cal-wrap'); if (!w) return;
+function calMoreObs(v) { if (isMob() || calN() !== 3 || (typeof AP_SW !== 'undefined' && AP_SW) || (ui.calMore || 0) >= 25 || !window.IntersectionObserver) return; const w = v.querySelector('.cal-wrap'); if (!w) return;
   const x = document.createElement('div'); x.className = 'cal-more'; w.after(x);
   const o = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting) || !x.isConnected) return; o.disconnect(); const sc = [...document.querySelectorAll('*')].filter(e => e.scrollTop > 0).map(e => [e, e.scrollTop]), wy = scrollY;
     ui.calMore = (ui.calMore || 0) + 3; render(); sc.forEach(([e, t]) => { const q = e.id ? document.getElementById(e.id) : e; if (q) q.scrollTop = t; }); scrollTo(0, wy); }, { rootMargin: '0px 0px 200px 0px' });
   const go = () => { removeEventListener('wheel', go, true); removeEventListener('touchmove', go, true); removeEventListener('keydown', go, true); if (x.isConnected) o.observe(x); }; if (ui.calMore) setTimeout(go, 300); else { addEventListener('wheel', go, true); addEventListener('touchmove', go, true); addEventListener('keydown', go, true); } }
 function calShownDays() {
   if (!ui.calDays && isMob()) ui.calDays = 1;
-  const all = calDays(), n = ui.calDays || 3;
+  const all = calDays(), n = calN();
   if (n === 1) return [D.meta.tag];
   if (n === 3) return Array.from({ length: 3 + (typeof AP_SW !== 'undefined' && AP_SW ? 0 : ui.calMore || 0) }, (_, i) => addDays(D.meta.tag, i));
   return all.slice(0, n);
@@ -2690,7 +2694,8 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 function viewKalender(seg) {
   // Horizontal wie im Ausdruck: Zeit von links nach rechts, pro Tag eine Zeile je Verband (Kp, Züge)
   const days = calShownDays(), lanes = calLanes(), s0 = D.meta.startH * 60, e0 = D.meta.endH * 60;
-  const hours = (e0 - s0) / 60, TW = hours * HOUR_W;
+  const hours = (e0 - s0) / 60; HOUR_W = calHourW(hours); const TW = hours * HOUR_W;
+  if (!(typeof AP_SW !== 'undefined' && AP_SW) && !isMob()) setTimeout(() => { if (document.getElementById('cal-host') && calHourW(hours) !== HOUR_W && !calDrag) refreshCal(); }, 0);
   const fOpts = isKp() ? [['all', 'alle'], ...D.zuege.map(z => [z.id, z.name])] : [[ROLE, roleZug() ? roleZug().name : '']];
   let ticks = '';
   for (let h = D.meta.startH; h < D.meta.endH; h++) ticks += `<span style="left:${(h * 60 - s0) / 60 * HOUR_W}px">${pad(h % 24)}:00</span>`;
@@ -2714,8 +2719,8 @@ function viewKalender(seg) {
         const meta = [kompText(t), who, t.ort, t.kategorie !== 'Ausbildung' && !ep ? t.kategorie : '', t.abhaengig ? '⟵ ' + t.abhaengig : ''].filter(Boolean).join(' · ');
         if (narrow) wid = Math.max(wid, 22);
         if (BM) { const nx = items.filter(y => y !== x && y.col === x.col && y.s >= x.s && y.s >= Math.min(x.e, x.s + 1)).reduce((m, y) => Math.min(m, y.s), e0), av = Math.max(wid - 12, (Math.min(nx, e0) - a) / 60 * HOUR_W - 16);
-          evs += `<div class="cal-ev bmv ${cls}${ro ? ' ro' : ''}${ui.editTermin === t.id ? ' sel' : ''}" data-id="${esc(t.id)}" data-s="${x.s}" data-e="${x.e}" data-carry="${x.carry ? 1 : 0}" style="left:${left}px;width:${wid}px;top:${x.col * LANE_H + 2}px;height:${LANE_H - 4}px${t.betreuung ? ';border-left-color:' + btrCol(t.betreuung) : ''}" title="${esc(fmtMin(x.s) + (ep ? '' : '–' + fmtMin(x.e)) + ' ' + (t.taetigkeit || '') + (t.ort ? ' | ' + t.ort : '') + (t.betreuung ? ' | ' + t.betreuung : ''))}"><div class="l1" style="max-width:${av}px"><span class="ti">${ep ? '◆ ' : ''}${esc(t.taetigkeit || '(ohne Titel)')}</span></div>${t.ort ? `<div class="mt" style="max-width:${av}px">${esc(t.ort)}</div>` : ''}${ep || x.carry || ro ? '' : '<div class="rz"></div>'}</div>`; return; }
-        evs += `<div class="cal-ev ${cls}${narrow ? ' short' : ''}${ro ? ' ro' : ''}${ui.editTermin === t.id ? ' sel' : ''}" data-id="${esc(t.id)}" data-s="${x.s}" data-e="${x.e}" data-carry="${x.carry ? 1 : 0}" style="left:${left}px;width:${wid}px;top:${x.col * LANE_H + 2}px;height:${LANE_H - 4}px" title="${esc(fmtMin(x.s) + (ep ? '' : '–' + fmtMin(x.e)) + ' ' + (t.taetigkeit || '') + (t.betreuung ? ' | Btr ' + t.betreuung : '') + (meta ? ' | ' + meta : ''))}">
+          evs += `<div class="cal-ev bmv ${cls}${ro ? ' ro' : ''}${ui.editTermin === t.id ? ' sel' : ''}${calSelS().has(t.id) ? ' msel' : ''}" data-id="${esc(t.id)}" data-s="${x.s}" data-e="${x.e}" data-carry="${x.carry ? 1 : 0}" style="left:${left}px;width:${wid}px;top:${x.col * LANE_H + 2}px;height:${LANE_H - 4}px${t.betreuung ? ';border-left-color:' + btrCol(t.betreuung) : ''}" title="${esc(fmtMin(x.s) + (ep ? '' : '–' + fmtMin(x.e)) + ' ' + (t.taetigkeit || '') + (t.ort ? ' | ' + t.ort : '') + (t.betreuung ? ' | ' + t.betreuung : ''))}"><div class="l1" style="max-width:${av}px"><span class="ti">${ep ? '◆ ' : ''}${esc(t.taetigkeit || '(ohne Titel)')}</span></div>${t.ort ? `<div class="mt" style="max-width:${av}px">${esc(t.ort)}</div>` : ''}${ep || x.carry || ro ? '' : '<div class="rz"></div>'}</div>`; return; }
+        evs += `<div class="cal-ev ${cls}${narrow ? ' short' : ''}${ro ? ' ro' : ''}${ui.editTermin === t.id ? ' sel' : ''}${calSelS().has(t.id) ? ' msel' : ''}" data-id="${esc(t.id)}" data-s="${x.s}" data-e="${x.e}" data-carry="${x.carry ? 1 : 0}" style="left:${left}px;width:${wid}px;top:${x.col * LANE_H + 2}px;height:${LANE_H - 4}px" title="${esc(fmtMin(x.s) + (ep ? '' : '–' + fmtMin(x.e)) + ' ' + (t.taetigkeit || '') + (t.betreuung ? ' | Btr ' + t.betreuung : '') + (meta ? ' | ' + meta : ''))}">
           ${narrow ? btrDot(t.betreuung, 1) : `<div class="l1"><span class="tm">${ep ? '◆ ' + fmtMin(x.s) : (x.carry ? '◂ ' : '') + fmtMin(x.s) + (narrow ? '' : '–' + fmtMin(x.e))}</span> ${btrDot(t.betreuung, 1)}<span class="ti">${esc(t.taetigkeit || '(ohne Titel)')}</span>${t.betreuung && !narrow ? ` <b class="btr" style="color:${btrCol(t.betreuung)}">${esc(t.betreuung)}</b>` : ''}</div>
           ${meta ? `<div class="mt">${esc(meta)}</div>` : ''}`}
           ${ep || x.carry || ro ? '' : '<div class="rz"></div>'}</div>`;
@@ -2732,7 +2737,7 @@ function viewKalender(seg) {
     <div class="toolbar">${seg}${isMob() ? '<button id="cal-add" class="cal-addb" title="Neuer Termin">+</button>' : ''}${BM ? '' : '<button id="cal-prev" class="small">◂ Woche</button><button id="cal-next" class="small">Woche ▸</button>'}
       ${BM ? '' : `<label>Tage ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>`}
       ${UOS || BM ? '' : `<label>Züge ${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`}
-      ${BM ? '' : '<button class="ic-add small" data-extadd="1" title="Verband / Det hinzufügen">+</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', isMob() || (ui.calDays || 3) === 3 ? 'Vorheriger Tag' : 'Vorherige Woche', 'id="cal-prev"')}<h2 class="cal-tit">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : (ui.calDays || 3) === 3 ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2>${pgIc('next', isMob() || (ui.calDays || 3) === 3 ? 'Nächster Tag' : 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
+      ${BM ? '' : '<button class="ic-add small" data-extadd="1" title="Verband / Det hinzufügen">+</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', 'Vorherige Woche', 'id="cal-prev"')}<span class="cal-tw"><input type="date" id="cal-pick" value="${esc(D.meta.tag)}" title="Woche wählen"><h2 class="cal-tit">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : calN() === 3 ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2></span>${pgIc('next', 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
     ${isMob() ? calAgendaMob(lanes) : `<div id="cal-host"><div class="cal-wrap"><div class="calh" id="cal" style="--hw:${HOUR_W}px;width:${TW + LBL_W}px">
       ${body}</div></div></div>`}
     ${BM ? '' : `<div class="sm-legend" style="font-size:12px;margin-top:8px"><span><i class="k-auftrag"></i>Ausbildung</span><span><i class="k-log"></i>Logistik</span><span><i class="k-san"></i>Sanität</span><span><i class="k-rap"></i>Rapport</span><span><i class="k-mdg"></i>Meldung</span><span><i class="k-bes"></i>Besonderes</span></div>`}
@@ -2935,6 +2940,9 @@ document.addEventListener('scroll', () => btdPop(null), true);
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-inv]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); inviteTermin(D.termine.find(x => x.id === b.dataset.inv)); }, true);
 // Termine kopieren und einfügen (Ctrl/Cmd+C, Ctrl/Cmd+V): Einfügen an der Mausposition (Tag, Zeile, Zeit), sonst gleiche Stelle (02.12.2026)
 let calClip = null, calMouse = null;
+/* Mehrfachauswahl (07.12.2026): Shift+Klick markiert, Ziehen verschiebt alle, Ctrl beim Ziehen bzw. Ctrl+C/V kopiert alle; Esc/Klick ins Leere hebt auf */
+const calSelS = () => ui.calSel instanceof Set ? ui.calSel : (ui.calSel = new Set());
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && calSelS().size) { ui.calSel = null; render(); } });
 /* Terminfenster: Enter = fertig, Entf/Backspace = Termin löschen */
 document.addEventListener('keydown', ev => { if (!ui.editTermin || !document.getElementById('cal-panel')) return;
   const a = document.activeElement, tg = a && a.tagName, inp = tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (a && a.isContentEditable);
@@ -2945,7 +2953,13 @@ document.addEventListener('keydown', ev => {
   if ((currentTab !== 'termine' && !(currentTab === 'aktion' && typeof AP_SW !== 'undefined' && AP_SW)) || !(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return;
   const tg = ev.target; if (tg && (/INPUT|TEXTAREA|SELECT/.test(tg.tagName) || tg.isContentEditable)) return;
   const k = (ev.key || '').toLowerCase();
+  if (k === 'c' && calSelS().size) { const L = D.termine.filter(x => calSelS().has(x.id)); if (!L.length) return; ev.preventDefault(); calClip = clone(L); return; }
   if (k === 'c') { const s = ui.editTermin && D.termine.find(x => x.id === ui.editTermin); if (!s) return; ev.preventDefault(); calClip = clone(s); return; }
+  if (k === 'v' && Array.isArray(calClip)) { ev.preventDefault(); const L = calClip, abs = x => dDiff(L[0].datum, x.datum) * 1440 + (toMin(x.von) ?? 0), a = L.reduce((m, x) => abs(x) < abs(m) ? x : m, L[0]);
+    const hit = calMouse && document.elementFromPoint(calMouse[0], calMouse[1]), col = hit && hit.closest && hit.closest('.cal-col'); let sh = 1440 * 7, ln = null;
+    if (col && col.dataset.day) { sh = dDiff(a.datum, col.dataset.day) * 1440 + calMinAt(col, calMouse[0]) - (toMin(a.von) ?? 0); ln = col.dataset.lane; }
+    const la = laneOf(a.element), N = L.map(x => { const c = NEW(Object.assign(clone(x), { id: 't' + uid() })); shiftT(c, sh); if (ln && ln !== la && laneOf(x.element) === la) c.element = ln; return c; }).filter(c => canEdit('termine', c));
+    D.termine.push(...N); ui.calSel = new Set(N.map(x => x.id)); ui.editTermin = null; touch(); render(); return; }
   if (k !== 'v' || !calClip) return; ev.preventDefault();
   const s = calClip, dur = Math.max(0, (toMin(s.bis) ?? toMin(s.von)) - toMin(s.von)); let day = s.datum, elm = s.element, von = toMin(s.von);
   const hit = calMouse && document.elementFromPoint(calMouse[0], calMouse[1]), col = hit && hit.closest && hit.closest('.cal-col');
@@ -2980,6 +2994,9 @@ function calPtrDown(ev) {
   if (!col) return;
   if (isMob()) { if (evEl) { const tm = D.termine.find(x => x.id === evEl.dataset.id); if (tm) { const x0 = ev.clientX, y0 = ev.clientY; document.addEventListener('pointerup', e2 => { if (Math.abs(e2.clientX - x0) + Math.abs(e2.clientY - y0) < 10) { ui.editTermin = tm.id; render(); focusPanel(); } }, { once: true }); } } return; }
   ev.preventDefault();
+  if (evEl && ev.shiftKey) { const S = calSelS(); if (ui.editTermin && !S.size) S.add(ui.editTermin); const id = evEl.dataset.id; S.has(id) ? S.delete(id) : S.add(id); ui.editTermin = null; render(); return; }
+  if (!evEl && calSelS().size) { ui.calSel = null; render(); return; }
+  if (evEl && calSelS().size && !calSelS().has(evEl.dataset.id)) ui.calSel = null;
   if (evEl) {
     const t = D.termine.find(x => x.id === evEl.dataset.id); if (!t) return;
     const ep = t.kategorie === 'Entscheidpunkt';
@@ -3036,6 +3053,11 @@ function calUp(ev) {
     const t = NEW({ id: 't' + uid(), datum: d.col.dataset.day, von: fmtMin(a), bis: fmtMin(b), element: d.col.dataset.lane || 'kp', kategorie: 'Ausbildung', taetigkeit: '', ort: '', abhaengig: '' });
     D.termine.push(t); ui.editTermin = t.id; touch(); render(); focusPanel(); return;
   }
+  const grp = calSelS().size > 1 && calSelS().has(d.t.id) && d.mode === 'move' && d.moved && d.ns != null && !d.carry;
+  if (grp) { const sh = dDiff(d.t.datum, d.newDay || d.t.datum) * 1440 + d.ns - d.s, L = D.termine.filter(x => calSelS().has(x.id) && canEdit('termine', x));
+    if (d.copy) { if (d.el && d.el.parentNode) d.el.remove(); const N = L.map(x => { const c = NEW(Object.assign(clone(x), { id: 't' + uid() })); shiftT(c, sh); return c; }); D.termine.push(...N); ui.calSel = new Set(N.map(x => x.id)); }
+    else L.forEach(x => { shiftT(x, sh); stamp(x); });
+    touch(); render(); return; }
   if (d.copy) { // Kopie anlegen, Original bleibt
     if (!d.moved || d.ns == null || d.carry) { if (d.el && d.el.parentNode) d.el.remove(); ui.editTermin = d.t.id; render(); return; }
     const lane = d.newLane || laneOf(d.t.element); if (!inZug(lane)) { render(); return; }
@@ -3469,8 +3491,8 @@ document.addEventListener('click', ev => {
       const t = NEW({ id: 't' + uid(), datum: day, von: v, bis: fmtMin(m), element: isMob() && isKp() && ui.calFilter && ui.calFilter !== 'all' && zugOf(ui.calFilter) ? ui.calFilter : myEl(), kategorie: 'Ausbildung', taetigkeit: '', ort: '', abhaengig: '' }); D.termine.push(t); ui.editTermin = t.id; touch(); render(); focusPanel(); break; }
     case 'add-pend': D.pend.push(NEW({ id: 'pd' + uid(), text: '', wer: '', element: myEl(), bis: '', prio: 'normal', erledigt: false })); touch(); render(); { const ta = document.querySelectorAll('textarea[data-tbl="pend"]'); const last = [...ta].find(x => !x.value); if (last) last.focus(); } break;
     case 'btn-print': doPrint(b.dataset.fmt); break;
-    case 'cal-prev': ui.calMore = 0; D.meta.tag = addDays(D.meta.tag, isMob() || (ui.calDays || 3) === 3 ? -1 : -7); touch(); render(); break;
-    case 'cal-next': ui.calMore = 0; D.meta.tag = addDays(D.meta.tag, isMob() || (ui.calDays || 3) === 3 ? 1 : 7); touch(); render(); break;
+    case 'cal-prev': ui.calMore = 0; D.meta.tag = addDays(D.meta.tag, -7); touch(); render(); break;
+    case 'cal-next': ui.calMore = 0; D.meta.tag = addDays(D.meta.tag, 7); touch(); render(); break;
     case 'cal-close': ui.editTermin = null; render(); break;
   }
 });
@@ -4086,3 +4108,7 @@ if (!GR_MODE && !UOS && !navigator.webdriver && (() => { try { return mobDev() |
 if (GR_MODE) try { const pp = localStorage.getItem(GRPKG_KEY); if (pp) { localStorage.removeItem(GRPKG_KEY); const o = JSON.parse(pp); if (o.t === 'fs-gp') applyGrPkg(o); else setTimeout(() => qrReceive(o), 200); } } catch (e) {}
 if (GR_MODE) ROLE = D.gr ? D.gr.zid : 'gr';
 render();
+
+/* Zeit: Klick auf KW/Datum = Datumswahl, springt direkt in die gewählte Woche (07.12.2026) */
+document.addEventListener('click', ev => { const i = ev.target.closest && ev.target.closest('#cal-pick'); if (!i) return; try { i.showPicker(); } catch (e) {} }, true);
+document.addEventListener('change', ev => { const i = ev.target; if (!i || i.id !== 'cal-pick' || !i.value) return; ev.stopPropagation(); ui.calMore = 0; ui.editTermin = null; D.meta.tag = i.value; touch(); render(); }, true);

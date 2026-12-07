@@ -1217,3 +1217,5 @@ body.fk-ft #view>.card.uk{margin-bottom:90px!important}
 /* ✕ Mitglied entfernen am Zeilenende hinter der Munition */
 .gm-r>.danger[data-del]{position:static!important;transform:none!important;right:auto!important;align-self:center}
 .zug-cols .gr-mem .gm-r:has(>.danger[data-del]),.zug-cols>.zug-card.zc .gr-list .gr-mem .gm-r:has(>.danger[data-del]){grid-template-columns:40px minmax(0,1.8fr) minmax(0,1fr) 28px 22px!important}
+.cal-tw{position:relative;display:inline-flex}.cal-tw .cal-tit{cursor:pointer}#cal-pick{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;z-index:1}#cal-pick::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.cal-ev.msel{outline:2.5px solid #0071e3;outline-offset:1px;z-index:4}

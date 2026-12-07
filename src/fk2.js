@@ -625,7 +625,7 @@ function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" widt
  ${H(F('karte'), 'Lage: Statusblatt des gewählten Verbands.')}
     ${H(I('0 0 24 24', '<path d="M6 3v18M12 3v18M18 3v18"/><path d="M4.5 6h3M10.5 9h3M16.5 5h3M4.5 13h3M10.5 15h3M16.5 12h3" stroke-width="3"/>', 2), 'Zeitleisten im Status: Tätigkeiten des Verbands und der Unterstellten nebeneinander, rote Linie = jetzt (12 h). Symbol blendet ein/aus, Balken öffnet den Termin.')}
  ${H(F('kraft'), 'Status: alle Unterstellten im Überblick.')}
- ${H(F('zeit'), 'Zeit: Termine ziehen, Doppelklick = neu. Rote Linie = jetzt. Person neben dem Verband = Betreuer für den ganzen Tag, ✉ beim Datum = Tagesplanung an die Betreuer (PC: Outlook-Entwurf mit Kalender, Handy: Mail-App; E-Mail in den Einstellungen). «+ T» im Termin = mehrtägig.')}
+ ${H(F('zeit'), 'Zeit: Termine ziehen, Doppelklick = neu. Rote Linie = jetzt. Pfeile = Woche, Datum antippen = Woche wählen. Shift+Klick markiert mehrere: ziehen verschiebt alle, Ctrl beim Ziehen oder Ctrl+C/V kopiert, Esc hebt auf. Person neben dem Verband = Betreuer für den ganzen Tag, ✉ beim Datum = Tagesplanung an die Betreuer (PC: Outlook-Entwurf mit Kalender, Handy: Mail-App; E-Mail in den Einstellungen). «+ T» im Termin = mehrtägig.')}
  ${H(F('gl'), 'Gliederung: Zug antippen zum Bearbeiten. Verbände nur hier hinzufügen. Im Kp Kdo: Gliederung wählen, + legt eine Kopie an, Datum von–bis = gilt an diesen Tagen (auch im Zeitplan), sonst die Grundgliederung.')}
  ${H(FN_L.map(x => `<span title="${x[0]}">${fnSvg(x[2])}</span>`).join(''), 'Funktion: ' + FN_L.map(x => x[0]).join(' · ') + '. Patrone = Munition.')}
  ${H(F('komp'), 'Kompetenz: Balken grün/gelb/rot, antippen zum Bearbeiten.')}
