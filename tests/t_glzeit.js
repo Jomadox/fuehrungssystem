@@ -7,7 +7,7 @@ await m.click('#fk-ftabs [data-ft="gl"]');await m.waitForTimeout(500);await m.cl
 ok(await m.isVisible('.gl-ph input[data-glf="von"]'),w+' Datum neben der Auswahl');
 ok(await m.evaluate(()=>document.querySelector('.gl-ph').getBoundingClientRect().right<=innerWidth+1),w+' passt in die Breite');
 await m.click('[data-glnew]');await m.waitForTimeout(300);
-await m.fill('.gl-ph input[data-glf="von"]',iso(1));await m.fill('.gl-ph input[data-glf="bis"]',iso(2));await m.waitForTimeout(200);
+await m.fill('.gl-ph input[data-glf="von"]',iso(1));await m.waitForTimeout(200);ok(await m.evaluate(d=>glCur().bis===d&&document.querySelector('.gl-ph input[data-glf="bis"]').value===d,iso(2)),w+' Ende = Anfang + 1 Tag');await m.fill('.gl-ph input[data-glf="bis"]',iso(2));await m.waitForTimeout(200);
 let r=await m.evaluate(()=>{const g=glCur();return {n:g.name,von:g.von,bis:g.bis}});ok(r.n==='Verschiebung'&&r.von===iso(1)&&r.bis===iso(2),w+' Zeitraum gesetzt '+JSON.stringify(r));
 await m.evaluate(()=>{D.zuege[0].name='Z Vsch';D.zuege.pop();touch();render()});
 await m.evaluate(t=>{D.meta.tag=t;render()},iso(0));

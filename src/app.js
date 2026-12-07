@@ -2040,7 +2040,7 @@ function glBar() {
 document.addEventListener('change', ev => {
   const t = ev.target; if (!t || !t.dataset || !t.closest('#view') || !isAdm()) return;
   if (t.dataset.glsel) { ui.glMsg = null; glSwitch(t.value); render(); return; }
-  if (t.dataset.glf) { const c = glCur(); c[t.dataset.glf] = t.value.trim ? t.value.trim() : t.value; stamp(c); D.meta.upd = nowISO(); touch(); render(); return; }
+  if (t.dataset.glf) { const c = glCur(); c[t.dataset.glf] = t.value.trim ? t.value.trim() : t.value; if (t.dataset.glf === 'von' && c.von && (!c.bis || c.bis < c.von)) c.bis = addDays(c.von, 1); stamp(c); D.meta.upd = nowISO(); touch(); render(); return; }
 });
 document.addEventListener('click', ev => {
   const b = ev.target.closest && ev.target.closest('button'); if (!b || !b.closest('#view') || !isAdm()) return;
