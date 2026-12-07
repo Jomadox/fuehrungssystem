@@ -1207,3 +1207,13 @@ body.fk-ft #view>.card.uk{margin-bottom:90px!important}
 .gl-ph i{font-style:normal;color:#86868b}
 .gl-ph input{font:inherit;font-size:13px;padding:4px 6px;border:1px solid #d2d2d7;border-radius:8px;max-width:140px}
 @media (max-width:600px){.gl-ph input{max-width:118px;font-size:12px;padding:3px 4px}}
+
+.fn-b{min-width:0!important;height:28px;padding:0 6px!important;border:1px solid transparent!important;background:transparent!important;border-radius:7px!important;color:#1d1d1f!important;display:inline-flex;align-items:center;justify-content:flex-start;cursor:pointer;font-size:12px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;box-shadow:none!important}
+.fn-b:not(:disabled):hover{background:#f2f2f7!important}.fn-b.tx{color:#86868b!important;font-weight:500}.fn-b:disabled{cursor:default;opacity:1}
+#fn-pop{position:fixed;z-index:3000;display:flex;gap:4px;padding:6px;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+#fn-pop button{width:36px;height:36px;border:1px solid #e5e5ea;background:#fff;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:#1d1d1f;font-size:16px;padding:0}
+#fn-pop button.on{background:#0071e3;border-color:#0071e3;color:#fff}
+.pm-tog{display:inline-flex!important;align-items:center;justify-content:center;position:relative}.pm-tog b{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;border-radius:8px;background:#0071e3;color:#fff;font-size:10px;font-weight:700;line-height:15px;padding:0 3px;box-sizing:border-box}
+/* ✕ Mitglied entfernen am Zeilenende hinter der Munition */
+.gm-r>.danger[data-del]{position:static!important;transform:none!important;right:auto!important;align-self:center}
+.zug-cols .gr-mem .gm-r:has(>.danger[data-del]),.zug-cols>.zug-card.zc .gr-list .gr-mem .gm-r:has(>.danger[data-del]){grid-template-columns:40px minmax(0,1.8fr) minmax(0,1fr) 28px 22px!important}
