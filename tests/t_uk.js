@@ -3,7 +3,7 @@ const {chromium}=require('./pw');const ok=(c,m)=>{if(!c){console.log('Error: '+m
 (async()=>{const b=await chromium.launch();for(const vp of [{width:1400,height:850},{width:390,height:844}]){const m=await (await b.newContext({viewport:vp})).newPage();const C=async q=>{await m.evaluate(q=>{const e=document.querySelector(q);if(e)e.scrollIntoView({block:'center'})},q);await m.click(q)};
 await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{setRole('bm');D=demoData();touch();render()});await m.waitForTimeout(400);
 await m.evaluate(()=>{const t=NEW({id:"tuk1",datum:D.meta.tag,von:"08:00",bis:"16:00",element:"kp",kategorie:"Ausbildung",taetigkeit:"",ort:"",abhaengig:""});D.termine.push(t);touch();__fkT.openTermin(null,t.id);});await m.waitForTimeout(400);
-ok(!(await m.$('#fk-tm [data-ukopen]')),'Knopf vor Wahl');await m.click('#fk-tm .kp-va');await m.waitForTimeout(200);
+ok(!(await m.$('#fk-tm [data-ukopen]')),'Knopf vor Wahl');await m.click('#fk-tm [data-kpk$="|Verbandsausbildung"]');await m.waitForTimeout(200);
 await m.click('#fk-tm [data-ukopen]');await m.waitForTimeout(500);
 ok(await m.evaluate(()=>currentTab==='uebung'&&document.querySelectorAll('#view .uk-tabs button').length===5),'5 Reiter');
 await C('#view [data-ukc="gef|gs"]');await m.fill('#view .uk-th','Angriff Zug');await m.waitForTimeout(100);
