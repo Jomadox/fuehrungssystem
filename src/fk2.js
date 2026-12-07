@@ -625,7 +625,7 @@ function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" widt
  ${H(F('karte'), 'Lage: Statusblatt des gewählten Verbands.')}
  ${H(F('kraft'), 'Status: alle Unterstellten im Überblick.')}
  ${H(F('zeit'), 'Zeit: Termine ziehen, Doppelklick = neu. Rote Linie = jetzt. Person neben dem Verband = Betreuer für den ganzen Tag, ✉ beim Datum = Tagesplanung an die Betreuer (PC: Outlook-Entwurf mit Kalender, Handy: Mail-App; E-Mail in den Einstellungen). «+ T» im Termin = mehrtägig.')}
- ${H(F('gl'), 'Gliederung: Zug antippen zum Bearbeiten. Verbände nur hier hinzufügen.')}
+ ${H(F('gl'), 'Gliederung: Zug antippen zum Bearbeiten. Verbände nur hier hinzufügen. Im Kp Kdo: Gliederung wählen, + legt eine Kopie an, Datum von–bis = gilt an diesen Tagen (auch im Zeitplan), sonst die Grundgliederung.')}
  ${H(F('komp'), 'Kompetenz: Balken grün/gelb/rot, antippen zum Bearbeiten.')}
  ${H(F('sel'), 'Selektion: 1 Gespräch, 2 Liste, 3 Kader.')}
  ${H(F('akt'), 'Aktionsplanung: im Termin öffnen, Schritte 1–5. In der Planentwicklung legt das Gliederungssymbol eine eigene Gliederung für diesen Auftrag an (Kopie der Grundgliederung); sie gilt an seinem Tag und ist in der Gliederung wählbar.')}

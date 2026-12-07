@@ -1202,3 +1202,8 @@ body.fk-ft #view>.card.uk{margin-bottom:90px!important}
 .bef-go.bef-hl b{font-size:16px}.bef-go.bef-hl svg:first-child,.bef-go.bef-hl .chev{color:#fff}.bef-go.bef-hl .bef-dot{background:#fff}
 .bef-go.bef-hl:hover{background:#0077ed}
 .bef-pl{width:100%}
+
+.gl-ph{display:inline-flex;align-items:center;gap:4px}
+.gl-ph i{font-style:normal;color:#86868b}
+.gl-ph input{font:inherit;font-size:13px;padding:4px 6px;border:1px solid #d2d2d7;border-radius:8px;max-width:140px}
+@media (max-width:600px){.gl-ph input{max-width:118px;font-size:12px;padding:3px 4px}}

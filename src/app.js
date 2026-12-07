@@ -1964,7 +1964,7 @@ function viewVerband() {
         ${ed ? `<button class="ic-add small" data-addmember="${g.id}" title="Mitglied hinzufügen">+</button><button class="small fz-add" data-addfz="${g.id}" title="Fahrzeug hinzufügen">+ ${lstIco('B2')}</button>` : ''} <span class="gm-n" title="${mem.length} Mitglieder"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>${mem.length}</span></div>${miGl(g.id)}</div>`; }).join('')}</div>${isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div>`).join('');
   const ps = D.personen.filter(p => p.gruppeId === ui.persGr);
   const s = ui.persGr ? grStatus(ui.persGr) : null;
-  const kdo = `<div class="zug-card kdo-c${mob && !egO.kp ? ' eg-zu' : ''}">${mob ? `<button class="mob-item eg-tog" data-egtog="kp"><span class="mi-t"><b>Kp Kdo</b><small>${esc([D.meta.kdt, D.meta.kdtStv].filter(Boolean).join(' · ') || 'Kdt · Stv')}</small></span><span class="mi-go">${egO.kp ? '▾' : '▸'}</span></button>` : ''}<div class="zh"><b>Kp Kdo</b><input data-meta="verband" value="${esc(D.meta.verband || '')}" placeholder="Verband" title="Verband" style="width:220px"${kd}></div><div class="zh"><label class="hint" style="margin:0">Kp Kdt <input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label><label class="hint" style="margin:0">Kp Kdt Stv <input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label></div></div>`;
+  const kdo = `<div class="zug-card kdo-c${mob && !egO.kp ? ' eg-zu' : ''}">${mob ? `<button class="mob-item eg-tog" data-egtog="kp"><span class="mi-t"><b>Kp Kdo</b><small>${esc([D.meta.kdt, D.meta.kdtStv].filter(Boolean).join(' · ') || 'Kdt · Stv')}${glAll().length > 1 ? ' · ' + esc(glCur().name) : ''}</small></span><span class="mi-go">${egO.kp ? '▾' : '▸'}</span></button>` : ''}<div class="zh"><b>Kp Kdo</b><input data-meta="verband" value="${esc(D.meta.verband || '')}" placeholder="Verband" title="Verband" style="width:220px"${kd}></div><div class="zh"><label class="hint" style="margin:0">Kp Kdt <input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label><label class="hint" style="margin:0">Kp Kdt Stv <input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Name Vorname" style="width:220px"${kd}></label></div></div>`;
   return `<div class="card"><h2>Einsatzgliederung</h2>${BM && isKp() ? (() => { const gb = glBar(), pt = pgTools('gl', ''); return kdo.replace(/<\/div>$/, '<div class="gl-kdo">' + gb.replace(pt, '') + '</div></div>'); })() : glBar() + (isKp() ? kdo : '')}<div class="zug-cols">${zc}</div>${isKp() ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : ''}</div>`;
 }
 
@@ -2004,14 +2004,16 @@ function glSwitch(id) {
   D.systeme = clone(tgt.systeme || {}); Object.values(D.systeme).forEach(v => { if (v) v.upd = now; });
   D.meta.glAktiv = id; D.meta.upd = now; _elCache = null; touch(); return true;
 }
+/* gültige Gliederung an einem Tag: engste Phase, sonst die aktive (ohne Phase) bzw. die Grundgliederung */
+function glFor(t) { const L = glAll(), hit = L.filter(g => (g.von || g.bis) && (!g.von || g.von <= t) && (!g.bis || t <= g.bis)).sort((a, b) => ((a.bis || '9999') < (b.bis || '9999') ? -1 : 1))[0];
+  if (hit) return hit; const c = glCur(); return !c.von && !c.bis ? c : L.find(g => !g.von && !g.bis) || c; }
+/* Zeitplan: Züge der an diesem Tag gültigen Gliederung (null = aktive) */
+const glZFor = d => { if (!D.glStore || D.glStore.length < 2) return null; const g = glFor(d); return g.id === D.meta.glAktiv || !g.zuege ? null : g.zuege; };
 function glAuto() {
   (D.glStore || []).forEach(g => { const tm = g.ap && D.termine.find(x => x.id === g.ap); if (tm && tm.datum && (g.von !== tm.datum || g.bis !== tm.datum)) { g.von = g.bis = tm.datum; stamp(g); } });
   if (ui.glTag === D.meta.tag) return; ui.glTag = D.meta.tag;
-  const t = D.meta.tag, hit = glAll().filter(g => (g.von || g.bis) && (!g.von || g.von <= t) && (!g.bis || t <= g.bis))
-    .sort((a, b) => ((a.bis || '9999') < (b.bis || '9999') ? -1 : 1))[0]; // bei Überschneidung die engere (früher endende) Phase
-  const c = glCur(), base = !hit && (c.von || c.bis) && glAll().find(g => !g.von && !g.bis);
-  if (base) { glSwitch(base.id); return; }
-  if (hit && hit.id !== D.meta.glAktiv) { glSwitch(hit.id); ui.glMsg = { tag: t, txt: 'Gliederung «' + hit.name + '» für ' + fmtDayShort(t) + ' aktiviert (Phase ' + glPhase(hit) + ').' }; }
+  const t = D.meta.tag, g = glFor(t);
+  if (g.id !== D.meta.glAktiv) { glSwitch(g.id); if (g.von || g.bis) ui.glMsg = { tag: t, txt: 'Gliederung «' + g.name + '» für ' + fmtDayShort(t) + ' aktiviert (Phase ' + glPhase(g) + ').' }; }
 }
 /* Phasen-Gliederung aus der Planentwicklung: Kopie der Grundgliederung, gilt am Tag des Auftrags */
 function apGl(t) {
@@ -2024,8 +2026,8 @@ function apGl(t) {
 function glBar() {
   const L = glAll(), c = glCur(), ed = isAdm(), msg = ui.glMsg && ui.glMsg.tag === D.meta.tag ? ui.glMsg.txt : '';
   if (!ed) return `<p class="hint">Gliederung: <b>${esc(c.name)}</b> (${esc(glPhase(c))})</p>`;
-  if (BM) _pgSet.gl = { title: 'Gliederung bearbeiten', inner: `<label>Name <input data-glf="name" value="${esc(c.name)}"></label><label>Phase von <input type="date" data-glf="von" value="${esc(c.von || '')}"></label><label>bis <input type="date" data-glf="bis" value="${esc(c.bis || '')}"></label><label>&nbsp;<span style="display:flex;gap:6px"><button class="small" data-glnew="1">+ Variante (Kopie)</button>${L.length > 1 ? '<button class="small danger" data-gldel="1">Variante löschen</button>' : ''}</span></label>` };
-  if (BM) return `<div class="gl-bm"><label>${sel(c.id, L.map(g => [g.id, g.name + (g.von || g.bis ? ' · ' + glPhase(g) : '')]), 'data-glsel="1"')}</label><button class="gl-add" data-glnew="1" title="Neue Gliederung"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${pgTools('gl', '')}</div>${msg ? `<p class="hint gl-msg">${esc(msg)}</p>` : ''}`;
+  if (BM) _pgSet.gl = { title: 'Gliederung bearbeiten', inner: `<label>Name <input data-glf="name" value="${esc(c.name)}"></label><label>&nbsp;<span style="display:flex;gap:6px"><button class="small" data-glnew="1">+ Variante (Kopie)</button>${L.length > 1 ? '<button class="small danger" data-gldel="1">Variante löschen</button>' : ''}</span></label>` };
+  if (BM) return `<div class="gl-bm"><label>${sel(c.id, L.map(g => [g.id, g.name + (g.von || g.bis ? ' · ' + glPhase(g) : '')]), 'data-glsel="1"')}</label><span class="gl-ph" title="Gilt von – bis"><input type="date" data-glf="von" value="${esc(c.von || '')}"><i>–</i><input type="date" data-glf="bis" value="${esc(c.bis || '')}"></span><button class="gl-add" data-glnew="1" title="Neue Gliederung"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${pgTools('gl', '')}</div>${msg ? `<p class="hint gl-msg">${esc(msg)}</p>` : ''}`;
   return `<div class="gl-bar"><div class="gl-row"><label>${sel(c.id, L.map(g => [g.id, g.name + (g.von || g.bis ? ' · ' + glPhase(g) : '')]), 'data-glsel="1"')}</label>
       <label>Name <input data-glf="name" value="${esc(c.name)}" style="width:170px"></label>
       <label>Phase von <input type="date" data-glf="von" value="${esc(c.von || '')}"></label><label>bis <input type="date" data-glf="bis" value="${esc(c.bis || '')}"></label>
@@ -2044,7 +2046,7 @@ document.addEventListener('click', ev => {
   if (b.dataset.glgo) { ui.glMsg = null; glSwitch(b.dataset.glgo); render(); return; }
   if (b.dataset.glnew) { const n = prompt('Name der neuen Gliederung:', glCur().name + ' Kopie'); if (!n || !n.trim()) return;
     glSnapshot(); const g = NEW({ id: 'gl' + uid(), name: n.trim(), von: '', bis: '', zuege: clone(D.zuege), personen: clone(D.personen), systeme: clone(D.systeme) }); D.glStore.push(g);
-    glSwitch(g.id); ui.glMsg = { tag: D.meta.tag, txt: 'Variante «' + g.name + '» angelegt und aktiv. Phase festlegen, damit sie automatisch gilt.' }; render(); return; }
+    glSwitch(g.id); ui.glMsg = null; render(); return; }
   if (b.dataset.gldel) { const c = glCur(), L = glAll(); if (L.length < 2) return;
     if (!confirm('Variante «' + c.name + '» löschen? Es wird auf eine andere Variante gewechselt.')) return;
     const other = L.find(g => g.id !== c.id); glSwitch(other.id); D.tomb[c.id] = nowISO(); D.glStore = D.glStore.filter(g => g.id !== c.id); touch(); render(); return; }
@@ -2672,7 +2674,8 @@ function viewKalender(seg) {
   let ticks = '';
   for (let h = D.meta.startH; h < D.meta.endH; h++) ticks += `<span style="left:${(h * 60 - s0) / 60 * HOUR_W}px">${pad(h % 24)}:00</span>`;
   let body = '';
-  days.forEach(d => {
+  const lanes0 = lanes, AP0 = typeof AP_SW !== 'undefined' && AP_SW;
+  days.forEach(d => { const Z = AP0 ? null : glZFor(d), z0 = D.zuege; if (Z) { D.zuege = Z; _elCache = null; } try { const lanes = Z ? calLanes() : lanes0;
     const dayIt = dayItems(d).filter(x => x.e > s0 && x.s < e0 || (x.t.kategorie === 'Entscheidpunkt' && x.s >= s0 && x.s < e0));
     const isT = d === (() => { const n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); })(), nowM = new Date().getHours() * 60 + new Date().getMinutes(), nowL = isT && nowM >= s0 && nowM < e0 ? `<div class="cal-nowl" style="left:${(nowM - s0) / 60 * HOUR_W}px"></div>` : '';
     body += `<div class="calh-day${d === D.meta.tag ? ' on' : ''}${BM && days.indexOf(d) > 0 ? ' slim' : ''}${isT ? ' istoday' : ''}" data-setday="${d}" title="Als Tag für die Druckansichten wählen"><div class="calh-lbl">${esc(BM ? fmtDay(d).split(',')[0].slice(0, 2) : fmtDay(d).split(',')[0])} ${fmtDayShort(d)}${btdMailBtn(d)}${BM && isKp() ? `<button class="cal-extadd" data-extadd="${d}" title="Zusätzlicher Verband / Det nur für diesen Tag">+</button>` : ''}</div><div class="calh-ticks" style="width:${TW}px">${BM && days.indexOf(d) > 0 ? '' : ticks}${nowL}</div></div>`;
@@ -2699,7 +2702,7 @@ function viewKalender(seg) {
       });
       body += `<div class="calh-row${d === D.meta.tag ? ' today' : ''}${ln.ext ? ' ext' : ''}${elZCol(ln.id) ? ' zc' : ''}"${zcSt(elZCol(ln.id))}><div class="calh-lbl"><span class="calh-nm">${esc(ln.name)}</span>${btdBtn(d, ln.id)}${ln.ext ? `<span class="ext-b"><button class="small" data-extren="${esc(ln.id)}" title="Umbenennen">✎</button><button class="small danger" data-extdel="${esc(ln.id)}" title="Zeile entfernen">✕</button></span>` : ''}</div><div class="cal-col${inZug(ln.id) ? '' : ' locked'}" data-day="${d}" data-lane="${ln.id}" style="width:${TW}px;height:${nc * LANE_H}px">${nowL}${evs}</div></div>`;
     });
-  });
+  } finally { if (Z) { D.zuege = z0; _elCache = null; } } });
   const t = ui.editTermin && D.termine.find(x => x.id === ui.editTermin);
   const panel = t ? calPanel(t) : '';
   const all = calDays(), mo = all[0], so = all[6];
