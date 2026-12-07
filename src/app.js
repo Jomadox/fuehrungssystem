@@ -3617,7 +3617,8 @@ function setRole(nv, keep) {
   if (!isBMr() && currentTab === 'kader') currentTab = 'pend';
   render(); if (keep) roleDlg(false);
 }
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-setrole]'); if (b) setRole(b.dataset.setrole); else if (ev.target.closest && ev.target.closest('#btn-role')) roleDlg(false); });
+const mobDev = () => !!(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches) || isMob();
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-setrole]'); if (b) { setRole(b.dataset.setrole); if (mobDev() && b.dataset.setrole !== '__gr') { const fi = $('#file-import'); if (fi) fi.click(); } } else if (ev.target.closest && ev.target.closest('#btn-role')) roleDlg(false); });
 document.addEventListener('change', ev => { if (ev.target.id === 'role-kader' && isKp()) setRole('kp', true); });
 function qrOpen(title, html) { $('#qr-title').textContent = title; $('#qr-body').innerHTML = html; $('#qr-modal').hidden = false; }
 function qrFromFile(file) {
@@ -3985,7 +3986,7 @@ window.addEventListener('input', ev => { if (!GR_MODE || !ev.target.closest || !
 window.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#qr-modal').hidden) qrClose(); });
 
 load();
-if (!GR_MODE && !UOS && !navigator.webdriver && (() => { try { return !localStorage.getItem(ROLE_KEY); } catch (e) { return true; } })()) { setTimeout(() => roleDlg(true), 300); }
+if (!GR_MODE && !UOS && !navigator.webdriver && (() => { try { return mobDev() || !localStorage.getItem(ROLE_KEY); } catch (e) { return true; } })()) { setTimeout(() => roleDlg(true), 300); }
 if (GR_MODE) try { const pp = localStorage.getItem(GRPKG_KEY); if (pp) { localStorage.removeItem(GRPKG_KEY); const o = JSON.parse(pp); if (o.t === 'fs-gp') applyGrPkg(o); else setTimeout(() => qrReceive(o), 200); } } catch (e) {}
 if (GR_MODE) ROLE = D.gr ? D.gr.zid : 'gr';
 render();
