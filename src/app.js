@@ -1805,9 +1805,11 @@ function pagesGr(z, g) {
     </div></div>`);
   return p1 + p2;
 }
+/* Wochenarbeitsplan: zu druckende Tage (07.12.2026), D.meta.wkDays = Tages-Index 0 (Mo) … 6 (So) */
+const wkSel = () => { const s = (D.meta.wkDays || []).filter(i => i >= 0 && i < 7); return s.length ? s : [0, 1, 2, 3, 4, 5, 6]; };
 function pagesWeek() {
   const mo = mondayOf(D.meta.tag);
-  const days = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mo, i));
+  const sel = wkSel(), days = [0, 1, 2, 3, 4, 5, 6].filter(i => sel.includes(i)).map(i => addDays(mo, i));
   // immer eine Seite A3: kompakte Zeilen (3,4 mm), leere Nebenzeilen weggelassen, Tag im Zeitkopf, keine Skalierung
   return `<div class="page a3">${pageHead('Wochenplan Kp', 'Woche ' + fmtDayShort(mo) + '–' + fmtDayShort(addDays(mo, 6)) + addDays(mo, 6).slice(0, 4), 1, 1)}
     <div class="wk-fit"><div class="wk-in">${days.map((d, i) => `<div class="wk-day${i ? '' : ' first'}">` + synchroHTML(rowsWeek(d).filter((r, ri) => ri <= D.zuege.length - (UOS ? 1 : 0) || r.items.length), { lane: 3.4, noTime: true, headLabel: fmtDay(d).split(',')[0].slice(0, 2) + ' ' + fmtDayShort(d), half: false }) + '</div>').join('')}${smLegend()}</div></div></div>`;

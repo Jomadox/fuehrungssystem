@@ -672,6 +672,7 @@ function printSheet() { const P = PR_PROD(), cur = P.find(p => p[0] === K.print.
   return `<div class="sh-h"><b style="flex:1">Drucken</b><button class="sh-x" id="pr-x">✕</button></div><div class="sh-b">
     ${P.length > 1 ? `<div class="mtabs" style="margin:0">${P.map(([k, l]) => `<button class="${k === cur[0] ? 'on' : ''}" data-prprod="${k}">${l}</button>`).join('')}</div>` : ''}
     ${cur[2] ? `<div class="sg-k">Massstab</div><div class="pr-sc"><button class="chip" data-prsc="${PR_SC[Math.max(0, PR_SC.indexOf(K.print.sc) - 1)]}" title="kleinerer Ausschnitt">−</button><b>1:${K.print.sc.toLocaleString('de-CH')}</b><button class="chip" data-prsc="${PR_SC[Math.min(PR_SC.length - 1, PR_SC.indexOf(K.print.sc) + 1)]}" title="grösserer Ausschnitt">+</button></div>` : ''}
+    ${cur[0] === 'p-woche' ? (() => { const mo = mondayOf(D.meta.tag), sl = wkSel(); return `<div class="pr-wd">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((w, i) => `<button class="${sl.includes(i) ? 'on' : ''}" data-prwd="${i}"><small>${w}</small><b>${+addDays(mo, i).slice(8)}</b></button>`).join('')}</div>`; })() : ''}
     <button class="ib" id="pr-go" style="height:44px;font-size:15px;margin-top:8px">Drucken</button>
     <div class="sg-k">Vorschau</div><div id="pr-prv" class="pr-prv"></div></div>`; }
 function fsSec() { const F = window.FSYNC; if (!F || !F.ok) return ''; const S = F.S, hm = d => d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
@@ -808,6 +809,7 @@ $('#sheet').addEventListener('click', ev => {
   if (!K.sel && K.print) { if (b.id === 'pr-x') { printClose(); renderSheet(); return; }
     if (b.dataset.prprod) { K.print.prod = b.dataset.prprod; renderSheet(); return; }
     if (b.dataset.prsc) { K.print.sc = +b.dataset.prsc; renderSheet(); return; }
+    if (b.dataset.prwd) { const i = +b.dataset.prwd, sl = wkSel(), n = sl.includes(i) ? sl.filter(x => x !== i) : [...sl, i].sort(); if (!n.length) return; D.meta.wkDays = n.length === 7 ? [] : n; touch(); renderSheet(); return; }
     if (b.id === 'pr-go') { printGo(); } return; }
   if (!K.sel && K.help) { if (b.id === 'help-x') { K.help = false; renderSheet(); } return; }
   if (!K.sel && K.set) { if (b.id === 'set-x') { K.set = false; renderSheet(); return; }
