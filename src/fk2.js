@@ -623,6 +623,7 @@ function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" widt
  ${H('<span class="hlp-amp"></span>', 'Punkt an der Signatur: gelb/rot = Problem im Status. Blaues Symbol = aktuelle Leistung.')}
  ${H(I('0 0 24 24', '<path d="M5 9l7-6 7 6M12 3v14"/>', 2), 'Verband ziehen = neuer Auftrag mit Ort. Entf löscht, Ctrl+C/V kopiert, Ctrl+S speichert.')}
  ${H(F('karte'), 'Lage: Statusblatt des gewählten Verbands.')}
+    ${H(I('0 0 24 24', '<path d="M6 3v18M12 3v18M18 3v18"/><path d="M4.5 6h3M10.5 9h3M16.5 5h3M4.5 13h3M10.5 15h3M16.5 12h3" stroke-width="3"/>', 2), 'Zeitleisten im Status: Tätigkeiten des Verbands und der Unterstellten nebeneinander, rote Linie = jetzt (12 h). Symbol blendet ein/aus, Balken öffnet den Termin.')}
  ${H(F('kraft'), 'Status: alle Unterstellten im Überblick.')}
  ${H(F('zeit'), 'Zeit: Termine ziehen, Doppelklick = neu. Rote Linie = jetzt. Person neben dem Verband = Betreuer für den ganzen Tag, ✉ beim Datum = Tagesplanung an die Betreuer (PC: Outlook-Entwurf mit Kalender, Handy: Mail-App; E-Mail in den Einstellungen). «+ T» im Termin = mehrtägig.')}
  ${H(F('gl'), 'Gliederung: Zug antippen zum Bearbeiten. Verbände nur hier hinzufügen. Im Kp Kdo: Gliederung wählen, + legt eine Kopie an, Datum von–bis = gilt an diesen Tagen (auch im Zeitplan), sonst die Grundgliederung.')}
@@ -740,6 +741,16 @@ function mobTabs(sh, u) {
   if (MOB()) { FKR().classList.toggle('mfull', !!K.task); FKR().classList.toggle('mzeit', K.mt === 'zeit'); }
   const hide = MOB(); if (tl.classList.contains('mhide') !== hide) { tl.classList.toggle('mhide', hide); map.invalidateSize(); }
 }
+/* Zeitleisten: eigener Verband und Unterstellte vertikal nebeneinander, nur Tätigkeit */
+const zlOn = () => localStorage.getItem('fkZl') !== '0';
+function zlBlock(u, T) {
+  const cols = [u, ...kids(u.id).filter(x => x.side === 'B')], H = 12, W0 = Math.floor((T - 60) / 60) * 60, W1 = W0 + H * 60, Y = m => ((m - W0) / (W1 - W0) * 100).toFixed(2) + '%';
+  const hh = m => pad2(Math.floor(((m % 1440) + 1440) % 1440 / 60));
+  let ax = ''; for (let m = W0 + 60; m < W1; m += 120) ax += `<i style="top:${Y(m)}">${hh(m)}</i>`;
+  const bars = c => tasksOf(c.id).filter(t => tAbs(t, 'bis') > W0 && tAbs(t, 'von') < W1).map(t => { const s = Math.max(W0, tAbs(t, 'von')), e = Math.min(W1, tAbs(t, 'bis')), act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
+    return `<button class="zl-t${act ? ' act' : ''}" data-tfull="${t.id}" style="--c:${katCol(t.kat)};top:${Y(s)};height:${((e - s) / (W1 - W0) * 100).toFixed(2)}%" title="${esc(t.von + '–' + t.bis + ' ' + (t.title || 'Auftrag'))}"><span>${esc(t.title || 'Auftrag')}</span></button>`; }).join('');
+  const gc = `style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))"`;
+  return `<div class="zl"><div class="zl-hr"><span></span><div class="zl-cs" ${gc}>${cols.map(c => `<div class="zl-h" title="${esc(c.name || '')}">${sigIcon(sigOf(c), 'Blau', 18)}<small>${esc(c.name || '')}</small></div>`).join('')}</div></div><div class="zl-bd"><div class="zl-a">${ax}</div><div class="zl-cs zl-g" ${gc}>${ax.replace(/<i ([^>]*)>\d\d<\/i>/g, '<em $1></em>')}${cols.map(c => `<div class="zl-c">${bars(c)}</div>`).join('')}<b class="zl-now" style="top:${Y(T)}"></b></div></div></div>`; }
 function renderSheet() {
   if (document.body.classList.contains('fk-setov') && !K.set && !K.help) ovClose();
   if (K.newSide && !K.sel) map.doubleClickZoom.disable(); else if (K.mode !== 'draw') map.doubleClickZoom.enable();
@@ -767,10 +778,10 @@ function renderSheet() {
       h += `<div class="sec stv${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4>${u.parent && U(u.parent) ? `<button class="li up" data-sel="${u.parent}"><span>‹</span><span>${sigIcon(sigOf(U(u.parent)), 'Blau', 22)}</span><b>${esc(U(u.parent).name || '')}</b></button>` : ''}`;
       h += card(tn, 'Jetzt', false);
       const LK = u.kind === 'kp' ? 'kp' : u.kind, LI = u.kind === 'kp' ? 'kp' : u.id, LA = lstEval(LK, LI).auf;
-      h += `<div class="stk"><div class="stk-h"><span class="amp amp-${st.amp}"></span><b>${st.ef}<i>/${st.best}</i></b>${persShort(u)}</div>${lstBlock(LK, LI, (u.kind === 'zug' ? 'Z ' : '') + u.name, { tfull: 1 })}${sysx.length ? `<div class="stk-s">${sysx.map(([n, v]) => `<span class="${v === 'ausgefallen' ? 'ausg' : 'eing'}">${esc(n)}</span>`).join('')}</div>` : ''}`;
+      h += `<div class="stk"><div class="stk-h"><span class="amp amp-${st.amp}"></span><b>${st.ef}<i>/${st.best}</i></b>${persShort(u)}<button class="zl-tog${zlOn() ? ' on' : ''}" data-zltog="1" title="Zeitleisten"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v18M12 3v18M18 3v18"/><path d="M4.5 6h3M10.5 9h3M16.5 5h3M4.5 13h3M10.5 15h3M16.5 12h3" stroke-width="3"/></svg></button></div>${lstBlock(LK, LI, (u.kind === 'zug' ? 'Z ' : '') + u.name, { tfull: 1, zl: zlOn() ? zlBlock(u, T) : '' })}${sysx.length ? `<div class="stk-s">${sysx.map(([n, v]) => `<span class="${v === 'ausgefallen' ? 'ausg' : 'eing'}">${esc(n)}</span>`).join('')}</div>` : ''}`;
       h += '</div>';
       if (u.kind === 'gr') h += `<div class="chips sysg">${sysT().map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : v === 'n/a' ? 'na' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div><input class="sysbem" data-u="bem" value="${esc(u.bem || '')}" placeholder="Bemerkung Systeme">`;
-      h += (tx && LA && tx.id === LA.id ? '' : card(tx, 'Nächster Auftrag', true)) + '</div>'; }
+      h += (zlOn() || (tx && LA && tx.id === LA.id) ? '' : card(tx, 'Nächster Auftrag', true)) + '</div>'; }
     if (u.kind === 'gr') h += persSec(u);
     const ts = tasksOf(u.id).sort((a, b) => (a.day + a.von).localeCompare(b.day + b.von));
     h += `<div class="sec${shut('Aufträge')}"><h4 data-fold="Aufträge"><span>Aufträge</span><small>${ts.length || ''}</small></h4>${ts.map((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
@@ -821,6 +832,7 @@ $('#sheet').addEventListener('click', ev => {
   const u = U(K.sel); if (!u) return;
   if (b.dataset.mzf != null) { K.mzf = b.dataset.mzf; renderSheet(); return; }
   if (b.dataset.mzd) { V.day = addDays(V.day, +b.dataset.mzd); renderAll(); return; }
+  if (b.dataset.zltog) { localStorage.setItem('fkZl', zlOn() ? '0' : '1'); renderSheet(); return; }
   if (b.dataset.tfull) { K.full = { sel: K.sel, mt: 'st' }; document.body.classList.add('fk-full'); link('zeit:' + b.dataset.tfull); return; }
   if (b.dataset.mt && !K.task && /^(gl|zeit|komp|sel)$/.test(b.dataset.mt)) { K.full = { sel: K.sel, mt: 'st' }; document.body.classList.add('fk-full'); link(b.dataset.mt); return; }
   if (b.dataset.mt) { K.mt = b.dataset.mt; K.task = null; renderSheet(); $('#sheet .sh-b').scrollTop = 0; return; }
@@ -1054,7 +1066,7 @@ function placeHdr() { const hd = document.querySelector('header.app-head'); ftab
 { let q = 0; const sch = () => { if (!q) q = requestAnimationFrame(() => { q = 0; placeHdr(); }); };
   const v = document.getElementById('view'); if (v) new MutationObserver(sch).observe(v, { childList: true, subtree: true });
   new MutationObserver(sch).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', sch); }
-FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-full]'); if (!b) return; { const x = ev.target.closest('button,input,select,a,label,summary,details,textarea,pre'); if (x && x !== b && b.contains(x)) return; } ev.preventDefault(); K.full = { sel: K.sel, mt: K.mt }; document.body.classList.add('fk-full'); link(b.dataset.full); });
+FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-full]'); if (!b) return; { const x = ev.target.closest('button,input,select,a,label,summary,details,textarea,pre,.zl'); if (x && x !== b && b.contains(x)) return; } ev.preventDefault(); K.full = { sel: K.sel, mt: K.mt }; document.body.classList.add('fk-full'); link(b.dataset.full); });
 { const x = FX; x.className = 'ico'; x.title = 'Zurück zur Karte'; x.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>'; document.body.appendChild(x);
   x.addEventListener('click', ev => { ev.stopPropagation(); currentTab = 'pend'; ui.fuPend = false; ui.editTermin = null; render(); window.scrollTo(0, 0); }); }
 ['click', 'dblclick', 'change', 'input', 'keydown'].forEach(e => FKR().addEventListener(e, ev => ev.stopPropagation()));

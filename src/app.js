@@ -499,6 +499,7 @@ function lstBlock(kind, id, name, opt = {}) {
   /* 1 Auftrag zuerst */
   if (R.auf) { const a = R.auf, ok = R.aufOk, tag = opt.tfull ? 'button' : 'div', miss = ok ? [] : lstMiss(R, R.aufC);
     h += `<${tag} class="lst-auf ${ok ? 'ok' : 'no'}"${opt.tfull ? ` data-tfull="${esc(a.id)}"` : ''}><span class="la-i">${ok ? '✓' : '✗'}</span><span class="la-t"><b>${esc(a.taetigkeit || a.leistung)}</b><small>${lstIco(R.aufC)}${esc(a.leistung)} · ${esc(lstHm(tmAbs(a, 'von')))}${a.ort ? ' · ' + esc(a.ort) : ''}</small></span></${tag}>${miss.length ? `<div class="lst-miss">${lstGp(miss)}</div>` : ''}`; }
+  h += opt.zl || '';
   /* 2 Stufen eingeklappt: nur «kann jetzt» */
   h += `<details class="lst-lv"><summary>${[R.B, R.W].map(c => c ? `<span class="lst-s lv-${R.lv(c)}">${lstIco(c)}</span>` : '').join('')}<span class="ll-t">${esc([R.B, R.W].filter(Boolean).map(lstName).join(' · '))}</span><svg class="lm-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary>
     <div class="lst-ax" title="Bewegung">${chips('B')}</div><div class="lst-ax" title="Wirkung">${chips('W')}</div>

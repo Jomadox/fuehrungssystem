@@ -642,3 +642,18 @@ body.fk-ftmap #fk-ftabs{z-index:1200}
 #fk .dp-col .dfree{width:34px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}#fk .dp-col .dp-sep{width:8px}
 #fk .hlp2{flex-direction:row;align-items:center;gap:12px}#fk .hlp2>i{flex:none;width:34px;display:flex;justify-content:center;color:#1d1d1f}#fk .hlp2 span{font-size:13px;color:#3a3a3c}
 #fk .hlp-ck{font-size:12px;background:#fff4e5;box-shadow:inset 0 0 0 2px #ff9500;color:#b25000;border-radius:6px;padding:2px 4px}#fk .hlp-amp{width:14px;height:14px;border-radius:50%;background:#e0a000;box-shadow:10px 0 0 #d32f2f;margin-right:10px}
+/* Zeitleisten */
+#fk #sheet .stk-h>.zl-tog{margin-left:auto;display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;flex:none}#fk #sheet .stk-h>.zl-tog.on{color:#0071e3}#fk #sheet .stk-h>.zl-tog:hover{background:#fff}
+#fk #sheet .stk-h>.zl-tog+.mt-full{margin-left:0}
+#fk .zl{display:flex;flex-direction:column;gap:4px;cursor:default}
+#fk .zl-hr,#fk .zl-bd{display:flex;gap:4px}#fk .zl-hr>span,#fk .zl-a{width:20px;flex:none}
+#fk .zl-cs{flex:1;display:grid;gap:4px;min-width:0}
+#fk .zl-h{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}#fk .zl-h small{font-size:10px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fk .zl-a{position:relative;height:300px}#fk .zl-a i{position:absolute;right:0;transform:translateY(-50%);font-style:normal;font-size:10px;color:var(--muted)}
+#fk .zl-g{position:relative;height:300px}
+#fk .zl-g em{position:absolute;left:0;right:0;border-top:1px solid rgba(0,0,0,.07);pointer-events:none}
+#fk .zl-c{position:relative;background:#fff;border-radius:6px;min-width:0}
+#fk .zl-t{position:absolute;left:2px;right:2px;margin:0;padding:2px 4px;border:0;border-radius:4px;background:color-mix(in srgb,var(--c) 22%,#fff);border-left:3px solid var(--c);color:#1d1d1f;font-size:11px;line-height:1.2;text-align:left;overflow:hidden;cursor:pointer;box-sizing:border-box;min-height:3px;display:block}
+#fk .zl-t span{display:block;overflow:hidden;word-break:break-word}
+#fk .zl-t.act{background:color-mix(in srgb,var(--c) 40%,#fff);font-weight:600}
+#fk .zl-now{position:absolute;left:-4px;right:0;height:0;border-top:2px solid #d70015;pointer-events:none;z-index:2}#fk .zl-now::before{content:'';position:absolute;left:-3px;top:-5px;width:8px;height:8px;border-radius:50%;background:#d70015}
