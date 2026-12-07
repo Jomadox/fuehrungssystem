@@ -30,8 +30,8 @@ await m.click('[data-apvadd]');await m.waitForTimeout(600);
 console.log(w,'vars',await m.evaluate(id=>D.befehle.find(x=>x.id==='bef|'+id).ap.vars.map(v=>v.n+':'+(D.apterm||[]).filter(x=>x.apv===v.id).length).join(),tid));
 await m.screenshot({path:'rev/ap2_'+w+'.png'});
 // Schritt 3
-await m.click('[data-aps="3"]');await m.waitForTimeout(800);await m.fill('[data-apf="var.1.st"]','schnell');await m.click('[data-apsel="1"]');await m.waitForTimeout(500);
-console.log(w,'sync',await m.evaluate(()=>D.termine.filter(x=>x.apsrc).map(x=>x.id.slice(0,3)+' '+x.taetigkeit+' '+x.von).join()));await m.click('[data-apsel="0"]');await m.waitForTimeout(400);console.log(w,'lagesync',await m.evaluate(()=>D.lage.filter(x=>x.apsrc).map(x=>x.id.slice(0,3)+' ab='+x.apab).join()));console.log(w,'s3',await m.evaluate(()=>document.querySelectorAll('.ap-vk').length+' maps='+document.querySelectorAll('.ap-map .leaflet-tile-container').length+' sel='+document.querySelectorAll('.ap-vk.sel').length));
+await m.click('[data-aps="3"]');await m.waitForTimeout(800);await m.fill('[data-apf="var.1.st"]','schnell');await m.$eval('[data-apsel="1"]',e=>e.click());await m.waitForTimeout(500);
+console.log(w,'sync',await m.evaluate(()=>D.termine.filter(x=>x.apsrc).map(x=>x.id.slice(0,3)+' '+x.taetigkeit+' '+x.von).join()));await m.$eval('[data-apsel="0"]',e=>e.click());await m.waitForTimeout(400);console.log(w,'lagesync',await m.evaluate(()=>D.lage.filter(x=>x.apsrc).map(x=>x.id.slice(0,3)+' ab='+x.apab).join()));console.log(w,'s3',await m.evaluate(()=>document.querySelectorAll('.ap-vk').length+' maps='+document.querySelectorAll('.ap-map .leaflet-tile-container').length+' sel='+document.querySelectorAll('.ap-vk.sel').length));
 await m.screenshot({path:'rev/ap3_'+w+'.png',fullPage:true});
 // Schritt 4
 await m.click('[data-aps="4"]');await m.waitForTimeout(800);await m.fill('[data-apf="p.blem"]','Gegner greift von Norden an');await m.click('[data-apo="2"]');await m.waitForTimeout(300);await m.fill('[data-apf="r.absicht"]','Ich will den Raum halten');

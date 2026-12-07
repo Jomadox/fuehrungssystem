@@ -13,7 +13,7 @@ await m.evaluate(()=>{D.zuege[0].name='Z Vsch';D.zuege.pop();touch();render()});
 await m.evaluate(t=>{D.meta.tag=t;render()},iso(0));
 r=await m.evaluate(()=>({cur:glCur().name,z:D.zuege.map(z=>z.name).join(',')}));ok(r.cur==='Grundgliederung'&&!/Z Vsch/.test(r.z),w+' ausserhalb = Grundgliederung '+JSON.stringify(r));
 const nz=await m.evaluate(()=>D.zuege.length);
-if(w>900){await m.evaluate(()=>{currentTab='termine';ui.calDays=3;render()});await m.waitForTimeout(400);
+if(w>900){await m.evaluate(()=>{currentTab='termine';ui.calDays=3;ui.calNoFold=true;render()});await m.waitForTimeout(400);
  const rows=await m.evaluate(()=>[...document.querySelectorAll('.calh-row .cal-col')].reduce((o,c)=>{const d=c.dataset.day;(o[d]=o[d]||[]).push(c.closest('.calh-row').querySelector('.calh-nm').textContent);return o},{}));
  ok(rows[iso(0)]&&!rows[iso(0)].includes('Z Vsch')&&rows[iso(1)]&&rows[iso(1)].includes('Z Vsch')&&rows[iso(1)].length===rows[iso(0)].length-1&&rows[iso(2)].includes('Z Vsch'),w+' Zeitplan je Tag '+JSON.stringify(rows));
  ok(await m.evaluate(()=>glCur().name==='Grundgliederung'&&!D.zuege.some(z=>z.name==='Z Vsch')),w+' Zeitplan lässt aktive Gliederung unverändert');}

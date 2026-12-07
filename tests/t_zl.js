@@ -3,7 +3,7 @@ const {chromium,devices}=require('./pw');
 for (const [n,o] of [['pc',{viewport:{width:1400,height:850}}],['m',devices['iPhone 13']]]){
 const ctx=await b.newContext(o);const m=await ctx.newPage();m.on('pageerror',e=>errs.push(n+': '+e.message));
 await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));
-await m.evaluate(()=>{localStorage.removeItem('fkZl');setRole('bm');D=demoData();const d=new Date(),tg=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');D.meta.tag=tg;
+await m.evaluate(()=>{localStorage.setItem('fkZl','1');setRole('bm');D=demoData();const d=new Date(),tg=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');D.meta.tag=tg;
  D.termine=D.termine.filter(t=>t.datum!==tg);D.zuege.forEach((z,i)=>D.termine.push(NEW({id:'zl'+i,datum:tg,von:'00:00',bis:'23:59',element:z.id,kategorie:i%2?'Einsatz':'Ausbildung',taetigkeit:'Tätigkeit '+z.name,ort:'',abhaengig:''})));
  D.termine.push(NEW({id:'zlk',datum:tg,von:'00:00',bis:'23:59',element:'kp',kategorie:'Rapport',taetigkeit:'Rapport Kp',ort:'',abhaengig:''}));touch();FK.open('u:kp');});await m.waitForTimeout(600);
 const s=await m.evaluate(()=>({zl:!!document.querySelector('#sheet .zl'),cols:document.querySelectorAll('#sheet .zl-c').length,bars:document.querySelectorAll('#sheet .zl-t').length,now:!!document.querySelector('#sheet .zl-now'),nx:!!document.querySelector('#sheet .stc.nx'),w:document.querySelector('#sheet .zl')?.getBoundingClientRect().width,sw:document.querySelector('#sheet').getBoundingClientRect().width,txt:document.querySelector('#sheet .zl-t span')?.textContent}));

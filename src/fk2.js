@@ -265,6 +265,8 @@ const tileUrl = () => 'https://wmts.geo.admin.ch/1.0.0/' + (D.meta.karteLayer ||
 const TILE = L.tileLayer(tileUrl(), { maxZoom: 19, maxNativeZoom: 18, opacity: (V.opac ?? 50) / 100 }).addTo(map);
 const MK = {}, PINS = L.layerGroup().addTo(map); let ROUTE = null;
 const roleUid = () => isKp() ? 'kp' : (UX[ROLE] ? ROLE : 'kp');
+/* Alter einer Gegnermeldung: ab 2 h verblasst, ab 6 h gestrichelt */
+function lgAge(u, T) { if (u.side !== 'R' || (u.partei || 'Rot') !== 'Rot') return ''; const r = (D.lage || []).find(l => l.id === u.id), z = r && Date.parse(r.zeit); if (!z) return ''; const h = ((typeof T === 'number' && T > 1e12 ? T : Date.now()) - z) / 36e5; return h >= 6 ? ' lg-old' : h >= 2 ? ' lg-age' : ''; }
 function visibleOnMap(u, p) { if (u.side === 'R') return true; if (u.id === roleUid()) return false; return K.sel === u.id || u.parent === roleUid(); }
 /* Verbände am gleichen Standort: Kästchen untereinander (Regl S. 5), vollständig = Signatur der vorgesetzten Stufe */
 const pkey = p => p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
@@ -328,7 +330,7 @@ function renderMap(full) {
     if (m._k !== key) { const n = g.par && !open ? 1 : g.us.length; m.setIcon(L.divIcon({ html, className: 'u-ic' + (g.par && !open ? ' u-par' : ' u-stk') + (open ? ' sel' : ''), iconSize: [64, n === 1 ? 70 : 64 * (n * 150 + 20) / 190], iconAnchor: [32, 32] })); m._k = key; }
     m.setLatLng([g.p.lat, g.p.lng]); });
   V.units.forEach(u => { const p = posAt(u, T); if (inG[u.id] || !visibleOnMap(u, p)) return; seen.add(u.id);
-    const st = u.side === 'B' ? stat(u) : null, key = symSVG(u, st) + (K.sel === u.id ? 's' : '') + (u.aktiv === false ? 'i' : '');
+    const st = u.side === 'B' ? stat(u) : null, ag = lgAge(u, T), key = symSVG(u, st) + (K.sel === u.id ? 's' : '') + (u.aktiv === false ? 'i' : '') + ag;
     let m = MK[u.id];
     if (!m) { m = L.marker([p.lat, p.lng], { draggable: true, zIndexOffset: ['kp', 'bat'].includes(sizeOf(u)) ? 0 : 100 }).addTo(map); m.uid = u.id; MK[u.id] = m;
       m.on('click', () => { if (K.mode) return; select(u.id); });
@@ -336,7 +338,7 @@ function renderMap(full) {
         if (uu.side === 'R') { if (CPY) { dupItem(uu.id, ll); return; } uu.lat = ll.lat; uu.lng = ll.lng; commit(); return; }
         ll = magLL(ll, [uu.id]); const tid = moveUnit(uu, ll);
         if (!tid) { renderMap(); return; } commit(); openTermin(uu.id, tid); }); }
-    if (m._k !== key) { m.setIcon(L.divIcon({ html: symSVG(u, st), className: 'u-ic' + (K.sel === u.id ? ' sel' : '') + (u.side === 'R' && u.aktiv === false ? ' inakt' : ''), iconSize: [64, 70], iconAnchor: [32, 32] })); m._k = key; }
+    if (m._k !== key) { m.setIcon(L.divIcon({ html: symSVG(u, st), className: 'u-ic' + (K.sel === u.id ? ' sel' : '') + (u.side === 'R' && u.aktiv === false ? ' inakt' : '') + ag, iconSize: [64, 70], iconAnchor: [32, 32] })); m._k = key; }
     m.setLatLng([p.lat, p.lng]); });
   Object.keys(MK).forEach(id => { if (!seen.has(id)) { map.removeLayer(MK[id]); delete MK[id]; } });
   if (full !== false) renderPins();
@@ -625,7 +627,7 @@ function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" widt
  ${H(F('karte'), 'Lage: Statusblatt des gewählten Verbands.')}
     ${H(I('0 0 24 24', '<path d="M6 3v18M12 3v18M18 3v18"/><path d="M4.5 6h3M10.5 9h3M16.5 5h3M4.5 13h3M10.5 15h3M16.5 12h3" stroke-width="3"/>', 2), 'Zeitleisten im Status: Tätigkeiten des Verbands und der Unterstellten nebeneinander, rote Linie = jetzt (12 h). Symbol blendet ein/aus, Balken öffnet den Termin.')}
  ${H(F('kraft'), 'Status: alle Unterstellten im Überblick.')}
- ${H(F('zeit'), 'Zeit: Termine ziehen, Doppelklick = neu. Rote Linie = jetzt. Pfeile = Woche, Datum antippen = Woche wählen. Shift+Klick markiert mehrere: ziehen verschiebt alle, Ctrl beim Ziehen oder Ctrl+C/V kopiert, Esc hebt auf. Person neben dem Verband = Betreuer für den ganzen Tag, ✉ beim Datum = Tagesplanung an die Betreuer (PC: Outlook-Entwurf mit Kalender, Handy: Mail-App; E-Mail in den Einstellungen). «+ T» im Termin = mehrtägig.')}
+ ${H(F('zeit'), 'Zeit: Termine ziehen, Doppelklick = neu. Rote Linie = jetzt. Pfeile = Woche, Datum antippen = Woche wählen. Shift+Klick markiert mehrere: ziehen verschiebt alle, Ctrl beim Ziehen oder Ctrl+C/V kopiert, Esc hebt auf. Person neben dem Verband = Betreuer für den ganzen Tag, ✉ beim Datum = Tagesplanung an die Betreuer (PC: Outlook-Entwurf mit Kalender, Handy: Mail-App; E-Mail in den Einstellungen). Kalender im Termin = mehrtägig. Leere Tage und Verbände ohne Termin sind eingeklappt, Tag antippen öffnet ihn.')}
  ${H(F('gl'), 'Gliederung: Zug antippen zum Bearbeiten. Verbände nur hier hinzufügen. Im Kp Kdo: Gliederung wählen, + legt eine Kopie an, Datum von–bis = gilt an diesen Tagen (auch im Zeitplan), sonst die Grundgliederung.')}
  ${H(FN_L.map(x => `<span title="${x[0]}">${fnSvg(x[2])}</span>`).join(''), 'Funktion: ' + FN_L.map(x => x[0]).join(' · ') + '. Patrone = Munition.')}
  ${H(F('komp'), 'Kompetenz: Balken grün/gelb/rot, antippen zum Bearbeiten.')}
@@ -675,8 +677,11 @@ function printSheet() { const P = PR_PROD(), cur = P.find(p => p[0] === K.print.
     ${cur[2] ? `<div class="sg-k">Massstab</div><div class="pr-sc"><button class="chip" data-prsc="${PR_SC[Math.max(0, PR_SC.indexOf(K.print.sc) - 1)]}" title="kleinerer Ausschnitt">−</button><b>1:${K.print.sc.toLocaleString('de-CH')}</b><button class="chip" data-prsc="${PR_SC[Math.min(PR_SC.length - 1, PR_SC.indexOf(K.print.sc) + 1)]}" title="grösserer Ausschnitt">+</button></div>` : ''}
     ${cur[0] === 'p-woche' ? (() => { const mo = mondayOf(D.meta.tag), sl = wkSel(); return `<div class="pr-wd">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((w, i) => `<button class="${sl.includes(i) ? 'on' : ''}" data-prwd="${i}"><small>${w}</small><b>${+addDays(mo, i).slice(8)}</b></button>`).join('')}</div>`; })() : ''}
     <button class="ib" id="pr-go" style="height:44px;font-size:15px;margin-top:8px">Drucken</button>
-    <div class="sg-k">Vorschau</div><div id="pr-prv" class="pr-prv"></div></div>`; }
-function fsSec() { const F = window.FSYNC; if (!F || !F.ok) return ''; const S = F.S, hm = d => d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+    <div class="sg-k">Vorschau</div><div id="pr-prv" class="pr-prv"></div>${prDocs()}</div>`; }
+function prDocs() { const L = []; try { (typeof apL === 'function' ? apL() : []).forEach(([r, t]) => { if (r.ap && r.ap.fin && t) L.push(['prbef', t, 'Befehl']); }); (D.uebung || []).forEach(r => { const t = D.termine.find(x => 'uk|' + x.id === r.id); if (t) L.push(['pruk', t, 'Übungskonzept']); }); } catch (e) {}
+  if (!L.length) return ''; L.sort((a, b) => String(b[1].datum).localeCompare(String(a[1].datum)));
+  return `<div class="sg-k">Dokumente</div><div class="pr-docs">${L.slice(0, 12).map(([k, t, n]) => `<button class="pr-doc" data-${k}="${esc(t.id)}"><small>${n} · ${esc(fmtDayShort(t.datum))}</small><b>${esc(t.taetigkeit || n)}</b></button>`).join('')}</div>`; }
+function fsSec() { const F = window.FSYNC; if (!F || !F.ok || MOB() || (typeof isTouchDev === 'function' && isTouchDev() && !matchMedia('(pointer:fine)').matches)) return ''; const S = F.S, hm = d => d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
   return `<div class="sec fsync"><h4><span>Ordner-Abgleich</span></h4>${!S.dir ? `<button class="fs-pick" data-fs="pick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg>Ordner wählen</button>` : `<div class="fs-r ${S.state}"><span class="fs-f"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></svg><i class="fs-d ${S.state}"></i></span><b>${esc(S.dir.name)}</b><small>${S.state === 'need' ? '' : S.last ? hm(S.last) : ''}</small>${S.state === 'need' ? '<button class="small" data-fs="grant">Freigeben</button>' : ''}<button class="small danger" data-fs="drop" title="Entfernen">✕</button></div>`}</div>`; }
 /* Vollbild: Einstellungsblatt als Überlagerung in #view (#fk-ov), FK-Stile werden dafür auf #fk-ov übertragen */
 let OV = null, SH0 = null;
@@ -744,7 +749,7 @@ function mobTabs(sh, u) {
   const hide = MOB(); if (tl.classList.contains('mhide') !== hide) { tl.classList.toggle('mhide', hide); map.invalidateSize(); }
 }
 /* Zeitleisten: eigener Verband und Unterstellte vertikal nebeneinander, nur Tätigkeit */
-const zlOn = () => localStorage.getItem('fkZl') !== '0', ZL_TOG = () => `<button class="zl-tog${zlOn() ? ' on' : ''}" data-zltog="1" title="Zeitleisten"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v18M12 3v18M18 3v18"/><path d="M4.5 6h3M10.5 9h3M16.5 5h3M4.5 13h3M10.5 15h3M16.5 12h3" stroke-width="3"/></svg></button>`;
+const zlOn = () => localStorage.getItem('fkZl') === '1', ZL_TOG = () => `<button class="zl-tog${zlOn() ? ' on' : ''}" data-zltog="1" title="Zeitleisten"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v18M12 3v18M18 3v18"/><path d="M4.5 6h3M10.5 9h3M16.5 5h3M4.5 13h3M10.5 15h3M16.5 12h3" stroke-width="3"/></svg></button>`;
 function zlBlock(u, T) {
   const cols = [u, ...kids(u.id).filter(x => x.side === 'B')], H = 12, W0 = Math.floor((T - 60) / 60) * 60, W1 = W0 + H * 60, Y = m => ((m - W0) / (W1 - W0) * 100).toFixed(2) + '%';
   const hh = m => pad2(Math.floor(((m % 1440) + 1440) % 1440 / 60));
@@ -784,7 +789,7 @@ function renderSheet() {
       h += `<div class="stk"><div class="stk-h"><span class="amp amp-${st.amp}"></span><b>${st.ef}<i>/${st.best}</i></b>${persShort(u)}</div>${lstBlock(LK, LI, (u.kind === 'zug' ? 'Z ' : '') + u.name, { tfull: 1, auf: false })}${sysx.length ? `<div class="stk-s">${sysx.map(([n, v]) => `<span class="${v === 'ausgefallen' ? 'ausg' : 'eing'}">${esc(n)}</span>`).join('')}</div>` : ''}`;
       h += '</div>';
       if (u.kind === 'gr') h += `<div class="chips sysg">${sysT().map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : v === 'n/a' ? 'na' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div><input class="sysbem" data-u="bem" value="${esc(u.bem || '')}" placeholder="Bemerkung Systeme">`;
-      h += (zlOn() ? zlBlock(u, T) : `<div class="zl zl-off">${ZL_TOG()}</div>`) + '</div>'; }
+      h += (zlOn() ? zlBlock(u, T) : (() => { const nx = tasksOf(u.id).filter(t => tAbs(t, 'von') > T).sort((a, b) => tAbs(a, 'von') - tAbs(b, 'von'))[0]; return `<div class="zl zl-off">${ZL_TOG()}${nx ? `<button class="zl-nx" data-tfull="${nx.id}" style="--c:${katCol(nx.kat)}"><small>${esc(nx.von)}</small><b>${esc(nx.title || 'Auftrag')}</b></button>` : ''}</div>`; })()) + '</div>'; }
     if (u.kind === 'gr') h += persSec(u);
     const ts = tasksOf(u.id).sort((a, b) => (a.day + a.von).localeCompare(b.day + b.von));
     h += `<div class="sec${shut('Aufträge')}"><h4 data-fold="Aufträge"><span>Aufträge</span><small>${ts.length || ''}</small></h4>${ts.map((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
