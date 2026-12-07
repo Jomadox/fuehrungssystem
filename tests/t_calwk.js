@@ -13,8 +13,10 @@ for (const [n,o] of [['pc',{viewport:{width:1400,height:850}}],['m',devices['iPh
 const m=await (await b.newContext(o)).newPage();m.on('pageerror',e=>errs.push(n+': '+e.message));
 await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));
 await m.evaluate(()=>{setRole('bm');D=demoData();touch();currentTab='termine';D.meta.tag='2026-12-09';render();});await m.waitForTimeout(400);
-const r=await m.evaluate(()=>{const a=document.querySelector('#cal-pick').getBoundingClientRect(),h=document.querySelector('.cal-tit').getBoundingClientRect();return [Math.round(a.width),Math.round(h.width),document.elementFromPoint(h.left+h.width/2,h.top+h.height/2).id]});
-console.log(n,'Fläche',r);
-await m.fill('#cal-pick','2027-01-20');await m.waitForTimeout(300);
+await m.click('#cal-tw');await m.waitForTimeout(200);
+console.log(n,'pop',await m.evaluate(()=>{const p=document.querySelector('#wk-pop');return p.querySelector('.wk-h b').textContent+' on='+p.querySelector('.wk-r.on [data-wkd]').dataset.wkd+' rows='+p.querySelectorAll('.wk-r[data-wkp]').length}));
+await m.click('#wk-pop [data-wkm]:last-of-type');await m.waitForTimeout(100);
+await m.click('#wk-pop [data-wkd="2027-01-20"]');await m.waitForTimeout(300);
+console.log(n,'pop zu',await m.evaluate(()=>!document.querySelector('#wk-pop')),'rot',await m.evaluate(()=>[...document.querySelectorAll('.calh-day .calh-lbl,.calh-row .calh-lbl')].filter(e=>getComputedStyle(e).color.includes('255, 59, 48')||getComputedStyle(e).color.includes('208, 0, 0')).length));
 console.log(n,'pick',await m.evaluate(()=>D.meta.tag+' '+document.querySelector('.cal-tit').textContent));}
 console.log('Fehler2',errs);await b.close();})();

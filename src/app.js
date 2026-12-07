@@ -265,7 +265,7 @@ function el(id) {
   return _elCache[id] || { id, type: '?', name: '(gelöscht)', short: '?' };
 }
 const zugOf = id => D.zuege.find(z => z.id === id);
-const ZUG_COL = { servizio: '#1d1d1f', ambos: '#2e7d32', bivio: '#f57c00', canale: '#f2c200' };
+const ZUG_COL = {}; // Zugfarben entfernt (Joshua 07.12.2026)
 const zCol = z => z ? ZUG_COL[String(z.name || '').trim().toLowerCase()] || '' : '';
 const elZCol = id => { const e = el(id); return e && e.zugId ? zCol(zugOf(e.zugId)) : ''; };
 const zcSt = c => c ? ` style="--zc:${c}"` : '';
@@ -2739,7 +2739,7 @@ function viewKalender(seg) {
     <div class="toolbar">${seg}${isMob() ? '<button id="cal-add" class="cal-addb" title="Neuer Termin">+</button>' : ''}${BM ? '' : '<button id="cal-prev" class="small">◂ Woche</button><button id="cal-next" class="small">Woche ▸</button>'}
       ${BM ? '' : `<label>Tage ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>`}
       ${UOS || BM ? '' : `<label>Züge ${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`}
-      ${BM ? '' : '<button class="ic-add small" data-extadd="1" title="Verband / Det hinzufügen">+</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', 'Vorherige Woche', 'id="cal-prev"')}<span class="cal-tw"><input type="date" id="cal-pick" value="${esc(D.meta.tag)}" title="Woche wählen"><h2 class="cal-tit">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : calN() === 3 ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2></span>${pgIc('next', 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
+      ${BM ? '' : '<button class="ic-add small" data-extadd="1" title="Verband / Det hinzufügen">+</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', 'Vorherige Woche', 'id="cal-prev"')}<h2 class="cal-tit cal-tw" id="cal-tw" title="Woche wählen">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : calN() === 3 ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2>${pgIc('next', 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
     ${isMob() ? calAgendaMob(lanes) : `<div id="cal-host"><div class="cal-wrap"><div class="calh" id="cal" style="--hw:${HOUR_W}px;width:${TW + LBL_W}px">
       ${body}</div></div></div>`}
     ${BM ? '' : `<div class="sm-legend" style="font-size:12px;margin-top:8px"><span><i class="k-auftrag"></i>Ausbildung</span><span><i class="k-log"></i>Logistik</span><span><i class="k-san"></i>Sanität</span><span><i class="k-rap"></i>Rapport</span><span><i class="k-mdg"></i>Meldung</span><span><i class="k-bes"></i>Besonderes</span></div>`}
@@ -4111,6 +4111,21 @@ if (GR_MODE) try { const pp = localStorage.getItem(GRPKG_KEY); if (pp) { localSt
 if (GR_MODE) ROLE = D.gr ? D.gr.zid : 'gr';
 render();
 
-/* Zeit: Klick auf KW/Datum = Datumswahl, springt direkt in die gewählte Woche (07.12.2026) */
-document.addEventListener('click', ev => { const i = ev.target.closest && ev.target.closest('#cal-pick'); if (!i) return; try { i.showPicker(); } catch (e) {} }, true);
-document.addEventListener('change', ev => { const i = ev.target; if (!i || i.id !== 'cal-pick' || !i.value) return; ev.stopPropagation(); ui.calMore = 0; ui.editTermin = null; D.meta.tag = i.value; touch(); render(); }, true);
+/* Zeit: Klick auf KW/Datum = eigene Wochenwahl, Hover hebt die Woche hervor, heute rot (07.12.2026) */
+function wkPick(open, mon) { let p = document.getElementById('wk-pop'); if (!open) { if (p) p.remove(); return; }
+  const tw = document.getElementById('cal-tw'); if (!tw) return; const sel = D.meta.tag, today = isoDay(new Date()), base = parseDay(mon || sel.slice(0, 8) + '01');
+  const y = base.getFullYear(), mo = base.getMonth(), first = isoDay(new Date(y, mo, 1)), start = mondayOf(first), MN = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const selMo = mondayOf(sel); let rows = '';
+  for (let w = 0; w < 6; w++) { const m0 = addDays(start, w * 7); if (w && parseDay(m0).getMonth() !== mo) break;
+    rows += `<div class="wk-r${m0 === selMo ? ' on' : ''}" data-wkp="${m0}"><span class="wk-kw">${isoKW(m0)}</span>${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(m0, i); return `<span class="wk-d${parseDay(d).getMonth() !== mo ? ' out' : ''}${d === today ? ' td' : ''}" data-wkd="${d}">${+d.slice(8)}</span>`; }).join('')}</div>`; }
+  if (!p) { p = document.createElement('div'); p.id = 'wk-pop'; document.body.appendChild(p); }
+  const pm = isoDay(new Date(y, mo - 1, 1)), nm = isoDay(new Date(y, mo + 1, 1));
+  p.innerHTML = `<div class="wk-h"><button data-wkm="${pm}" title="Vorheriger Monat">‹</button><b>${MN[mo]} ${y}</b><button data-wkm="${nm}" title="Nächster Monat">›</button></div><div class="wk-r wk-hd"><span class="wk-kw">KW</span>${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span class="wk-d">${x}</span>`).join('')}</div>${rows}<div class="wk-f"><button data-wkd="${today}">Heute</button></div>`;
+  const r = tw.getBoundingClientRect(); p.style.left = Math.max(6, Math.min(innerWidth - p.offsetWidth - 6, r.left + r.width / 2 - p.offsetWidth / 2)) + 'px'; p.style.top = (r.bottom + 6) + 'px'; }
+document.addEventListener('click', ev => { const t = ev.target; if (!t.closest) return; const p = document.getElementById('wk-pop');
+  if (t.closest('#cal-tw')) { ev.stopPropagation(); wkPick(!p); return; }
+  if (!p) return; if (!t.closest('#wk-pop')) { wkPick(false); return; } ev.stopPropagation();
+  const m = t.closest('[data-wkm]'); if (m) { wkPick(true, m.dataset.wkm); return; }
+  const d = t.closest('[data-wkd],[data-wkp]'); if (!d) return; const v = d.dataset.wkd || d.dataset.wkp;
+  wkPick(false); ui.calMore = 0; ui.editTermin = null; D.meta.tag = v; touch(); render(); }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') wkPick(false); });

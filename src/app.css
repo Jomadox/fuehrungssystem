@@ -185,12 +185,12 @@ table.ak .ak-c button{width:30px;height:24px;border:0;background:transparent;cur
 
 .calh-day{display:flex;border-top:1px solid #cfcfcf;background:#fafafa;cursor:pointer}
 .calh-day .calh-lbl{background:#fafafa;color:var(--ink);font-weight:700;font-size:12.5px}
-.calh-day.on .calh-lbl{background:#fff1f1;color:#d00000}
+.calh-day.on .calh-lbl{background:#f2f2f7}
 .cal-out{position:absolute;pointer-events:none;font-size:12px;line-height:1.25;white-space:nowrap;padding:2px 0;color:#222}
 .cal-out .tm{font-size:11px;color:#555;font-weight:600}
 .cal-out .mt{font-size:11px;color:#666}
 .calh-row{display:flex;border-top:1px solid #f0f0f0}
-.calh-row.today .calh-lbl{color:#d00000}
+
 .cal-col{position:relative;flex:0 0 auto;background-image:linear-gradient(90deg,#e6e6e6 1px,transparent 1px),linear-gradient(90deg,#f4f4f4 1px,transparent 1px);background-size:var(--hw) 100%,calc(var(--hw) / 2) 100%;cursor:crosshair;touch-action:none;min-height:42px}
 .cal-col.locked{cursor:default;background-color:#f7f7f7}
 .cal-ev{position:absolute;border:1px solid;border-left-width:4px;border-radius:6px;padding:2px 6px;font-size:12px;line-height:1.25;overflow:hidden;cursor:grab;touch-action:none;box-shadow:0 1px 2px rgba(0,0,0,.08);white-space:nowrap}
@@ -1217,5 +1217,11 @@ body.fk-ft #view>.card.uk{margin-bottom:90px!important}
 /* ✕ Mitglied entfernen am Zeilenende hinter der Munition */
 .gm-r>.danger[data-del]{position:static!important;transform:none!important;right:auto!important;align-self:center}
 .zug-cols .gr-mem .gm-r:has(>.danger[data-del]),.zug-cols>.zug-card.zc .gr-list .gr-mem .gm-r:has(>.danger[data-del]){grid-template-columns:40px minmax(0,1.8fr) minmax(0,1fr) 28px 22px!important}
-.cal-tw{position:relative;display:inline-flex}.cal-tw .cal-tit{cursor:pointer}#cal-pick{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;z-index:1}#cal-pick::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.cal-tw{cursor:pointer;border-radius:8px;padding:0 4px}.cal-tw:hover{background:#f2f2f7}
 .cal-ev.msel{outline:2.5px solid #0071e3;outline-offset:1px;z-index:4}
+
+#wk-pop{position:fixed;z-index:9999;background:#fff;border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.2);padding:10px;width:300px;font-size:13px;user-select:none}
+#wk-pop .wk-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}#wk-pop .wk-h b{font-size:14px}#wk-pop button{border:0;background:#f2f2f7;border-radius:8px;min-width:30px;height:28px;cursor:pointer;font-size:15px;color:#1d1d1f}
+#wk-pop .wk-r{display:grid;grid-template-columns:34px repeat(7,1fr);align-items:center;border-radius:8px;cursor:pointer}#wk-pop .wk-r:not(.wk-hd):hover{background:#e8f0fe}#wk-pop .wk-r.on{background:#0071e3;color:#fff}#wk-pop .wk-r.on .wk-kw,#wk-pop .wk-r.on .wk-d.out{color:#fff}
+#wk-pop .wk-hd{cursor:default;color:#8e8e93;font-size:11px;font-weight:600}#wk-pop .wk-kw{color:#8e8e93;font-size:11px;text-align:center}#wk-pop .wk-d{text-align:center;padding:6px 0}#wk-pop .wk-d.out{color:#c7c7cc}
+#wk-pop .wk-d.td{color:#ff3b30;font-weight:700}#wk-pop .wk-r.on .wk-d.td{color:#fff;text-decoration:underline}#wk-pop .wk-f{display:flex;justify-content:flex-end;margin-top:6px}#wk-pop .wk-f button{font-size:13px;padding:0 10px}

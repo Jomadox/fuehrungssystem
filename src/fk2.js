@@ -69,7 +69,7 @@ function mkUnit(kind, z, g, i) {
   P('name', () => kind === 'kp' ? (D.meta.verband || 'Kp') : src.name, v => { if (kind === 'kp') { D.meta.verband = v; renderHeader(); } else { src.name = v; st(); } });
   P('fhr', () => kind === 'kp' ? (D.meta.kdt || '') : src.fuehrer || '', v => { if (kind === 'kp') D.meta.kdt = v; else { src.fuehrer = v; st(); } });
   P('stv', () => kind === 'kp' ? (D.meta.kdtStv || '') : src.stv || '', v => { if (kind === 'kp') D.meta.kdtStv = v; else { src.stv = v; st(); } });
-  P('color', () => m().color || (kind === 'zug' ? zCol(z) || ZCOL[i % ZCOL.length] : kind === 'kp' ? '#555' : ''), v => { m().color = v; });
+  P('color', () => m().color || (kind === 'zug' ? zCol(z) || '#555' : kind === 'kp' ? '#555' : ''), v => { m().color = v; });
   P('sig', () => { let s = m().sig || dsig(); if (kind === 'zug' && /^servizio$/i.test(src.name) && s.mods && s.mods.includes('stabf') && !s.mods.includes('log')) s = Object.assign({}, s, { mods: [...s.mods, 'log'] }); return kind === 'kp' && s.mods && s.mods.some(x => /^(kpfix|kpmob|stabf)$/.test(x)) ? Object.assign({}, s, { mods: s.mods.filter(x => !/^(kpfix|kpmob|stabf)$/.test(x)) }) : s; }, v => { m().sig = v; });
   P('size', () => normSig(o.sig).size || kind);
   P('follow', () => m().follow, v => { m().follow = v; });
