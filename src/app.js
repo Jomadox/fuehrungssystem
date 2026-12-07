@@ -771,7 +771,7 @@ function viewAktion() { if (AP5 && AP5 === ui.ap) { ui.apS = 5; ui.apP = 0; AP5 
     const O = ui.apO || 1, OS = [['Orientierung', () => ta('p.lage', p.lage, 'Lage') + ta('p.erh', p.erh ?? [t.taetigkeit, t.bem].filter(Boolean).join('\n'), 'Erhaltener Auftrag', '', 1) + ta('p.blem', p.blem || 'Der Gegner kann ', 'Bedrohung · Bestimmende Lageentwicklungsmöglichkeit') + ta('p.wlem', p.wlem || 'Weiter kann der Gegner ', 'Bedrohung · Weitere Lageentwicklungsmöglichkeiten') + ta('p.iaf', p.iaf || 'In allen Fällen kann der Gegner ', 'Bedrohung · In allen Fällen')],
       ['Absicht', () => ta('r.absicht', r.absicht || 'Ich will ')], ['Aufträge', () => c.sub.map(([z, n]) => ta('r.auf.' + z, auf[z] || apDauf(t, V, z), n, '', 1)).join('')],
       ['Besondere Anordnungen', () => ta('p.pers', p.pers, 'Personelles') + ta('p.nd', p.nd, 'Nachrichtendienst') + ta('p.eins', p.eins, 'Einsatz') + ta('p.log', p.log, 'Logistik') + ta('p.fu', p.fu, 'Führungsunterstützung')], ['Standorte', () => ta('r.standort', r.standort)]];
-    h += `<div class="ap-s2 ap-s4w"><div class="ap-mr"><div class="ap-mw">${c.ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-apmap="${vi}" data-ed="0"></div>`}</div>${apCal(V, !c.ed)}</div><div class="ap-al"><div class="ap-vn">${esc(V.n)}</div><nav class="ap-ot">${OS.map(([n], i) => `<button data-apo="${i + 1}" class="${O === i + 1 ? 'on' : ''}" title="${esc(n)}"><i>${'OAABS'[i]}</i><span>${n}</span></button>`).join('')}</nav><div class="ap-of">${OS[O - 1][1]()}</div></div></div>`;
+    h += `<div class="ap-s2 ap-s4w"><div class="ap-mr"><div class="ap-mw">${c.ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-apmap="${vi}" data-ed="0"></div>`}</div>${apCal(V, !c.ed)}</div><div class="ap-al"><div class="ap-vn"><span>${esc(V.n)}</span>${isAdm() && c.ed ? `<button class="ap-gl${glAll().some(g => g.ap === t.id) ? ' on' : ''}" data-apgl="1" title="Gliederung dieser Phase"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg></button>` : ''}</div><nav class="ap-ot">${OS.map(([n], i) => `<button data-apo="${i + 1}" class="${O === i + 1 ? 'on' : ''}" title="${esc(n)}"><i>${'OAABS'[i]}</i><span>${n}</span></button>`).join('')}</nav><div class="ap-of">${OS[O - 1][1]()}</div></div></div>`;
   } else { const vi = apSelV(A), p = A.p, auf = r.auf || {}, n = ui.apP || 0;
     const tx = s => s ? `<p>${esc(s).replace(/\n/g, '<br>')}</p>` : '';
     const bl = (lab, s) => s ? `<div class="ap-pb"><span>${esc(lab)}</span>${tx(s)}</div>` : '';
@@ -817,7 +817,7 @@ document.addEventListener('input', ev => { const e = ev.target; if (!e.dataset |
   });
 document.addEventListener('change', ev => { const e = ev.target; if (!e.dataset || !e.closest('#view')) return;
   if (e.dataset.aptm && /\|(datum|von)$/.test(e.dataset.aptm)) render(); });
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-aps],[data-apvi],[data-apvadd],[data-apvdel],[data-apteil],[data-apteildel],[data-aptm2],[data-aptmadd],[data-aptmdel],[data-apsel],[data-apo],[data-app],[data-apfs],[data-apsof],[data-apsofadd],[data-apgo],[data-apdel]'); if (!b || !b.closest('#view')) return; const d = b.dataset;
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-aps],[data-apvi],[data-apvadd],[data-apvdel],[data-apteil],[data-apteildel],[data-aptm2],[data-aptmadd],[data-aptmdel],[data-apsel],[data-apo],[data-app],[data-apfs],[data-apsof],[data-apsofadd],[data-apgo],[data-apdel],[data-apgl]'); if (!b || !b.closest('#view')) return; const d = b.dataset;
   if (d.aps) { if (+d.aps === 5 && apC().ed && !apGet(apC()).fin) { apW(A => { A.fin = true; }); apSync(); } ui.apS = +d.aps; ui.apO = 1; ui.apBar = null; ui.apP = 0; }
   else if (d.apvi) { const A = apGet(apC()); ui.apV = (A.vars[+d.apvi] || {}).id; ui.apBar = null; }
   else if (d.apvadd) apW(A => { const V0 = A.vars[apVi(A)], V = JSON.parse(JSON.stringify(V0)); V.id = uid(); [['apterm', 't'], ['aplage', 'l'], ['aplin', 'L']].forEach(([k, pf]) => { D[k] = (D[k] || []).concat((D[k] || []).filter(x => x.apv === V0.id).map(x => apCp(x, pf + uid(), V.id))); }); V.n = 'Variante ' + (A.vars.length + 1); V.st = ''; V.sw = ''; A.vars.push(V); ui.apV = V.id; });
@@ -835,6 +835,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   else if (d.aptmdel) { D.termine = D.termine.filter(x => x.id !== d.aptmdel); tombstone(d.aptmdel); touch(); }
   else if (d.apdel) { const [id, z] = d.apdel.split('|'); apW(A => { const x = A.teil.find(y => y.id === id); if (x) x.del = x.del === z && z ? '' : z; }); }
   else if (d.apsel) { apW(A => { const V = A.vars[+d.apsel]; A.sel = A.sel === V.id ? null : V.id; }); apSync(); }
+  else if (d.apgl) { const c = apC(); if (c.t && c.ed && isAdm()) apGl(c.t); return; }
   else if (d.apo) ui.apO = +d.apo;
   else if (d.app) ui.apP = Math.max(0, Math.min(6, (ui.apP || 0) + +d.app));
   else if (d.apfs) { const e = document.getElementById('ap-pr'); if (document.fullscreenElement) document.exitFullscreen(); else if (e && e.requestFullscreen) e.requestFullscreen(); return; }
@@ -1998,10 +1999,21 @@ function glSwitch(id) {
   D.meta.glAktiv = id; D.meta.upd = now; _elCache = null; touch(); return true;
 }
 function glAuto() {
+  (D.glStore || []).forEach(g => { const tm = g.ap && D.termine.find(x => x.id === g.ap); if (tm && tm.datum && (g.von !== tm.datum || g.bis !== tm.datum)) { g.von = g.bis = tm.datum; stamp(g); } });
   if (ui.glTag === D.meta.tag) return; ui.glTag = D.meta.tag;
   const t = D.meta.tag, hit = glAll().filter(g => (g.von || g.bis) && (!g.von || g.von <= t) && (!g.bis || t <= g.bis))
     .sort((a, b) => ((a.bis || '9999') < (b.bis || '9999') ? -1 : 1))[0]; // bei Überschneidung die engere (früher endende) Phase
+  const c = glCur(), base = !hit && (c.von || c.bis) && glAll().find(g => !g.von && !g.bis);
+  if (base) { glSwitch(base.id); return; }
   if (hit && hit.id !== D.meta.glAktiv) { glSwitch(hit.id); ui.glMsg = { tag: t, txt: 'Gliederung «' + hit.name + '» für ' + fmtDayShort(t) + ' aktiviert (Phase ' + glPhase(hit) + ').' }; }
+}
+/* Phasen-Gliederung aus der Planentwicklung: Kopie der Grundgliederung, gilt am Tag des Auftrags */
+function apGl(t) {
+  let g = glAll().find(x => x.ap === t.id);
+  if (!g) { const b = glAll().find(x => !x.von && !x.bis) || glCur(); glSwitch(b.id); glSnapshot();
+    g = NEW({ id: 'gl' + uid(), name: t.taetigkeit || t.kategorie || 'Phase', von: t.datum || '', bis: t.datum || '', ap: t.id, zuege: clone(D.zuege), personen: clone(D.personen), systeme: clone(D.systeme) }); D.glStore.push(g); }
+  if (t.datum) D.meta.tag = ui.glTag = t.datum; glSwitch(g.id); touch();
+  ui.apRet = true; ui.glMsg = null; currentTab = 'verband'; ui.glMode = 'gl'; render(); window.scrollTo(0, 0);
 }
 function glBar() {
   const L = glAll(), c = glCur(), ed = isAdm(), msg = ui.glMsg && ui.glMsg.tag === D.meta.tag ? ui.glMsg.txt : '';
