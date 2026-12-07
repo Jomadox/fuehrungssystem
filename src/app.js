@@ -61,7 +61,7 @@ const uosRole = () => { if (UOS && D && D.zuege && D.zuege[0]) ROLE = D.zuege[0]
 const roleZug = () => isKp() ? null : (D.zuege.find(z => z.id === ROLE) || null);
 const roleName = () => isKp() ? 'Kp Kdt' : 'Zfhr ' + (roleZug() ? roleZug().name : '(Zug fehlt)');
 const nowISO = () => new Date().toISOString();
-const NEW = r => { r.upd = nowISO(); r.by = ROLE; return r; };
+const NEW = r => { r.upd = nowISO(); r.by = ROLE; if (r.datum && r.element && r.von != null && typeof btrTagOf === 'function') { const k = btrTagOf(r.datum, laneOf(r.element)); if (k) r.betreuung = k; } return r; };
 const stamp = r => { if (r) { r.upd = nowISO(); r.by = ROLE; } };
 const tombstone = id => { if (!D.tomb) D.tomb = {}; D.tomb[id] = nowISO(); };
 // Zeichnungen (Linien, Räume, Text): sichtbar für die zeichnende Stufe und ihre Unterstellten, nicht für Vorgesetzte (02.12.2026)
@@ -594,6 +594,11 @@ const pCell = s => s === 'einsatzfähig' ? '<td class="p-ok">✓</td>' : s === '
 const mCell = v => v === 'Mangel' ? '<td class="m-bad">✗</td>' : '<td class="s-ok">✓</td>';
 
 /* ===================== Synchromatrix ===================== */
+/* Mehrtägige Termine (07.12.2026): t.bisDatum > t.datum */
+const dDiff = (a, b) => Math.round((Date.parse(b + 'T12:00') - Date.parse(a + 'T12:00')) / 864e5);
+const mdT = t => !!(t && t.bisDatum && t.datum && t.bisDatum > t.datum);
+function shiftT(t, sh) { const mv = (d, hm) => { const m = (toMin(hm) ?? 0) + sh, k = Math.floor(m / 1440); return [addDays(d, k), fmtMin(m - k * 1440)]; };
+  [t.datum, t.von] = mv(t.datum, t.von); if (t.bisDatum) [t.bisDatum, t.bis] = mv(t.bisDatum, t.bis); }
 function dayItems(day) {
   const prev = addDays(day, -1), out = [];
   D.termine.forEach(t => {
@@ -601,6 +606,7 @@ function dayItems(day) {
     let e = toMin(t.bis);
     if (t.kategorie === 'Entscheidpunkt') e = s;
     else { if (e == null) e = s + 60; if (e <= s) e += 1440; }
+    if (mdT(t)) { const k = dDiff(t.datum, day), E = dDiff(t.datum, t.bisDatum) * 1440 + (toMin(t.bis) ?? 0); if (k >= 0 && (k === 0 || E - k * 1440 > 0) && k * 1440 < E) out.push({ t, s: s - k * 1440, e: E - k * 1440, carry: k > 0 }); return; }
     if (t.datum === day) out.push({ t, s, e });
     else if (t.datum === prev && e > 1440) out.push({ t, s: s - 1440, e: e - 1440, carry: true });
   });
@@ -2646,7 +2652,8 @@ function calAgendaMob(lanes) {
   const its = dayItems(d).filter(x => ids.has(laneOf(x.t.element)));
   const list = its.length ? its.map(x => { const t = x.t, ep = t.kategorie === 'Entscheidpunkt', e = el(t.element);
       return `<button class="ag-it ${ep ? 'ep' : (KAT_CLASS[t.kategorie] || 'k-bes')}${elZCol(t.element) ? ' zc' : ''}${ui.editTermin === t.id ? ' sel' : ''}" data-agid="${esc(t.id)}" style="${elZCol(t.element) ? '--zc:' + elZCol(t.element) + ';' : ''}${t.betreuung ? 'border-left-color:' + btrCol(t.betreuung) : ''}"><span class="ag-tm"><b>${x.carry ? '◂ ' : ''}${fmtMin(x.s)}</b>${ep ? '' : `<small>${fmtMin(x.e)}</small>`}</span><span class="ag-tx"><b>${ep ? '◆ ' : ''}${esc(t.taetigkeit || '(ohne Titel)')}</b><small>${esc([e.short || e.name, t.ort, t.betreuung].filter(Boolean).join(' · '))}</small></span></button>`; }).join('') : '<p class="ag-empty">Keine Termine</p>';
-  return `<div class="ag">${strip}${chips}<div class="ag-list" id="ag-list">${list}</div></div>`;
+  const btd = lanes.filter(ln => ids.has(ln.id) && (f === 'all' || ln.id === f || laneOf(ln.id) === f)).map(ln => btdBtn(d, ln.id, ln.name)).join('');
+  return `<div class="ag">${strip}${chips}${btd ? `<div class="ag-btd">${btd}${btdMailBtn(d)}</div>` : ''}<div class="ag-list" id="ag-list">${list}</div></div>`;
 }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-agday],[data-agf],[data-agid]'); if (!b) return;
   if (b.dataset.agday) { D.meta.tag = b.dataset.agday; ui.editTermin = null; touch(); }
@@ -2668,7 +2675,7 @@ function viewKalender(seg) {
   days.forEach(d => {
     const dayIt = dayItems(d).filter(x => x.e > s0 && x.s < e0 || (x.t.kategorie === 'Entscheidpunkt' && x.s >= s0 && x.s < e0));
     const isT = d === (() => { const n = new Date(); return n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()); })(), nowM = new Date().getHours() * 60 + new Date().getMinutes(), nowL = isT && nowM >= s0 && nowM < e0 ? `<div class="cal-nowl" style="left:${(nowM - s0) / 60 * HOUR_W}px"></div>` : '';
-    body += `<div class="calh-day${d === D.meta.tag ? ' on' : ''}${BM && days.indexOf(d) > 0 ? ' slim' : ''}${isT ? ' istoday' : ''}" data-setday="${d}" title="Als Tag für die Druckansichten wählen"><div class="calh-lbl">${esc(BM ? fmtDay(d).split(',')[0].slice(0, 2) : fmtDay(d).split(',')[0])} ${fmtDayShort(d)}${BM && isKp() ? `<button class="cal-extadd" data-extadd="${d}" title="Zusätzlicher Verband / Det nur für diesen Tag">+</button>` : ''}</div><div class="calh-ticks" style="width:${TW}px">${BM && days.indexOf(d) > 0 ? '' : ticks}${nowL}</div></div>`;
+    body += `<div class="calh-day${d === D.meta.tag ? ' on' : ''}${BM && days.indexOf(d) > 0 ? ' slim' : ''}${isT ? ' istoday' : ''}" data-setday="${d}" title="Als Tag für die Druckansichten wählen"><div class="calh-lbl">${esc(BM ? fmtDay(d).split(',')[0].slice(0, 2) : fmtDay(d).split(',')[0])} ${fmtDayShort(d)}${btdMailBtn(d)}${BM && isKp() ? `<button class="cal-extadd" data-extadd="${d}" title="Zusätzlicher Verband / Det nur für diesen Tag">+</button>` : ''}</div><div class="calh-ticks" style="width:${TW}px">${BM && days.indexOf(d) > 0 ? '' : ticks}${nowL}</div></div>`;
     lanes.forEach(ln => { if (ln.ext && !extOn(ln, d)) return;
       const items = layoutDay(dayIt.filter(x => laneOf(x.t.element) === ln.id), BM ? it => { return Math.max(it.e - it.s, 24 / HOUR_W * 60); } : it => (it.e - it.s) / 60 * HOUR_W < 90 ? 270 : 20); // kurze Termine: Platz für die Beschriftung daneben
       const nc = items.reduce((m, x) => Math.max(m, x.ncol), 1);
@@ -2690,7 +2697,7 @@ function viewKalender(seg) {
           ${ep || x.carry || ro ? '' : '<div class="rz"></div>'}</div>`;
         if (narrow) evs += `<div class="cal-out" style="left:${left + wid + 4}px;top:${x.col * LANE_H + 2}px;height:${LANE_H - 4}px"><span class="tm">${ep ? '◆ ' : ''}${fmtMin(x.s)}${ep ? '' : '–' + fmtMin(x.e)}</span> <b>${esc(t.taetigkeit || '(ohne Titel)')}</b>${t.betreuung ? ` <b style="color:${btrCol(t.betreuung)}">${esc(t.betreuung)}</b>` : ''}${meta ? `<div class="mt">${esc(meta)}</div>` : ''}</div>`;
       });
-      body += `<div class="calh-row${d === D.meta.tag ? ' today' : ''}${ln.ext ? ' ext' : ''}${elZCol(ln.id) ? ' zc' : ''}"${zcSt(elZCol(ln.id))}><div class="calh-lbl">${esc(ln.name)}${ln.ext ? `<span class="ext-b"><button class="small" data-extren="${esc(ln.id)}" title="Umbenennen">✎</button><button class="small danger" data-extdel="${esc(ln.id)}" title="Zeile entfernen">✕</button></span>` : ''}</div><div class="cal-col${inZug(ln.id) ? '' : ' locked'}" data-day="${d}" data-lane="${ln.id}" style="width:${TW}px;height:${nc * LANE_H}px">${nowL}${evs}</div></div>`;
+      body += `<div class="calh-row${d === D.meta.tag ? ' today' : ''}${ln.ext ? ' ext' : ''}${elZCol(ln.id) ? ' zc' : ''}"${zcSt(elZCol(ln.id))}><div class="calh-lbl"><span class="calh-nm">${esc(ln.name)}</span>${btdBtn(d, ln.id)}${ln.ext ? `<span class="ext-b"><button class="small" data-extren="${esc(ln.id)}" title="Umbenennen">✎</button><button class="small danger" data-extdel="${esc(ln.id)}" title="Zeile entfernen">✕</button></span>` : ''}</div><div class="cal-col${inZug(ln.id) ? '' : ' locked'}" data-day="${d}" data-lane="${ln.id}" style="width:${TW}px;height:${nc * LANE_H}px">${nowL}${evs}</div></div>`;
     });
   });
   const t = ui.editTermin && D.termine.find(x => x.id === ui.editTermin);
@@ -2803,7 +2810,8 @@ const tmDurOn = (t, m) => { const v = toMin(t.von), b = toMin(t.bis); if (v == n
 const fmtDurS = () => String(D.meta.startH || 5).padStart(2, '0') + ':00', fmtDurE = () => (D.meta.endH >= 24 ? '23:55' : String(D.meta.endH || 23).padStart(2, '0') + ':00');
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tmdur],[data-tmmore]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   if (b.dataset.tmmore) { ui.tmMore = b.dataset.tmmore; } else { const [id, m] = b.dataset.tmdur.split('|'), t = D.termine.find(x => x.id === id); if (!t || !canEdit('termine', t)) return;
-    if (+m < 0) { t.von = fmtDurS(); t.bis = fmtDurE(); } else { const v = toMin(t.von) != null ? toMin(t.von) : 8 * 60, e = Math.min(v + +m, 24 * 60 - 5); t.von = fmtMin2(v); t.bis = fmtMin2(e); } stamp(t); touch(); }
+    if (m === 'md') { t.bisDatum = addDays(mdT(t) ? t.bisDatum : t.datum, 1); }
+    else if (+m < 0) { delete t.bisDatum; t.von = fmtDurS(); t.bis = fmtDurE(); } else { delete t.bisDatum; const v = toMin(t.von) != null ? toMin(t.von) : 8 * 60, e = Math.min(v + +m, 24 * 60 - 5); t.von = fmtMin2(v); t.bis = fmtMin2(e); } stamp(t); touch(); }
   const w = document.getElementById('fk-tm'); if (w && !w.hidden && typeof FK !== 'undefined' && FK.tm) FK.tm(); else render();
   if (b.dataset.tmmore) setTimeout(() => { const e = document.querySelector('#cal-panel textarea[data-key="bem"]'); if (e && b.title === 'Besondere Anordnungen') e.focus(); }, 30); }, true);
 const fmtMin2 = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -2812,8 +2820,8 @@ function calPanel(t) {
   const a = k => `data-tbl="termine" data-id="${esc(t.id)}" data-key="${k}"${ro ? ' disabled' : ''}`;
   return `<div class="cal-panel noprint" id="cal-panel">
     <div class="cp-h"><h3 class="cp-el">${ro ? `<span class="tme"><span class="tme-b on">${(window.fkSigIcon && fkSigIcon(t.element)) || ''}<span>${esc(el(t.element).name)} 🔒</span></span></span>` : tmElSig(t)}</h3>${ro ? '' : `<button class="cp-ic danger" data-del="termine" data-id="${esc(t.id)}" title="Löschen (Entf)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>`}<button class="cp-ic" id="cal-close" title="Fertig (Enter)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
-    <div class="tp-dt2"><svg class="tp-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="date" ${a('datum')} value="${esc(t.datum)}" title="Datum"><input type="time" step="300" ${a('von')} value="${esc(t.von)}" title="Von"><span class="tp-bis">–</span><input type="time" step="300" ${a('bis')} value="${esc(t.bis)}" title="Bis"></div>
-    ${ro ? '' : `<div class="tp-dur">${[[60, '1 h'], [120, '2 h'], [240, '4 h'], [-1, 'Tag']].map(([m, l]) => `<button type="button" class="tp-db${tmDurOn(t, m) ? ' on' : ''}" data-tmdur="${esc(t.id)}|${m}">${l}</button>`).join('')}</div>`}
+    <div class="tp-dt2"><svg class="tp-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="date" ${a('datum')} value="${esc(t.datum)}" title="Datum"><input type="time" step="300" ${a('von')} value="${esc(t.von)}" title="Von"><span class="tp-bis">–</span>${mdT(t) ? `<input type="date" ${a('bisDatum')} value="${esc(t.bisDatum || addDays(t.datum, 1))}" min="${esc(t.datum)}" title="Bis Datum">` : ''}<input type="time" step="300" ${a('bis')} value="${esc(t.bis)}" title="Bis"></div>
+    ${ro ? '' : `<div class="tp-dur">${[[60, '1 h'], [120, '2 h'], [240, '4 h'], [-1, 'Tag']].map(([m, l]) => `<button type="button" class="tp-db${!mdT(t) && tmDurOn(t, m) ? ' on' : ''}" data-tmdur="${esc(t.id)}|${m}">${l}</button>`).join('')}<button type="button" class="tp-db${mdT(t) ? ' on' : ''}" data-tmdur="${esc(t.id)}|md" title="Mehrtägig">${mdT(t) ? dDiff(t.datum, t.bisDatum) + 1 + ' T' : '+ T'}</button></div>`}
     <div class="lp-w kt-w"><div class="lp kt-g">${KAT.map(k => `<button type="button" class="kt-b ${KAT_CLASS[k] || ''}${t.kategorie === k ? ' on' : ''}" data-ktv="${esc(k)}"${ro ? ' disabled' : ''}>${k === 'Ressource' ? 'Retablierung' : esc(k)}</button>`).join('')}</div><span hidden>${sel(t.kategorie, KAT.map(k => [k, k]), a('kategorie'))}</span></div>
     ${artList(t) ? `<div class="lp-w" data-key="res"><span class="lp-t">Art</span><div class="lp ra-g">${artList(t).map(x => `<button type="button" class="ra-b${t.res === x ? ' on' : ''}" data-raset="${esc(t.id)}|${esc(x)}" title="${esc(artLbl(x))}"${ro ? ' disabled' : ''}>${esc(x)}</button>`).join('')}${ro ? '' : ui.raAdd === t.id ? `<input class="ra-in" data-rain="${esc(t.id)}" placeholder="Art" maxlength="14">` : `<button type="button" class="ra-b ra-add" data-raadd="${esc(t.id)}" title="Art hinzufügen">+</button>`}</div></div>` : ''}
     ${t.kategorie === 'Einsatz' ? `<div class="lp-w"><span class="lp-t">Leistung</span>${lstPick(t, ro)}</div>` : ''}
@@ -2832,27 +2840,74 @@ function calMinAt(col, x) {
 }
 /* Einladung an den Betreuer: PC = Outlook-Entwurf (.eml mit Kalendereintrag, Empfänger gesetzt), Handy = Mail-App */
 const btrMail = k => (((D.meta || {}).btrMail || {})[k] || '').trim();
+const icsE = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const icsUtc = (d, hm) => new Date(d + 'T' + (hm || '00:00')).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const isTouchDev = () => (window.matchMedia && matchMedia('(pointer:coarse)').matches) || /iPhone|iPad|Android/i.test(navigator.userAgent);
+function tmTxt(t) { const wer = el(t.element).name; return [t.taetigkeit || 'Termin', fmtDay(t.datum) + ', ' + t.von + (mdT(t) ? ' – ' + fmtDay(t.bisDatum) + ', ' + (t.bis || '') : t.bis ? '–' + t.bis : ''), t.ort ? 'Ort: ' + t.ort : '', wer ? 'Element: ' + wer : '', t.bem ? 'Bemerkung: ' + t.bem : ''].filter(Boolean).join('\n'); }
+function icsEv(t, to, cn) { const bisD = mdT(t) ? t.bisDatum : t.bis && toMin(t.bis) < toMin(t.von) ? addDays(t.datum, 1) : t.datum, n = new Date();
+  return ['BEGIN:VEVENT', 'UID:' + t.id + '@fuehrungssystem', 'DTSTAMP:' + icsUtc(isoDay(n), fmtMin(n.getHours() * 60 + n.getMinutes())), 'DTSTART:' + icsUtc(t.datum, t.von), 'DTEND:' + icsUtc(bisD, t.bis || t.von), 'SUMMARY:' + icsE(t.taetigkeit || 'Termin'), t.ort ? 'LOCATION:' + icsE(t.ort) : '', 'DESCRIPTION:' + icsE(tmTxt(t)),
+    to ? 'ATTENDEE;CN=' + icsE(cn) + ';ROLE=REQ-PARTICIPANT:mailto:' + to : '', 'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsE(t.taetigkeit || 'Termin'), 'END:VALARM', 'END:VEVENT'].filter(Boolean); }
+const icsCal = evs => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fuehrungssystem//DE', 'METHOD:PUBLISH', ...evs.flat(), 'END:VCALENDAR'].join('\r\n');
+function mailOut(to, subj, txt, ics, fn, icsName) {
+  if (isTouchDev()) { const a = document.createElement('a'); a.href = 'mailto:' + to.split(/[;,]\s*/).map(encodeURIComponent).join(',') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(txt); document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); return 'mail'; }
+  const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/.{76}/g, '$&\r\n'), B = 'fs' + uid(), nm = icsName || 'Termin.ics';
+  const eml = ['X-Unsent: 1', 'To: ' + to, 'Subject: =?UTF-8?B?' + btoa(unescape(encodeURIComponent(subj))) + '?=', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="' + B + '"', '',
+    '--' + B, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(txt), '',
+    ...(ics ? ['--' + B, 'Content-Type: text/calendar; charset=utf-8; method=PUBLISH; name="' + nm + '"', 'Content-Disposition: attachment; filename="' + nm + '"', 'Content-Transfer-Encoding: base64', '', b64(ics), ''] : []), '--' + B + '--', ''].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([eml], { type: 'message/rfc822' })); a.download = fn + '.eml';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); return 'eml';
+}
 function inviteTermin(t) {
   if (!t || !t.betreuung) return; const to = btrMail(t.betreuung);
   if (!to) { alert('Für ' + t.betreuung + ' ist keine E-Mail hinterlegt.'); return; }
-  const titel = t.taetigkeit || 'Termin', bisD = t.bis && toMin(t.bis) < toMin(t.von) ? addDays(t.datum, 1) : t.datum;
-  const utc = (d, hm) => new Date(d + 'T' + (hm || '00:00')).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const ie = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-  const wer = el(t.element).name, when = fmtDay(t.datum) + ', ' + t.von + (t.bis ? '–' + t.bis : '');
-  const txt = [titel, when, t.ort ? 'Ort: ' + t.ort : '', wer ? 'Element: ' + wer : '', t.bem ? 'Bemerkung: ' + t.bem : '', '', (D.meta.kdt || '')].filter((x, i, A) => x !== '' || (i && A[i - 1] !== '')).join('\n');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Fuehrungssystem//DE', 'METHOD:PUBLISH', 'BEGIN:VEVENT', 'UID:' + t.id + '@fuehrungssystem', 'DTSTAMP:' + utc(isoDay(new Date()), fmtMin(new Date().getHours() * 60 + new Date().getMinutes())),
-    'DTSTART:' + utc(t.datum, t.von), 'DTEND:' + utc(bisD, t.bis || t.von), 'SUMMARY:' + ie(titel), t.ort ? 'LOCATION:' + ie(t.ort) : '', 'DESCRIPTION:' + ie(txt),
-    'ATTENDEE;CN=' + ie(t.betreuung) + ';ROLE=REQ-PARTICIPANT:mailto:' + to, 'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:' + ie(titel), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
-  const subj = 'Betreuung: ' + titel + ' – ' + fmtDay(t.datum) + ' ' + t.von;
-  const mobile = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || /iPhone|iPad|Android/i.test(navigator.userAgent);
-  if (mobile) { const a = document.createElement('a'); a.href = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(txt); document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); return 'mail'; }
-  const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/.{76}/g, '$&\r\n'), B = 'fs' + uid();
-  const eml = ['X-Unsent: 1', 'To: ' + to, 'Subject: =?UTF-8?B?' + btoa(unescape(encodeURIComponent(subj))) + '?=', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary="' + B + '"', '',
-    '--' + B, 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '', b64(txt), '',
-    '--' + B, 'Content-Type: text/calendar; charset=utf-8; method=PUBLISH; name="Termin.ics"', 'Content-Disposition: attachment; filename="Termin.ics"', 'Content-Transfer-Encoding: base64', '', b64(ics), '', '--' + B + '--', ''].join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([eml], { type: 'message/rfc822' })); a.download = 'Einladung_' + fnSafe(titel) + '_' + t.datum + '.eml';
-  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); return 'eml';
+  const titel = t.taetigkeit || 'Termin', txt = tmTxt(t) + (D.meta.kdt ? '\n\n' + D.meta.kdt : '');
+  return mailOut(to, 'Betreuung: ' + titel + ' – ' + fmtDay(t.datum) + ' ' + t.von, txt, icsCal([icsEv(t, to, t.betreuung)]), 'Einladung_' + fnSafe(titel) + '_' + t.datum);
 }
+/* Betreuer je Verband und Tag (07.12.2026): D.meta.btrTag['YYYY-MM-DD|Zeile'] = Kürzel; setzt die Betreuung aller Termine der Zeile an diesem Tag; ✉ = Tagesplanung an den Betreuer */
+const btrTagOf = (d, ln) => ((D.meta.btrTag || {})[d + '|' + ln] || '');
+const btrDayK = d => [...new Set(Object.entries(D.meta.btrTag || {}).filter(([key]) => key.startsWith(d + '|')).map(([, k]) => k))];
+const laneNm = ln => { const l = calLanes().find(x => x.id === ln); return l ? l.name : el(ln).name || ln; };
+function setBtrTag(d, ln, k) {
+  if (!inZug(ln)) return; const M = Object.assign({}, D.meta.btrTag || {}), key = d + '|' + ln, old = M[key] || '';
+  if (k && k !== old) M[key] = k; else { delete M[key]; k = ''; }
+  D.meta.btrTag = M; D.meta.upd = nowISO();
+  dayItems(d).forEach(x => { const t = x.t; if (x.carry || laneOf(t.element) !== ln || !canEdit('termine', t)) return; if (k ? t.betreuung !== k : t.betreuung === old) { t.betreuung = k; stamp(t); } });
+  touch();
+}
+function dayPlan(d, k) {
+  const lanes = Object.entries(D.meta.btrTag || {}).filter(([key, v]) => v === k && key.startsWith(d + '|')).map(([key]) => key.slice(d.length + 1));
+  const its = dayItems(d).filter(x => lanes.includes(laneOf(x.t.element)) || x.t.betreuung === k);
+  const nm = lanes.map(laneNm).join(', ');
+  const rows = its.map(x => { const t = x.t, ep = t.kategorie === 'Entscheidpunkt'; return (x.carry ? '◂ ' : '') + fmtMin(Math.max(x.s, 0)) + (ep ? '' : '–' + (x.e >= 1440 && mdT(t) ? '…' : fmtMin(x.e))) + '  ' + (t.taetigkeit || 'Termin') + [t.ort, el(t.element).short || el(t.element).name].filter(Boolean).map(v => ' · ' + v).join('') + (t.bem ? '\n      ' + t.bem : ''); });
+  return { its, nm, subj: 'Tagesplanung ' + fmtDay(d) + (nm ? ' – ' + nm : ''), txt: 'Tagesplanung ' + (nm ? nm + ' – ' : '') + fmtDay(d) + '\nBetreuer: ' + k + '\n\n' + (rows.join('\n') || 'Keine Termine') + (D.meta.kdt ? '\n\n' + D.meta.kdt : '') };
+}
+function mailDay(d, only) {
+  const ks = only ? [only] : btrDayK(d), miss = ks.filter(k => !btrMail(k)), ok = ks.filter(k => btrMail(k));
+  if (miss.length) alert('Keine E-Mail hinterlegt: ' + miss.join(', '));
+  if (!ok.length) return;
+  if (isTouchDev()) { const P = ok.map(k => [k, dayPlan(d, k)]); return mailOut(ok.map(btrMail).join(','), P.length > 1 ? 'Tagesplanung ' + fmtDay(d) : P[0][1].subj, P.map(([, p]) => p.txt).join('\n\n———\n\n')); }
+  ok.forEach((k, i) => setTimeout(() => { const p = dayPlan(d, k), to = btrMail(k); mailOut(to, p.subj, p.txt, p.its.length ? icsCal(p.its.map(x => icsEv(x.t, to, k))) : '', 'Tagesplanung_' + d + '_' + fnSafe(k), 'Tagesplanung_' + d + '.ics'); }, i * 600));
+  return 'eml';
+}
+const ICO_MAIL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+const ICO_PERS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>';
+function btdBtn(d, ln, lbl) { const k = btrTagOf(d, ln), ok = inZug(ln) && (D.meta.betreuer || []).length > 0; if (!k && !ok && !lbl) return '';
+  return `<button type="button" class="btd${k ? ' on' : ''}${lbl ? ' lb' : ''}" data-btd="${d}|${esc(ln)}" style="--b:${k ? btrCol(k) : '#aeaeb2'}" title="Betreuer"${ok || k ? '' : ' disabled'}>${lbl ? `<span>${esc(lbl)}</span>` : ''}${k ? `<b>${esc(k)}</b>` : ICO_PERS}</button>`; }
+const btdMailBtn = d => btrDayK(d).length ? `<button type="button" class="btd-m" data-btdday="${d}" title="Tagesplanung an Betreuer">${ICO_MAIL}</button>` : '';
+function btdPop(b) { let p = document.getElementById('btd-pop'); if (p) p.remove(); if (!b) return;
+  const [d, ln] = b.dataset.btd.split('|'), k = btrTagOf(d, ln), ok = inZug(ln);
+  p = document.createElement('div'); p.id = 'btd-pop'; p.className = 'btd-pop';
+  p.innerHTML = (ok ? (D.meta.betreuer || []).map(x => `<button type="button" class="btb-b${x === k ? ' on' : ''}" data-btdk="${d}|${esc(ln)}|${esc(x)}" style="--b:${btrCol(x)}">${esc(x)}</button>`).join('') : '') + (k ? `<button type="button" class="btd-m" data-btdmail="${d}|${esc(k)}" title="Tagesplanung an ${esc(k)}">${ICO_MAIL}</button>` : '');
+  document.body.appendChild(p); const r = b.getBoundingClientRect(), w = p.offsetWidth;
+  p.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left)) + 'px'; p.style.top = (r.bottom + 4 + p.offsetHeight > innerHeight ? r.top - p.offsetHeight - 4 : r.bottom + 4) + 'px'; }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-btd],[data-btdk],[data-btdmail],[data-btdday]');
+  if (!b) { if (!(ev.target.closest && ev.target.closest('#btd-pop'))) btdPop(null); return; } ev.preventDefault(); ev.stopPropagation();
+  if (b.dataset.btd) { const o = document.getElementById('btd-pop'); if (o && o.dataset.for === b.dataset.btd) { btdPop(null); return; } btdPop(b); const p = document.getElementById('btd-pop'); if (p) p.dataset.for = b.dataset.btd; return; }
+  btdPop(null);
+  if (b.dataset.btdk) { const [d, ln, k] = b.dataset.btdk.split('|'); setBtrTag(d, ln, k); const w = document.getElementById('fk-tm'); if (w && !w.hidden && typeof FK !== 'undefined' && FK.tm) FK.tm(); else render(); return; }
+  if (b.dataset.btdmail) { const [d, k] = b.dataset.btdmail.split('|'); mailDay(d, k); return; }
+  if (b.dataset.btdday) mailDay(b.dataset.btdday); }, true);
+document.addEventListener('scroll', () => btdPop(null), true);
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-inv]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); inviteTermin(D.termine.find(x => x.id === b.dataset.inv)); }, true);
 // Termine kopieren und einfügen (Ctrl/Cmd+C, Ctrl/Cmd+V): Einfügen an der Mausposition (Tag, Zeile, Zeit), sonst gleiche Stelle (02.12.2026)
 let calClip = null, calMouse = null;
@@ -2960,13 +3015,16 @@ function calUp(ev) {
   if (d.copy) { // Kopie anlegen, Original bleibt
     if (!d.moved || d.ns == null || d.carry) { if (d.el && d.el.parentNode) d.el.remove(); ui.editTermin = d.t.id; render(); return; }
     const lane = d.newLane || laneOf(d.t.element); if (!inZug(lane)) { render(); return; }
+    if (mdT(d.t)) { const c = NEW(Object.assign(clone(d.t), { id: 't' + uid() })); shiftT(c, dDiff(d.t.datum, d.newDay || d.t.datum) * 1440 + d.ns - d.s); if (lane !== laneOf(d.t.element)) c.element = lane; D.termine.push(c); touch(); render(); return; }
     const c = NEW(Object.assign({}, d.t, { id: 't' + uid(), datum: d.newDay || d.t.datum, von: fmtMin(d.ns), bis: d.ep ? d.t.bis : fmtMin(d.ne) }));
     if (d.ns < 0) { c.datum = addDays(c.datum, -1); c.von = fmtMin(d.ns + 1440); if (!d.ep) c.bis = fmtMin(d.ne + 1440); }
     if (lane !== laneOf(d.t.element)) c.element = lane;
     D.termine.push(c); touch(); render(); return;
   }
   if (!d.moved || d.carry) { ui.editTermin = d.t.id; render(); return; }
-  if (d.mode === 'move' && d.ns != null) {
+  if (d.mode === 'move' && d.ns != null && mdT(d.t)) { shiftT(d.t, dDiff(d.t.datum, d.newDay || d.t.datum) * 1440 + d.ns - d.s); if (d.newLane && d.newLane !== laneOf(d.t.element)) d.t.element = d.newLane; }
+  else if (d.mode === 'resize' && d.ne != null && mdT(d.t)) { const k = Math.floor(d.ne / 1440); d.t.bisDatum = addDays(d.t.datum, k); d.t.bis = fmtMin(d.ne - k * 1440); if (!mdT(d.t)) delete d.t.bisDatum; }
+  else if (d.mode === 'move' && d.ns != null) {
     d.t.datum = d.newDay || d.t.datum;
     if (d.ns < 0) { d.t.datum = addDays(d.t.datum, -1); d.ns += 1440; d.ne += 1440; }
     d.t.von = fmtMin(d.ns); if (!d.ep) d.t.bis = fmtMin(d.ne);
@@ -3405,7 +3463,9 @@ function onField(ev) {
     if (t.dataset.key === 'nr') v = v === '' ? '' : +v;
     if (t.dataset.key === 'partei' && r.partei !== v) r.nr = nextNr(v);
     if (t.dataset.key === 'feld') { v = v.toUpperCase().replace(/\s/g, ''); if (r.x != null && ev.type === 'change') { r.x = null; r.y = null; } }
+    if (t.dataset.tbl === 'termine' && t.dataset.key === 'datum' && mdT(r) && v) r.bisDatum = addDays(r.bisDatum, dDiff(r.datum, v));
     r[t.dataset.key] = v; stamp(r); touch();
+    if (t.dataset.tbl === 'termine' && t.dataset.key === 'bisDatum') { if (!mdT(r)) delete r.bisDatum; if (ev.type === 'change') render(); return; }
     if (t.dataset.tbl === 'pend' && ['text', 'bis', 'von'].includes(t.dataset.key) && ev.type === 'change' && !r.auto) { const had = !!r.ptId; pendTermin(r); if (had !== !!r.ptId) render(); }
     if (t.dataset.tbl === 'pend' && t.dataset.key === 'erledigt' && v) { const tm = r.terminId && D.termine.find(x => x.id === r.terminId);
       if (tm && r.auto === 'pdak') { tm.akPendOff = true; stamp(tm); }
@@ -3549,7 +3609,7 @@ function importData(file) {
 }
 /* ===================== Zusammenführen und Ordner-Abgleich ===================== */
 const ARRS = ['befehle', 'termine', 'auftraege', 'lage', 'antraege', 'personen', 'zuege', 'linien', 'ausb', 'pend', 'lektionen', 'lbew', 'kader', 'hkader', 'glStore', 'apterm', 'aplage', 'aplin', 'uebung'];
-const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail'];
+const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail', 'btrTag'];
 const clone = o => JSON.parse(JSON.stringify(o));
 function mergeData(a, b) {
   const out = Object.assign({}, a);

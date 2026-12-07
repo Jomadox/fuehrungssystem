@@ -168,7 +168,7 @@ const U = id => UX[id];
 const kids = id => V.units.filter(u => u.parent === id);
 const colOf = u => u ? (u.color || colOf(U(u.parent)) || '#555') : '#555';
 const tasksOf = id => TL.filter(t => t.unit === id);
-const tAbs = (t, k) => Date.parse(t.day + 'T00:00') / 60000 + toMin(t[k]) + (k === 'bis' && toMin(t.bis) <= toMin(t.von) ? 1440 : 0);
+const tAbs = (t, k) => k === 'bis' && t.bisDatum && t.bisDatum > t.day ? Date.parse(t.bisDatum + 'T00:00') / 60000 + (toMin(t.bis) || 0) : Date.parse(t.day + 'T00:00') / 60000 + toMin(t[k]) + (k === 'bis' && toMin(t.bis) <= toMin(t.von) ? 1440 : 0);
 const nowAbs = () => Date.parse(V.day + 'T00:00') / 60000 + K.t;
 
 /* ---------------- Kompetenzen ---------------- */
@@ -624,7 +624,7 @@ function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" widt
  ${H(I('0 0 24 24', '<path d="M5 9l7-6 7 6M12 3v14"/>', 2), 'Verband ziehen = neuer Auftrag mit Ort. Entf löscht, Ctrl+C/V kopiert, Ctrl+S speichert.')}
  ${H(F('karte'), 'Lage: Statusblatt des gewählten Verbands.')}
  ${H(F('kraft'), 'Status: alle Unterstellten im Überblick.')}
- ${H(F('zeit'), 'Zeit: Termine ziehen, Doppelklick = neu. Rote Linie = jetzt.')}
+ ${H(F('zeit'), 'Zeit: Termine ziehen, Doppelklick = neu. Rote Linie = jetzt. Person neben dem Verband = Betreuer für den ganzen Tag, ✉ beim Datum = Tagesplanung an die Betreuer (PC: Outlook-Entwurf mit Kalender, Handy: Mail-App; E-Mail in den Einstellungen). «+ T» im Termin = mehrtägig.')}
  ${H(F('gl'), 'Gliederung: Zug antippen zum Bearbeiten. Verbände nur hier hinzufügen.')}
  ${H(F('komp'), 'Kompetenz: Balken grün/gelb/rot, antippen zum Bearbeiten.')}
  ${H(F('sel'), 'Selektion: 1 Gespräch, 2 Liste, 3 Kader.')}
@@ -895,7 +895,7 @@ function renderTL() {
   h += `<div class="tl-body"><div class="tl-row tl-head"><div class="tl-lbl"></div><div class="tl-trk" id="t-ruler">${hrs}<div class="tl-now" style="left:${TX(K.t)}%"></div></div></div>`;
   const LN = lanes(); h += LN.length ? '' : '<div class="tl-empty"></div>'; $('#tl').classList.toggle('bare', !LN.length);
   LN.forEach(({ u, lv }) => { const k = kids(u.id).length, st = stat(u), c = colOf(u);
-    const ts = tasksOf(u.id).filter(t => t.day === V.day || t.day === addDays(V.day, -1));
+    const ts = tasksOf(u.id).filter(t => t.day === V.day || t.day === addDays(V.day, -1) || (t.bisDatum && t.day < V.day && t.bisDatum >= V.day));
     const bars = ts.map(t => { const s = tAbs(t, 'von') - day0, e = tAbs(t, 'bis') - day0; if (e <= H0 * 60 || s >= H1 * 60) return '';
       return `<div class="tl-t${K.task === t.id ? ' sel' : ''}" data-tt="${t.id}" style="--c:${c};left:${TX(Math.max(s, H0 * 60))}%;width:calc(${TX(Math.min(e, H1 * 60)) - TX(Math.max(s, H0 * 60))}% - 1px)" title="${esc(t.von + '–' + t.bis + ' ' + t.title + (t.ort ? ' · ' + t.ort : ''))}"><i class="rz l" data-rz="von"></i><span class="tt-x">${t.btr ? `<b class="btr" style="background:${btrCol(t.btr)}" title="Betreuung ${esc(t.btr)}"></b>` : ''}${t.kat && t.kat !== 'Ausbildung' ? `<b class="kat" style="background:${katCol(t.kat)}" title="${esc(t.kat)}"></b>` : ''}${esc(t.title || '…')}</span><i class="rz r" data-rz="bis"></i></div>`; }).join('');
     const mv = ts.filter(t => t.lat != null).sort((a, b) => toMin(a.von) - toMin(b.von)).map((t, i, A) => { const s = tAbs(t, 'von') - day0, pe = i ? tAbs(A[i - 1], 'bis') - day0 : s - 60, d = Math.min(60, s - pe); return d > 0 ? `<div class="tl-t mv" style="--c:${c};left:${TX(s - d)}%;width:${TX(s) - TX(s - d)}%"></div>` : ''; }).join('');

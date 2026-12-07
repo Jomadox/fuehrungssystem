@@ -1189,3 +1189,12 @@ body.fk-ft #view>.card.uk{margin-bottom:90px!important}
 #prt-doc .pr-kg{border-left:1.2mm solid var(--zc);padding-left:2mm;margin:1.5mm 0}#prt-doc .pr-kg b{color:var(--zc);font-size:8.5pt}
 #prt-doc table{width:100%;border-collapse:collapse;font-size:8.5pt}#prt-doc td{vertical-align:top;padding:.6mm 1mm .6mm 0;border-bottom:.2mm solid #e5e5ea;width:50%}#prt-doc td svg{vertical-align:-1px;color:#86868b}
 @media print{body.prt-on>*:not(#prt-doc){display:none!important}body.prt-on #prt-doc{position:static;left:0;width:auto}#prt-doc .pr-br{break-before:page}}
+/* Betreuer je Tag (07.12.2026) */
+.calh-row>.calh-lbl{gap:4px}.calh-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+.btd{flex:none;display:inline-flex;align-items:center;gap:4px;height:22px;min-width:22px;padding:0 5px;border:1px solid #d2d2d7;border-left:3px solid var(--b);border-radius:6px;background:#fff;color:#8e8e93;font-size:11px;font-weight:700;line-height:1;cursor:pointer}
+.btd.on{background:var(--b);border-color:var(--b);color:#fff}.btd:disabled{opacity:.4;cursor:default}.btd b{font-weight:700}
+.btd-m{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;padding:0;border:0;border-radius:6px;background:#eef4ff;color:#0071e3;cursor:pointer}
+.btd-pop{position:fixed;z-index:9999;display:flex;flex-wrap:wrap;gap:5px;max-width:280px;padding:7px;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.btd-pop .btb-b{border:1px solid #d2d2d7;border-left:4px solid var(--b);background:#fff;border-radius:8px;padding:5px 9px;font-weight:700;font-size:13px;cursor:pointer;color:#1d1d1f}.btd-pop .btb-b.on{background:var(--b);border-color:var(--b);color:#fff}
+.btd-pop .btd-m{width:34px;height:30px}
+.ag-btd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px}.ag-btd .btd{height:30px;font-size:12px;padding:0 8px}.ag-btd .btd span{font-weight:600}.ag-btd .btd.on span{opacity:.85}.ag-btd .btd-m{height:30px;width:34px}
