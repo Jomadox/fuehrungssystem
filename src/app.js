@@ -2739,7 +2739,7 @@ function viewKalender(seg) {
     <div class="toolbar">${seg}${isMob() ? '<button id="cal-add" class="cal-addb" title="Neuer Termin">+</button>' : ''}${BM ? '' : '<button id="cal-prev" class="small">◂ Woche</button><button id="cal-next" class="small">Woche ▸</button>'}
       ${BM ? '' : `<label>Tage ${sel(ui.calDays || 7, [[7, 'Mo–So'], [5, 'Mo–Fr'], [1, 'nur gewählter Tag']], 'id="cal-days"')}</label>`}
       ${UOS || BM ? '' : `<label>Züge ${sel(ui.calFilter || 'all', fOpts, 'id="cal-filter"')}</label>`}
-      ${BM ? '' : '<button class="ic-add small" data-extadd="1" title="Verband / Det hinzufügen">+</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', 'Vorherige Woche', 'id="cal-prev"')}<h2 class="cal-tit cal-tw" id="cal-tw" title="Woche wählen">KW ${isoKW(D.meta.tag)} – ${isMob() ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : calN() === 3 ? esc(fmtDay(D.meta.tag).replace(/^(\w\w)\w*,/, '$1')) : `${fmtDayShort(mo)}–${fmtDayShort(so)}${so.slice(0, 4)}`}</h2>${pgIc('next', 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
+      ${BM ? '' : '<button class="ic-add small" data-extadd="1" title="Verband / Det hinzufügen">+</button>'}${BM ? `<span class="cal-nav">${pgIc('prev', 'Vorherige Woche', 'id="cal-prev"')}<h2 class="cal-tit cal-tw" id="cal-tw" title="Woche wählen">${calTitHTML(mo, so)}</h2>${pgIc('next', 'Nächste Woche', 'id="cal-next"')}</span>` : ''}<span style="flex:1"></span>${BM ? pgTools('sync', '') : `${isAdm() ? '<input type="file" id="file-termine" accept=".json,application/json" hidden>' : ''}${isAdm() ? '<button class="small danger" id="btn-clear-ops" title="Alle Termine löschen (inkl. Aufträge und Anträge)">Termine leeren</button>' : ''}`}</div>
     ${isMob() ? calAgendaMob(lanes) : `<div id="cal-host"><div class="cal-wrap"><div class="calh" id="cal" style="--hw:${HOUR_W}px;width:${TW + LBL_W}px">
       ${body}</div></div></div>`}
     ${BM ? '' : `<div class="sm-legend" style="font-size:12px;margin-top:8px"><span><i class="k-auftrag"></i>Ausbildung</span><span><i class="k-log"></i>Logistik</span><span><i class="k-san"></i>Sanität</span><span><i class="k-rap"></i>Rapport</span><span><i class="k-mdg"></i>Meldung</span><span><i class="k-bes"></i>Besonderes</span></div>`}
@@ -4111,6 +4111,12 @@ if (GR_MODE) try { const pp = localStorage.getItem(GRPKG_KEY); if (pp) { localSt
 if (GR_MODE) ROLE = D.gr ? D.gr.zid : 'gr';
 render();
 
+/* Zeit: Titel schlicht «7.–13. Dezember 2026» + KW klein (07.12.2026) */
+const MON_L = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'], MON_S = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+function calTitHTML(mo, so) { const p = x => parseDay(x), kw = `<span class="cw-k">KW ${isoKW(D.meta.tag)}</span>`;
+  if (isMob() || calN() !== 7) { const d = p(D.meta.tag); return `<span class="cw-d">${['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()]} ${d.getDate()}. ${MON_L[d.getMonth()]}</span>${kw}`; }
+  const a = p(mo), b = p(so), t = a.getMonth() === b.getMonth() ? `${a.getDate()}.–${b.getDate()}. ${MON_L[b.getMonth()]} ${b.getFullYear()}` : a.getFullYear() === b.getFullYear() ? `${a.getDate()}. ${MON_S[a.getMonth()]} – ${b.getDate()}. ${MON_S[b.getMonth()]} ${b.getFullYear()}` : `${a.getDate()}. ${MON_S[a.getMonth()]} ${a.getFullYear()} – ${b.getDate()}. ${MON_S[b.getMonth()]} ${b.getFullYear()}`;
+  return `<span class="cw-d">${t}</span>${kw}`; }
 /* Zeit: Klick auf KW/Datum = eigene Wochenwahl, Hover hebt die Woche hervor, heute rot (07.12.2026) */
 function wkPick(open, mon) { let p = document.getElementById('wk-pop'); if (!open) { if (p) p.remove(); return; }
   const tw = document.getElementById('cal-tw'); if (!tw) return; const sel = D.meta.tag, today = isoDay(new Date()), base = parseDay(mon || sel.slice(0, 8) + '01');

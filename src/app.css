@@ -1225,3 +1225,10 @@ body.fk-ft #view>.card.uk{margin-bottom:90px!important}
 #wk-pop .wk-r{display:grid;grid-template-columns:34px repeat(7,1fr);align-items:center;border-radius:8px;cursor:pointer}#wk-pop .wk-r:not(.wk-hd):hover{background:#e8f0fe}#wk-pop .wk-r.on{background:#0071e3;color:#fff}#wk-pop .wk-r.on .wk-kw,#wk-pop .wk-r.on .wk-d.out{color:#fff}
 #wk-pop .wk-hd{cursor:default;color:#8e8e93;font-size:11px;font-weight:600}#wk-pop .wk-kw{color:#8e8e93;font-size:11px;text-align:center}#wk-pop .wk-d{text-align:center;padding:6px 0}#wk-pop .wk-d.out{color:#c7c7cc}
 #wk-pop .wk-d.td{color:#ff3b30;font-weight:700}#wk-pop .wk-r.on .wk-d.td{color:#fff;text-decoration:underline}#wk-pop .wk-f{display:flex;justify-content:flex-end;margin-top:6px}#wk-pop .wk-f button{font-size:13px;padding:0 10px}
+/* Zeit: Titelzeile schlicht (07.12.2026) */
+.cal-nav{gap:2px!important}
+.cal-nav .pg-ic{width:30px!important;height:30px!important;min-height:30px!important;background:transparent!important;color:#0071e3!important;border-radius:15px!important}
+.cal-nav .pg-ic:hover{background:#f2f2f7!important}.cal-nav .pg-ic svg{width:18px;height:18px}
+body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-tit.cal-tw{font-size:17px!important;font-weight:600!important;line-height:30px!important;letter-spacing:-.01em;display:inline-flex;align-items:baseline;gap:8px;padding:0 8px;border-radius:8px;white-space:nowrap;color:#1d1d1f}
+.cal-tw .cw-k{font-size:13px;font-weight:500;color:#8e8e93;letter-spacing:0}
+@media (max-width:700px){body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-tit.cal-tw{font-size:16px!important}}
