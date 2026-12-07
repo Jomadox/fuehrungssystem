@@ -492,14 +492,14 @@ function lstMeld(name, R) {
 /* Block für Statusübersicht und Blatt: Achsen, Auftrag, Zeit, Meldung */
 const lstMiss = (R, c) => { const seen = new Set(), L = R.gap(c).filter(k => k.lv === 'r' && !seen.has(k.lbl) && seen.add(k.lbl)); return L; };
 const lstGp = (L, max = 4) => L.slice(0, max).map(k => `<span class="gp lv-${k.lv}">${esc(k.lbl)}${k.soll !== '' && k.soll != null && +k.soll > 0 ? ` <b>${k.ist}/${k.soll}</b>` : ''}</span>`).join('') + (L.length > max ? `<span class="gp lv-n" title="${esc(L.slice(max).map(k => k.lbl).join(', '))}">+${L.length - max}</span>` : '');
+/* Auftrag ausgeschrieben: Tätigkeit, Leistung, Zeit von–bis, Ort, ✓/✗, was fehlt */
+function lstAuf(R, opt = {}) { if (!R.auf) return ''; const a = R.auf, ok = R.aufOk, tag = opt.tfull ? 'button' : 'div', miss = ok ? [] : lstMiss(R, R.aufC);
+  return `<${tag} class="lst-auf ${ok ? 'ok' : 'no'}"${opt.tfull ? ` data-tfull="${esc(a.id)}"` : ''}><span class="la-i">${ok ? '✓' : '✗'}</span><span class="la-t"><b>${esc(a.taetigkeit || a.leistung)}</b><small>${lstIco(R.aufC)}${esc(a.leistung)}</small><small>${esc(lstHm(tmAbs(a, 'von')))}${a.bis ? '–' + esc(a.bis) : ''}${a.ort ? ' · ' + esc(a.ort) : ''}</small></span>${opt.bef || ''}</${tag}>${miss.length ? `<div class="lst-miss">${lstGp(miss)}</div>` : ''}`; }
 function lstBlock(kind, id, name, opt = {}) {
   const R = lstEval(kind, id), z = R.zeit, m = lstMeld(name, R);
   const chips = ax => LST.filter(x => x[0][0] === ax).map(([c]) => `<span class="lst-s lv-${R.lv(c)}${c === R.B || c === R.W ? ' cur' : ''}" title="${esc(lstTip(c) + (R.lv(c) === 'g' ? '' : ': ' + R.gap(c).filter(k => k.lv !== 'g').map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', ')))}">${lstIco(c)}</span>`).join('');
   let h = '<div class="lst-b">';
-  /* 1 Auftrag zuerst */
-  if (R.auf) { const a = R.auf, ok = R.aufOk, tag = opt.tfull ? 'button' : 'div', miss = ok ? [] : lstMiss(R, R.aufC);
-    h += `<${tag} class="lst-auf ${ok ? 'ok' : 'no'}"${opt.tfull ? ` data-tfull="${esc(a.id)}"` : ''}><span class="la-i">${ok ? '✓' : '✗'}</span><span class="la-t"><b>${esc(a.taetigkeit || a.leistung)}</b><small>${lstIco(R.aufC)}${esc(a.leistung)} · ${esc(lstHm(tmAbs(a, 'von')))}${a.ort ? ' · ' + esc(a.ort) : ''}</small></span></${tag}>${miss.length ? `<div class="lst-miss">${lstGp(miss)}</div>` : ''}`; }
-  h += opt.zl || '';
+  if (opt.auf !== false) h += lstAuf(R, opt);
   /* 2 Stufen eingeklappt: nur «kann jetzt» */
   h += `<details class="lst-lv"><summary>${[R.B, R.W].map(c => c ? `<span class="lst-s lv-${R.lv(c)}">${lstIco(c)}</span>` : '').join('')}<span class="ll-t">${esc([R.B, R.W].filter(Boolean).map(lstName).join(' · '))}</span><svg class="lm-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary>
     <div class="lst-ax" title="Bewegung">${chips('B')}</div><div class="lst-ax" title="Wirkung">${chips('W')}</div>

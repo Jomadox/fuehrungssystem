@@ -742,7 +742,7 @@ function mobTabs(sh, u) {
   const hide = MOB(); if (tl.classList.contains('mhide') !== hide) { tl.classList.toggle('mhide', hide); map.invalidateSize(); }
 }
 /* Zeitleisten: eigener Verband und Unterstellte vertikal nebeneinander, nur Tätigkeit */
-const zlOn = () => localStorage.getItem('fkZl') !== '0';
+const zlOn = () => localStorage.getItem('fkZl') !== '0', ZL_TOG = () => `<button class="zl-tog${zlOn() ? ' on' : ''}" data-zltog="1" title="Zeitleisten"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v18M12 3v18M18 3v18"/><path d="M4.5 6h3M10.5 9h3M16.5 5h3M4.5 13h3M10.5 15h3M16.5 12h3" stroke-width="3"/></svg></button>`;
 function zlBlock(u, T) {
   const cols = [u, ...kids(u.id).filter(x => x.side === 'B')], H = 12, W0 = Math.floor((T - 60) / 60) * 60, W1 = W0 + H * 60, Y = m => ((m - W0) / (W1 - W0) * 100).toFixed(2) + '%';
   const hh = m => pad2(Math.floor(((m % 1440) + 1440) % 1440 / 60));
@@ -750,7 +750,7 @@ function zlBlock(u, T) {
   const bars = c => tasksOf(c.id).filter(t => tAbs(t, 'bis') > W0 && tAbs(t, 'von') < W1).map(t => { const s = Math.max(W0, tAbs(t, 'von')), e = Math.min(W1, tAbs(t, 'bis')), act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
     return `<button class="zl-t${act ? ' act' : ''}" data-tfull="${t.id}" style="--c:${katCol(t.kat)};top:${Y(s)};height:${((e - s) / (W1 - W0) * 100).toFixed(2)}%" title="${esc(t.von + '–' + t.bis + ' ' + (t.title || 'Auftrag'))}"><span>${esc(t.title || 'Auftrag')}</span></button>`; }).join('');
   const gc = `style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))"`;
-  return `<div class="zl"><div class="zl-hr"><span></span><div class="zl-cs" ${gc}>${cols.map(c => `<div class="zl-h" title="${esc(c.name || '')}">${sigIcon(sigOf(c), 'Blau', 18)}<small>${esc(c.name || '')}</small></div>`).join('')}</div></div><div class="zl-bd"><div class="zl-a">${ax}</div><div class="zl-cs zl-g" ${gc}>${ax.replace(/<i ([^>]*)>\d\d<\/i>/g, '<em $1></em>')}${cols.map(c => `<div class="zl-c">${bars(c)}</div>`).join('')}<b class="zl-now" style="top:${Y(T)}"></b></div></div></div>`; }
+  return `<div class="zl"><div class="zl-hr"><span>${ZL_TOG()}</span><div class="zl-cs" ${gc}>${cols.map(c => `<div class="zl-h" title="${esc(c.name || '')}">${sigIcon(sigOf(c), 'Blau', 18)}<small>${esc(c.name || '')}</small></div>`).join('')}</div></div><div class="zl-bd"><div class="zl-a">${ax}</div><div class="zl-cs zl-g" ${gc}>${ax.replace(/<i ([^>]*)>\d\d<\/i>/g, '<em $1></em>')}${cols.map(c => `<div class="zl-c">${bars(c)}</div>`).join('')}<b class="zl-now" style="top:${Y(T)}"></b></div></div></div>`; }
 function renderSheet() {
   if (document.body.classList.contains('fk-setov') && !K.set && !K.help) ovClose();
   if (K.newSide && !K.sel) map.doubleClickZoom.disable(); else if (K.mode !== 'draw') map.doubleClickZoom.enable();
@@ -773,15 +773,16 @@ function renderSheet() {
   h += `${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
     { const tl = tasksOf(u.id).slice().sort((x, y) => tAbs(x, 'von') - tAbs(y, 'von')), tn = tl.find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis')), tx = tl.find(t => tAbs(t, 'von') > T);
+      const befS = id => (D.befehle || []).some(r => r.id === 'bef|' + id && r.ap && r.ap.fin) ? `<span class="stc-bef" data-befopen="${id}">${BEF_IC}Befehl</span>` : '';
       const card = (t, lb, nx) => t ? `<button class="stc${nx ? ' nx' : ' now'}" style="--c:${colOf(u)}" data-tfull="${t.id}"><small>${lb}</small><b>${esc(t.title || 'Auftrag')}</b><span>${nx && t.day !== V.day ? esc(fmtDay(t.day)) + ' · ' : ''}${esc(t.von)}–${esc(t.bis)}${t.ort ? ' · ' + esc(t.ort) : ''}</span>${(D.befehle || []).some(r => r.id === 'bef|' + t.id && r.ap && r.ap.fin) ? `<span class="stc-bef" data-befopen="${t.id}">${BEF_IC}Befehl</span>` : ''}</button>` : '';
       const sysx = Object.entries(st.sys);
       h += `<div class="sec stv${shut('Status')}"><h4 data-fold="Status"><span>Status</span></h4>${u.parent && U(u.parent) ? `<button class="li up" data-sel="${u.parent}"><span>‹</span><span>${sigIcon(sigOf(U(u.parent)), 'Blau', 22)}</span><b>${esc(U(u.parent).name || '')}</b></button>` : ''}`;
-      h += card(tn, 'Jetzt', false);
-      const LK = u.kind === 'kp' ? 'kp' : u.kind, LI = u.kind === 'kp' ? 'kp' : u.id, LA = lstEval(LK, LI).auf;
-      h += `<div class="stk"><div class="stk-h"><span class="amp amp-${st.amp}"></span><b>${st.ef}<i>/${st.best}</i></b>${persShort(u)}<button class="zl-tog${zlOn() ? ' on' : ''}" data-zltog="1" title="Zeitleisten"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v18M12 3v18M18 3v18"/><path d="M4.5 6h3M10.5 9h3M16.5 5h3M4.5 13h3M10.5 15h3M16.5 12h3" stroke-width="3"/></svg></button></div>${lstBlock(LK, LI, (u.kind === 'zug' ? 'Z ' : '') + u.name, { tfull: 1, zl: zlOn() ? zlBlock(u, T) : '' })}${sysx.length ? `<div class="stk-s">${sysx.map(([n, v]) => `<span class="${v === 'ausgefallen' ? 'ausg' : 'eing'}">${esc(n)}</span>`).join('')}</div>` : ''}`;
+      const LK = u.kind === 'kp' ? 'kp' : u.kind, LI = u.kind === 'kp' ? 'kp' : u.id, LR = lstEval(LK, LI);
+      h += LR.auf ? lstAuf(LR, { tfull: 1, bef: befS(LR.auf.id) }) : card(tn, 'Jetzt', false);
+      h += `<div class="stk"><div class="stk-h"><span class="amp amp-${st.amp}"></span><b>${st.ef}<i>/${st.best}</i></b>${persShort(u)}</div>${lstBlock(LK, LI, (u.kind === 'zug' ? 'Z ' : '') + u.name, { tfull: 1, auf: false })}${sysx.length ? `<div class="stk-s">${sysx.map(([n, v]) => `<span class="${v === 'ausgefallen' ? 'ausg' : 'eing'}">${esc(n)}</span>`).join('')}</div>` : ''}`;
       h += '</div>';
       if (u.kind === 'gr') h += `<div class="chips sysg">${sysT().map(n => { const v = (u.sys || {})[n] || 'ok'; return `<button class="chip ${v === 'ok' ? 'ok' : v === 'eingeschränkt' ? 'eing' : v === 'n/a' ? 'na' : 'ausg'}" data-sys="${n}"><i></i>${n}</button>`; }).join('')}</div><input class="sysbem" data-u="bem" value="${esc(u.bem || '')}" placeholder="Bemerkung Systeme">`;
-      h += (zlOn() || (tx && LA && tx.id === LA.id) ? '' : card(tx, 'Nächster Auftrag', true)) + '</div>'; }
+      h += (zlOn() ? zlBlock(u, T) : `<div class="zl zl-off">${ZL_TOG()}</div>`) + '</div>'; }
     if (u.kind === 'gr') h += persSec(u);
     const ts = tasksOf(u.id).sort((a, b) => (a.day + a.von).localeCompare(b.day + b.von));
     h += `<div class="sec${shut('Aufträge')}"><h4 data-fold="Aufträge"><span>Aufträge</span><small>${ts.length || ''}</small></h4>${ts.map((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
