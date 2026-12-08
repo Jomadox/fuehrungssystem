@@ -619,6 +619,7 @@ function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" widt
  return `<div class="sh-h"><b style="flex:1">Hilfe</b><button class="sh-x" id="help-x">✕</button></div><div class="sh-b">
  ${H(I('0 0 24 24', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/>', 2), 'Rolle wechseln: eigene Signatur links neben der Uhr.')}
  ${H('<b class="hlp-ck">08:00</b>', 'Zeit tippen = Zeitregler, Datum tippen = Tag wählen. Orange = nicht jetzt, «Jetzt» springt zurück.')}
+ ${H(I('0 0 24 24', WXI.part, 1.8), 'Wetter (nur online): Tagesmittel und Witterung am gezeigten Tag, Ort = Kartenmitte. Am PC zeigt der Mauszeiger Tiefst/Höchst, gefühlt, Niederschlag, Wind.')}
  ${H(I('0 0 28 20', '<rect x="1.5" y="1.5" width="25" height="17" rx="1"/><path d="M14 6v8M10 10h8"/>', 1.6), 'Eigener Verband / Freund: Signatur wählen, dann Doppelklick auf die Karte (Handy: lang tippen).')}
  ${H(I('0 0 24 24', '<path d="M12 1.8l10.2 10.2L12 22.2 1.8 12z"/><path d="M12 8v8M8 12h8"/>', 1.6), 'Gegner: gleich wie eigener Verband.')}
  ${H(I('0 0 24 24', '<path d="M2.5 20c2.5-3 4.5 1.5 7-1.5s2.5-5 5-6"/><path d="M14 13l1-3.5 6.5-6.5 2 2-6.5 6.5z"/>', 1.6), 'Zeichnen: Punkte setzen, Rechtsklick (Handy: lang tippen) schliesst ab. Anklicken: Punkte ziehen, Doppelklick löscht einen Punkt.')}
@@ -929,7 +930,7 @@ function setT(m, light) { K.t = Math.max(H0 * 60, Math.min(H1 * 60, Math.round(m
 function toNow(quiet) { const d = new Date(); if (V.day !== todayISO()) V.day = todayISO(); K.t = d.getHours() * 60 + d.getMinutes(); if (!quiet) renderAll(); }
 setInterval(() => { const f = FKR(); if (!f || f.hidden || f.classList.contains('tlo') || K.play || V.day !== todayISO()) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m !== K.t) { K.t = m; renderClock(); renderMap(); } }, 30000);
 function renderClock() { const fd = fmtDay(V.day), sp = fd.indexOf(' '), ck = $('#clock'); ck.innerHTML = `<span class="ck-d"><span class="ck-wd">${fd.slice(0, sp + 1)}</span>${fd.slice(sp + 1)}</span><span class="ck-t">${fmtMin(K.t)}</span>`;
-  const d = new Date(), nn = V.day !== todayISO() || Math.abs(K.t - (d.getHours() * 60 + d.getMinutes())) > 2; ck.classList.toggle('notnow', nn); const nb = $('#ck-now'); if (nb) nb.hidden = !nn; }
+  const d = new Date(), nn = V.day !== todayISO() || Math.abs(K.t - (d.getHours() * 60 + d.getMinutes())) > 2; ck.classList.toggle('notnow', nn); const nb = $('#ck-now'); if (nb) nb.hidden = !nn; wxUpd(); }
 /* Zeitregler rastet bei Terminbeginnen ein (±10 min) */
 const tSnaps = () => [...new Set((V.tasks || []).filter(x => x.day === V.day && x.von).map(x => toMin(x.von)))];
 const tSnap = m => { let b = m, bd = 11; tSnaps().forEach(s => { const dd = Math.abs(s - m); if (dd < bd) { bd = dd; b = s; } }); return b; };
@@ -945,6 +946,29 @@ const tSnap = m => { let b = m, bd = 11; tSnaps().forEach(s => { const dd = Math
     if (open && same) { f.classList.remove('tlo'); pop.classList.remove('ck-d', 'ck-t'); ck.dataset.m = ''; stopPlay(); toNow(); }
     else { f.classList.add('tlo'); pop.classList.remove('ck-d', 'ck-t'); pop.classList.add('ck-' + md); ck.dataset.m = md; place(); }
     map.invalidateSize(); renderTL(); }); }
+/* Wetter (nur online): Tagesmittel und Witterung des gezeigten Tags an der Kartenmitte, Open-Meteo */
+const WX = { c: {}, k: '', t: 0 };
+const WXI = (() => { const cl = y => `<path d="M7 ${18 - y}h10a3.5 3.5 0 0 0 .3-7A5.5 5.5 0 0 0 6.6 ${12.2 - y} 3 3 0 0 0 7 ${18 - y}z"/>`;
+  return { sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    part: '<circle cx="8" cy="8" r="3"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1"/>' + cl(-1), cloud: cl(0), fog: '<path d="M4 8h16M6 12h12M4 16h16M7 20h10"/>',
+    rain: cl(3) + '<path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>', snow: cl(3) + '<path d="M8 18.5v.1M12 20.5v.1M16 18.5v.1M10 22v.1M14 22v.1" stroke-width="2.6"/>',
+    storm: cl(3) + '<path d="M12.5 16l-2 3h3l-2 3.5"/>' }; })();
+const wxKind = c => c <= 1 ? 'sun' : c === 2 ? 'part' : c === 3 ? 'cloud' : c < 50 ? 'fog' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? 'snow' : c >= 95 ? 'storm' : 'rain';
+function wxShow() { const el = document.getElementById('wx'); if (!el) return; const w = navigator.onLine !== false && WX.c[WX.k];
+  if (!w) { el.hidden = true; return; } const r = v => Math.round(v);
+  el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${WXI[wxKind(w.c)]}</svg><b>${r(w.m)}°</b>`;
+  el.title = `Ø ${r(w.m)}° · ${r(w.lo)}…${r(w.hi)}°` + (w.f != null ? ` · gefühlt ${r(w.f)}°` : '') + (w.p != null ? ` · ${Math.round(w.p * 10) / 10} mm` : '') + (w.v != null ? ` · Wind ${r(w.v)} km/h` : ''); el.hidden = false; }
+function wxUpd() { if (!document.getElementById('wx')) return; const off = (new Date(V.day + 'T12:00') - new Date(todayISO() + 'T12:00')) / 864e5;
+  if (navigator.onLine === false || !(off >= -90 && off <= 15)) { WX.k = ''; wxShow(); return; }
+  const c = map.getCenter(), la = c.lat.toFixed(1), lo = c.lng.toFixed(1), k = V.day + '|' + la + '|' + lo; if (Date.now() - WX.t > 18e5) { WX.c = {}; WX.t = Date.now(); }
+  WX.k = k; if (WX.c[k] !== undefined) { wxShow(); return; } WX.c[k] = null; wxShow();
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=weather_code,temperature_2m_mean,temperature_2m_min,temperature_2m_max,apparent_temperature_mean,precipitation_sum,wind_speed_10m_max&timezone=auto&start_date=${V.day}&end_date=${V.day}`, { signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined })
+    .then(r => r.ok ? r.json() : null).then(j => { const d = j && j.daily, g = n => d && d[n] && d[n][0] != null ? +d[n][0] : null; if (!d) { delete WX.c[k]; wxShow(); return; }
+      const lo2 = g('temperature_2m_min'), hi = g('temperature_2m_max'), m = g('temperature_2m_mean') ?? (lo2 != null && hi != null ? (lo2 + hi) / 2 : null);
+      WX.c[k] = m == null ? null : { m, lo: lo2 ?? m, hi: hi ?? m, c: g('weather_code') ?? 3, f: g('apparent_temperature_mean'), p: g('precipitation_sum'), v: g('wind_speed_10m_max') }; wxShow(); })
+    .catch(() => { delete WX.c[k]; wxShow(); }); }
+{ const w = document.createElement('span'); w.id = 'wx'; w.className = 'ib'; w.hidden = true; $('#app>header').insertBefore(w, $('#ck-now'));
+  addEventListener('online', wxUpd); addEventListener('offline', wxShow); map.on('moveend', wxUpd); }
 $('#tl').addEventListener('input', ev => { if (ev.target.id === 't-rng') setT(tSnap(+ev.target.value), true); });
 $('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(tSnap(+ev.target.value)); if (ev.target.id === 'd-pick' && ev.target.value) { V.day = ev.target.value; save(); renderAll(); fit(true); } });
 $('#tl').addEventListener('click', ev => {
