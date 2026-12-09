@@ -2545,16 +2545,16 @@ const LW_DEP = { 2: [1], 3: [1], 4: [3], 5: [4], 6: [1], 7: [6], 8: [7], 9: [7],
   72: [47], 73: [72, 50], 74: [73, 17], 75: [73], 76: [75, 31], 77: [75, 31], 78: [51], 87: [47], 88: [87, 51, 25], 89: [45], 90: [89, 29], 91: [65], 92: [91, 84], 93: [65, 28], 94: [45], 95: [29, 51], 96: [4], 97: [96], 98: [97, 29],
   79: [25, 20], 80: [79, 52, 26], 81: [80, 21], 82: [79, 29], 83: [82, 80], 84: [81, 82], 85: [84], 86: [83, 22],
   109: [28, 18], 110: [86, 24], 111: [88], 112: [90] };
-/* Stränge (Joshua 09.12.2026): wenige Pfade, je aufeinander aufbauend; [a, b] = ein Meilenstein aus mehreren Katalog-Nrn */
+/* Stränge (Joshua 09.12.2026): wenige Pfade, je aufeinander aufbauend; jede Kompetenz = ein Meilenstein ([a, b] würde zusammenlegen, nur nach Rückfrage) */
 const LW_STR = [
-  ['Sich schützen', [1, 3, 4, 6, 7, 8, 15, 16, 17, [18, 19], 5, 9, [10, 13], [11, 12], 14]],
+  ['Sich schützen', [1, 3, 4, 6, 7, 8, 15, 16, 17, 18, 19, 5, 9, 10, 13, 11, 12, 14]],
   ['Beobachten & Melden', [20, 22, 27, 29, 28, 23, 24, 30, 31]],
   ['Kämpfen im Verband', [25, 26, 79, 80, 82, 83, 86, 21, 81, 84, 85]],
-  ['Sturmgewehr', [45, 47, 48, 55, 49, 50, 46, 51, 52, 53, 54, [72, 73], [74, 75], [76, 77], 78]],
-  ['Pistole', [56, 57, [58, 59], 64, 60, 61, 62, 63, 44]],
-  ['Wachtdienst', [2, 32, 33, 34, [35, 36], 37, 39, 40, 38, 41, 42, 43]],
+  ['Sturmgewehr', [45, 47, 48, 55, 49, 50, 46, 51, 52, 53, 54, 72, 73, 74, 75, 76, 77, 78]],
+  ['Pistole', [56, 57, 58, 59, 64, 60, 61, 62, 63, 44]],
+  ['Wachtdienst', [2, 32, 33, 34, 35, 36, 37, 39, 40, 38, 41, 42, 43]],
   ['Handmunition', [65, 66, 67, 68, 69, 70, 71, 94, 91, 92]],
-  ['Spezialisierung', [110, [87, 88, 111], [89, 90, 112], 109, 95, 93, [96, 97, 98]]]];
+  ['Spezialisierung', [110, 87, 88, 111, 89, 90, 112, 109, 95, 93, 96, 97, 98]]];
 /* nur verstehen (nicht festigen); alle übrigen Meilensteine sind zu festigen (drillen) */
 const LW_VER = new Set([2, 3, 4, 5, 16, 17, 18, 19, 27, 46, 50, 54, 61, 63, 73, 79]);
 LW_STR.forEach(([k, ms]) => ms.flat().forEach(n => { const o = STOFF_INF.find(x => x.nr === n); if (o) o.kat = k; }));
@@ -2566,6 +2566,9 @@ function lwGraph() { if (LW_G) return LW_G;
   STOFF_INF.forEach(o => { if (!pk[o.nr] && !VBK(o)) { const k = o.kat; if (!paths[k]) { paths[k] = []; kats.push(k); } const m = { id: o.nr, ns: [o.nr], k, i: paths[k].length, fest: !LW_VER.has(o.nr) }; M[m.id] = m; pk[o.nr] = m; paths[k].push(m.id); } });
   return LW_G = { by, kats, paths, M, pk }; }
 /* Stand eines Meilensteins für eine Person: ok (alle pflichtigen Nrn erfüllt), np (keine pflichtig) oder '' */
+/* Soll-Woche je Kompetenz (D.meta.lwWo, Woche 1 = Woche ab D.meta.lwStart) */
+const lwWo = id => (D.meta.lwWo || {})[id] || 0;
+const lwWoNow = () => { const s = D.meta.lwStart; if (!s) return 0; const d = (new Date(new Date().toDateString()) - new Date(s + 'T00:00')) / 864e5; return d < 0 ? 0 : Math.floor(d / 7) + 1; };
 const lwMs = (pid, id) => { const st = lwGraph().M[id].ns.map(n => ausbGet(pid, String(n))).filter(t => t !== 'np'); return !st.length ? 'np' : st.every(t => t === 'ok') ? 'ok' : ''; };
 const lwMsSet = (pid, id, val) => lwGraph().M[id].ns.forEach(n => { if (ausbGet(pid, String(n)) !== 'np') lwSet(pid, n, val); });
 const LW = { C: 500, R0: 70, R1: 448 };
@@ -2597,18 +2600,19 @@ function viewAusbildung() {
   const done = nr => S[nr].done, live = k => G.paths[k].some(n => S[n].R);
   const sel = G.M[ui.lwSel] ? ui.lwSel : null, C = LW.C, vb = ui.lwVB || [-40, -40, 1080];
   const st = {}; G.kats.forEach(k => st[k] = lwStand(k, done));
+  const wN = lwWoNow(), due = id => wN && lwWo(id) && lwWo(id) <= wN, od = id => due(id) && S[id].R && !done(id), sollK = k => { let s = 0; G.paths[k].forEach((id, i) => { if (due(id)) s = i + 1; }); return s; }, hasSoll = wN && G.kats.some(k => sollK(k));
   const pt = (k, s) => lwXY(lwAng(k), s ? lwR(k, s - 1) : LW.R0);
   let gros = null; if (p) { const gm = mem(g); if (gm.length > 1) gros = G.kats.filter(live).map(k => pt(k, lwStand(k, nr => { const o = gm.filter(x => lwMs(x.id, nr) !== 'np'); return !o.length || o.filter(x => lwMs(x.id, nr) === 'ok').length * 2 >= o.length; }))); }
   let s = `<svg class="lw-svg${foc ? ' lw-foc' : ''}${vb[2] < 560 ? ' zin' : ''}${p && ed ? ' lw-ed' : ''}" viewBox="${[vb[0], vb[1], vb[2], vb[2]].map(x => x.toFixed(1)).join(' ')}" data-lwsvg>`;
   if (gros) s += `<path class="lw-gros" d="${lwPoly(gros)}"/>`;
+  if (hasSoll) s += `<path class="lw-soll" d="${lwPoly(G.kats.filter(live).map(k => pt(k, sollK(k))))}"/>`;
   s += `<path class="lw-pro" d="${lwPoly(G.kats.filter(live).map(k => pt(k, st[k])))}"/>`;
   G.kats.forEach(k => { const a = lwAng(k), P = G.paths[k], [x0, y0] = lwXY(a, LW.R0), [x1, y1] = lwXY(a, LW.R1), [xs, ys] = pt(k, st[k]), [xi, yi] = lwXY(a, LW.R1 + 48), on = !foc || k === foc;
     s += `<g class="lw-p${on ? '' : ' dim'}${live(k) ? '' : ' np'}${k === foc ? ' on' : ''}" data-k="${esc(k)}"><line class="lw-rb" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>${live(k) && st[k] ? `<line class="lw-rf" x1="${x0}" y1="${y0}" x2="${xs}" y2="${ys}"/>` : ''}<line class="lw-hit" data-lwray="${esc(k)}" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`;
     P.forEach((nr, i) => { const M0 = G.M[nr], o = G.by.get(nr), S0 = S[nr], [x, y] = lwXY(a, lwR(k, i)), np = !S0.R, nx = !np && i === st[k];
-      const cls = ['lw-n', M0.fest ? 'fe' : 've', np ? 'np' : !S0.lack ? 'ok' : S0.done ? 'gros' : '', nx ? 'nx' : '', nr === sel ? 'sel' : ''].filter(Boolean).join(' ');
-      const ca = Math.cos(a), sa = Math.sin(a), side = ca >= -0.05 ? 1 : -1, tx = (-sa * side) * 16, ty = (ca * side) * 16 + 4, anch = Math.abs(sa) < .3 ? 'middle' : (sa * side < 0 ? 'start' : 'end');
-      const bd = !p && S0.lack && S0.n && i <= st[k] ? `<g class="lw-bd" transform="translate(9 -9)"><circle r="7.5"/><text y="3.2">${S0.lack}</text></g>` : '';
-      s += `<g class="${cls}" data-lwn="${nr}" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${esc(M0.ns.map(n => n + ' ' + G.by.get(n).titel).join('\n'))}${p || !S0.R ? '' : ` · ${S0.n}/${S0.R}`}</title>${M0.fest ? '<rect x="-9" y="-9" width="18" height="18" rx="3.5"/>' : '<circle r="9.5"/>'}${bd}<text class="lw-t" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anch}">${esc(M0.ns.map(n => akKurz(G.by.get(n))).join(' · '))}</text></g>`; });
+      const cls = ['lw-n', od(nr) ? 'od' : '', M0.fest ? 'fe' : 've', np ? 'np' : !S0.lack ? 'ok' : S0.done ? 'gros' : '', nx ? 'nx' : '', nr === sel ? 'sel' : ''].filter(Boolean).join(' ');
+            const bd = !p && S0.lack && S0.n && i <= st[k] ? `<g class="lw-bd" transform="translate(9 -9)"><circle r="7.5"/><text y="3.2">${S0.lack}</text></g>` : '';
+      s += `<g class="${cls}" data-lwn="${nr}" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${esc(M0.ns.map(n => n + ' ' + G.by.get(n).titel).join('\n'))}${p || !S0.R ? '' : ` · ${S0.n}/${S0.R}`}</title>${M0.fest ? '<rect x="-9" y="-9" width="18" height="18" rx="3.5"/>' : '<circle r="9.5"/>'}${bd}</g>`; });
     s += `<g class="lw-k${k === foc ? ' on' : ''}" data-lwfoc="${esc(k)}" transform="translate(${xi.toFixed(1)} ${yi.toFixed(1)})"><title>${esc(k)}</title><circle r="26"/><g transform="translate(-16 -16) scale(1.33)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${AK_IC[k] || ''}</g></g></g>`; });
   if (sel) { const { k: k0, i: i0 } = G.M[sel], a0 = lwAng(k0), [xb, yb] = lwXY(a0, lwR(k0, i0)); [...new Set(G.M[sel].ns.flatMap(n => LW_DEP[n] || []).map(n => G.pk[n]).filter(m => m && m.k !== k0))].forEach(({ k, i }) => { const [xa, ya] = lwXY(lwAng(k), lwR(k, i)); s += `<path class="lw-x" d="M${xa.toFixed(1)} ${ya.toFixed(1)}Q${C} ${C} ${xb.toFixed(1)} ${yb.toFixed(1)}"/>`; }); }
   s += `<g class="lw-c" data-lwup transform="translate(${C} ${C})"><circle r="${LW.R0 - 14}"/>${p ? `<g transform="scale(1.02) translate(0 -2)">${lwSdt('lwsc')}</g>` : lwSig(g ? '●●' : z ? '●●●' : 'I')}</g></svg>`;
@@ -2617,6 +2621,9 @@ function viewAusbildung() {
   const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
   let a = `<div class="lw-kids">${kids.map(([k, n, l, on]) => `<button class="lw-kid${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${lwRing(pct(l))}<span>${esc(n)}</span></button>`).join('')}</div>`;
   if (p && foc) a += `<div class="lw-reg"><span class="lw-rk">${akIc(foc, 20)}</span><input type="range" class="lw-rng" data-lwrng="${esc(p.id)}" min="0" max="${G.paths[foc].length}" step="1" value="${st[foc]}"${ed ? '' : ' disabled'}><b>${st[foc]}/${G.paths[foc].length}</b></div>`;
+  const woEd = isKp(), wIc = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+  if (foc) a += `<div class="lw-wh" title="Woche 1 ab">${wIc}<input type="date" class="lw-ws" data-lwstart value="${esc(D.meta.lwStart || '')}"${woEd ? '' : ' disabled'}>${wN ? `<b>W${wN}</b>` : ''}</div><div class="lw-pl">${G.paths[foc].map((id, i) => { const M0 = G.M[id], S0 = S[id], np = !S0.R, c = np ? 'np' : !S0.lack ? 'ok' : S0.done ? 'gros' : '';
+    return `<div class="lw-pr"><button class="lw-pi ${c}${i === st[foc] && !np ? ' nx' : ''}${id === sel ? ' sel' : ''}" data-lwn="${id}" title="${esc(M0.ns.map(n => n + ' ' + G.by.get(n).titel).join(' · '))}"><i class="${M0.fest ? 'fe' : 've'}"></i><span>${esc(M0.ns.map(n => akKurz(G.by.get(n))).join(' · '))}</span>${!p && S0.lack && S0.n ? `<b>${S0.lack}</b>` : ''}</button><input class="lw-wo${od(id) ? ' od' : ''}" type="number" min="1" max="52" inputmode="numeric" data-lwwo="${id}" value="${lwWo(id) || ''}" placeholder="W" title="Soll-Woche"${woEd ? '' : ' disabled'}></div>`; }).join('')}</div>`;
   if (sel) { const M0 = G.M[sel], S0 = S[sel];
     a += `<div class="lw-inf"><div class="lw-it"><span class="lw-ik" title="${M0.fest ? 'festigen' : 'verstehen'}">${M0.fest ? LW_IFE : LW_IVE}</span><span class="lw-itl">${M0.ns.map(n => `<span><b>${n}</b> ${esc(G.by.get(n).titel)}</span>`).join('')}</span><button class="lw-xb" data-lwsel="" title="schliessen">✕</button></div>${M0.ns.map(n => G.by.get(n).regl).filter(Boolean).map(r => `<small>${esc(r)}</small>`).join('')}`;
     if (p) { const t = S0.st; a += `<div class="lw-ia"><button class="lw-st lw-st-${t || 'leer'}" ${ed && t !== 'np' ? `data-lwms="${esc(p.id)}|${sel}"` : 'disabled'} title="${t === 'ok' ? 'erfüllt' : t === 'np' ? 'nicht pflichtig' : 'offen'}">${t === 'ok' ? '✓' : t === 'np' ? '–' : ''}</button></div>`; }
@@ -2642,6 +2649,10 @@ const lwPath = (pid, k, v) => { lwGraph().paths[k].forEach((id, i) => lwMsSet(pi
 const lwPv = (k, v) => { const svg = document.querySelector('[data-lwsvg]'); if (!svg) return; const g = [...svg.querySelectorAll('.lw-p')].find(x => x.dataset.k === k); if (!g) return;
   g.querySelectorAll('[data-lwn]').forEach(n => { n.classList.toggle('pv-ok', +n.dataset.i < v); n.classList.toggle('pv-no', +n.dataset.i >= v); });
   let f = g.querySelector('.lw-rf'); const a = lwAng(k), [x0, y0] = lwXY(a, LW.R0), [x, y] = lwXY(a, v ? lwR(k, v - 1) : LW.R0); if (!f) { f = document.createElementNS('http://www.w3.org/2000/svg', 'line'); f.setAttribute('class', 'lw-rf'); g.insertBefore(f, g.children[1]); } f.setAttribute('x1', x0); f.setAttribute('y1', y0); f.setAttribute('x2', x); f.setAttribute('y2', y); };
+document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || (t.dataset.lwwo == null && t.dataset.lwstart == null) || !isKp()) return;
+  if (t.dataset.lwstart != null) D.meta.lwStart = t.value || ''; else { const w = D.meta.lwWo = Object.assign({}, D.meta.lwWo || {}), v = Math.round(+t.value); if (v >= 1 && v <= 52) w[t.dataset.lwwo] = v; else delete w[t.dataset.lwwo]; }
+  D.meta.upd = nowISO(); touch(); clearTimeout(lwWoT); lwWoT = setTimeout(render, 0); });
+let lwWoT = 0;
 document.addEventListener('input', ev => { const t = ev.target; if (t.dataset && t.dataset.lwrng && ui.lwFoc) { lwPv(ui.lwFoc, +t.value); const b = t.nextElementSibling; if (b) b.textContent = t.value + '/' + t.max; } });
 document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || !t.dataset.lwrng || !ui.lwFoc) return; const p = D.personen.find(x => x.id === t.dataset.lwrng); if (!p || !inZug(p.gruppeId)) return; lwPath(p.id, ui.lwFoc, +t.value); });
 /* Zoomen und Verschieben: Mausrad, Ziehen, zwei Finger; am Sdt: Pfad entlangziehen = Stand setzen */
@@ -3806,7 +3817,7 @@ function importData(file) {
 }
 /* ===================== Zusammenführen und Ordner-Abgleich ===================== */
 const ARRS = ['befehle', 'termine', 'auftraege', 'lage', 'antraege', 'personen', 'zuege', 'linien', 'ausb', 'pend', 'lektionen', 'lbew', 'kader', 'hkader', 'glStore', 'apterm', 'aplage', 'aplin', 'uebung'];
-const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail', 'btrTag'];
+const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'lwWo', 'lwStart', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail', 'btrTag'];
 const clone = o => JSON.parse(JSON.stringify(o));
 function mergeData(a, b) {
   const out = Object.assign({}, a);
