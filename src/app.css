@@ -1306,3 +1306,15 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 @media (max-width:700px){.lw-grid{grid-template-columns:1fr}.lw-svg{height:auto;max-height:none;width:100%}.lw-kids{flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:4px}.lw-kid{flex:none;flex-direction:column;gap:2px;font-size:12px;max-width:86px}.lw-kid span{max-width:80px}.lw-side{gap:10px}}
 .lw-v[hidden]{display:none}
 @media (max-width:700px){.lw-grid{display:flex;flex-direction:column;gap:10px}.lw-side{display:contents}.lw-hd{order:-1}.lw-side>:not(.lw-hd){order:1}}
+/* Statusring 09.12.2026 */
+.rg-w{display:flex;justify-content:center}.rg{display:block;max-width:100%;height:auto;overflow:visible}.rg text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.rg .rg-ef{font-size:22px;font-weight:800;fill:#1d1d1f}.rg .rg-of{font-size:14px;font-weight:600;fill:#86868b}.rg .rg-nm{font-size:17px;font-weight:700;fill:#1d1d1f}.rg .rg-nm2{font-size:13px;font-weight:500;fill:#6e6e73}
+.rg .rg-tx{font-size:9.5px;font-weight:700;fill:#1d1d1f}.rg .rg-bd{font-size:9px;font-weight:800;fill:#fff}.rg-l,.rg-n{cursor:default}
+.rg-z{margin:10px 0 18px}.rg-zh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.rg-zh h3{margin:0;font-size:17px}
+.rg-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:flex-start}.rg-t{display:flex;flex-direction:column;align-items:center;gap:4px;width:200px}.rg-tz{width:260px;padding-top:22px}.rg-t.op{width:260px}
+.rg-b{display:flex!important;flex-direction:column;align-items:center;gap:2px;background:none!important;border:0!important;padding:4px!important;border-radius:16px!important;cursor:pointer;color:#1d1d1f;font:inherit;min-width:0!important}.rg-b:hover{background:#f5f5f7!important}.rg-b b{font-size:14px}
+.rg-auf{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#1d1d1f;max-width:100%}.rg-auf i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;background:#34c759}.rg-auf.no i{background:#d70015}
+.rg-t .gk-det{width:100%;border-top:1px solid var(--line,#e5e5ea);padding-top:8px}
+.rg-mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.rg-mg .rg-b{position:relative;width:100%}.rg-mg .rg-auf{position:absolute;top:6px;right:8px}
+#fk .stk .rg-w{margin:2px 0}#fk .stk .stk-h{justify-content:center}
+.mx-meld>summary .mm-i{flex:none!important}

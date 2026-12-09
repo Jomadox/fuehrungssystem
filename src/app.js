@@ -497,18 +497,82 @@ function lstAuf(R, opt = {}) { if (!R.auf) return ''; const a = R.auf, ok = R.au
   return `<${tag} class="lst-auf ${ok ? 'ok' : 'no'}"${opt.tfull ? ` data-tfull="${esc(a.id)}"` : ''}><span class="la-i">${ok ? '✓' : '✗'}</span><span class="la-t"><b>${esc(a.taetigkeit || a.leistung)}</b><small>${lstIco(R.aufC)}${esc(a.leistung)}</small><small>${esc(lstHm(tmAbs(a, 'von')))}${a.bis ? '–' + esc(a.bis) : ''}${a.ort ? ' · ' + esc(a.ort) : ''}</small></span>${opt.bef || ''}</${tag}>${miss.length ? `<div class="lst-miss">${lstGp(miss)}</div>` : ''}`; }
 function lstBlock(kind, id, name, opt = {}) {
   const R = lstEval(kind, id), z = R.zeit, m = lstMeld(name, R);
-  const chips = ax => LST.filter(x => x[0][0] === ax).map(([c]) => `<span class="lst-s lv-${R.lv(c)}${c === R.B || c === R.W ? ' cur' : ''}" title="${esc(lstTip(c) + (R.lv(c) === 'g' ? '' : ': ' + R.gap(c).filter(k => k.lv !== 'g').map(k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '')).join(', ')))}">${lstIco(c)}</span>`).join('');
   let h = '<div class="lst-b">';
+  if (opt.ring !== false) h += `<div class="rg-w">${lstRing(kind, id, { px: opt.px })}</div>`;
   if (opt.auf !== false) h += lstAuf(R, opt);
-  /* 2 Stufen eingeklappt: nur «kann jetzt» */
-  h += `<details class="lst-lv"><summary>${[R.B, R.W].map(c => c ? `<span class="lst-s lv-${R.lv(c)}">${lstIco(c)}</span>` : '').join('')}<span class="ll-t">${esc([R.B, R.W].filter(Boolean).map(lstName).join(' · '))}</span><svg class="lm-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary>
-    <div class="lst-ax" title="Bewegung">${chips('B')}</div><div class="lst-ax" title="Wirkung">${chips('W')}</div>
-    ${[R.nB, R.nW].filter(Boolean).map(c => { const g = lstMiss(R, c); return g.length ? `<div class="lst-gap" title="${esc('Für ' + lstName(c) + ' fehlt')}"><span class="lst-s lv-r">${lstIco(c)}</span>${lstGp(g, 6)}</div>` : ''; }).join('')}</details>`;
   /* 3 nur Warnungen */
   if (z.last > 0 && z.ruhe < z.ruheMin) h += `<div class="lst-warn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Ruhe ${z.ruhe.toFixed(1)} von ${z.ruheMin} h</div>`;
   if (opt.web && opt.web.some(g => inZug(g))) h += `<button class="small lst-web" data-miweb="${opt.web.join(',')}" title="WEB: Ist aller Gruppen = Anfangsbestand"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>`;
   if (opt.meld !== false) h += `<details class="lst-m"><summary><svg class="lm-i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Meldung</span><svg class="lm-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary>${lstMeldHtml(m)}<button class="small lm-copy" data-mcopy="${esc(m)}">Kopieren</button></details>`;
   return h + '</div>'; }
+/* ---- Statusring (09.12.2026, Joshua): Mitte Verband/Sdt (Farbe = Gesundheit), mittlerer Ring Systeme mit Munition/Kraftstoff als Rahmen,
+   äusserer Ring taktische Leistungen im Uhrzeigersinn nach Eskalation. Signaturen nach Regl 52.003 (Waffen S. 50–51, Fahrzeuge S. 52–54). ---- */
+const RG_ORD = ['W0', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'B0', 'B1', 'B2', 'B3'];
+const RG_AR = (a => (u, r) => { const t = (u - 90) * Math.PI / 180; return [150 + r * Math.cos(t), 150 + r * Math.sin(t)]; })();
+const RG_ARC = (r, a0, a1) => { const [x0, y0] = RG_AR(a0, r), [x1, y1] = RG_AR(a1, r); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+const RG_COL = { g: '#34c759', y: '#ffcc00', r: '#ff3b30', n: '#c7c7cc' };
+/* Systeme: [Schlüssel Waffe/Fz, Munition/Kraftstoff, Leistung (Ausrichtung), Glyph, Name] */
+const RG_W = 'M12 19V6M8.6 9.4 12 6l3.4 3.4';
+const RG_SYS = [
+  ['stgw', 'mStgw', 'W0', RG_W, 'Stgw'],
+  ['zf', '', 'W1', '<circle cx="12" cy="12" r="5"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>', 'Zf'],
+  ['mw', 'mLeu', 'W1', 'M12 15V6M8.6 9.4 12 6l3.4 3.4<circle cx="12" cy="17.5" r="2"/>', '6 cm Mw'],
+  ['rakp', 'mLeu', 'W1', 'M12 19V6M8.6 9.4 12 6l3.4 3.4M8.6 12.4 12 9l3.4 3.4', 'Rak Pist'],
+  ['funk', '', 'W2', 'M4 13h4l2-5 3 9 2-4h5', 'Funk'],
+  ['mIk', '', 'W2', '', 'IK'],
+  ['lmg', 'mLmg', 'W3', RG_W + 'M9 14h6', 'LMG'],
+  ['mHg', '', 'W3', '', 'HG'],
+  ['rgw', 'mRgw', 'W4', 'M12 16V6M8.6 9.4 12 6l3.4 3.4M8.6 12.4 12 9l3.4 3.4M8.8 19.5 12 16l3.2 3.5', 'RGW'],
+  ['mSpr', '', 'W4', '', 'Spr'],
+  ['mNbk', '', 'W5', '', 'NBK'],
+  ['san', '', 'W6', '<path d="M12 7v10M7 12h10" stroke-width="3"/>', 'San'],
+  ['mtf', 'km', 'B2', '<path d="M5 15V10q7-5 14 0v5z"/><circle cx="7.5" cy="18" r="1.4"/><circle cx="12" cy="18" r="1.4"/><circle cx="16.5" cy="18" r="1.4"/>', 'MTF'],
+  ['gmtf', 'km', 'B3', '<path d="M7 7h10q2 4 0 8H7q-2-4 0-8z"/><path d="M10 9l-2 2 2 2M14 9l2 2-2 2"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/>', 'GMTF'],
+  ['spz', 'km', 'B3', '<path d="M7 7h10q2 5 0 10H7q-2-5 0-10z"/><path d="M10 9.5 8 12l2 2.5M14 9.5l2 2.5-2 2.5"/>', 'SPz']];
+const lstSig = (kind, id) => { const m = (D.fkU || {})[id] || {}; if (m.sig) return m.sig; if (kind === 'kp') return { fn: 'unit', mods: ['inf'], size: 'kp' };
+  const z = kind === 'zug' ? D.zuege.find(x => x.id === id) : null, g = z ? null : D.zuege.flatMap(x => x.gruppen).find(x => x.id === id), n = String((z || g || {}).name || '').toLowerCase();
+  return z ? { fn: 'unit', mods: n === 'servizio' ? ['stabf', 'log'] : ['inf'], size: 'zug' } : { fn: 'unit', mods: /log/.test(n) ? ['log'] : /kdo/.test(n) ? ['fu'] : ['inf'], size: 'gr' }; };
+/* Knoten: Systeme mit Bestand; Rahmen = Munition bzw. Kraftstoff (Ist/Anfangsbestand) */
+function rgNodes(gids, A, ps) {
+  const N = [], lvP = (i, s) => s > 0 ? (i * 100 / s >= D.meta.gelb ? 'g' : i * 100 / s >= D.meta.rot ? 'y' : 'r') : (i > 0 ? 'g' : 'n');
+  RG_SYS.forEach(([k, mk, lv, gly, nm]) => { let s, i, ms = 0, mi = 0, sys = '';
+    if (k === 'stgw') { s = A.best; i = A.ef; } else if (k === 'funk') { if (!gids.length) return; sys = A.funk; s = 1; i = A.funk === 'ausgefallen' ? 0 : 1; }
+    else { s = A.soll[k] || 0; i = A.ist[k] || 0; }
+    if (mk) { ms = A.soll[mk] || 0; mi = A.ist[mk] || 0; }
+    if (!s && !i && !(k[0] === 'm' && (ms || mi))) return;
+    const wl = k === 'funk' ? (sys === 'ausgefallen' ? 'r' : sys === 'eingeschränkt' ? 'y' : 'g') : lvP(i, s), al = mk ? lvP(mi, ms) : wl;
+    N.push({ k, lv, gly, nm, s, i, ms, mi, wl, al, fr: mk ? (ms ? Math.min(1, mi / ms) : (mi ? 1 : 0)) : (s ? Math.min(1, i / s) : 1) }); });
+  return N; }
+function lstRing(kind, id, opt = {}) {
+  const px = opt.px || 280, sm = px < 200;
+  let A, R = null, amp = 'na', mid = '', sub = '';
+  if (kind === 'p') { const p = D.personen.find(x => x.id === id); if (!p) return ''; const m = pMi(p), a = { soll: {}, ist: {}, best: 1, ef: p.status === 'einsatzfähig' || !p.status ? 1 : 0, funk: '' };
+    MI.forEach(([k]) => { a.soll[k] = a.ist[k] = +(m[k] || 0); }); A = a; amp = pAmp(p);
+    const nm = (nameNV(p) || p.funktion || 'Sdt').split(/[ ,]+/).filter(Boolean);
+    mid = `<text x="150" y="${nm[1] ? 146 : 156}" text-anchor="middle" class="rg-nm">${esc(nm[0] || '')}</text>${nm[1] ? `<text x="150" y="166" text-anchor="middle" class="rg-nm2">${esc(nm[1])}</text>` : ''}`; }
+  else { R = lstEval(kind, id); A = R.A; const S = lstScope(kind, id), st = sumStatus(S.gids.map(g => grStatus(g))); amp = st.amp;
+    const sv = sigIcon(normSig(lstSig(kind, id)), 'Blau', 62).replace('<svg ', '<svg x="119" y="104" ');
+    mid = sv + `<text x="150" y="${190}" text-anchor="middle" class="rg-ef">${A.ef}<tspan class="rg-of">/${A.best}</tspan></text>`; }
+  const ac = { gruen: '#34c759', gelb: '#ffcc00', rot: '#ff3b30' }[amp] || '#c7c7cc';
+  let h = `<svg class="rg${sm ? ' rg-sm' : ''}" viewBox="0 0 300 300" width="${px}" height="${px}" role="img">`;
+  /* äusserer Ring: Leistungen */
+  if (R) { const n = RG_ORD.length, gap = 2.2, seg = (360 - 2 * 6) / n;
+    let a = 3; RG_ORD.forEach((c, i) => { if (i === 7) a += 6; const a0 = a + gap / 2, a1 = a + seg - gap / 2, lv = R.lv(c), cur = c === R.B || c === R.W, [cx, cy] = RG_AR((a0 + a1) / 2, 128);
+      const miss = lv === 'g' ? '' : ': ' + R.gap(c).filter(k => k.lv !== 'g').map(k => k.lbl).join(', ');
+      h += `<g class="rg-l lv-${lv}${cur ? ' cur' : ''}"><title>${esc((c[0] === 'B' ? 'Bewegung: ' : 'Wirkung: ') + lstName(c) + miss)}</title><path d="${RG_ARC(128, a0, a1)}" stroke="${lv === 'r' ? '#fde8e7' : RG_COL[lv]}" stroke-width="30" fill="none"/>${cur ? `<path d="${RG_ARC(145, a0, a1)}" stroke="#1d1d1f" stroke-width="3" fill="none" stroke-linecap="round"/>` : ''}<g transform="translate(${(cx - 10).toFixed(1)} ${(cy - 6.7).toFixed(1)}) scale(.84)" fill="none" stroke="${lv === 'r' ? '#d70015' : lv === 'y' ? '#1d1d1f' : '#fff'}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${LST_ICO[c]}</g></g>`;
+      a += seg; }); }
+  /* mittlerer Ring: Systeme, ausgerichtet auf die Leistung, die sie ermöglichen */
+  const N = rgNodes(kind === 'p' ? [] : lstScope(kind, id).gids, A), segA = c => { const i = RG_ORD.indexOf(c), seg = (360 - 12) / RG_ORD.length; return 3 + (i >= 7 ? 6 : 0) + seg * (i + .5); };
+  N.forEach(x => { x.a = R ? segA(x.lv) : 0; }); if (!R) N.forEach((x, i) => { x.a = 360 * i / N.length; });
+  N.sort((p, q) => p.a - q.a); const mn = R ? 27 : 0; for (let it = 0; it < 40 && R && N.length > 1; it++) { let mv = false; for (let i = 0; i < N.length; i++) { const p = N[i], q = N[(i + 1) % N.length]; let d = (q.a - p.a + 360) % 360; if (N.length === 1) break; if (d < mn) { const f = (mn - d) / 2; p.a -= f; q.a += f; mv = true; } } if (!mv) break; }
+  const rM = R ? 84 : 92;
+  N.forEach(x => { const [cx, cy] = RG_AR(x.a, rM), C = 2 * Math.PI * 18.5, on = C * x.fr;
+    h += `<g class="rg-n" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><title>${esc(x.nm + (x.k === 'funk' ? ': ' + (A.funk || 'ok') : ' ' + x.i + '/' + x.s) + (x.ms ? ' · ' + (FZ_PL[x.k] ? 'Kraftstoff ' : 'Mun ') + x.mi + '/' + x.ms : ''))}</title>
+      <circle r="18.5" fill="none" stroke="#e5e5ea" stroke-width="4"/><circle r="18.5" fill="none" stroke="${RG_COL[x.al]}" stroke-width="4" stroke-dasharray="${on.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90)"/>
+      <circle r="15" fill="#fff" stroke="${x.wl === 'r' ? '#ff3b30' : '#1d1d1f'}" stroke-width="1.4"/>${x.gly ? `<g transform="translate(-10.8 -10.8) scale(.9)" fill="none" stroke="${x.wl === 'r' ? '#ff3b30' : '#1d1d1f'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${x.gly[0] === '<' ? x.gly : `<path d="${x.gly.replace(/<.*/, '')}"/>${x.gly.includes('<') ? x.gly.slice(x.gly.indexOf('<')) : ''}`}</g>` : `<text y="3.6" text-anchor="middle" class="rg-tx">${esc(x.nm)}</text>`}${x.s > 1 && !/^m/.test(x.k) ? `<g transform="translate(12 -13)"><circle r="7" fill="#1d1d1f"/><text y="3" text-anchor="middle" class="rg-bd">${x.i}</text></g>` : ''}</g>`; });
+  /* Mitte: Gesundheit */
+  h += `<circle cx="150" cy="150" r="${R ? 52 : 56}" fill="#fff" stroke="${ac}" stroke-width="7"/>${mid}</svg>`;
+  return h; }
 /* Mittel-Eingabe (Ist) für Statusübersicht */
 const miStep = (gid, k) => Math.max(1, Math.round(miSoll(gid, k) / 10));
 const miCell = (gid, k, ro) => { const s = miSoll(gid, k), i = miIst(gid, k), p = s ? i * 100 / s : (i ? 100 : 0), lv = !s && !i ? 'n' : p >= D.meta.gelb ? 'g' : p >= D.meta.rot ? 'y' : 'r';
@@ -2585,7 +2649,6 @@ document.addEventListener('pointermove', ev => { const P = LW_PZ, o = P.pts.get(
   else if (P.pts.size === 2) { const [q] = [...P.pts].filter(([k]) => k !== ev.pointerId).map(x => x[1]), d0 = Math.hypot(o[0] - q[0], o[1] - q[1]), d1 = Math.hypot(n[0] - q[0], n[1] - q[1]); if (d0 > 0 && d1 > 0) { P.moved = true; lwZoom(P.svg, (n[0] + q[0]) / 2, (n[1] + q[1]) / 2, d0 / d1); } }
   P.pts.set(ev.pointerId, n); });
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, ev => { LW_PZ.pts.delete(ev.pointerId); if (!LW_PZ.pts.size) setTimeout(() => { LW_PZ.moved = false; }, 0); }));
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-gkall]'); if (!b) return; ev.preventDefault(); const A = ui.gkAll || (ui.gkAll = {}); A[b.dataset.gkall] = !A[b.dataset.gkall]; render(); });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-akplan]'); if (!b) return; ev.preventDefault();
   const [el, l] = b.dataset.akplan.split('|'), nrs = l.split(','), n = new Date(); n.setDate(n.getDate() + 1); const pad2 = x => String(x).padStart(2, '0');
   const t = NEW({ id: 't' + uid(), datum: n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate()), von: '08:00', bis: '10:00', element: el, kategorie: 'Ausbildung', kompetenzen: nrs.join(', '), taetigkeit: nrs.map(x => { const o = STOFF_INF.find(y => String(y.nr) === x); return o ? akKurz(o) : x; }).join(', '), ort: '', abhaengig: '' });
@@ -2630,16 +2693,16 @@ function viewSystemeMob() {
   let h = `<div class="card mob-card"><h2>Statusübersicht</h2>${d.crumb}`;
   if (!z) { h += `<div class="mob-list">${d.zs.map(z => { const s = sumStatus(z.gruppen.map(g => grStatus(g.id)));
       return mobItem(`data-mobnav="stM|z:${z.id}"`, esc(z.name), esc([z.fuehrer, z.gruppen.length + ' Gruppen'].filter(Boolean).join(' · ')), `${(R => lstChip(R, R.B) + ' ' + lstChip(R, R.W))(lstEval('zug', z.id))} <span class="pill amp-${s.amp}">${s.ef}/${s.best}</span>`); }).join('')}</div>${isKp() ? `<div class="mob-h">${esc(D.meta.verband || 'Kp')}</div>${lstBlock('kp', 'kp', D.meta.verband || 'Kp')}` : ''}`; }
-  else if (!g) { h += `${lstBlock('zug', z.id, 'Z ' + z.name)}<div class="mob-list">${z.gruppen.map(g => { const s = grStatus(g.id), ex = [s.abw ? s.abw + ' abw' : '', s.verl ? s.verl + ' verl' : '', s.mat ? 'Mat ' + s.mat : '', s.mun ? 'Mun ' + s.mun : '', ...st.map((t, i) => s.sys[i] !== 'ok' && s.sys[i] !== 'n/a' ? t + ' ' + s.sys[i] : '')].filter(Boolean).join(', ');
-      const R = lstEval('gr', g.id); return mobItem(`data-mobnav="stM|g:${g.id}"`, esc(g.name), esc(ex || g.fuehrer || 'alles ok'), `${R.auf ? `<span class="mob-auf ${R.aufOk ? 'ok' : 'no'}" title="${esc(R.auf.taetigkeit || R.auf.leistung)}">${R.aufOk ? '✓' : '✗'}</span>` : ''}<span class="pill amp-${s.amp}">${s.ef}/${s.best}</span>`); }).join('')}</div>`; }
+  else if (!g) { h += `${lstBlock('zug', z.id, 'Z ' + z.name, { px: 300 })}<div class="rg-mg">${z.gruppen.map(g => { const R = lstEval('gr', g.id);
+      return `<button class="rg-b" data-mobnav="stM|g:${g.id}"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 160 })}${R.auf ? `<span class="rg-auf ${R.aufOk ? 'ok' : 'no'}"><i>${R.aufOk ? '✓' : '✗'}</i></span>` : ''}</button>`; }).join('')}</div>`; }
   else if (!p) { const s = grStatus(g.id), sys = D.systeme[g.id] || (D.systeme[g.id] = {}), sd = inZug(g.id) ? '' : ' disabled', ps = D.personen.filter(x => x.gruppeId === g.id);
-    h += `<div class="mob-sum"><span class="pill amp-${s.amp}">${s.amp === 'na' ? '–' : s.amp}</span> <b>${s.ef}/${s.best} einsatzfähig</b></div>
+    h += `${lstBlock('gr', g.id, g.name, { px: 300 })}
     <div class="mob-h">Soldaten</div><div class="mob-list">${ps.map(x => mobItem(`data-mobnav="stM|p:${x.id}"`, esc(nameNV(x) || 'Name fehlt'), esc([x.grad, x.funktion, x.mat === 'Mangel' ? 'Mat Mangel' : '', x.mun === 'Mangel' ? 'Mun Mangel' : ''].filter(Boolean).join(' · ')), `<span class="pill amp-${pAmp(x)}">${esc(P_ST_SHORT[x.status] || x.status || '–')}</span>`)).join('') || '<p class="hint">Noch keine Soldaten.</p>'}</div>
     ${sd ? '' : `<div class="row-actions"><button class="ic-add small" data-addperson="${g.id}" title="Soldat hinzufügen">+</button></div>`}
-    <div class="mob-h">Leistung</div>${lstBlock('gr', g.id, g.name)}${miUsed([g.id]).length ? `<div class="mob-h">Mittel</div><div class="mob-form">${miUsed([g.id]).map(([k]) => `<label>${esc(MI_L(k))}${miCell(g.id, k, !!sd)}</label>`).join('')}${sd ? '' : `<label><button class="small" data-miweb="${g.id}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></label>`}</div>` : ''}
+    ${miUsed([g.id]).length ? `<div class="mob-h">Mittel</div><div class="mob-form">${miUsed([g.id]).map(([k]) => `<label>${esc(MI_L(k))}${miCell(g.id, k, !!sd)}</label>`).join('')}${sd ? '' : `<label><button class="small" data-miweb="${g.id}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></label>`}</div>` : ''}
     <div class="mob-h">Systeme</div><div class="mob-form">${st.map(t => `<label>${esc(t)}${sel(sys[t] || 'ok', S_STATUS, `class="ss-${(sys[t] || 'ok').replace(/[^a-z]/g, '')}" data-sys="${g.id}" data-t="${esc(t)}"${sd}`)}</label>`).join('')}<label class="mf-w">Bemerkung<input data-sys="${g.id}" data-t="bem" value="${esc(sys.bem || '')}"${sd}></label></div>`; }
   else { const ok = canEdit('personen', p), a = k => `data-tbl="personen" data-id="${esc(p.id)}" data-key="${k}"${ok ? '' : ' disabled'}`, chips = (k, opts) => `<div class="mob-chips">${opts.map(o => `<button class="mob-chip${(p[k] || opts[0]) === o ? ' on' : ''}" data-pset="${esc(p.id)}|${k}|${esc(o)}"${ok ? '' : ' disabled'}>${esc(P_ST_SHORT[o] || o)}</button>`).join('')}</div>`;
-    h += `<div class="mob-h">Status</div>${chips('status', P_STATUS)}
+    h += `<div class="rg-w">${lstRing('p', p.id, { px: 240 })}</div><div class="mob-h">Status</div>${chips('status', P_STATUS)}
     <div class="mob-form"><label>Material${chips('mat', ['ok', 'Mangel'])}</label><label>Munition${chips('mun', ['ok', 'Mangel'])}</label>
     <label>Grad<input ${a('grad')} value="${esc(p.grad || '')}"></label><label>Funktion<input ${a('funktion')} value="${esc(p.funktion || '')}"></label>
     <label class="mf-w">Name<input ${a('name')} value="${esc(p.name || '')}"></label><label class="mf-w">Mittel / Waffe<input ${a('mittel')} value="${esc(p.mittel || '')}"></label>
@@ -2656,26 +2719,17 @@ function viewSystemeMx() {
   h += `<div class="card"><div class="mx-head"><h2 style="margin:0">Statusübersicht</h2><span style="flex:1"></span>${pgTools('status', '')}</div>`;
   { const zk = ui.statZug && zugOf(ui.statZug) ? zugOf(ui.statZug) : !isKp() ? zugOf(ROLE) : null, nm = zk ? 'Z ' + zk.name : D.meta.verband || 'Kp', R = lstEval(zk ? 'zug' : 'kp', zk ? zk.id : 'kp'), m = lstMeld(nm, R), ok = R.auf ? R.aufOk : true;
     h += `<details class="lst-m mx-meld ${ok ? 'ok' : 'no'}"><summary><span class="mm-i">${ok ? '✓' : '✗'}</span><span>Meldung</span><svg class="lm-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary>${lstMeldHtml(m)}<button class="small lm-copy" data-mcopy="${esc(m)}">Kopieren</button></details>`; }
-  /* Gruppenkarten je Zug (06.12.2026): Personal, Auftrag ✓/✗, was fehlt, kann; Mittel und Systeme erst nach Antippen */
+  /* Statusringe je Zug (09.12.2026): Zug und Gruppen als konzentrische Kreise; Antippen öffnet Mittel (−/+) und Systeme */
   const GO = ui.gkOpen || (ui.gkOpen = {}), sysV = [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']];
-  zs.forEach(z => { const t = zS(z), web = z.gruppen.map(g => g.id);
-    h += `<div class="gk-z"><h3>${esc(z.name)}</h3><span class="pill amp-${t.amp}">${t.ef}/${t.best}</span><span style="flex:1"></span>${web.some(g => inZug(g)) ? `<button class="small lst-web" data-miweb="${web.join(',')}" title="WEB: Ist aller Gruppen = Anfangsbestand"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>` : ''}</div><div class="gk-grid">`;
-    const okG = [], ZA = ui.gkAll || (ui.gkAll = {});
-    z.gruppen.forEach(g => { const s = grStatus(g.id), R = lstEval('gr', g.id), ed = inZug(g.id), op = !!GO[g.id], sy = D.systeme[g.id] || {};
-      const ex = [s.abw ? s.abw + ' abw' : '', s.verl ? s.verl + ' verl' : '', s.mat ? s.mat + ' Mat' : '', s.mun ? s.mun + ' Mun' : ''].filter(Boolean).join(' · ');
-      const bad = st.filter(q => ['eingeschränkt', 'ausgefallen'].includes(sy[q])), U = miUsed([g.id]), low = U.filter(([k]) => miSoll(g.id, k) && miIst(g.id, k) * 100 / miSoll(g.id, k) < D.meta.gelb).length;
-      const miss = R.auf && !R.aufOk ? lstMiss(R, R.aufC) : [];
-      if (!op && !ZA[z.id] && !ex && !bad.length && !low && (!R.auf || R.aufOk) && s.amp !== 'rot' && s.amp !== 'gelb') { okG.push(g); return; }
-      h += `<div class="gk${op ? ' op' : ''}"><div class="gk-h"><b>${esc(g.name)}</b><button class="pill amp-${s.amp}" data-statsel="${g.id}" title="Soldaten">${s.ef}/${s.best}</button>${ex ? `<small>${esc(ex)}</small>` : ''}<span style="flex:1"></span><span class="gk-kann" title="${esc([R.B, R.W].filter(Boolean).map(lstName).join(' · '))}">${[R.B, R.W].map(c => c ? `<span class="lst-s lv-${R.lv(c)}">${lstIco(c)}</span>` : '').join('')}</span></div>
-        ${R.auf ? `<div class="lst-auf ${R.aufOk ? 'ok' : 'no'}"><span class="la-i">${R.aufOk ? '✓' : '✗'}</span><span class="la-t"><b>${esc(R.auf.taetigkeit || R.auf.leistung)}</b><small>${esc(lstHm(tmAbs(R.auf, 'von')))}</small></span></div>${miss.length ? `<div class="lst-miss">${lstGp(miss, 3)}</div>` : ''}` : ''}
-        ${bad.length ? `<div class="lst-miss">${bad.map(q => `<span class="gp lv-${sy[q] === 'ausgefallen' ? 'r' : 'y'}">${esc(q)}</span>`).join('')}</div>` : ''}
-        <button class="gk-more${low || bad.length ? '' : ' gk-mm'}" data-gkopen="${g.id}" title="Mittel und Systeme">${low ? `<span>Mittel</span><i class="gk-low">${low} tief</i>` : ''}<svg class="lm-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  const aufL = R => R.auf ? `<div class="rg-auf ${R.aufOk ? 'ok' : 'no'}" title="${esc(R.auf.leistung + (R.aufOk ? '' : ': ' + lstMiss(R, R.aufC).map(k => k.lbl).join(', ')))}"><i>${R.aufOk ? '✓' : '✗'}</i>${esc(R.auf.taetigkeit || R.auf.leistung)}</div>` : '';
+  zs.forEach(z => { const web = z.gruppen.map(g => g.id), Rz = lstEval('zug', z.id);
+    h += `<div class="rg-z"><div class="rg-zh"><h3>${esc(z.name)}</h3>${web.some(g => inZug(g)) ? `<button class="small lst-web" data-miweb="${web.join(',')}" title="WEB: Ist aller Gruppen = Anfangsbestand">↺</button>` : ''}</div><div class="rg-row"><div class="rg-t rg-tz">${lstRing('zug', z.id, { px: 250 })}${aufL(Rz)}</div>`;
+    z.gruppen.forEach(g => { const R = lstEval('gr', g.id), ed = inZug(g.id), op = !!GO[g.id], sy = D.systeme[g.id] || {}, U = miUsed([g.id]);
+      h += `<div class="rg-t${op ? ' op' : ''}"><button class="rg-b" data-gkopen="${g.id}" title="${esc(g.name)}: Mittel und Systeme"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 190 })}</button>${aufL(R)}
         ${op ? `<div class="gk-det">${U.map(([k]) => `<label class="gk-mi"><span>${esc(MI_L(k))}</span>${miCell(g.id, k, !ed)}</label>`).join('')}
           <div class="gk-sys">${st.map(q => { const v = sy[q] || 'ok'; return `<label><span>${esc(q)}</span>${sel(v, sysV, `class="mx-sel mx-${v.replace(/[^a-z]/g, '')}" data-sys="${g.id}" data-t="${esc(q)}"${ed ? '' : ' disabled'}`)}</label>`; }).join('')}</div>
-          <input class="mx-bem" data-sys="${g.id}" data-t="bem" value="${esc(sy.bem || '')}" placeholder="Bemerkung"${ed ? '' : ' disabled'}></div>` : ''}</div>`; });
-    if (okG.length) h += `<button class="gk gk-ok" data-gkall="${z.id}" title="${esc(okG.map(g => g.name).join(', '))}"><span class="gk-okn">✓</span><b>${okG.length}</b><small>${esc(okG.map(g => g.name).join(' · '))}</small></button>`;
-    else if (ZA[z.id]) h += `<button class="gk gk-ok" data-gkall="${z.id}" title="einklappen"><span class="gk-okn">✓</span><small>einklappen</small></button>`;
-    h += '</div>'; });
+          <input class="mx-bem" data-sys="${g.id}" data-t="bem" value="${esc(sy.bem || '')}" placeholder="Bemerkung"${ed ? '' : ' disabled'}><button class="small" data-statsel="${g.id}">Soldaten</button></div>` : ''}</div>`; });
+    h += '</div></div>'; });
   if (selG) { const x = grs.find(y => y.g.id === selG), ps = D.personen.filter(p => p.gruppeId === selG), ed = inZug(selG);
     h += `<div class="mx-det"><div class="mx-head"><h3 style="margin:0">${esc(x.z.name)} › ${esc(x.g.name)}${x.g.fuehrer ? ` <span class="hint" style="margin:0">${esc(x.g.fuehrer)}</span>` : ''}</h3><span style="flex:1"></span><button class="small" data-statsel="${selG}">✕ schliessen</button></div>
     ${ps.length ? editTable('personen', ps, [
