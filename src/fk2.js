@@ -763,13 +763,14 @@ function zlBlock(u, T) {
 /* Status in der Lage nur als Kreis (09.12.2026, Joshua): Zeitplan und Meldung per kleinem Knopf */
 const RS_IC = { z: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   m: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8 8.5h8M8 12h5"/></svg>',
+  k: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="6.5" r="3.5"/><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/></svg>',
   e: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>' };
 function ringSheet(u, T) {
   const LK = u.kind === 'kp' ? 'kp' : u.kind, LI = u.kind === 'kp' ? 'kp' : u.id, R = lstEval(LK, LI), P = K.rgP || '', own = u.id === roleUid();
   const ok = R.auf ? R.aufOk : null, b = (k, t) => `<button class="rs-b${P === k ? ' on' : ''}${k === 'z' && ok === false ? ' no' : ''}" data-rgp="${k}" title="${t}">${RS_IC[k]}</button>`;
   let h = `<div class="rs"><b id="sh-name" hidden>${esc(u.name)}</b><div class="rs-r" data-full="kraft" title="${esc(u.name)}: Status im Vollbild">${lstRing(LK, LI, { px: MOB() ? 200 : 270 })}</div>
-    <div class="rs-bar">${b('z', 'Zeitplan')}${b('m', 'Meldung')}${own ? '' : `<button class="rs-b" data-sgtog="1" title="Signatur bearbeiten">${RS_IC.e}</button>`}<button class="rs-b" id="sh-x" title="Schliessen">✕</button></div>`;
-  { const ch = kids(u.id).filter(x => x.side === 'B' && (x.kind === 'zug' || x.kind === 'gr')); if (ch.length && !P) h += `<div class="rs-k">${ch.map(x => `<button class="rs-kb" data-sel="${x.id}" title="${esc(x.name)}"><b>${esc(x.name)}</b>${lstRing(x.kind, x.id, { px: MOB() ? 92 : 112 })}</button>`).join('')}</div>`; }
+    <div class="rs-bar">${b('z', 'Zeitplan')}${b('m', 'Meldung')}${kids(u.id).some(x => x.side === 'B' && (x.kind === 'zug' || x.kind === 'gr')) ? b('k', 'Unterstellte') : ''}${own ? '' : `<button class="rs-b" data-sgtog="1" title="Signatur bearbeiten">${RS_IC.e}</button>`}<button class="rs-b" id="sh-x" title="Schliessen">✕</button></div>`;
+  { const ch = kids(u.id).filter(x => x.side === 'B' && (x.kind === 'zug' || x.kind === 'gr')); if (ch.length && P === 'k') h += `<div class="rs-k">${ch.map(x => `<button class="rs-kb" data-sel="${x.id}" title="${esc(x.name)}"><b>${esc(x.name)}</b>${lstRing(x.kind, x.id, { px: MOB() ? 92 : 112 })}</button>`).join('')}</div>`; }
   if (P === 'z') h += `<div class="rs-p rs-pz">${R.auf ? lstAuf(R, { tfull: 1 }) : ''}${zlBlock(u, T)}</div>`;
   if (P === 'm') { const m = lstMeld((u.kind === 'zug' ? 'Z ' : '') + u.name, R); h += `<div class="rs-p">${lstMeldHtml(m)}<button class="small lm-copy" data-mcopy="${esc(m)}">Kopieren</button></div>`; }
   return h + '</div>'; }
