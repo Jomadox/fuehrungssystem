@@ -760,11 +760,24 @@ function zlBlock(u, T) {
     return `<button class="zl-t${act ? ' act' : ''}" data-tfull="${t.id}" style="--c:${katCol(t.kat)};top:${Y(s)};height:${((e - s) / (W1 - W0) * 100).toFixed(2)}%" title="${esc(t.von + '–' + t.bis + ' ' + (t.title || 'Auftrag'))}"><span>${esc(t.title || 'Auftrag')}</span></button>`; }).join('');
   const gc = `style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))"`;
   return `<div class="zl"><div class="zl-hr"><span>${ZL_TOG()}</span><div class="zl-cs" ${gc}>${cols.map(c => `<div class="zl-h" title="${esc(c.name || '')}">${sigIcon(sigOf(c), 'Blau', 18)}<small>${esc(c.name || '')}</small></div>`).join('')}</div></div><div class="zl-bd"><div class="zl-a">${ax}</div><div class="zl-cs zl-g" ${gc}>${ax.replace(/<i ([^>]*)>\d\d<\/i>/g, '<em $1></em>')}${cols.map(c => `<div class="zl-c">${bars(c)}</div>`).join('')}<b class="zl-now" style="top:${Y(T)}"></b></div></div></div>`; }
+/* Status in der Lage nur als Kreis (09.12.2026, Joshua): Zeitplan und Meldung per kleinem Knopf */
+const RS_IC = { z: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  m: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8 8.5h8M8 12h5"/></svg>',
+  e: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>' };
+function ringSheet(u, T) {
+  const LK = u.kind === 'kp' ? 'kp' : u.kind, LI = u.kind === 'kp' ? 'kp' : u.id, R = lstEval(LK, LI), P = K.rgP || '', own = u.id === roleUid();
+  const ok = R.auf ? R.aufOk : null, b = (k, t) => `<button class="rs-b${P === k ? ' on' : ''}${k === 'z' && ok === false ? ' no' : ''}" data-rgp="${k}" title="${t}">${RS_IC[k]}</button>`;
+  let h = `<div class="rs"><b id="sh-name" hidden>${esc(u.name)}</b><div class="rs-r" data-full="kraft" title="${esc(u.name)}: Status im Vollbild">${lstRing(LK, LI, { px: MOB() ? 200 : 270 })}</div>
+    <div class="rs-bar">${b('z', 'Zeitplan')}${b('m', 'Meldung')}${own ? '' : `<button class="rs-b" data-sgtog="1" title="Signatur bearbeiten">${RS_IC.e}</button>`}<button class="rs-b" id="sh-x" title="Schliessen">✕</button></div>`;
+  { const ch = kids(u.id).filter(x => x.side === 'B' && (x.kind === 'zug' || x.kind === 'gr')); if (ch.length && !P) h += `<div class="rs-k">${ch.map(x => `<button class="rs-kb" data-sel="${x.id}" title="${esc(x.name)}"><b>${esc(x.name)}</b>${lstRing(x.kind, x.id, { px: MOB() ? 92 : 112 })}</button>`).join('')}</div>`; }
+  if (P === 'z') h += `<div class="rs-p rs-pz">${R.auf ? lstAuf(R, { tfull: 1 }) : ''}${zlBlock(u, T)}</div>`;
+  if (P === 'm') { const m = lstMeld((u.kind === 'zug' ? 'Z ' : '') + u.name, R); h += `<div class="rs-p">${lstMeldHtml(m)}<button class="small lm-copy" data-mcopy="${esc(m)}">Kopieren</button></div>`; }
+  return h + '</div>'; }
 function renderSheet() {
   if (document.body.classList.contains('fk-setov') && !K.set && !K.help) ovClose();
   if (K.newSide && !K.sel) map.doubleClickZoom.disable(); else if (K.mode !== 'draw') map.doubleClickZoom.enable();
   const sh = $('#sheet'), u = K.sel && U(K.sel);
-  sh.classList.remove('mt'); { const f = FKR(), was = f.classList.contains('mfull') + f.classList.contains('mzeit'); f.classList.remove('mfull', 'mzeit'); if (was) setTimeout(() => map.invalidateSize(), 0); }
+  sh.classList.remove('mt', 'rgonly'); { const f = FKR(), was = f.classList.contains('mfull') + f.classList.contains('mzeit'); f.classList.remove('mfull', 'mzeit'); if (was) setTimeout(() => map.invalidateSize(), 0); }
   if (!u && K.drw && !K.mode) { const h = drawSheet(); if (h) { sh.hidden = false; sh.innerHTML = h; return; } }
   if (!u && K.print) { sh.hidden = false; sh.innerHTML = printSheet(); prRect(); prLater(); return; }
   if (!u && K.set) { sh.hidden = false; sh.innerHTML = setSheet(); return; }
@@ -777,6 +790,7 @@ function renderSheet() {
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }
   sh.hidden = false;
   const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
+  if (u.side === 'B' && !K.task && !K.sgOpen) { sh.innerHTML = ringSheet(u, T); sh.classList.add('rgonly'); document.body.classList.add('shopen'); if ($('#tl').classList.contains('mhide')) { $('#tl').classList.remove('mhide'); setTimeout(() => map.invalidateSize(), 0); } return; }
   const own = u.id === roleUid(), canDel = u.side === 'R', ico = sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44);
   let h = `<div class="sh-h"><span class="sh-ico">${ico}</span><div class="sh-nm">${u.side === 'B' ? `<b class="sh-nmt" id="sh-name">${esc(u.name)}</b>` : ''}</div>${own ? '' : `<button class="sh-x sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`}${canDel ? `<button class="sh-x sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
   h += `${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
@@ -848,6 +862,7 @@ $('#sheet').addEventListener('click', ev => {
   if (b.dataset.mt && !K.task && /^(gl|zeit|komp|sel)$/.test(b.dataset.mt)) { K.full = { sel: K.sel, mt: 'st' }; document.body.classList.add('fk-full'); link(b.dataset.mt); return; }
   if (b.dataset.mt) { K.mt = b.dataset.mt; K.task = null; renderSheet(); $('#sheet .sh-b').scrollTop = 0; return; }
   if (b.id === 'sh-x') { K.sel = null; renderAll(); return; }
+  if (b.dataset.rgp) { K.rgP = K.rgP === b.dataset.rgp ? '' : b.dataset.rgp; renderSheet(); return; }
   if (b.dataset.sgtog) { K.sgOpen = !K.sgOpen; renderSheet(); return; }
   { const g = sigApply(sigOf(u), b); if (g) { u.sig = g; u.size = g.size; K.sgOpen = true; commit(); return; } }
   if (b.dataset.step) { const [k, d] = b.dataset.step.split('|'); u[k] = Math.max(0, (+u[k] || 0) + +d); if (k === 'best' && u.ef > u.best) u.ef = u.best; if (k === 'ef' && u.ef > u.best) u.ef = u.best; commit(); return; }
@@ -1077,7 +1092,7 @@ const FTI = { karte: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9
   sel: '<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2.5.6 4 2.6 4 6"/>', akt: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>' };
 function ftU() { const s = K.sel && U(K.sel); return s && s.side === 'B' ? s : U(roleUid()); }
 function ftMapOk() { const f = FKR(); if (!f || f.hidden) return false; if (!MOB()) return true; const sh = $('#sheet'), tm = document.getElementById('fk-tm');
-  return !f.classList.contains('mfull') && !(tm && !tm.hidden) && !(sh && !sh.hidden && !sh.classList.contains('mt')); }
+  return !f.classList.contains('mfull') && !(tm && !tm.hidden) && !(sh && !sh.hidden && !sh.classList.contains('mt') && !sh.classList.contains('rgonly')); }
 function ftabs() { const full = document.body.classList.contains('fk-full'), map0 = !full && ftMapOk(), u = map0 ? ftU() : K.full && U(K.full.sel);
   const cur = map0 ? 'karte' : currentTab === 'verband' ? (ui.glMode === 'gl' ? 'gl' : 'kraft') : { termine: 'zeit', ausbildung: 'komp', kader: 'sel', befehl: 'bef', aktion: 'akt', uebung: 'uk' }[currentTab];
   const T = [['karte', 'Lage'], ['kraft', 'Status'], ['zeit', 'Zeit'], ['gl', 'Gliederung'], ['komp', 'Kompetenz'], ['sel', 'Selektion'], ['akt', '<span class="ftl">Aktionsplanung</span><span class="fts">Aktion</span>']].filter(([k]) => k !== 'bef' || currentTab === 'befehl').filter(([k]) => k !== 'akt' || currentTab === 'aktion' || (window.apOpenN && apOpenN() > 0)).filter(([k]) => k !== 'gl' || (u && (u.kind === 'kp' || u.z))).filter(([k]) => k !== 'sel' || (u && u.side === 'B' && isBMr()));
