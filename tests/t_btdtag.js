@@ -21,12 +21,10 @@ await m.click(`[data-btd="${d}|${z}"]`);await m.waitForTimeout(200);await m.clic
 console.log(n,'ab',JSON.stringify(await m.evaluate(()=>D.meta.btrTag)),await m.evaluate(([d,z])=>dayItems(d).filter(x=>laneOf(x.t.element)===z).map(x=>x.t.betreuung||'-').join(','),[d,z]));
 // mehrtägig
 await m.evaluate(([d,z])=>{const t=NEW({id:'tmd',datum:d,von:'08:00',bis:'12:00',element:z,kategorie:'Einsatz',taetigkeit:'Mehrtag',ort:'',abhaengig:''});D.termine.push(t);ui.editTermin='tmd';touch();render();},[d,z]);await m.waitForTimeout(300);
-await m.evaluate(()=>document.querySelector('[data-tmdur="tmd|md"]').click());await m.waitForTimeout(200);
-await m.evaluate(()=>document.querySelector('[data-tmdur="tmd|md"]').click());await m.waitForTimeout(200);
-console.log(n,'md',await m.evaluate(()=>{const t=D.termine.find(x=>x.id==='tmd');return t.datum+'..'+t.bisDatum+' '+t.von+'-'+t.bis+' btn '+document.querySelector('[data-tmdur="tmd|md"]').textContent+' inp '+!!document.querySelector('[data-key="bisDatum"]')}));
+await m.fill('#cal-panel input[data-key="bisDatum"]',await m.evaluate(d=>addDays(d,2),d));await m.locator('#cal-panel input[data-key="bisDatum"]').dispatchEvent('change');await m.waitForTimeout(200);
+console.log(n,'md',await m.evaluate(()=>{const t=D.termine.find(x=>x.id==='tmd');return t.datum+'..'+t.bisDatum+' '+t.von+'-'+t.bis+' inp '+!!document.querySelector('[data-key="bisDatum"]')}));
 console.log(n,'tage',await m.evaluate(d=>[0,1,2,3].map(k=>{const x=dayItems(addDays(d,k)).find(x=>x.t.id==='tmd');return x?x.s+'/'+x.e+(x.carry?'c':''):'-'}).join(' '),d));
 await m.evaluate(()=>{ui.editTermin=null;render()});await m.waitForTimeout(200);
 console.log(n,'evs',await m.evaluate(()=>document.querySelectorAll('[data-id="tmd"]').length));
-await m.evaluate(()=>document.querySelector('[data-tmdur="tmd|60"]')?.click());
 }
 console.log('Fehler',errs);await b.close();})();
