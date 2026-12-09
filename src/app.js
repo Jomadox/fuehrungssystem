@@ -2535,7 +2535,7 @@ function ausbSetMany(pids, th) {
   touch(); render();
 }
 const VBK = o => o.kat === 'Verband';
-/* ---- Lernweg: Kompetenzen als Abhängigkeitsgraph, Soldat im Zentrum, Stand je Sdt / Gros des Verbands ---- */
+/* ---- Lernweg: je Hauptkompetenz ein Pfad vom Sdt nach aussen, Subkompetenzen als Meilensteine ---- */
 const LW_DEP = { 2: [1], 3: [1], 4: [3], 5: [4], 6: [1], 7: [6], 8: [7], 9: [7], 10: [9], 11: [9], 12: [10], 13: [10], 14: [11, 12, 13, 22], 15: [3], 16: [4], 17: [16], 18: [16], 19: [4],
   20: [1], 21: [20], 22: [1], 23: [3], 24: [23], 25: [20], 26: [25], 27: [22], 28: [27], 29: [27], 30: [3], 31: [30, 17],
   32: [2], 33: [32], 34: [33], 35: [34], 36: [35], 37: [36], 38: [32], 39: [37, 22], 40: [39], 41: [39, 38], 42: [41, 53], 43: [41, 62], 44: [42, 43, 38],
@@ -2546,109 +2546,104 @@ const LW_DEP = { 2: [1], 3: [1], 4: [3], 5: [4], 6: [1], 7: [6], 8: [7], 9: [7],
   79: [25, 20], 80: [79, 52, 26], 81: [80, 21], 82: [79, 29], 83: [82, 80], 84: [81, 82], 85: [84], 86: [83, 22],
   109: [28, 18], 110: [86, 24], 111: [88], 112: [90] };
 let LW_G = null;
+/* Pfade: Reihenfolge der Meilensteine je Kategorie nach den Voraussetzungen (bei Gleichstand nach Nr) */
 function lwGraph() { if (LW_G) return LW_G;
-  const L = STOFF_INF.filter(o => !VBK(o)), by = new Map(L.map(o => [o.nr, o])), dep = {}, kid = {}, d = {};
-  L.forEach(o => { dep[o.nr] = (LW_DEP[o.nr] || []).filter(n => by.has(n)); kid[o.nr] = []; });
-  L.forEach(o => dep[o.nr].forEach(p => kid[p].push(o.nr)));
-  const dp = n => d[n] != null ? d[n] : (d[n] = dep[n].length ? 1 + Math.max(...dep[n].map(dp)) : 0); L.forEach(o => dp(o.nr));
-  const D0 = Math.max(...Object.values(d)), cnt = Array(D0 + 1).fill(0); L.forEach(o => cnt[d[o.nr]]++);
-  const cum = [0]; for (let r = 1; r <= D0; r++) cum[r] = cum[r - 1] + Math.max(3.4, Math.sqrt(cnt[r] + cnt[r - 1])); const rr = cum.map(c => LW.R0 + (LW.R1 - LW.R0) * c / cum[D0]);
-  const kmax = {}; L.forEach(o => kmax[o.kat] = Math.max(kmax[o.kat] || 0, d[o.nr]));
-  return LW_G = { L, by, dep, kid, d, kats: [...new Set(L.map(o => o.kat))], D0, rr, kmax }; }
-const LW = { C: 500, R0: 58, R1: 430 };
-const lwRad = r => lwGraph().rr[r];
-function lwLayout(foc) { const G = lwGraph(), w = {}, sec = {}, pos = {};
-  G.kats.forEach(k => { const c = {}; G.L.forEach(o => { if (o.kat === k) c[G.d[o.nr]] = (c[G.d[o.nr]] || 0) + 1; }); w[k] = Math.max(...Object.keys(c).map(r => (c[r] + 1) * 100 / G.rr[r])); });
-  if (foc && w[foc]) { const oth = G.kats.reduce((a, k) => a + (k === foc ? 0 : w[k]), 0); w[foc] = Math.max(w[foc], oth * 1.1); }
-  const tot = G.kats.reduce((a, k) => a + w[k], 0); let a = -Math.PI / 2;
-  G.kats.forEach(k => { const s = 2 * Math.PI * w[k] / tot; sec[k] = [a, a + s]; a += s; });
-  for (let r = 0; r <= G.D0; r++) G.kats.forEach(k => { const [a0, a1] = sec[k], R = lwRad(r);
-    const ns = G.L.filter(o => o.kat === k && G.d[o.nr] === r).map(o => { const pa = G.dep[o.nr].filter(p => pos[p] && G.by.get(p).kat === k).map(p => pos[p].a); return { nr: o.nr, b: pa.length ? pa.reduce((x, y) => x + y, 0) / pa.length : a0 + o.nr * 1e-4 }; }).sort((x, y) => x.b - y.b || x.nr - y.nr);
-    ns.forEach((n, i) => { const an = a0 + (a1 - a0) * (i + .5) / ns.length; pos[n.nr] = { a: an, r: R, x: LW.C + R * Math.cos(an), y: LW.C + R * Math.sin(an) }; }); });
-  return { sec, pos }; }
-/* Stand: done(nr) je Knoten; Stand je Kategorie = tiefster Ring, bis zu dem alles erfüllt ist */
-const lwStand = (k, done) => { const G = lwGraph(), f = G.L.filter(o => o.kat === k && !done(o.nr)).map(o => G.d[o.nr]); return f.length ? Math.min(...f) - 1 : G.D0; };
-const lwArc = (sec, rk) => { const C = LW.C, P = (a, r) => (C + r * Math.cos(a)).toFixed(1) + ' ' + (C + r * Math.sin(a)).toFixed(1); let s = '';
-  Object.keys(sec).forEach((k, i) => { const [a0, a1] = sec[k], r = rk[k]; s += (i ? 'L' : 'M') + P(a0, r) + `A${r.toFixed(1)} ${r.toFixed(1)} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ` + P(a1, r); }); return s + 'Z'; };
-const lwPrR = (L, k) => { const G = lwGraph(); if (k) L = Math.min(L, G.kmax[k]); return L < 0 ? LW.R0 * .7 : L >= G.D0 ? LW.R1 + 14 : (G.rr[L] + G.rr[L + 1]) / 2; };
+  const L = STOFF_INF.filter(o => !VBK(o)), by = new Map(L.map(o => [o.nr, o])), kats = [...new Set(L.map(o => o.kat))], paths = {};
+  kats.forEach(k => { const ns = L.filter(o => o.kat === k).map(o => o.nr), dep = n => (LW_DEP[n] || []).filter(x => ns.includes(x)), out = [];
+    while (out.length < ns.length) { const n = ns.filter(x => !out.includes(x) && dep(x).every(y => out.includes(y))).sort((a, b) => a - b)[0]; out.push(n == null ? ns.find(x => !out.includes(x)) : n); }
+    paths[k] = out; });
+  const pk = {}; kats.forEach(k => paths[k].forEach((n, i) => pk[n] = [k, i]));
+  return LW_G = { L, by, kats, paths, pk }; }
+const LW = { C: 500, R0: 70, R1: 448 };
+const lwAng = k => { const G = lwGraph(); return -Math.PI / 2 + 2 * Math.PI * G.kats.indexOf(k) / G.kats.length; };
+const lwR = (k, i) => LW.R0 + (LW.R1 - LW.R0) * (i + 1) / lwGraph().paths[k].length;
+const lwXY = (a, r) => [LW.C + r * Math.cos(a), LW.C + r * Math.sin(a)];
+/* Stand je Pfad: Anzahl der Meilensteine, die von innen her lückenlos erfüllt sind (nicht pflichtig zählt als erfüllt) */
+const lwStand = (k, done) => { const P = lwGraph().paths[k]; let s = 0; while (s < P.length && done(P[s])) s++; return s; };
 function lwSet(pid, nr, val) { const id = ausbId(pid, String(nr)); let r = D.ausb.find(x => x.id === id); if (!r) { if (!val) return; r = NEW({ id, pid, thema: String(nr), st: '' }); D.ausb.push(r); } if (!canEdit('ausb', r)) return; if (r.st !== val) { r.st = val; stamp(r); } }
-const lwAnc = (nr, s = new Set()) => { lwGraph().dep[nr].forEach(p => { if (!s.has(p)) { s.add(p); lwAnc(p, s); } }); return s; };
-const LW_SDT = '<circle cx="0" cy="-17" r="9"/><path d="M-19 27c0-15 8-23 19-23s19 8 19 23z"/>';
+/* Sdt: Kopf und Schultern mit Helm, Flecktarn, ohne Gesicht (Schwarz-Weiss) */
+const lwSdt = id => { const B = 'M-38 40C-38 25-27 18-13 16h26c14 2 25 9 25 24z', H = 'M-18 2C-20-19-11-31 0-31S20-19 18 2c-5-3-31-3-36 0z';
+  return `<defs><clipPath id="${id}h"><path d="${H}"/></clipPath><clipPath id="${id}b"><path d="${B}"/></clipPath></defs>
+<path d="${B}" fill="#fff"/><g clip-path="url(#${id}b)"><g fill="#1D1D1D"><path d="M-34 27c4-5 11-4 12 1s-5 8-9 7-6-4-3-8z"/><path d="M-11 21c6-3 12 0 11 5s-8 6-12 3-3-6 1-8z"/><path d="M9 29c5-3 11 0 10 5s-7 6-11 4-3-6 1-9z"/><path d="M23 19c4-1 9 2 8 6s-6 4-9 2-3-6 1-8z"/><circle cx="1" cy="36" r="3"/><circle cx="-5" cy="32" r="1.8"/><circle cx="-24" cy="20" r="1.8"/><circle cx="32" cy="34" r="2"/></g><g fill="#808080"><circle cx="-18" cy="28" r="3"/><circle cx="-1" cy="26" r="2.4"/><circle cx="22" cy="31" r="2.6"/><circle cx="13" cy="20" r="2"/></g></g>
+<path d="${B}" fill="none" stroke="#1D1D1D" stroke-width="3" stroke-linejoin="round"/><path d="M-13 16L0 26l13-10" fill="none" stroke="#1D1D1D" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M-7 8v9h14V8z" fill="#fff" stroke="#1D1D1D" stroke-width="2.6"/><ellipse cy="1" rx="12.5" ry="14" fill="#fff" stroke="#1D1D1D" stroke-width="2.6"/>
+<path d="${H}" fill="#fff"/><g clip-path="url(#${id}h)"><g fill="#1D1D1D"><path d="M-16-19c4-4 10-3 10 2s-6 7-10 5-3-4 0-7z"/><path d="M3-28c5-2 10 1 9 5s-7 5-10 3-3-6 1-8z"/><path d="M8-10c4-2 9 0 9 4s-6 6-9 4-3-6 0-8z"/><circle cx="-6" cy="-6" r="2.6"/><circle cx="-2" cy="-18" r="1.6"/><circle cx="-17" cy="-4" r="2"/></g><g fill="#808080"><circle cx="-9" cy="-26" r="2.4"/><circle cx="13" cy="-19" r="2.4"/><circle cx="0" cy="-10" r="2.2"/></g></g>
+<path d="${H}" fill="none" stroke="#1D1D1D" stroke-width="3" stroke-linejoin="round"/>`; };
 const lwSig = n => `<rect x="-30" y="-19" width="60" height="38" fill="#fff" stroke="#1D1D1D" stroke-width="3.5"/><path d="M-30-19L30 19M30-19L-30 19" stroke="#1D1D1D" stroke-width="3"/>${n ? `<text y="-27" text-anchor="middle" class="lw-sz">${n}</text>` : ''}`;
 const lwRing = v => `<svg class="lw-mr" viewBox="0 0 36 36" width="26" height="26"><circle cx="18" cy="18" r="14" fill="none" stroke="#E5E5E5" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#1D1D1D" stroke-width="5" stroke-dasharray="${(87.96 * v / 100).toFixed(1)} 87.96" transform="rotate(-90 18 18)"/></svg>`;
+const lwPoly = (pts) => pts.length < 2 ? '' : 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
 function viewAusbildung() {
   const G = lwGraph(), d = mobDrill('akM', 'Kompetenz'), { z, g, p } = d, key = String, foc = G.kats.includes(ui.lwFoc) ? ui.lwFoc : null;
   const mem = gr => D.personen.filter(x => x.gruppeId === gr.id && !noAusb(x));
   const ps = p ? [p] : g ? mem(g) : z ? z.gruppen.flatMap(mem) : d.zs.flatMap(x => x.gruppen.flatMap(mem));
+  if (!ps.length && !d.zs.length) return `<div class="card"><h2 class="ak-h2">Kompetenz</h2>${emptyPg(GL_IC, 'data-emgl="1"', 'Gliederung')}</div>`;
   const ed = p ? inZug(g.id) : g ? inZug(g.id) : z ? inZug(z.id) : isKp();
   const S = {}; G.L.forEach(o => { let n = 0, R = 0; ps.forEach(x => { const t = ausbGet(x.id, key(o.nr)); if (t !== 'np') { R++; if (t === 'ok') n++; } }); S[o.nr] = { n, R, lack: R - n, done: !R || n * 2 >= R, st: p ? ausbGet(p.id, key(o.nr)) : '' }; });
-  const done = nr => S[nr].done, nextS = nr => !done(nr) && G.dep[nr].every(done);
-  const { sec, pos } = lwLayout(foc), sel = G.by.has(ui.lwSel) ? ui.lwSel : null, anc = sel ? lwAnc(sel) : new Set(), dsc = new Set(sel ? lwGraph().kid[sel] : []);
-  const rk = {}; G.kats.forEach(k => rk[k] = lwPrR(lwStand(k, done), k));
-  let gros = null; if (p) { const gm = mem(g); if (gm.length > 1) { gros = {}; G.kats.forEach(k => gros[k] = lwPrR(lwStand(k, nr => { const o = gm.filter(x => ausbGet(x.id, key(nr)) !== 'np'); return !o.length || o.filter(x => ausbGet(x.id, key(nr)) === 'ok').length * 2 >= o.length; }), k)); } }
-  const kS = foc ? [foc] : G.kats, v0 = Math.min(...kS.map(k => lwStand(k, done))), C = LW.C;
-  const vb = ui.lwVB || [-40, -40, 1080];
-  let s = `<svg class="lw-svg${foc ? ' lw-foc' : ''}${vb[2] < 560 ? ' zin' : ''}" viewBox="${[vb[0], vb[1], vb[2], vb[2]].map(x => x.toFixed(1)).join(' ')}" data-lwsvg>`;
-  for (let r = 0; r <= G.D0; r++) s += `<circle class="lw-rg" cx="${C}" cy="${C}" r="${lwRad(r).toFixed(1)}"/>`;
-  G.kats.forEach(k => { const [a0, a1] = sec[k], am = (a0 + a1) / 2, ri = LW.R1 + 40, f = k === foc;
-    s += `<line class="lw-sd" x1="${C + LW.R0 * .7 * Math.cos(a0)}" y1="${C + LW.R0 * .7 * Math.sin(a0)}" x2="${C + (LW.R1 + 22) * Math.cos(a0)}" y2="${C + (LW.R1 + 22) * Math.sin(a0)}"/>`;
-    s += `<g class="lw-k${f ? ' on' : ''}" data-lwfoc="${esc(k)}" transform="translate(${(C + ri * Math.cos(am)).toFixed(1)} ${(C + ri * Math.sin(am)).toFixed(1)})"><title>${esc(k)}</title><circle r="22"/><g transform="translate(-14 -14) scale(1.17)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${AK_IC[k] || ''}</g></g>`; });
-  if (gros) s += `<path class="lw-gros" d="${lwArc(sec, gros)}"/>`;
-  s += `<path class="lw-pro" d="${lwArc(sec, rk)}"/>`;
-  G.L.forEach(o => { const b = pos[o.nr]; G.dep[o.nr].forEach(q => { const a = pos[q], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, cx = C + (mx - C) * .8, cy = C + (my - C) * .8, x = G.by.get(q).kat !== o.kat;
-    const on = sel && ((anc.has(q) && (anc.has(o.nr) || o.nr === sel)) || (q === sel && dsc.has(o.nr)));
-    s += `<path class="lw-e${x ? ' x' : ''}${done(q) && done(o.nr) ? ' ok' : ''}${on ? ' on' : ''}" d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}"/>`; }); });
-  G.L.forEach(o => { const b = pos[o.nr], st = S[o.nr], np = !st.R, rr = 11, fr = st.R ? st.n / st.R : 0, kf = o.kat === foc, lab = kf || o.nr === sel || anc.has(o.nr) || dsc.has(o.nr);
-    const cls = ['lw-n', np ? 'np' : st.lack ? (st.done ? 'gros' : '') : 'ok', nextS(o.nr) && !np ? 'nx' : '', o.nr === sel ? 'sel' : '', anc.has(o.nr) || dsc.has(o.nr) ? 'pth' : '', lab ? 'lab' : '', sel && !kf && !(o.nr === sel || anc.has(o.nr) || dsc.has(o.nr)) ? 'dim' : ''].filter(Boolean).join(' ');
-    let pie = ''; if (!p && st.R && st.n && st.lack) { const an = 2 * Math.PI * fr, x1 = rr * Math.sin(an), y1 = -rr * Math.cos(an); pie = `<path class="lw-pie" d="M0 0L0 ${-rr}A${rr} ${rr} 0 ${fr > .5 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z"/>`; }
-    const ca = Math.cos(b.a), sa = Math.sin(b.a), tx = (rr + 4) * ca, ty = (rr + 4) * sa + 3.5, anch = ca > .25 ? 'start' : ca < -.25 ? 'end' : 'middle';
-    s += `<g class="${cls}" data-lwn="${o.nr}" data-d="${G.d[o.nr]}" data-k="${esc(o.kat)}" transform="translate(${b.x.toFixed(1)} ${b.y.toFixed(1)})"><title>${esc(o.nr + ' ' + o.titel)}${p ? '' : st.R ? ` · ${st.n}/${st.R}` : ''}</title><circle r="${rr}"/>${pie}<text class="lw-nr" y="3.4">${o.nr}</text>${!p && st.lack && (st.done || nextS(o.nr)) && st.n ? `<g class="lw-bd" transform="translate(${(rr * .78).toFixed(1)} ${(-rr * .78).toFixed(1)})"><circle r="7"/><text y="3">${st.lack}</text></g>` : ''}<text class="lw-t" x="${tx.toFixed(1)}" y="${(ty + (anch === 'middle' ? (sa > 0 ? 10 : -10) : 0)).toFixed(1)}" text-anchor="${anch}">${esc(akKurz(o))}</text></g>`; });
-  s += `<g class="lw-c" data-lwup transform="translate(${C} ${C})"><circle r="${LW.R0 * .62}"/>${p ? `<g fill="#1D1D1D">${LW_SDT}</g>` : lwSig(g ? '●●' : z ? '●●●' : 'I')}</g>`;
-  s += `<circle class="lw-v" cx="${C}" cy="${C}" r="${lwPrR(v0).toFixed(1)}" hidden/></svg>`;
-  /* Seitenleiste: Unterstellte (hineinzoomen), Regler, gewählte Kompetenz */
+  const done = nr => S[nr].done, live = k => G.paths[k].some(n => S[n].R);
+  const sel = G.by.has(ui.lwSel) ? ui.lwSel : null, C = LW.C, vb = ui.lwVB || [-40, -40, 1080];
+  const st = {}; G.kats.forEach(k => st[k] = lwStand(k, done));
+  const pt = (k, s) => lwXY(lwAng(k), s ? lwR(k, s - 1) : LW.R0);
+  let gros = null; if (p) { const gm = mem(g); if (gm.length > 1) gros = G.kats.filter(live).map(k => pt(k, lwStand(k, nr => { const o = gm.filter(x => ausbGet(x.id, key(nr)) !== 'np'); return !o.length || o.filter(x => ausbGet(x.id, key(nr)) === 'ok').length * 2 >= o.length; }))); }
+  let s = `<svg class="lw-svg${foc ? ' lw-foc' : ''}${vb[2] < 560 ? ' zin' : ''}${p && ed ? ' lw-ed' : ''}" viewBox="${[vb[0], vb[1], vb[2], vb[2]].map(x => x.toFixed(1)).join(' ')}" data-lwsvg>`;
+  if (gros) s += `<path class="lw-gros" d="${lwPoly(gros)}"/>`;
+  s += `<path class="lw-pro" d="${lwPoly(G.kats.filter(live).map(k => pt(k, st[k])))}"/>`;
+  G.kats.forEach(k => { const a = lwAng(k), P = G.paths[k], [x0, y0] = lwXY(a, LW.R0), [x1, y1] = lwXY(a, LW.R1), [xs, ys] = pt(k, st[k]), [xi, yi] = lwXY(a, LW.R1 + 48), on = !foc || k === foc;
+    s += `<g class="lw-p${on ? '' : ' dim'}${live(k) ? '' : ' np'}${k === foc ? ' on' : ''}" data-k="${esc(k)}"><line class="lw-rb" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>${live(k) && st[k] ? `<line class="lw-rf" x1="${x0}" y1="${y0}" x2="${xs}" y2="${ys}"/>` : ''}<line class="lw-hit" data-lwray="${esc(k)}" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`;
+    P.forEach((nr, i) => { const o = G.by.get(nr), S0 = S[nr], [x, y] = lwXY(a, lwR(k, i)), np = !S0.R, nx = !np && i === st[k];
+      const cls = ['lw-n', np ? 'np' : !S0.lack ? 'ok' : S0.done ? 'gros' : '', nx ? 'nx' : '', nr === sel ? 'sel' : ''].filter(Boolean).join(' ');
+      const ca = Math.cos(a), sa = Math.sin(a), side = ca >= -0.05 ? 1 : -1, tx = (-sa * side) * 16, ty = (ca * side) * 16 + 4, anch = Math.abs(sa) < .3 ? 'middle' : (sa * side < 0 ? 'start' : 'end');
+      const bd = !p && S0.lack && S0.n && i <= st[k] ? `<g class="lw-bd" transform="translate(9 -9)"><circle r="7.5"/><text y="3.2">${S0.lack}</text></g>` : '';
+      s += `<g class="${cls}" data-lwn="${nr}" data-i="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${esc(o.nr + ' ' + o.titel)}${p || !S0.R ? '' : ` · ${S0.n}/${S0.R}`}</title><circle r="9"/>${bd}<text class="lw-t" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anch}">${esc(akKurz(o))}</text></g>`; });
+    s += `<g class="lw-k${k === foc ? ' on' : ''}" data-lwfoc="${esc(k)}" transform="translate(${xi.toFixed(1)} ${yi.toFixed(1)})"><title>${esc(k)}</title><circle r="26"/><g transform="translate(-16 -16) scale(1.33)" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${AK_IC[k] || ''}</g></g></g>`; });
+  if (sel) { const [k0, i0] = G.pk[sel], a0 = lwAng(k0), [xb, yb] = lwXY(a0, lwR(k0, i0)); (LW_DEP[sel] || []).filter(n => G.pk[n] && G.pk[n][0] !== k0).forEach(n => { const [k, i] = G.pk[n], [xa, ya] = lwXY(lwAng(k), lwR(k, i)); s += `<path class="lw-x" d="M${xa.toFixed(1)} ${ya.toFixed(1)}Q${C} ${C} ${xb.toFixed(1)} ${yb.toFixed(1)}"/>`; }); }
+  s += `<g class="lw-c" data-lwup transform="translate(${C} ${C})"><circle r="${LW.R0 - 14}"/>${p ? `<g transform="scale(1.02) translate(0 -2)">${lwSdt('lwsc')}</g>` : lwSig(g ? '●●' : z ? '●●●' : 'I')}</g></svg>`;
+  /* Seitenleiste: Unterstellte (hineinzoomen), Regler je Pfad, gewählter Meilenstein */
   const pct = l => { let n = 0, R = 0; l.forEach(x => G.L.forEach(o => { const t = ausbGet(x.id, key(o.nr)); if (t !== 'np') { R++; if (t === 'ok') n++; } })); return R ? Math.round(100 * n / R) : 0; };
-  const kids = p ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x]]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
+  const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
   let a = `<div class="lw-kids">${kids.map(([k, n, l, on]) => `<button class="lw-kid${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${lwRing(pct(l))}<span>${esc(n)}</span></button>`).join('')}</div>`;
-  if (p) a += `<div class="lw-reg"><svg viewBox="-22 -28 44 56" width="22" height="22" fill="#1D1D1D">${LW_SDT}</svg><input type="range" class="lw-rng" data-lwrng="${esc(p.id)}" min="-1" max="${G.D0}" step="1" value="${v0}"${ed ? '' : ' disabled'}>${foc ? `<span class="lw-rk">${akIc(foc, 18)}</span>` : ''}</div>`;
-  if (sel) { const o = G.by.get(sel), st = S[sel];
-    a += `<div class="lw-inf"><div class="lw-it"><span class="lw-ik">${akIc(o.kat, 18)}</span><b>${o.nr}</b> ${esc(o.titel)}<button class="lw-x" data-lwsel="" title="schliessen">✕</button></div>${o.regl ? `<small>${esc(o.regl)}</small>` : ''}`;
-    if (p) { const t = st.st; a += `<div class="lw-ia"><button class="lw-st lw-st-${t || 'leer'}" ${ed ? `data-ausb="${esc(p.id)}" data-ausbth="${sel}"` : 'disabled'} title="${t === 'ok' ? 'erfüllt' : t === 'np' ? 'nicht pflichtig' : 'offen'}">${t === 'ok' ? '✓' : t === 'np' ? '–' : ''}</button></div>`; }
-    else if (st.R) { const lack = ps.filter(x => ausbGet(x.id, key(sel)) === ''); a += `<div class="lw-ia">${lwRing(Math.round(100 * st.n / st.R))}<b class="lw-cnt">${st.n}/${st.R}</b>${ed ? `<button class="lw-all" data-lwall="${sel}" title="alle ✓">✓</button>` : ''}</div>${lack.length ? `<div class="lw-lack">${lack.map(x => `<button class="lw-lk" ${inZug(x.gruppeId) ? `data-ausb="${esc(x.id)}" data-ausbth="${sel}"` : 'disabled'} title="✓">${esc(nameNV(x) || x.funktion || '?')}</button>`).join('')}</div>` : ''}`; }
+  if (p && foc) a += `<div class="lw-reg"><span class="lw-rk">${akIc(foc, 20)}</span><input type="range" class="lw-rng" data-lwrng="${esc(p.id)}" min="0" max="${G.paths[foc].length}" step="1" value="${st[foc]}"${ed ? '' : ' disabled'}><b>${st[foc]}/${G.paths[foc].length}</b></div>`;
+  if (sel) { const o = G.by.get(sel), S0 = S[sel];
+    a += `<div class="lw-inf"><div class="lw-it"><span class="lw-ik">${akIc(o.kat, 18)}</span><b>${o.nr}</b> ${esc(o.titel)}<button class="lw-xb" data-lwsel="" title="schliessen">✕</button></div>${o.regl ? `<small>${esc(o.regl)}</small>` : ''}`;
+    if (p) { const t = S0.st; a += `<div class="lw-ia"><button class="lw-st lw-st-${t || 'leer'}" ${ed ? `data-ausb="${esc(p.id)}" data-ausbth="${sel}"` : 'disabled'} title="${t === 'ok' ? 'erfüllt' : t === 'np' ? 'nicht pflichtig' : 'offen'}">${t === 'ok' ? '✓' : t === 'np' ? '–' : ''}</button></div>`; }
+    else if (S0.R) { const lack = ps.filter(x => ausbGet(x.id, key(sel)) === ''); a += `<div class="lw-ia">${lwRing(Math.round(100 * S0.n / S0.R))}<b class="lw-cnt">${S0.n}/${S0.R}</b>${ed ? `<button class="lw-all" data-lwall="${sel}" title="alle ✓">✓</button>` : ''}</div>${lack.length ? `<div class="lw-lack">${lack.map(x => `<button class="lw-lk" ${inZug(x.gruppeId) ? `data-ausb="${esc(x.id)}" data-ausbth="${sel}"` : 'disabled'} title="✓">${esc(nameNV(x) || x.funktion || '?')}</button>`).join('')}</div>` : ''}`; }
     a += `</div>`; }
-  const nx = G.L.filter(o => nextS(o.nr) && S[o.nr].R).map(o => o.nr);
-  const tools = `${!p && nx.length && ed ? `<button class="ak-plan" data-akplan="${esc(g ? g.id : z ? z.id : 'kp')}|${nx.slice(0, 8).join(',')}" title="Ausbildung planen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v6M9 16h6"/></svg></button>` : ''}${vb[2] < 1080 || foc ? `<button class="ak-eye" data-lwfit title="Gesamtbild"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M8 11h6"/></svg></button>` : ''}`;
-  if (!ps.length && !d.zs.length) return `<div class="card"><h2 class="ak-h2">Kompetenz</h2>${emptyPg(GL_IC, 'data-emgl="1"', 'Gliederung')}</div>`;
+  const nx = G.kats.map(k => G.paths[k][st[k]]).filter(n => n != null && S[n].R);
+  const tools = `${!p && nx.length && ed ? `<button class="ak-plan" data-akplan="${esc(g ? g.id : z ? z.id : 'kp')}|${nx.slice(0, 8).join(',')}" title="Ausbildung planen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v6M9 16h6"/></svg></button>` : ''}${ui.lwVB || foc ? `<button class="ak-eye" data-lwfit title="Gesamtbild"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5M8 11h6"/></svg></button>` : ''}`;
   return `<div class="card lw"><h2 class="ak-h2">Kompetenz</h2><div class="lw-grid"><div class="lw-g">${s}</div><div class="lw-side"><div class="lw-hd">${z ? d.crumb : ''}<span class="lw-tb">${tools}</span></div>${a}</div></div></div>`;
 }
 /* Bedienung Lernweg */
-document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-lwsvg]') && LW_PZ.moved) return; const b = ev.target.closest && ev.target.closest('[data-lwn],[data-lwfoc],[data-lwup],[data-lwsel],[data-lwfit],[data-lwall]'); if (!b) return; ev.preventDefault();
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('[data-lwsvg]') && LW_PZ.moved) return; const b = ev.target.closest && ev.target.closest('[data-lwn],[data-lwfoc],[data-lwray],[data-lwup],[data-lwsel],[data-lwfit],[data-lwall]'); if (!b) return; ev.preventDefault();
   if (b.dataset.lwn) { const n = +b.dataset.lwn; ui.lwSel = ui.lwSel === n ? null : n; }
-  else if (b.dataset.lwfoc != null) { ui.lwFoc = ui.lwFoc === b.dataset.lwfoc ? null : b.dataset.lwfoc; ui.lwVB = null; }
+  else if (b.dataset.lwfoc != null || b.dataset.lwray != null) { const k = b.dataset.lwfoc != null ? b.dataset.lwfoc : b.dataset.lwray; ui.lwFoc = ui.lwFoc === k && b.dataset.lwfoc != null ? null : k; }
   else if (b.dataset.lwsel != null) ui.lwSel = null;
   else if (b.dataset.lwfit != null) { ui.lwVB = null; ui.lwFoc = null; }
-  else if (b.dataset.lwall) { const m = ui.akM || {}, G = lwGraph(), z = D.zuege.find(x => x.id === m.z), g = z && z.gruppen.find(x => x.id === m.g); const gs = g ? [g] : z ? z.gruppen : D.zuege.filter(x => inZug(x.id)).flatMap(x => x.gruppen); ausbSetMany(D.personen.filter(x => gs.some(y => y.id === x.gruppeId) && !noAusb(x)).map(x => x.id), b.dataset.lwall); return; }
+  else if (b.dataset.lwall) { const m = ui.akM || {}, z = D.zuege.find(x => x.id === m.z), g = z && z.gruppen.find(x => x.id === m.g); const gs = g ? [g] : z ? z.gruppen : D.zuege.filter(x => inZug(x.id)).flatMap(x => x.gruppen); ausbSetMany(D.personen.filter(x => gs.some(y => y.id === x.gruppeId) && !noAusb(x)).map(x => x.id), b.dataset.lwall); return; }
   else if (b.dataset.lwup != null) { const m = ui.akM || (ui.akM = {}); if (m.p) m.p = null; else if (m.g) m.g = null; else if (m.z && (isKp() || D.zuege.filter(z => inZug(z.id)).length > 1)) m.z = null; else return; }
   render(); });
 document.addEventListener('dblclick', ev => { const b = ev.target.closest && ev.target.closest('[data-lwn]'); if (!b) return; const m = ui.akM || {}, p = D.personen.find(x => x.id === m.p); if (!p || !inZug(p.gruppeId)) return; const n = b.dataset.lwn; lwSet(p.id, n, ausbGet(p.id, n) === 'ok' ? '' : 'ok'); ui.lwSel = +n; touch(); render(); });
-/* Regler: Vorschau beim Ziehen, Übernahme beim Loslassen */
-const lwPv = el => { const v = +el.value, svg = document.querySelector('[data-lwsvg]'), foc = ui.lwFoc; if (!svg) return; const c = svg.querySelector('.lw-v'); if (c) { c.hidden = false; c.setAttribute('r', lwPrR(v).toFixed(1)); }
-  svg.querySelectorAll('[data-lwn]').forEach(n => { if (foc && n.dataset.k !== foc) return; n.classList.toggle('pv-ok', +n.dataset.d <= v); n.classList.toggle('pv-no', +n.dataset.d > v); }); };
-document.addEventListener('input', ev => { if (ev.target.dataset && ev.target.dataset.lwrng) lwPv(ev.target); });
-document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || !t.dataset.lwrng) return; const p = D.personen.find(x => x.id === t.dataset.lwrng); if (!p || !inZug(p.gruppeId)) return;
-  const v = +t.value, G = lwGraph(), foc = G.kats.includes(ui.lwFoc) ? ui.lwFoc : null;
-  G.L.forEach(o => { if (foc && o.kat !== foc) return; const k = String(o.nr), c = ausbGet(p.id, k); if (c === 'np') return; lwSet(p.id, k, G.d[o.nr] <= v ? 'ok' : ''); }); touch(); render(); });
-/* Zoomen und Verschieben: Mausrad, Ziehen, zwei Finger */
+/* Stand eines Pfads setzen: Meilensteine 0..v-1 erfüllt, Rest offen (nicht pflichtig bleibt) */
+const lwPath = (pid, k, v) => { lwGraph().paths[k].forEach((n, i) => { const c = ausbGet(pid, String(n)); if (c !== 'np') lwSet(pid, String(n), i < v ? 'ok' : ''); }); touch(); render(); };
+const lwPv = (k, v) => { const svg = document.querySelector('[data-lwsvg]'); if (!svg) return; const g = [...svg.querySelectorAll('.lw-p')].find(x => x.dataset.k === k); if (!g) return;
+  g.querySelectorAll('[data-lwn]').forEach(n => { n.classList.toggle('pv-ok', +n.dataset.i < v); n.classList.toggle('pv-no', +n.dataset.i >= v); });
+  let f = g.querySelector('.lw-rf'); const a = lwAng(k), [x0, y0] = lwXY(a, LW.R0), [x, y] = lwXY(a, v ? lwR(k, v - 1) : LW.R0); if (!f) { f = document.createElementNS('http://www.w3.org/2000/svg', 'line'); f.setAttribute('class', 'lw-rf'); g.insertBefore(f, g.children[1]); } f.setAttribute('x1', x0); f.setAttribute('y1', y0); f.setAttribute('x2', x); f.setAttribute('y2', y); };
+document.addEventListener('input', ev => { const t = ev.target; if (t.dataset && t.dataset.lwrng && ui.lwFoc) { lwPv(ui.lwFoc, +t.value); const b = t.nextElementSibling; if (b) b.textContent = t.value + '/' + t.max; } });
+document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || !t.dataset.lwrng || !ui.lwFoc) return; const p = D.personen.find(x => x.id === t.dataset.lwrng); if (!p || !inZug(p.gruppeId)) return; lwPath(p.id, ui.lwFoc, +t.value); });
+/* Zoomen und Verschieben: Mausrad, Ziehen, zwei Finger; am Sdt: Pfad entlangziehen = Stand setzen */
 const LW_PZ = { pts: new Map(), moved: false };
 const lwVBset = (svg, vb) => { const w = Math.max(160, Math.min(1080, vb[2])); vb[2] = w; vb[0] = Math.max(-40 - w * .5, Math.min(1040 - w * .5, vb[0])); vb[1] = Math.max(-40 - w * .5, Math.min(1040 - w * .5, vb[1])); ui.lwVB = w >= 1080 ? null : vb; const v = ui.lwVB || [-40, -40, 1080]; svg.setAttribute('viewBox', [v[0], v[1], v[2], v[2]].join(' ')); svg.classList.toggle('zin', v[2] < 560); };
 const lwPt = (svg, x, y) => { const r = svg.getBoundingClientRect(), v = ui.lwVB || [-40, -40, 1080], s = v[2] / Math.min(r.width, r.height), ox = (r.width - v[2] / s) / 2, oy = (r.height - v[2] / s) / 2; return [v[0] + (x - r.left - ox) * s, v[1] + (y - r.top - oy) * s, s]; };
 const lwZoom = (svg, cx, cy, f) => { const v = (ui.lwVB || [-40, -40, 1080]).slice(), [px, py] = lwPt(svg, cx, cy), w = Math.max(160, Math.min(1080, v[2] * f)), k = w / v[2]; lwVBset(svg, [px - (px - v[0]) * k, py - (py - v[1]) * k, w]); };
+const lwRayV = (svg, k, x, y) => { const [px, py] = lwPt(svg, x, y), a = lwAng(k), r = (px - LW.C) * Math.cos(a) + (py - LW.C) * Math.sin(a), n = lwGraph().paths[k].length; return Math.max(0, Math.min(n, Math.round((r - LW.R0) / (LW.R1 - LW.R0) * n))); };
 document.addEventListener('wheel', ev => { const svg = ev.target.closest && ev.target.closest('[data-lwsvg]'); if (!svg) return; ev.preventDefault(); lwZoom(svg, ev.clientX, ev.clientY, ev.deltaY > 0 ? 1.15 : 1 / 1.15); }, { passive: false });
-document.addEventListener('pointerdown', ev => { const svg = ev.target.closest && ev.target.closest('[data-lwsvg]'); if (!svg) return; LW_PZ.pts.set(ev.pointerId, [ev.clientX, ev.clientY]); if (LW_PZ.pts.size === 1) LW_PZ.moved = false; LW_PZ.svg = svg; });
+document.addEventListener('pointerdown', ev => { const svg = ev.target.closest && ev.target.closest('[data-lwsvg]'); if (!svg) return; LW_PZ.pts.set(ev.pointerId, [ev.clientX, ev.clientY]); if (LW_PZ.pts.size === 1) { LW_PZ.moved = false; const h = ev.target.closest('[data-lwray],[data-lwn]'), m = ui.akM || {}; LW_PZ.ray = null;
+    if (h && m.p && svg.classList.contains('lw-ed')) { const k = h.dataset.lwray || lwGraph().pk[+h.dataset.lwn][0]; LW_PZ.ray = k; } } LW_PZ.svg = svg; });
 document.addEventListener('pointermove', ev => { const P = LW_PZ, o = P.pts.get(ev.pointerId); if (!o || !P.svg || !P.svg.isConnected) return; const n = [ev.clientX, ev.clientY];
-  if (P.pts.size === 1) { if (!P.moved && Math.hypot(n[0] - o[0], n[1] - o[1]) < 6) return; P.moved = true; const v = (ui.lwVB || [-40, -40, 1080]).slice(), s = lwPt(P.svg, 0, 0)[2]; v[0] -= (n[0] - o[0]) * s; v[1] -= (n[1] - o[1]) * s; if (v[2] < 1080) lwVBset(P.svg, v); }
-  else if (P.pts.size === 2) { const [q] = [...P.pts].filter(([k]) => k !== ev.pointerId).map(x => x[1]), d0 = Math.hypot(o[0] - q[0], o[1] - q[1]), d1 = Math.hypot(n[0] - q[0], n[1] - q[1]); if (d0 > 0 && d1 > 0) { P.moved = true; lwZoom(P.svg, (n[0] + q[0]) / 2, (n[1] + q[1]) / 2, d0 / d1); } }
+  if (P.pts.size === 1) { if (!P.moved && Math.hypot(n[0] - o[0], n[1] - o[1]) < 6) return; P.moved = true;
+    if (P.ray) { P.v = lwRayV(P.svg, P.ray, n[0], n[1]); lwPv(P.ray, P.v); return; }
+    const v = (ui.lwVB || [-40, -40, 1080]).slice(), s = lwPt(P.svg, 0, 0)[2]; v[0] -= (n[0] - o[0]) * s; v[1] -= (n[1] - o[1]) * s; if (v[2] < 1080) lwVBset(P.svg, v); }
+  else if (P.pts.size === 2) { P.ray = null; const [q] = [...P.pts].filter(([k]) => k !== ev.pointerId).map(x => x[1]), d0 = Math.hypot(o[0] - q[0], o[1] - q[1]), d1 = Math.hypot(n[0] - q[0], n[1] - q[1]); if (d0 > 0 && d1 > 0) { P.moved = true; lwZoom(P.svg, (n[0] + q[0]) / 2, (n[1] + q[1]) / 2, d0 / d1); } }
   P.pts.set(ev.pointerId, n); });
-['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, ev => { LW_PZ.pts.delete(ev.pointerId); if (!LW_PZ.pts.size) setTimeout(() => { LW_PZ.moved = false; }, 0); }));
+['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, ev => { const P = LW_PZ; P.pts.delete(ev.pointerId); if (!P.pts.size) { if (t === 'pointerup' && P.ray && P.moved && P.v != null) { const m = ui.akM || {}; ui.lwFoc = P.ray; lwPath(m.p, P.ray, P.v); } P.ray = null; P.v = null; setTimeout(() => { P.moved = false; }, 0); } }));
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-akplan]'); if (!b) return; ev.preventDefault();
   const [el, l] = b.dataset.akplan.split('|'), nrs = l.split(','), n = new Date(); n.setDate(n.getDate() + 1); const pad2 = x => String(x).padStart(2, '0');
   const t = NEW({ id: 't' + uid(), datum: n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate()), von: '08:00', bis: '10:00', element: el, kategorie: 'Ausbildung', kompetenzen: nrs.join(', '), taetigkeit: nrs.map(x => { const o = STOFF_INF.find(y => String(y.nr) === x); return o ? akKurz(o) : x; }).join(', '), ort: '', abhaengig: '' });
