@@ -3778,7 +3778,7 @@ window.addEventListener('afterprint', () => { $('#page-style').textContent = '@p
 /* ===================== Datenaustausch Grfhr (Datei) ===================== */
 let qrDone = null;
 function qrMsg(t, warn) { const m = $('#qr-msg'); if (m) { m.textContent = t; m.className = 'qr-msg' + (warn ? ' warn' : ''); } }
-function qrClose() { $('#qr-modal').classList.remove('rd-m'); if (shareRes) { const r = shareRes; shareRes = null; r('abgebrochen'); } qrDone = null; $('#qr-modal').hidden = true; $('#qr-body').innerHTML = ''; }
+function qrClose() { const wasOpen = !$('#qr-modal').hidden; $('#qr-modal').classList.remove('rd-m'); if (wasOpen && history.state && history.state.qr) { try { history.back(); } catch (e) {} } if (shareRes) { const r = shareRes; shareRes = null; r('abgebrochen'); } qrDone = null; $('#qr-modal').hidden = true; $('#qr-body').innerHTML = ''; }
 function roleDlg(first) {
   const ic = id => typeof window.fkSigIcon === 'function' ? window.fkSigIcon(id) : '';
   const ok = '<svg class="rd-ok" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -3801,7 +3801,11 @@ function setRole(nv, keep) {
 const mobDev = () => !!(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches) || isMob();
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-setrole]'); if (b) { setRole(b.dataset.setrole); if (mobDev() && b.dataset.setrole !== '__gr') { const fi = $('#file-import'); if (fi) fi.click(); } } else if (ev.target.closest && ev.target.closest('#btn-role')) roleDlg(false); });
 document.addEventListener('change', ev => { if (ev.target.id === 'role-kader' && isKp()) setRole('kp', true); });
-function qrOpen(title, html) { $('#qr-title').textContent = title; $('#qr-body').innerHTML = html; $('#qr-modal').hidden = false; }
+function qrOpen(title, html) { $('#qr-title').textContent = title; $('#qr-body').innerHTML = html; $('#qr-modal').hidden = false; if (!(history.state && history.state.qr)) { try { history.pushState({ qr: 1 }, ''); } catch (e) {} } }
+window.addEventListener('popstate', () => { const m = $('#qr-modal'); if (m && !m.hidden && !(history.state && history.state.qr)) qrClose(); });
+let qrDownT = null; document.addEventListener('pointerdown', ev => { qrDownT = ev.target; }, true);
+document.addEventListener('click', ev => { const m = $('#qr-modal'); if (m && ev.target === m && qrDownT === m) qrClose(); });
+document.addEventListener('cancel', ev => { if (ev.target && ev.target.id === 'file-import') ui.grImport = false; }, true);
 function qrFromFile(file) {
   if (!file) return;
   const r = new FileReader();

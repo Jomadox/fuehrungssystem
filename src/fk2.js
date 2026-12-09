@@ -705,7 +705,7 @@ function ovKeep() { if (!document.body.classList.contains('fk-setov') || !OV) re
     if (on && !was) { try { if (!(history.state && history.state.fkfull)) history.pushState({ fkfull: 1 }, ''); } catch (e) {} }
     if (!on && was) { try { if (history.state && history.state.fkfull) history.back(); } catch (e) {} }
     was = on; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('popstate', () => { if (document.body.classList.contains('fk-full')) { const x = document.getElementById('fk-full-x'); if (x) x.click(); } }); }
+  window.addEventListener('popstate', () => { if (document.body.classList.contains('fk-full') && !(history.state && (history.state.fkfull || history.state.qr))) { const x = document.getElementById('fk-full-x'); if (x) x.click(); } }); }
 function pgSecs() { if (!document.body.classList.contains('fk-full') || typeof _pgSet === 'undefined') return '';
   const ks = [...new Set([...document.querySelectorAll('#view [data-pgset]')].filter(b => !b.closest('#fk-ov')).map(b => b.dataset.pgset))].filter(k => _pgSet[k]);
   return ks.map(k => `<div class="sec pgsec"><h4><span>${esc(_pgSet[k].title)}</span></h4><div class="grid-form">${_pgSet[k].inner}</div></div>`).join(''); }
