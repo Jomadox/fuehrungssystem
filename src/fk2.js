@@ -281,7 +281,7 @@ function magLL(ll, ex) { const T = nowAbs(), pt = map.latLngToContainerPoint(ll)
   return best || ll; }
 function moveUnit(uu, ll) { const pp = posAt(uu, nowAbs());
   if (pp.task) { pp.task.lat = ll.lat; pp.task.lng = ll.lng; return pp.task.id; }
-  const st = Math.floor(K.t / 15) * 15, nx = tasksOf(uu.id).filter(x => x.day === V.day && toMin(x.von) > st).map(x => toMin(x.von)), en = Math.max(st + 30, Math.min(st + 120, ...nx)), t = { id: 't' + uid(), unit: uu.id, title: '', day: V.day, von: fmtMin(st), bis: fmtMin(en), lat: ll.lat, lng: ll.lng, ort: '', kat: 'Ausbildung' };
+  const st = Math.floor(K.t / 15) * 15, nx = tasksOf(uu.id).filter(x => x.day === V.day && toMin(x.von) > st).map(x => toMin(x.von)), en = Math.max(st + 30, Math.min(st + 60, ...nx)), t = { id: 't' + uid(), unit: uu.id, title: '', day: V.day, von: fmtMin(st), bis: fmtMin(en), lat: ll.lat, lng: ll.lng, ort: '', kat: 'Ausbildung' };
   if (!addTask(t)) return null; uu.follow = false; return t.id; }
 /* nach dem Verschieben: Auftrag im Zeitplan vervollständigen */
 function openTermin(uid, tid) { K.sel = null; K.task = null; K.drw = null; K.drawPal = false; K.newSide = null; K.tm = tid; ui.editTermin = tid; renderAll(); setTimeout(() => { const i = document.getElementById('cal-first'); if (i && !i.value) i.focus(); }, 60); }
@@ -889,7 +889,7 @@ $('#sheet').addEventListener('click', ev => {
   if (b.dataset.addkid) { const ord = SIZES.map(x => x[0]), sz = ord[Math.max(0, ord.indexOf(sizeOf(u)) - 1)], n = kids(u.id).length + 1;
     const c = { id: 'u' + uid(), name: (sz === 'gr' ? 'Gruppe ' : sz === 'zug' ? 'Zug ' : 'Element ') + n, side: 'B', size: sz, sig: Object.assign(normSig(sigOf(u)), { size: sz, bez: '', vgs: '', mods: sigOf(u).mods.filter(m => m !== 'kpfix' && m !== 'kpmob' && m !== 'stabf') }), parent: u.id, lat: u.lat, lng: u.lng, best: sz === 'trp' ? 4 : 10, ef: sz === 'trp' ? 4 : 10, sys: {}, bem: '', color: '' };
     addUnit(c); K.exp[u.id] = true; commit(); return; }
-  if (b.dataset.addtask) { const s = Math.round(K.t / 15) * 15; const t = { id: 't' + uid(), unit: u.id, title: '', day: V.day, von: fmtMin(s), bis: fmtMin(s + 120), lat: null, lng: null, ort: '' };
+  if (b.dataset.addtask) { const s = Math.round(K.t / 15) * 15; const t = { id: 't' + uid(), unit: u.id, title: '', day: V.day, von: fmtMin(s), bis: fmtMin(Math.min(s + 60, 1439)), lat: null, lng: null, ort: '' };
     if (!addTask(t)) return; K.task = t.id; commit(); setMode('ort'); return; }
   if (b.dataset.ort) { K.task = b.dataset.ort; setMode('ort'); if (window.innerWidth < 700) { $('#sheet').hidden = true; } return; }
   if (b.dataset.tsel) { const t = V.tasks.find(x => x.id === b.dataset.tsel); if (t) { V.day = t.day; K.t = toMin(t.von); K.task = t.id; renderAll(); if (t.lat != null) map.panTo([t.lat, t.lng]); } return; }
@@ -1026,7 +1026,7 @@ $('#tl').addEventListener('pointerdown', ev => {
     document.addEventListener('pointerup', cl); document.addEventListener('pointermove', mm); }
 });
 $('#tl').addEventListener('dblclick', ev => { const lane = ev.target.closest('.tl-trk[data-lane]'); if (!lane || ev.target.closest('[data-tt]')) return; const bx = lane.getBoundingClientRect(); newTaskAt(lane.dataset.lane, H0 * 60 + (ev.clientX - bx.left) / bx.width * (H1 - H0) * 60); });
-function newTaskAt(uidv, m) { const s = Math.round(m / 15) * 15, t = { id: 't' + uid(), unit: uidv, title: '', day: V.day, von: fmtMin(s), bis: fmtMin(s + 120), lat: null, lng: null, ort: '' };
+function newTaskAt(uidv, m) { const s = Math.round(m / 15) * 15, t = { id: 't' + uid(), unit: uidv, title: '', day: V.day, von: fmtMin(s), bis: fmtMin(Math.min(s + 60, 1439)), lat: null, lng: null, ort: '' };
   if (!addTask(t)) return; K.sel = uidv; K.task = t.id; commit(); setMode('ort'); }
 function togglePlay() { if (K.play) { clearInterval(K.play); K.play = null; renderTL(); renderSheet(); return; }
   if (K.t >= H1 * 60 - 5) K.t = H0 * 60; K.play = setInterval(() => { if (K.t >= H1 * 60) { togglePlay(); return; } setT(K.t + 5, true); }, 120); renderTL(); }
