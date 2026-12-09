@@ -19,6 +19,8 @@ await m.evaluate(()=>{const R=D.uebung[0];apSwap(R.tak.ly);D.linien.push(NEW({id
 ok(await m.evaluate(n=>D.linien.length===n&&D.aplin.some(x=>x.id==='Lt1'&&x.apv===D.uebung[0].tak.ly),nl),'eigene Ebene');
 await C('#view [data-ukc="o|2"]');await m.fill('#view textarea[data-ukf="tak.p.absicht"]','Ich will');
 await C('#view [data-ukc="r|3"]');await m.waitForTimeout(500);ok(await m.evaluate(()=>!!document.querySelector('#view .ap-fk #fk')),'Karte Phase');
+ok(await m.evaluate(()=>!document.getElementById('fk-ly').hidden&&lyList().map(l=>l.n).join()==='Taktisches'),'Ebenen Phase '+await m.evaluate(()=>lyList().map(l=>l.n).join()));
+await C('#fk-ly');await C('#ly-pop [data-lye]');await m.waitForTimeout(300);ok(await m.evaluate(()=>document.querySelector('#fk .leaflet-ly0-pane').style.display===''),'Ebene Taktisches ein');await C('#fk-ly');
 await m.evaluate(()=>{const R=D.uebung[0];apSwap(R.ph[0].ly);D.linien.push(NEW({id:'Lp1',typ:'linie',pts:[[46.95,7.44],[46.96,7.45]]}));apUnswap();});
 await C('#view [data-ukc="kpadd|vz"]');await m.waitForTimeout(100);await m.fill('#view .uk-kp textarea[data-ukf$=".k"]','Feuer eröffnet');
 await C('#view [data-ukc="phadd|"]');await m.waitForTimeout(300);ok(await m.evaluate(()=>{const R=D.uebung[0];return R.ph.length===2&&D.aplin.some(x=>x.apv===R.ph[1].ly)&&R.ph[0].kp[0].k==='Feuer eröffnet'}),'Phase +');

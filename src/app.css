@@ -882,7 +882,7 @@ table.ed td{background:transparent!important}table.ed td.ed-html:empty,table.ed 
 @media (min-width:701px){.cal-panel .tp-dt{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:8px}}.cal-panel .tp-dt>label{min-width:0;width:auto!important;max-width:none!important;flex:none!important}.cal-panel .tp-dt input{min-width:0;width:100%!important;box-sizing:border-box}
 @media (max-width:700px){.cal-panel .tp-dt{grid-template-columns:1fr 1fr!important}}
 .gl-add{width:34px;height:34px;min-width:0;padding:0;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;flex:none;background:#f0f0f2;border:0;color:#1d1d1f}
-#fk header #add-b,#fk header #add-r,#fk header #add-d{width:42px;padding:0!important}#fk header #add-b svg.hic{width:28px;height:20px}#fk header #add-r svg.hic,#fk header #add-d svg.hic{width:24px;height:24px}
+#fk header #add-b,#fk header #add-r,#fk header #add-d,#fk header #fk-ly{width:42px;padding:0!important}#fk header #add-b svg.hic{width:28px;height:20px}#fk header #add-r svg.hic,#fk header #add-d svg.hic,#fk header #fk-ly svg.hic{width:24px;height:24px}
 .ic-add,#fk .add.ic-add,#fk-ov .add.ic-add{width:32px!important;height:32px;padding:0!important;border-radius:50%;font-size:20px!important;font-weight:400;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:none!important;align-self:flex-start;border:1.5px solid #c8c8d0!important;background:#fff;color:#6e6e73}
 #fk-full-x{width:36px!important;height:36px!important;min-height:0!important;padding:0!important;border-radius:10px!important;background:#e5e5ea!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none}
 .mx-pers{justify-content:center;min-height:0!important}
@@ -905,14 +905,14 @@ body.fk-full .mob-back{display:none!important}
 .zn-r{display:flex;align-items:center;gap:6px;flex:1;min-width:0}.zn-r input{flex:1;min-width:0;width:auto!important}
 @media (hover:hover){.zn-r .danger[data-delzug]{opacity:0;transition:opacity .15s}.zn-r:hover .danger[data-delzug],.zn-r .danger:focus{opacity:1}}
 /* harmon */
-#fk #add-b,#fk #add-r,#fk #add-d,#fk #btn-exp,#fk #btn-imp,#fk #fk-print,#fk #fk-set,#btn-druckmenu,#btn-export,#btn-import,#btn-more,#fk-gear{width:36px!important;min-width:36px!important;height:34px!important;min-height:0!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:10px!important}
+#fk #add-b,#fk #add-r,#fk #add-d,#fk #fk-ly,#fk #btn-exp,#fk #btn-imp,#fk #fk-print,#fk #fk-set,#btn-druckmenu,#btn-export,#btn-import,#btn-more,#fk-gear{width:36px!important;min-width:36px!important;height:34px!important;min-height:0!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:10px!important}
 #fk-gear,#fk-full-x{width:36px!important;height:36px!important}
 .cp-ic,#cal-close{border-radius:10px!important;min-height:0!important;width:36px!important;height:36px!important;padding:0!important}
 #cal-prev,#cal-next{min-height:0!important;width:32px!important;height:32px!important;padding:0!important;flex:none!important}
 .danger[data-delgr],.danger[data-delzug],.danger[data-del],.danger[data-bdel]{width:30px!important;height:30px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:10px!important;flex:none}
 .mt-full{min-height:0!important;width:30px!important;height:30px!important;padding:0!important;border-radius:8px!important}
 .gl-add,.ic-add,.cal-addb,.cal-extadd,.sh-x,.small.danger{min-height:0!important}
-@media (max-width:700px){#fk #add-b,#fk #add-r,#fk #add-d,#fk #btn-exp,#fk #btn-imp,#fk #fk-print,#fk #fk-set{width:34px!important;min-width:34px!important;height:38px!important}
+@media (max-width:700px){#fk #add-b,#fk #add-r,#fk #add-d,#fk #fk-ly,#fk #btn-exp,#fk #btn-imp,#fk #fk-print,#fk #fk-set{width:34px!important;min-width:34px!important;height:38px!important}
  #fk header{gap:3px!important}
  #fk .sg-chips .chip{min-height:0!important;height:34px}
 }
@@ -1250,3 +1250,19 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 .ap-ent{display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin-top:8px;border:0;border-radius:12px;background:#f0f0f3;color:#86868b;cursor:pointer}.ap-ent:hover{background:#e5e5e5;color:#1d1d1f}.ap-ent.on{background:#1d1d1f;color:#fff}.ap-pm .bef-f>span{font-size:18px;font-weight:800;width:16px;text-align:center}
 /* simp29 Schrittleisten */.ap-steps button:not(.on)>span,.ka-steps button:not(.on)>span{display:none}
 .pg-empty{display:flex;align-items:center;justify-content:center;gap:6px;margin:30px auto;width:140px;height:120px;border:2px dashed #d2d2d7;border-radius:18px;background:#fafafa;color:#808080;cursor:pointer;font:inherit}.pg-empty:hover{border-color:#1d1d1f;color:#1d1d1f}.pg-empty i{font-style:normal;font-size:34px;font-weight:300}
+
+/* Ebenen (09.12.2026) */
+#fk #fk-ly[hidden]{display:none!important}
+#ly-pop{position:absolute;top:8px;right:8px;z-index:1000;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:6px 8px;width:min(300px,calc(100% - 16px));max-height:60%;overflow:auto}
+#ly-pop[hidden]{display:none}
+.ly-r{display:flex;align-items:center;gap:8px;padding:3px 0;min-width:0}
+.ly-e{flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0!important;background:none!important;color:#1d1d1f;padding:0!important;cursor:pointer;border-radius:8px}
+.ly-r.off .ly-e{color:#bfbfbf}.ly-r.off .ly-n,.ly-r.off>input{opacity:.45}
+.ly-n{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ly-r input[type=range]{flex:none;width:96px;accent-color:#1d1d1f;margin:0}
+.ap-s3{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,26vw);gap:14px;align-items:start}
+.ap-s3 .ap-map.ly{height:calc(100vh - 250px);min-height:380px}
+.ap-s3 .ap-vc{grid-template-columns:minmax(0,1fr);gap:10px}
+.ap-s3 .ap-vk .ly-r>input[data-apf]{flex:1;min-width:0;font-weight:600;border:0;background:none;padding:4px 0;font-size:15px}
+.ap-s3 .ap-vk .ap-ent{flex:none;width:36px;height:36px;margin:0}
+@media(max-width:900px){.ap-s3{grid-template-columns:minmax(0,1fr)}.ap-s3 .ap-map.ly{height:50vh;min-height:0}}

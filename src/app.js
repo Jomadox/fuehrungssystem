@@ -795,8 +795,8 @@ function viewAktion() { if (AP5 && AP5 === ui.ap) { ui.apS = 5; ui.apP = 0; AP5 
     h += `<div class="ap-s2"><div class="ap-mr"><div class="ap-mw">${c.ed && window.fkEmbed ? '<div class="ap-fk"></div>' : `<div class="ap-map" data-apmap="${vi}" data-ed="0"></div>`}</div>${apCal(V, !c.ed)}</div><div class="ap-al">
       ${sec('A', 'Auftragsanalyse', ta('a.bed', a.bed, 'Gesamtrahmen · Unterstützung') + (a.unt ? ta('a.unt', a.unt, 'Unterstützung') : '') + ta('a.leist', a.leist, 'Erwartung') + (a.max ? ta('a.max', a.max, 'Erwartung · maximal') : '') + ta('a.fg', a.fg, 'Frei / Gebunden'))}
       </div></div>`;
-  } else if (S === 3) {
-    h += `<div class="ap-vc">${A.vars.map((v, i) => `<div class="ap-vk${A.sel === v.id ? ' sel' : ''}"><div class="ap-vh"><input data-apf="var.${i}.n" value="${esc(v.n)}"${ro}></div><div class="ap-map sm" data-apmap="${i}" data-ed="0"></div><div class="ap-ss ap-pm">${ta('var.' + i + '.st', v.st, '+', 'Stärken', 1)}${ta('var.' + i + '.sw', v.sw, '−', 'Schwächen', 1)}</div>${c.ed ? `<button class="ap-ent${A.sel === v.id ? ' on' : ''}" data-apsel="${i}" title="Entschluss"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>` : ''}</div>`).join('')}</div>`;
+  } else if (S === 3) { const ent = (v, i) => c.ed ? `<button class="ap-ent${A.sel === v.id ? ' on' : ''}" data-apsel="${i}" title="Entschluss"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>` : '';
+    h += `<div class="ap-s3"><div class="ap-map ly" data-apme="1"></div><div class="ap-vc">${A.vars.map((v, i) => `<div class="ap-vk${A.sel === v.id ? ' sel' : ''}">${lyRow('e|' + v.id, `<input data-apf="var.${i}.n" value="${esc(v.n)}"${ro}>`, ent(v, i))}<div class="ap-ss ap-pm">${ta('var.' + i + '.st', v.st, '+', 'Stärken', 1)}${ta('var.' + i + '.sw', v.sw, '−', 'Schwächen', 1)}</div></div>`).join('')}</div></div>`;
   } else if (S === 4) { const vi = apSelV(A), V = A.vars[vi], p = A.p, auf = r.auf || {};
     const O = ui.apO || 1, OS = [['Orientierung', () => ta('p.lage', p.lage, 'Lage') + ta('p.erh', p.erh ?? [t.taetigkeit, t.bem].filter(Boolean).join('\n'), 'Erhaltener Auftrag', '', 1) + ta('p.blem', p.blem || 'Der Gegner kann ', 'Bedrohung · Bestimmende Lageentwicklungsmöglichkeit') + ta('p.wlem', p.wlem || 'Weiter kann der Gegner ', 'Bedrohung · Weitere Lageentwicklungsmöglichkeiten') + ta('p.iaf', p.iaf || 'In allen Fällen kann der Gegner ', 'Bedrohung · In allen Fällen')],
       ['Absicht', () => ta('r.absicht', r.absicht || 'Ich will ')], ['Aufträge', () => c.sub.map(([z, n]) => ta('r.auf.' + z, auf[z] || apDauf(t, V, z), n, '', 1)).join('')],
@@ -828,16 +828,38 @@ const MOBQ = () => matchMedia('(max-width:900px)').matches;
 const CAL_IC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 let AP_M = [];
 function apMount(v) { AP_M.forEach(m => { try { m.remove(); } catch (e) {} }); AP_M = []; befGrow(v); setTimeout(apTop, 0); AP_EMB = null; if (currentTab === 'aktion') setTimeout(apEmb, 0); if (currentTab === 'uebung') { setTimeout(ukEmb, 0); if (typeof L !== 'undefined' && window.fkAp) v.querySelectorAll('[data-ukmap]').forEach(el => ukMap(el)); return; } if (currentTab !== 'aktion' || typeof L === 'undefined' || !window.fkAp) return;
-  v.querySelectorAll('[data-apmap]').forEach(el => apMap(el, +el.dataset.apmap)); }
+  v.querySelectorAll('[data-apmap]').forEach(el => apMap(el, +el.dataset.apmap)); v.querySelectorAll('[data-apme]').forEach(apMapE); }
 function apMap(el, vi) { const c = apC(), V = apGet(c).vars[vi]; if (V) apMapV(el, V.id, tmAbs(c.t, 'bis') / 60000 - 1); }
-function apMapV(el, vid, T) { const I = window.fkAp(); if (!window.fkApSnap) return; const S = window.fkApSnap(vid, T), ly = el.dataset.ly || 'LRU', hi = el.dataset.hi || '';
-  const m = L.map(el, { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, touchZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false });
-  L.tileLayer(I.tile, { maxZoom: 19, maxNativeZoom: 18, opacity: I.opac ?? .5 }).addTo(m); AP_M.push(m);
-  const its = S.items.filter(x => ly.includes(x.c)), op = x => !hi || hi.includes(x.c) ? 1 : .35, pts = its.flatMap(x => x.p || [x.ll]);
-  if (pts.length > 1) m.fitBounds(L.latLngBounds(pts).pad(.2), { maxZoom: 16 }); else m.setView(I.c, I.z);
-  its.forEach(x => { const o = op(x); if (x.p) { const col = x.red ? '#e30613' : '#0071e3', st = { color: col, weight: x.pf ? 5 : 3, opacity: o, fillOpacity: x.raum ? .12 * o : 0, interactive: false }; (x.raum ? L.polygon(x.p, st) : L.polyline(x.p, st)).addTo(m);
-      if (x.pf && x.p.length > 1) { const a = m.latLngToLayerPoint(x.p[x.p.length - 2]), b = m.latLngToLayerPoint(x.p[x.p.length - 1]), an = Math.atan2(b.y - a.y, b.x - a.x), q = d => m.layerPointToLatLng(L.point(b.x - 18 * Math.cos(an + d), b.y - 18 * Math.sin(an + d))); L.polygon([m.layerPointToLatLng(b), q(.5), q(-.5)], { color: col, fillColor: col, fillOpacity: o, opacity: o, weight: 1, interactive: false }).addTo(m); } }
-    else L.marker(x.ll, { icon: L.divIcon({ className: 'ap-di', html: `<div class="ap-u${hi && hi.includes(x.c) ? ' hi' : ''}" style="opacity:${o}">${x.svg}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }), interactive: false, keyboard: false }).addTo(m); }); }
+function lyBase(el, I, zm) { const m = L.map(el, { zoomControl: false, attributionControl: false, dragging: !!zm, scrollWheelZoom: !!zm, touchZoom: !!zm, doubleClickZoom: !!zm, boxZoom: false, keyboard: false });
+  L.tileLayer(I.tile, { maxZoom: 19, maxNativeZoom: 18, opacity: I.opac ?? .5 }).addTo(m); AP_M.push(m); return m; }
+const lyFit = (m, I, pts) => { if (pts.length > 1) m.fitBounds(L.latLngBounds(pts).pad(.2), { maxZoom: 16 }); else m.setView(I.c, I.z); };
+/* Signaturen einer Ebene (fkApSnap-Elemente) auf eine Leaflet-Karte; pane = eigene Ebene mit Deckkraft */
+function lyDraw(m, its, o = {}) { const g = L.layerGroup(), hi = o.hi || '', pn = o.pane ? { pane: o.pane } : {}, op = x => !hi || hi.includes(x.c) ? 1 : .35;
+  its.forEach(x => { const q = op(x); if (x.p) { const col = x.red ? '#e30613' : '#0071e3', st = Object.assign({ color: col, weight: x.pf ? 5 : 3, opacity: q, fillOpacity: x.raum ? .12 * q : 0, interactive: false }, pn); g.addLayer(x.raum ? L.polygon(x.p, st) : L.polyline(x.p, st));
+      if (x.pf && x.p.length > 1) { const a = m.latLngToLayerPoint(x.p[x.p.length - 2]), b = m.latLngToLayerPoint(x.p[x.p.length - 1]), an = Math.atan2(b.y - a.y, b.x - a.x), w = d => m.layerPointToLatLng(L.point(b.x - 18 * Math.cos(an + d), b.y - 18 * Math.sin(an + d))); g.addLayer(L.polygon([m.layerPointToLatLng(b), w(.5), w(-.5)], Object.assign({ color: col, fillColor: col, fillOpacity: q, opacity: q, weight: 1, interactive: false }, pn))); } }
+    else g.addLayer(L.marker(x.ll, Object.assign({ icon: L.divIcon({ className: 'ap-di', html: `<div class="ap-u${hi && hi.includes(x.c) ? ' hi' : ''}" style="opacity:${q}">${x.svg}</div>`, iconSize: [44, 44], iconAnchor: [22, 22] }), interactive: false, keyboard: false }, pn))); });
+  return g.addTo(m); }
+function apMapV(el, vid, T) { const I = window.fkAp(); if (!window.fkApSnap) return; const S = window.fkApSnap(vid, T), ly = el.dataset.ly || 'LRU', its = S.items.filter(x => ly.includes(x.c));
+  const m = lyBase(el, I); lyFit(m, I, its.flatMap(x => x.p || [x.ll])); lyDraw(m, its, { hi: el.dataset.hi || '' }); }
+/* Ebenen: Zustand je Ebene (ein/aus, Deckkraft); «e|» = Entschluss (alle Varianten sichtbar), sonst Zusatzebene der Zeichenkarte */
+const LY_EYE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const lySt = k => { const S = ui.ly || (ui.ly = {}); return S[k] || (S[k] = /^e\|/.test(k) ? { on: true, op: 100 } : { on: false, op: 60 }); };
+const lyPane = (P, st) => { if (!P) return; P.style.opacity = st.op / 100; P.style.display = st.on ? '' : 'none'; };
+const lyRow = (k, nm, x) => { const st = lySt(k); return `<div class="ly-r${st.on ? '' : ' off'}"><button class="ly-e" data-lye="${esc(k)}" title="Ein/aus">${LY_EYE}</button>${nm}<input type="range" min="0" max="100" step="5" value="${st.op}" data-lyo="${esc(k)}" title="Deckkraft">${x || ''}</div>`; };
+let AP_LP = {};
+function apMapE(el) { const c = apC(); if (!c.t || !window.fkApSnap) return; const A = apGet(c), I = window.fkAp(), T = tmAbs(c.t, 'bis') / 60000 - 1, S = A.vars.map(v => window.fkApSnap(v.id, T)), m = lyBase(el, I, 1), G = [];
+  AP_LP = {}; lyFit(m, I, S.flatMap(s => s.items.flatMap(x => x.p || [x.ll])));
+  A.vars.forEach((v, i) => { const P = m.createPane('v' + i); P.style.zIndex = 450 - i; AP_LP['e|' + v.id] = P; lyPane(P, lySt('e|' + v.id)); });
+  const draw = () => { G.splice(0).forEach(g => g.remove()); A.vars.forEach((v, i) => G.push(lyDraw(m, S[i].items, { pane: 'v' + i }))); }; draw(); m.on('zoomend', draw); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#view [data-lye]'); if (!b) return; const k = b.dataset.lye, st = lySt(k); st.on = !st.on; b.parentElement.classList.toggle('off', !st.on); lyPane(AP_LP[k], st); });
+document.addEventListener('input', ev => { const e = ev.target, k = e.dataset && e.dataset.lyo; if (k == null || !e.closest('#view')) return; const st = lySt(k); st.op = +e.value; lyPane(AP_LP[k], st); });
+/* Zusatzebenen der Zeichenkarte: Aktionsplanung = übrige Varianten, Übungskonzept = übrige Karten, Lage = Varianten der Aufträge des gezeigten Tages */
+window.lyList = () => { const emb = document.body.classList.contains('fk-emb');
+  if (emb && currentTab === 'aktion' && AP_EMB) { const c = apC(); return c.t ? apGet(c).vars.filter(v => v.id !== AP_EMB).map(v => ({ k: v.id, n: v.n, vid: v.id })) : []; }
+  if (emb && currentTab === 'uebung' && AP_EMB) { const c = ukC(); if (!c.t) return []; const R = ukGet(c.t); return [{ vid: R.tak.ly, n: 'Taktisches' }, ...R.ph.map((p, i) => ({ vid: p.ly, n: p.n || 'Phase ' + (i + 1) }))].filter(x => x.vid !== AP_EMB).map(x => Object.assign(x, { k: x.vid })); }
+  if (emb || currentTab !== 'pend') return [];
+  return apL().filter(([, t]) => t.datum === D.meta.tag).flatMap(([r, t]) => r.ap.vars.map(v => ({ k: v.id, n: (t.taetigkeit || 'Auftrag') + ' · ' + v.n, vid: v.id, tid: t.id }))); };
+window.lySnap = (l, T) => { if (AP_SW || !window.fkApSnap) return null; const o = ui.ap; if (l.tid) ui.ap = l.tid; try { return window.fkApSnap(l.vid, T); } finally { ui.ap = o; } };
 document.addEventListener('input', ev => { const e = ev.target, k = e.dataset && e.dataset.apf; if (k == null || !e.closest('#view')) return;
   apW((A, r) => { const p = k.split('.'); let o = A; if (p[0] === 'r') { p.shift(); o = r; } else if (p[0] === 'teil') { o = A.teil.find(x => x.id === p[1]); p.splice(0, 2); } else if (p[0] === 'var') { o = A.vars[+p[1]]; p.splice(0, 2); }
     if (!o) return; while (p.length > 1) { const q = p.shift(); o = o[q] = Object.assign({}, o[q]); } o[p[0]] = e.value; });

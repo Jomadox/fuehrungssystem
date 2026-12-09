@@ -623,6 +623,7 @@ function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" widt
  ${H(I('0 0 28 20', '<rect x="1.5" y="1.5" width="25" height="17" rx="1"/><path d="M14 6v8M10 10h8"/>', 1.6), 'Eigener Verband / Freund: Signatur wählen, dann Doppelklick auf die Karte (Handy: lang tippen).')}
  ${H(I('0 0 24 24', '<path d="M12 1.8l10.2 10.2L12 22.2 1.8 12z"/><path d="M12 8v8M8 12h8"/>', 1.6), 'Gegner: gleich wie eigener Verband.')}
  ${H(I('0 0 24 24', '<path d="M2.5 20c2.5-3 4.5 1.5 7-1.5s2.5-5 5-6"/><path d="M14 13l1-3.5 6.5-6.5 2 2-6.5 6.5z"/>', 1.6), 'Zeichnen: Punkte setzen, Rechtsklick (Handy: lang tippen) schliesst ab. Anklicken: Punkte ziehen, Doppelklick löscht einen Punkt.')}
+ ${H(I('0 0 24 24', '<path d="M12 3l9.5 5L12 13 2.5 8z"/><path d="M2.5 12L12 17l9.5-5"/><path d="M2.5 16L12 21l9.5-5"/>', 1.6), 'Ebenen: andere Varianten (Aktionsplanung), Karten (Übungskonzept) bzw. Varianten der Aufträge des Tages (Lage) über die Karte legen. Auge = ein/aus, Regler = Deckkraft. Im Entschluss liegen alle Varianten übereinander auf einer Karte.')}
  ${H('<span class="hlp-amp"></span>', 'Punkt an der Signatur: gelb/rot = Problem im Status. Blaues Symbol = aktuelle Leistung.')}
  ${H(I('0 0 24 24', '<path d="M5 9l7-6 7 6M12 3v14"/>', 2), 'Verband ziehen = neuer Auftrag mit Ort. Entf löscht, Ctrl+C/V kopiert, Ctrl+S speichert.')}
  ${H(F('karte'), 'Lage: Statusblatt des gewählten Verbands.')}
@@ -926,7 +927,7 @@ function renderTL() {
   const sel = tl.querySelector('.tl-lbl.sel'); if (sel) sel.scrollIntoView({ block: 'nearest' });
 }
 function setT(m, light) { K.t = Math.max(H0 * 60, Math.min(H1 * 60, Math.round(m))); const r = $('#t-rng'); if (r && +r.value !== K.t) r.value = K.t;
-  document.querySelectorAll('.tl-now').forEach(n => n.style.left = TX(K.t) + '%'); renderClock(); if ((D.lage || []).some(l => l.apab) || (D.linien || []).some(l => l.apab)) { build(); renderDraw(); } renderMap(!light); if (!light) renderSheet(); }
+  document.querySelectorAll('.tl-now').forEach(n => n.style.left = TX(K.t) + '%'); renderClock(); if ((D.lage || []).some(l => l.apab) || (D.linien || []).some(l => l.apab)) { build(); renderDraw(); } renderMap(!light); if (!light) { renderSheet(); renderLy(1); } }
 function toNow(quiet) { const d = new Date(); if (V.day !== todayISO()) V.day = todayISO(); K.t = d.getHours() * 60 + d.getMinutes(); if (!quiet) renderAll(); }
 setInterval(() => { const f = FKR(); if (!f || f.hidden || f.classList.contains('tlo') || K.play || V.day !== todayISO()) return; const d = new Date(), m = d.getHours() * 60 + d.getMinutes(); if (m !== K.t) { K.t = m; renderClock(); renderMap(); } }, 30000);
 function renderClock() { const fd = fmtDay(V.day), sp = fd.indexOf(' '), ck = $('#clock'); ck.innerHTML = `<span class="ck-d"><span class="ck-wd">${fd.slice(0, sp + 1)}</span>${fd.slice(sp + 1)}</span><span class="ck-t">${fmtMin(K.t)}</span>`;
@@ -1036,7 +1037,7 @@ function commit() { save(); renderAll(); }
 function stopPlay() { if (K.play) { clearInterval(K.play); K.play = null; } }
 function renderRole() { const b = $('#fk-role'); if (!b) return; const u = U(roleUid()); if (!u) return;
   b.innerHTML = symSVG(u, null, 30).replace(/<text[\s\S]*?<\/text>/g, '').replace(/viewBox="[^"]*"/, 'viewBox="-80 -84 160 138"'); b.title = 'Rolle · ' + (isKp() ? 'Kp Kdt' : 'Zfhr ' + (u.name || '')); }
-function renderAll() { requestAnimationFrame(() => ftabs()); if (K.role !== ROLE) { if (K.role != null) { K.sel = null; K.task = null; K.refit = true; } K.role = ROLE; K.st0 = true; } build(); if (K.st0) { K.st0 = false; const r = roleUid(); if (!K.sel && !K.tm && r && U(r)) { K.sel = r; K.mt = 'st'; } } renderRole(); if (K.sel && !U(K.sel)) K.sel = null; TILE.setOpacity(V.opac / 100); renderTL(); renderSheet(); renderMap(); renderDraw(); renderClock(); renderTm(); }
+function renderAll() { requestAnimationFrame(() => ftabs()); if (K.role !== ROLE) { if (K.role != null) { K.sel = null; K.task = null; K.refit = true; } K.role = ROLE; K.st0 = true; } build(); if (K.st0) { K.st0 = false; const r = roleUid(); if (!K.sel && !K.tm && r && U(r)) { K.sel = r; K.mt = 'st'; } } renderRole(); if (K.sel && !U(K.sel)) K.sel = null; TILE.setOpacity(V.opac / 100); renderTL(); renderSheet(); renderMap(); renderDraw(); renderClock(); renderTm(); renderLy(); }
 /* Sichtbar machen / verbergen (Aufruf aus render() des Führungssystems) */
 let first = true;
 function view(on) { const f = FKR(); if (!f) return; if (on) ovClose(); else ovKeep(); document.body.classList.toggle('fk-pgset', !on && !!pgSecs()); document.body.classList.toggle('fk-on', !!on);
@@ -1117,7 +1118,19 @@ window.addEventListener('keydown', ev => {
   if (mod && k === 'c' && id && !(window.getSelection && String(window.getSelection()))) { CLIP = id; ev.preventDefault(); return; }
   if (mod && k === 'v' && CLIP) { ev.preventDefault(); const b = map.getBounds(), ll = LASTLL && b.contains(LASTLL) ? LASTLL : null; dupItem(CLIP, ll); }
 }, true);
-map.on('zoomend', () => renderMap(false));
+map.on('zoomend', () => { renderMap(false); renderLy(1); });
+/* Ebenen: andere Varianten/Phasen als Signatur-Ebenen (ein/aus, Deckkraft) unter den eigenen Zeichnungen */
+var LYB = $('#fk-ly'), LYP = document.createElement('div'); LYP.id = 'ly-pop'; LYP.hidden = true; $('#mapwrap').appendChild(LYP);
+var LYG = [], LYC = {};
+function renderLy(keep) { if (!LYB) return; LYG.forEach(g => g.remove()); LYG = []; if (!keep) LYC = {}; const LL = window.lyList ? window.lyList() : [], T = nowAbs();
+  LYB.hidden = !LL.length; LYB.classList.toggle('on', LL.some(l => lySt(l.k).on)); if (!LL.length) K.lyPop = false;
+  LYP.hidden = !K.lyPop; if (K.lyPop) { LYP.innerHTML = LL.map(l => lyRow(l.k, `<span class="ly-n">${esc(l.n)}</span>`)).join(''); const wr = $('#mapwrap').getBoundingClientRect(), bb = LYB.getBoundingClientRect(); LYP.style.top = Math.max(8, Math.round(bb.bottom - wr.top + 6)) + 'px'; }
+  LL.forEach((l, i) => { const st = lySt(l.k), pn = 'ly' + i, P = map.getPane(pn) || map.createPane(pn); P.style.zIndex = 420 - i; lyPane(P, st); if (!st.on) return;
+    const c = LYC[l.k], S = c && c.T === T ? c.S : window.lySnap(l, T); if (!S) return; LYC[l.k] = { T, S }; LYG.push(lyDraw(map, S.items, { pane: pn })); });
+  for (let i = LL.length; map.getPane('ly' + i); i++) map.getPane('ly' + i).style.display = 'none'; }
+LYB.onclick = () => { K.lyPop = !K.lyPop; renderLy(1); };
+LYP.addEventListener('click', ev => { const b = ev.target.closest('[data-lye]'); if (!b) return; const st = lySt(b.dataset.lye); st.on = !st.on; renderLy(1); });
+LYP.addEventListener('input', ev => { const k = ev.target.dataset.lyo; if (k == null) return; const st = lySt(k); st.op = +ev.target.value; const LL = window.lyList ? window.lyList() : [], i = LL.findIndex(l => l.k === k); if (i >= 0) lyPane(map.getPane('ly' + i), st); LYB.classList.toggle('on', true); });
 window.addEventListener('resize', () => { if (!FKR().hidden) { map.invalidateSize(); if (K.sel && MOB() !== $('#sheet').classList.contains('mt')) renderSheet(); } });
 
 { const lg = document.querySelector('.hdr-logo img'), im = $('header img'); if (lg && im) im.src = lg.src; }
@@ -1125,13 +1138,13 @@ if (currentTab === 'pend' && !ui.fuPend) view(true);
 window.__fkT = { kids, U, moveUnit, map, commit, MK, tasksOf, openTermin };
 window.fkAp = () => { const c = map.getCenter(); return { c: [c.lat, c.lng], z: map.getZoom(), tile: tileUrl(), opac: (V.opac ?? 50) / 100, lv2ll, ll2lv, units: kids('kp').filter(u => u.side === 'B').map(u => ({ id: u.id, svg: symSVG(u, null, 44), ll: posAt(u, nowAbs()) })) }; };
 window.fkEmbed = (host, key, t0) => { const f = FKR(); if (!f) return;
-  if (!host) { if (document.body.classList.contains('fk-emb')) { document.body.classList.remove('fk-emb'); document.body.appendChild(f); f.hidden = true; stopPlay(); const w = document.getElementById('fk-tm'); if (w) w.hidden = true; } return; }
+  K.lyPop = false; if (!host) { if (document.body.classList.contains('fk-emb')) { document.body.classList.remove('fk-emb'); document.body.appendChild(f); f.hidden = true; stopPlay(); const w = document.getElementById('fk-tm'); if (w) w.hidden = true; } return; }
   if (f.parentElement !== host) host.appendChild(f); document.body.classList.add('fk-emb'); f.hidden = false; if (K.apKey !== key) { K.apKey = key; K.t = t0; K.sel = null; K.task = null; K.drw = null; K.newSide = null; K.drawPal = false; K.refit = true; }
   map.invalidateSize(); renderAll(); if (K.refit) { fit(); K.refit = false; } requestAnimationFrame(() => { map.invalidateSize(); renderDraw(); }); };
 window.fkApSnap = (vid, T) => { let o = null; const run = () => { build1(); const it = [];
     UL.forEach(u => { if (u.side === 'R') { const red = (u.partei || 'Rot') === 'Rot'; it.push({ c: red ? 'R' : u.apo ? 'L' : 'U', svg: sigIcon(sigOf(u), u.partei || 'Rot', 40), ll: [u.lat, u.lng] }); return; }
       if (u.parent !== 'kp') return; const p = posAt(u, T); if (p && p.lat != null) it.push({ c: 'U', svg: symSVG(u, null, 40), ll: [p.lat, p.lng] }); });
-    DL.forEach(l => { const p = (l.pts || []).map(q => Array.isArray(q) ? q : [q.lat, q.lng]); if (p.length < 2) return; const red = l.partei === 'Rot'; it.push({ c: red ? 'R' : l.apo ? 'L' : 'U', p, red, raum: /raum/.test(l.typ || ''), pf: l.typ === 'pfeil' }); });
+    DL.forEach(l => { const p = (l.pts || []).map(q => Array.isArray(q) ? q : [q.lat, q.lng]); if (l.typ === 'punkt' && p.length) { it.push({ c: l.partei === 'Rot' ? 'R' : l.apo ? 'L' : 'U', svg: sigIcon(l.sig, l.partei || 'Blau', 40), ll: p[0] }); return; } if (p.length < 2) return; const red = l.partei === 'Rot'; it.push({ c: red ? 'R' : l.apo ? 'L' : 'U', p, red, raum: /raum/.test(l.typ || ''), pf: l.typ === 'pfeil' }); });
     o = { items: it }; };
   if (!AP_SW) { apSwap(vid); try { run(); } finally { apUnswap(); } } else run(); build(); return o || { items: [] }; };
 window.fkSigIcon = id => { const u = U(id === 'kp' ? 'kp' : id); return u ? sigIcon(sigOf(u), 'Blau', 40) : ''; };
