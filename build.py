@@ -47,7 +47,7 @@ h = re.sub(r'<style([^>]*)>(.*?)</style>', css, h, flags=re.S)
 wr('dist/Fuehrungssystem.html', h)
 
 # 3. Web-App (PWA)
-head = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
+head = ('<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
         '<meta name="apple-mobile-web-app-status-bar-style" content="black">\n<meta name="apple-mobile-web-app-title" content="Führungssystem">\n<meta name="theme-color" content="#1d1d1d">\n<link rel="apple-touch-icon" href="icon-180.png">\n')
 pw = h.replace('<title>Führungssystem</title>', '<title>Führungssystem</title>\n' + head, 1)
 reg = '<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(function(){});</script>\n</body>'
