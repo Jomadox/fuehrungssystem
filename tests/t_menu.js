@@ -6,7 +6,7 @@ await m.screenshot({path:'rev/menu'+w+'a.png'});
 await m.click('#fk-ftabs [data-ft="kraft"]');await m.waitForTimeout(500);
 console.log(w,'sheet',await m.evaluate(()=>{const s=document.getElementById('sheet'),r=s.getBoundingClientRect();return [s.hidden,Math.round(r.top),Math.round(r.height),document.querySelectorAll('#sheet>.mtabs').length,document.querySelector('#fk-ftabs .on')?.textContent].join(' ')}));
 await m.screenshot({path:'rev/menu'+w+'b.png'});
-await m.click('#fk-ftabs [data-ft="gl"]');await m.waitForTimeout(600);
+await m.click('#fk-ftabs [data-ft="kraft"]');await m.waitForTimeout(600);
 console.log(w,'gl',await m.evaluate(()=>currentTab+' '+ui.glMode+' '+document.querySelector('#fk-ftabs .on')?.textContent));
 await m.click('#fk-ftabs [data-ft="karte"]');await m.waitForTimeout(600);
 console.log(w,'back',await m.evaluate(()=>currentTab+' '+document.querySelector('#fk-ftabs .on')?.textContent));

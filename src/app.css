@@ -1208,3 +1208,8 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 #ab-pop .ab-a.on{background:#1d1d1d;border-color:#1d1d1d;color:#fff}
 #ab-pop .tp-dp{margin:0;border:0;padding:0}
 .eg-chev{display:block;transition:transform .15s}.eg-chev.op{transform:rotate(90deg)}
+/* Gliederung im Status (10.12.2026, Variante C) */
+.pm-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px}.pm-st>select{flex:1 1 150px;min-width:0;height:28px;font-size:12.5px}.pm-st label{display:flex!important;flex-direction:row!important;align-items:center;gap:4px;font-size:11px;color:#808080;margin:0!important}.pm-st label select{height:26px;font-size:12px;padding:2px 4px}
+.gm-r.gm-x input[data-key=name],.gm-r.gm-x input[data-key=grad]{color:#FF0000!important}
+.rg-tz>.rg-b{border:0;background:none;padding:0;cursor:pointer}.rg-tz.op>.rg-b .rg{background:#E5E5E5;border-radius:50%}
+.rg-z>.zug-opn{margin-top:10px}.mob-card .zug-cols{margin-top:10px}

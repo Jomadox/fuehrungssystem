@@ -8,7 +8,7 @@ ok(await m.isVisible('[data-apgl]'),w+' Symbol in Planentwicklung');
 const z0=await m.evaluate(()=>D.zuege.length);
 await m.click('[data-apgl]');await m.waitForTimeout(400);
 let r=await m.evaluate(()=>({tab:currentTab,mode:ui.glMode,n:D.glStore.length,cur:glCur().name,ap:glCur().ap,von:glCur().von,sel:(document.querySelector('[data-glsel]')||{}).value===glCur().id}));
-ok(r.tab==='verband'&&r.mode==='gl'&&r.n===2&&r.cur==='Angriff'&&r.ap==='tgl1'&&r.von===tag&&r.sel,w+' Phasen-Gliederung aktiv '+JSON.stringify(r));
+ok(r.tab==='verband'&&r.mode==='status'&&r.n===2&&r.cur==='Angriff'&&r.ap==='tgl1'&&r.von===tag&&r.sel,w+' Phasen-Gliederung aktiv '+JSON.stringify(r));
 await m.evaluate(()=>{D.zuege.push(NEW({id:'zx',name:'Z Phase',gruppen:[]}));touch();render()});
 await m.click('#fk-ftabs [data-ft="akt"]');await m.waitForTimeout(500);
 r=await m.evaluate(()=>({tab:currentTab,S:ui.apS,ap:ui.ap,on:!!document.querySelector('[data-apgl].on')}));ok(r.tab==='aktion'&&r.S===4&&r.ap==='tgl1'&&r.on,w+' zurück in Planentwicklung '+JSON.stringify(r));

@@ -5,6 +5,6 @@ await m.evaluate(()=>{const e=([...document.querySelectorAll('#fk .u-ic [data-ui
 await m.click('#sheet .rs-r');await m.waitForTimeout(400);
 const st=()=>m.evaluate(()=>{const f=document.getElementById('fk-ftabs');const r=f.getBoundingClientRect();return [currentTab,ui.glMode,f.hidden,[...f.querySelectorAll('button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join(' '),Math.round(r.width),Math.round(r.bottom)].join(' | ')});
 console.log(w,'status',await st());
-for(const k of ['gl','zeit','komp','sel','kraft']){await m.click('#fk-ftabs [data-ft="'+k+'"]');await m.waitForTimeout(400);console.log(w,k,await st(),await m.evaluate(()=>(ui.calFilter||'')+' '+JSON.stringify(ui.stM||{})));if(k==='zeit')await m.screenshot({path:'rev/ftabs_zeit_'+w+'.png'});if(k==='gl')await m.screenshot({path:'rev/ftabs_gl_'+w+'.png'});}
+for(const k of ['zeit','komp','sel','kraft']){await m.click('#fk-ftabs [data-ft="'+k+'"]');await m.waitForTimeout(400);console.log(w,k,await st(),await m.evaluate(()=>(ui.calFilter||'')+' '+JSON.stringify(ui.stM||{})));if(k==='zeit')await m.screenshot({path:'rev/ftabs_zeit_'+w+'.png'});if(k==='gl')await m.screenshot({path:'rev/ftabs_gl_'+w+'.png'});}
 await m.click('#fk-ftabs [data-ft="karte"]');await m.waitForTimeout(300);console.log(w,'karte',await m.evaluate(()=>document.getElementById('fk-ftabs').hidden+' '+document.body.classList.contains('fk-full')));}
 console.log(errs);await b.close()})();
