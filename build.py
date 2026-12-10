@@ -25,6 +25,11 @@ h = h.replace('/*__BM_MODE__*/false', 'true').replace('<title>Führungssystem Kp
 ic = lambda f: 'data:image/png;base64,' + base64.b64encode(open(os.path.join(R, f), 'rb').read()).decode()
 h = h.replace('<title>Führungssystem</title>', '<title>Führungssystem</title>\n<link rel="icon" type="image/png" href="' + ic('src/favicon.png') + '">\n<link rel="apple-touch-icon" href="' + ic('icon-180.png') + '">', 1)
 
+# 1b. Word-Vorlage Befehl (src/befehl_vorlage.dotx, aufbereitet durch src/befehl_docx.py)
+import importlib.util, json
+_sp = importlib.util.spec_from_file_location('befehl_docx', os.path.join(R, 'src/befehl_docx.py')); _bd = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(_bd)
+h = h.replace('/*__BEF_DOCX__*/null', json.dumps(_bd.build(os.path.join(R, 'src/befehl_vorlage.dotx')), ensure_ascii=True), 1)
+
 # 2. Verkleinern (esbuild: nur Leerraum/Syntax, Namen bleiben; BM/UOS fest -> tote Zweige weg)
 def run(args, body):
     r = subprocess.run([EB] + args, input=body, capture_output=True, text=True)

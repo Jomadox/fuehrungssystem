@@ -2,3 +2,4 @@ node_modules/
 dist/
 tests/full.json
 tests/rm.json
+__pycache__/

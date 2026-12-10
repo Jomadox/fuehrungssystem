@@ -810,6 +810,43 @@ function befAuto(c) { const t = c.t, R = lstEval(c.kind, c.id), L = lstMeld(c.na
 function befRec(c) { if (c.rec) return c.rec; const r = Object.assign({ id: 'bef|' + c.t.id, tid: c.t.id }, befAuto(c)); (D.befehle || (D.befehle = [])).push(r); c.rec = r; return r; }
 const befLbl = x => fmtDayShort(x.datum) + ' ' + (x.von || '') + ' ' + (x.taetigkeit || x.kategorie || 'Termin');
 /* ---- Aktionsplanung 5+2 (je Kp-Termin, gespeichert in D.befehle 'bef|<tid>'.ap) ---- */
+/* ---- Befehl als Word nach Vorlage (src/befehl_vorlage.dotx, Gliederung OAABS) ---- */
+const BEF_DOCX = /*__BEF_DOCX__*/null;
+const DOCX_IC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 12.5l1.5 5 2.5-4 2.5 4 1.5-5" stroke-width="1.7"/></svg>';
+const CRC_T = (() => { const T = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; T[n] = c >>> 0; } return T; })();
+const crc32 = u => { let c = ~0; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (~c) >>> 0; };
+function zipMake(F) { /* F: [Name, Daten, CRC, Grösse, Methode 0/8] */ const en = new TextEncoder(), P = [], C = []; let off = 0;
+  const hd = (n, sig, f, cen) => { const b = new DataView(new ArrayBuffer(cen ? 46 : 30)); let i = 0; const w2 = v => { b.setUint16(i, v, true); i += 2; }, w4 = v => { b.setUint32(i, v >>> 0, true); i += 4; };
+    w4(sig); if (cen) w2(20); w2(20); w2(0x800); w2(f[4]); w2(0); w2(0x21); w4(f[2]); w4(f[1].length); w4(f[3]); w2(n.length); w2(0); if (cen) { w2(0); w2(0); w2(0); w4(0); w4(f.off); } return new Uint8Array(b.buffer); };
+  F.forEach(f => { const n = en.encode(f[0]); f.off = off; const h = hd(n, 0x04034b50, f); P.push(h, n, f[1]); off += h.length + n.length + f[1].length; C.push(hd(n, 0x02014b50, f, 1), n); });
+  const cs = C.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, F.length, true); e.setUint16(10, F.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...P, ...C, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); }
+function befDocx(t) { const o = ui.ap; ui.ap = t.id; try { const c = apC(); if (!c.t || !BEF_DOCX) return null; const A = apGet(c), r = c.rec || {}, p = A.p || {}, auf = r.auf || {}, V = A.vars.find(v => v.id === A.sel) || A.vars[0];
+  const X = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), R = s => X(s).split('\n').join('</w:t><w:br/><w:t xml:space="preserve">');
+  const P = (st, s, ind) => `<w:p><w:pPr><w:pStyle w:val="${st}"/>${ind ? '<w:ind w:left="1276"/>' : ''}</w:pPr><w:r><w:t xml:space="preserve">${X(s)}</w:t></w:r></w:p>`, BU = /^\s*[-•–·*]\s*/;
+  const lines = s => String(s || '').split('\n').map(x => x.trimEnd()).filter(x => x.trim());
+  const tx = s => { const L = lines(s); return L.length ? L.map(x => BU.test(x) ? P('BulletList1', x.replace(BU, ''), 1) : P('TextIndent', x)).join('') : P('TextIndent', '–'); };
+  const sub = (st, L) => { L = L.filter(([, s]) => lines(s).length); return L.length ? L.map(([n, s]) => P(st, n) + tx(s)).join('') : ''; };
+  const bed = sub('111Title', [['Bestimmende Lageentwicklungsmöglichkeit', p.blem], ['Weitere Lageentwicklungsmöglichkeiten', p.wlem], ['In allen Fällen', p.iaf]]);
+  const ba = sub('11Title', [['Personelles', p.pers], ['Nachrichtendienst', p.nd], ['Einsatz', p.eins], ['Logistik', p.log], ['Führungsunterstützung', p.fu]]);
+  const B = P('1Maintitle', 'Orientierung') + P('11Title', 'Lage') + tx(p.lage) + P('11Title', 'Erhaltener Auftrag') + tx(p.erh ?? [t.taetigkeit, t.bem].filter(Boolean).join('\n')) + P('11Title', 'Bedrohung') + (bed || P('TextIndent', '–'))
+    + P('1Maintitle', 'Absicht') + tx(r.absicht)
+    + P('1Maintitle', 'Aufträge') + (c.sub.map(([z, n]) => P('11Title', n) + BEF_DOCX.tbl[0] + (lines(auf[z] || apDauf(t, V, z)).map(x => P('BulletList1', x.replace(BU, ''))).join('') || '<w:p><w:r><w:t>–</w:t></w:r></w:p>') + BEF_DOCX.tbl[1]).join('') || P('TextIndent', '–'))
+    + P('1Maintitle', 'Besondere Anordnungen') + (ba || P('TextIndent', '–')) + P('1Maintitle', 'Standorte') + tx(r.standort);
+  const z = D.zuege.find(x => x.id === c.e), g = !z && c.kind === 'gr' ? D.zuege.flatMap(x => x.gruppen).find(x => x.id === c.e) : null;
+  const ORG = c.kind === 'kp' ? (D.meta.verband || 'Kp') : c.name, FN = c.kind === 'kp' ? 'Kdt' : c.kind === 'zug' ? 'Zfhr' : 'Grfhr', NAME = ((c.kind === 'kp' ? D.meta.kdt : (z || g || {}).fuehrer) || '').trim();
+  const d = new Date(), pd = n => String(n).padStart(2, '0'), DAT = `${pd(d.getDate())}.${pd(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const fn = `Befehl_${(t.datum || '').replace(/-/g, '')}_${(t.taetigkeit || 'Einsatz').replace(/[^\wÀ-ž-]+/g, '_').replace(/^_|_$/g, '')}.docx`;
+  const v = { BODY: B, KOPF: ORG + '\n' + FN, BETREFF: 'Befehl ' + (t.taetigkeit || t.kategorie || 'Einsatz'), ORG, NAME, FN, GEHT: c.sub.map(s => s[1]), ORT: '', DECK: '' };
+  const tk = { DATUM: DAT, AUTOR: X((NAME ? NAME + ' / ' : '') + FN + ' ' + ORG), DATEI: X(fn), NOW: d.toISOString().replace(/\.\d+Z$/, 'Z') };
+  const mk = L => L.map(x => { if (typeof x === 'string') return x; const [orig, fil, k] = x, w = v[k]; if (k === 'BODY') return w; if (Array.isArray(w)) return w.length ? w.map(s => fil.replace('{{V}}', R(s))).join('') : orig; return w ? fil.replace('{{V}}', R(w)) : orig; }).join('').replace(/\{\{(\w+)\}\}/g, (m, k) => tk[k] ?? m);
+  const en = new TextEncoder(), b64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+  const F = BEF_DOCX.z.map(([n, cr, us, s]) => [n, b64(s), cr, us, 8]);
+  [['[Content_Types].xml', 'ct'], ['word/document.xml', 'doc'], ['word/footer1.xml', 'f1'], ['word/footer2.xml', 'f2'], ['docProps/core.xml', 'core']].forEach(([n, k]) => { const u = en.encode(mk(BEF_DOCX[k])); F.push([n, u, crc32(u), u.length, 0]); });
+  F.sort((a, b) => (b[0] === '[Content_Types].xml') - (a[0] === '[Content_Types].xml'));
+  return { blob: zipMake(F), fn }; } finally { ui.ap = o; } }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-befdocx]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
+  const t = D.termine.find(x => x.id === b.dataset.befdocx), R = t && befDocx(t); if (!R) return; const a = document.createElement('a'); a.href = URL.createObjectURL(R.blob); a.download = R.fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, true);
 const AP_ST = ['Problemerfassung', 'Beurteilung der Lage', 'Entschluss', 'Planentwicklung', 'Befehlsausgabe'];
 const AP_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>';
 var AP_PEND = {};
@@ -877,7 +914,7 @@ function viewAktion() { if (AP5 && AP5 === ui.ap) { ui.apS = 5; ui.apP = 0; AP5 
       ['Besondere Anordnungen', bl('Personelles', p.pers) + bl('Nachrichtendienst', p.nd) + bl('Einsatz', p.eins) + bl('Logistik', p.log) + bl('Führungsunterstützung', p.fu)],
       ['Standorte', mp('LRU', 'U').replace('@@', tx(r.standort))]], NS = SL.length, NO = [1, 1, 1, 2, 3, 4, 5];
     const k = Math.min(n, NS - 1);
-    h += `<div class="ap-pr" id="ap-pr"><div class="ap-ph"><i>${NO[k]}</i><b>${k < 3 ? 'Orientierung · ' : ''}${SL[k][0]}</b><span class="ap-pn"><button data-app="-1" title="Zurück">‹</button><em>${k + 1}/${NS}</em><button data-app="1" title="Weiter">›</button><button data-apfs="1" title="Vollbild">⤢</button><button data-prbef="${esc(t.id)}" title="Befehl drucken"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button></span></div><div class="ap-pc">${SL[k][1] || '<p class="empty">–</p>'}</div></div>`;
+    h += `<div class="ap-pr" id="ap-pr"><div class="ap-ph"><i>${NO[k]}</i><b>${k < 3 ? 'Orientierung · ' : ''}${SL[k][0]}</b><span class="ap-pn"><button data-app="-1" title="Zurück">‹</button><em>${k + 1}/${NS}</em><button data-app="1" title="Weiter">›</button><button data-apfs="1" title="Vollbild">⤢</button><button data-prbef="${esc(t.id)}" title="Befehl drucken"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button><button data-befdocx="${esc(t.id)}" title="Befehl als Word">${DOCX_IC}</button></span></div><div class="ap-pc">${SL[k][1] || '<p class="empty">–</p>'}</div></div>`;
   }
   return h + '</div>'; }
 function apTop() { const F = document.getElementById('fk-ftabs'), hi = document.querySelector('header.app-head .hdr-icons'); if (!F || !hi) return; const on = document.body.classList.contains('fk-full') && !MOBQ() && !F.hidden;
