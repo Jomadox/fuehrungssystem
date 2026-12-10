@@ -3180,7 +3180,7 @@ function viewRapport() { const t = krT(); if (!t) return `<div class="card ap"><
     if (!sel) return h + '<p class="empty">–</p></div>';
     const dn = s => KR_PALF.some(([k]) => (N[s.id + '|' + k] || '').trim());
     h += `<div class="kr-subs">${subs.map(s => `<button data-krz="${esc(s.id)}" class="${s === sel ? 'on' : ''}${dn(s) ? ' dn' : ''}">${(window.fkSigIcon && fkSigIcon(s.id)) || ''}<span>${esc(s.name)}</span></button>`).join('')}</div>`;
-    const body = { P: `<details class="kr-x" open><summary>Statusmeldung</summary>${lstMeldHtml(lstMeld(sel.name, lstEval(sel.kind, sel.id)))}</details>`, A: krKomp(sel, t.datum), L: `<details class="kr-x"><summary>Statusübersicht</summary>${lstBlock(sel.kind, sel.id, sel.name, { px: isMob() ? 240 : 260, meld: false })}</details>`, F: '' };
+    const body = { P: '', A: krKomp(sel, t.datum), L: `<details class="kr-x"><summary>Statusübersicht</summary>${lstBlock(sel.kind, sel.id, sel.name, { px: isMob() ? 240 : 260, meld: false })}</details>`, F: '' };
     h += `<div class="kr-palf">${KR_PALF.map(([k, n]) => `<section class="kr-s"><h3><i>${k}</i>${n}</h3>${body[k]}${nt(sel.id + '|' + k)}</section>`).join('')}</div>`; }
   else { const d = addDays(t.datum, S); h += `<div class="kr-dh"><b>${esc(fmtDay(d))}</b></div>${krDay(d)}${nt('T' + S)}`; }
   return h + '</div>'; }
