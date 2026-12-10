@@ -8,9 +8,11 @@ await m.click('#fk-ftabs [data-ft="komp"]');await m.waitForTimeout(500);
 let r=await m.evaluate(()=>({t:document.querySelectorAll('.kk-t').length,n:kkCat().ids.length,l1:document.querySelectorAll('.kk-t.l1').length,l0:document.querySelectorAll('.kk-t.l0').length,x:document.querySelectorAll('.kk-x').length,ow:document.documentElement.scrollWidth>innerWidth+2,wk:document.querySelectorAll('.kk-wb').length,ed:!!document.querySelector('[data-kked]'),sv:document.querySelector('.kk-svg').getBoundingClientRect().width}));
 console.log(w,r);ok(r.n===102&&r.t===102&&r.l1===5&&r.l0===5&&r.x===102&&!r.ow&&r.wk===8&&r.ed&&r.sv>300,'kreis');
 // Familie heranzoomen, Mitte = zurück
-await ck(m,'[data-kkn="1.3"]');let fz=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,document.querySelectorAll('.kk-ls .kk-li').length,document.querySelectorAll('.kk-ls .kk-li.l2').length,!!document.querySelector('.kk-inf')]);console.log('liste',fz);ok(fz[0]===102&&fz[1]===39&&fz[2]===9&&fz[3],'liste');
-await ck(m,'.kk-ls [data-kkn="1.3.3.2"]');ok(await m.evaluate(()=>ui.kkSel==='1.3.3.2'&&!!document.querySelector('.kk-li.sel')&&!!document.querySelector('.kk-ls')),'liste wählen');
-await ck(m,'[data-kkfx]');ok(await m.evaluate(()=>!document.querySelector('.kk-ls')&&!ui.kkSel),'liste zu');
+await ck(m,'[data-kkn="1.3"]');let fz=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,document.querySelectorAll('.kk-inf .kk-li').length,!!document.querySelector('.kk-inf')]);console.log('liste',fz);ok(fz[0]===102&&fz[1]===9&&fz[2],'liste');
+await ck(m,'.kk-inf [data-kkn="1.3.3"]');ok(await m.evaluate(()=>ui.kkSel==='1.3.3'&&document.querySelectorAll('.kk-inf .kk-li').length===6),'liste tiefer');
+await ck(m,'.kk-inf [data-kkn="1.3.3.2"]');r=await m.evaluate(()=>[ui.kkSel,document.querySelectorAll('.kk-inf .kk-sd').length]);console.log('blatt',r);ok(r[0]==='1.3.3.2'&&r[1]>100,'blatt sdt');
+await ck(m,'.kk-bk');ok(await m.evaluate(()=>ui.kkSel==='1.3.3'),'zurück');
+await ck(m,'[data-kksel]');ok(await m.evaluate(()=>!document.querySelector('.kk-inf')&&!ui.kkSel),'liste zu');
 // Mitte: Verband wählen
 await ck(m,'[data-kkz]');r=await m.evaluate(()=>[document.querySelectorAll('.kk-vb .kk-sg').length,!!document.querySelector('.kk-vb .kk-up')]);console.log('vb',r);ok(r[0]===4&&!r[1],'vb popup');
 await m.evaluate(()=>document.querySelectorAll('.kk-vb .kk-sg')[1].click());await m.waitForTimeout(300);r=await m.evaluate(()=>[!!ui.akM.z,!document.querySelector('.kk-vb')]);ok(r[0]&&r[1],'vb gewählt');
@@ -38,12 +40,12 @@ r=await m.evaluate(()=>{const n=(D.meta.kkNeu||[])[0];return [n&&n.p,document.qu
 await ck(m,'[data-kkdel]');ok(await m.evaluate(()=>document.querySelectorAll('.kk-t').length===102&&!D.meta.kkNeu.length),'neu löschen');
 await ck(m,'[data-kked]');
 // Gruppe: Stand als Band
-await m.click('.kk-sg >> nth=0');await m.waitForTimeout(300);await m.click('.kk-sg >> nth=0');await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.g&&!ui.akM.p),'gr');
+await ck(m,'[data-kkz]');await m.evaluate(n=>document.querySelectorAll('.kk-vb .kk-sg:not(.kk-up)')[n].click(),0);await m.waitForTimeout(300);await ck(m,'[data-kkz]');await m.evaluate(n=>document.querySelectorAll('.kk-vb .kk-sg:not(.kk-up)')[n].click(),0);await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.g&&!ui.akM.p),'gr');
 await m.evaluate(()=>{const ps=D.personen.filter(p=>p.gruppeId===ui.akM.g&&!noAusb(p));ps.forEach(p=>kkSet(p.id,'1.2.1','ok'));kkSet(ps[0].id,'1.3.2','ok');touch();render()});await m.waitForTimeout(300);
 r=await m.evaluate(()=>[document.querySelectorAll('.kk-bf').length,document.querySelectorAll('.kk-bf.lo').length]);console.log('band',r);ok(r[0]>=7&&r[1]>=5,'band');
-await ck(m,'[data-kkn="1.3.2"]');r=await m.evaluate(()=>document.querySelectorAll('.lw-lk').length);ok(r>=2,'fehlende '+r);await ck(m,'[data-kkall]');ok(await m.evaluate(()=>!document.querySelector('.lw-lk')),'alle ✓');
+await ck(m,'[data-kkn="1.3.2.1"]');r=await m.evaluate(()=>document.querySelectorAll('.kk-sd').length);ok(r>=2,'fehlende '+r);await ck(m,'.kk-sd');ok(await m.evaluate(n=>document.querySelectorAll('.kk-sd').length===n-1,r),'sdt ✓');await ck(m,'[data-kkall]');ok(await m.evaluate(()=>!document.querySelector('.kk-sd')),'alle ✓');
 // Soldat: zweimal antippen, Regler
-await m.click('.kk-sg >> nth=1');await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.p&&!!document.querySelector('[data-kkrng]')),'sdt');
+await ck(m,'[data-kkz]');await m.evaluate(n=>document.querySelectorAll('.kk-vb .kk-sg:not(.kk-up)')[n].click(),1);await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.p&&!!document.querySelector('[data-kkrng]')),'sdt');
 await pd(m,'[data-kkn="1.1.2"]');await pd(m,'[data-kkn="1.1.2"]');await m.waitForTimeout(200);ok(await m.evaluate(()=>ausbGet(ui.akM.p,'k:1.1.2')==='ok'),'doppeltipp');
 await m.evaluate(()=>{const e=document.querySelector('[data-kkrng]');e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});await m.waitForTimeout(300);
 ok(await m.evaluate(()=>ausbGet(ui.akM.p,'k:1.2.1')===''&&document.querySelector('[data-kkrng]').value==='1'),'regler 1');

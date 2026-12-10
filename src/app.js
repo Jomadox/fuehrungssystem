@@ -2683,31 +2683,33 @@ function viewAusbildung() {
   const edb = !kp ? '' : `<button class="ak-eye kk-pe${pe ? ' on' : ''}" data-kked title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
   const kSig = k => k[0] === 'p' ? `<svg viewBox="-40 -34 80 76" width="30" height="28">${lwSdt('ks' + k.slice(2))}</svg>` : `<svg viewBox="-34 -34 68 60" width="36" height="30">${lwSig(k[0] === 'z' ? '●●●' : '●●')}</svg>`;
   const wkB = Array.from({ length: W }, (_, i) => i + 1).map(w => `<button class="kk-wb${w === wS ? ' on' : ''}${w === wN ? ' now' : ''}${cnt[w] ? ' has' : ''}" data-kkw="${w}" title="Woche ${w} · ${lwWoD(w)}${cnt[w] ? ' · ' + cnt[w] : ''}">${w}</button>`).join('');
-  let t = `<div class="lw2-top kk-top">${z ? d.crumb : ''}<div class="kk-line"><div class="lw-kids kk-sigs">${kids.map(([k, n, l, on]) => { const v = pct(l); return `<button class="kk-sg${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)} · ${v} %">${kSig(k)}<span class="kk-sn">${esc(n)}</span><span class="kk-lb"><span style="width:${v}%" class="${v * 2 >= 100 ? '' : 'lo'}"></span></span></button>`; }).join('')}</div><div class="kk-wk">${wkB}</div></div>`;
+  let t = `<div class="lw2-top kk-top">`;
   if (p) t += `<div class="lw-reg" title="erfüllt bis Woche"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('lwr')}</svg><input type="range" class="lw-rng" data-kkrng="${esc(p.id)}" min="0" max="${W}" step="1" value="${sv}"${ed ? '' : ' disabled'}><b>W${sv}</b></div>`;
   t += `</div>`;
   /* gewählte Kachel */
   let a = '';
   if (sel) { const n = N[sel], S0 = S[sel], wl = wks(sel), fl = kkFnOf(sel), path = []; for (let x = n.p; x && x !== '0'; x = N[x].p) path.unshift(N[x].t);
-    a = `<div class="lw-inf lw2-inf kk-inf"><div class="lw-it"><span class="lw-itl"><span>${path.length ? `<small>${esc(path.join(' › '))}${n.g ? ' · ' + esc(n.g) : ''}</small><br>` : ''}${pe ? `<input class="kk-tx" data-kktx="${esc(sel)}" value="${esc(n.t)}" maxlength="100" title="Bezeichnung">` : `<b>${esc(n.t)}</b>`}</span></span>${wl.length ? `<span class="kk-iw">W${wl.length > 2 ? wl[0] + '–' + wl[wl.length - 1] : wl.join(', ')}</span>` : ''}<button class="lw-xb" data-kksel="" title="schliessen">✕</button></div>`;
-    a += `<div class="kk-fn">${[['', 'alle']].concat(FN_L.map(f => [f[0], f[0]])).map(([f, tl]) => { const on = f ? fl.includes(f) : !fl.length, F = FN_L.find(x => x[0] === f); return `<button class="kk-fb${on ? ' on' : ''}" ${pe ? `data-kkfn="${esc(f)}"` : 'disabled'} title="${esc(tl)}">${F ? fnSvg(F[2]) : 'alle'}</button>`; }).join('')}</div>`;
-    if (p) { const L = LV[sel].filter(x => kkPfl(p, x)), v = !L.length ? 'np' : L.every(x => st(p, x) === 'ok') ? 'ok' : ''; a += `<div class="lw-ia"><button class="lw-st lw-st-${v || 'leer'}" ${ed && v !== 'np' ? `data-kkms="${esc(p.id)}"` : 'disabled'} title="${v === 'ok' ? 'erfüllt' : v === 'np' ? 'nicht pflichtig' : 'offen'}">${v === 'ok' ? '✓' : v === 'np' ? '–' : ''}</button>${n.l < 3 && L.length > 1 ? `<b class="lw-cnt">${L.filter(x => st(p, x) === 'ok').length}/${L.length}</b>` : ''}</div>`; }
-    else if (S0.R) { const lack = ps.filter(x => LV[sel].some(l => st(x, l) === '')); a += `<div class="lw-ia">${lwRing(Math.round(100 * S0.n / S0.R))}<b class="lw-cnt">${S0.n}/${S0.R}</b>${ed ? `<button class="lw-all" data-kkall title="alle ✓">✓</button>` : ''}</div>${lack.length && g ? `<div class="lw-lack">${lack.map(x => `<button class="lw-lk" ${inZug(x.gruppeId) ? `data-kkms="${esc(x.id)}"` : 'disabled'} title="✓">${esc(nameNV(x) || x.funktion || '?')}</button>`).join('')}</div>` : ''}`; }
+    const par = n.p && n.p !== '0' ? n.p : null, leaf = kkLeaf(sel); let i = 0;
+    a = `<div class="lw-inf lw2-inf kk-inf"><div class="lw-it">${par ? `<button class="lw-xb kk-bk" data-kkn="${par}" title="${esc(N[par].t)}">‹</button>` : ''}<span class="lw-itl"><span>${path.length ? `<small>${esc(path.join(' › '))}</small><br>` : ''}${pe ? `<input class="kk-tx" data-kktx="${esc(sel)}" value="${esc(n.t)}" maxlength="100" title="Bezeichnung">` : `<b>${esc(n.t)}</b>`}</span></span>${wl.length ? `<span class="kk-iw">W${wl.length > 2 ? wl[0] + '–' + wl[wl.length - 1] : wl.join(', ')}</span>` : ''}<button class="lw-xb" data-kksel="" title="schliessen">✕</button></div>`;
+    if (pe) a += `<div class="kk-fn">${[['', 'alle']].concat(FN_L.map(f => [f[0], f[0]])).map(([f, tl]) => { const on = f ? fl.includes(f) : !fl.length, F = FN_L.find(x => x[0] === f); return `<button class="kk-fb${on ? ' on' : ''}" data-kkfn="${esc(f)}" title="${esc(tl)}">${F ? fnSvg(F[2]) : 'alle'}</button>`; }).join('')}</div>`;
     if (pe && n.l === 1) a += `<div class="kk-add"><input class="kk-ni" data-kkni placeholder="${esc(n.t)} +" maxlength="80"><button class="lw-all" data-kkadd title="hinzufügen">+</button></div>`;
     if (pe && n.neu) a += `<div class="kk-add"><button class="kk-del" data-kkdel title="löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`;
+    if (!leaf) { /* direkt abgeleitete Kompetenzen */
+      a += `<div class="kk-ls">${n.k.map(id => { const c = N[id], C0 = S[id], cw = wks(id), f = C0.R ? C0.n / C0.R : 0, inW = wS && cw.includes(wS);
+        return `<button class="kk-li${inW ? ' w' : ''}${!C0.R ? ' np' : ''}" data-kkn="${id}" style="--i:${i++}"><span class="kk-ln">${esc(c.t)}</span>${cw.length ? `<i class="kk-lw">${cw.join(' ')}</i>` : ''}${C0.R ? (p ? `<b class="kk-lc${f === 1 ? ' ok' : ''}">${f === 1 ? '✓' : ''}</b>` : `<span class="kk-lb"><span style="width:${Math.round(f * 100)}%" class="${f * 2 >= 1 ? '' : 'lo'}"></span></span>`) : ''}${kkLeaf(id) ? '' : '<span class="kk-ar">›</span>'}</button>`; }).join('')}</div>`; }
+    else if (p) { const v = st(p, sel); a += `<div class="lw-ia"><button class="lw-st lw-st-${v || 'leer'}" ${ed && v !== 'np' ? `data-kkms="${esc(p.id)}"` : 'disabled'} title="${v === 'ok' ? 'erfüllt' : v === 'np' ? 'nicht pflichtig' : 'offen'}">${v === 'ok' ? '✓' : v === 'np' ? '–' : ''}</button></div>`; }
+    else { /* Sdt, welche die Kompetenz noch nicht haben */
+      const lack = ps.filter(x => st(x, sel) === '');
+      a += `<div class="lw-ia">${lwRing(S0.R ? Math.round(100 * S0.n / S0.R) : 0)}<b class="lw-cnt">${S0.n}/${S0.R}</b>${ed && lack.length ? `<button class="lw-all" data-kkall title="alle ✓">✓</button>` : ''}</div>`;
+      a += `<div class="kk-ls">${lack.map(x => { const gx = D.zuege.flatMap(zz => zz.gruppen).find(y => y.id === x.gruppeId); return `<button class="kk-li kk-sd" ${inZug(x.gruppeId) ? `data-kkms="${esc(x.id)}"` : 'disabled'} style="--i:${i++}" title="✓"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('kl' + i)}</svg><span class="kk-ln">${esc(nameNV(x) || x.funktion || '?')}</span>${!g && gx ? `<small>${esc(gx.name)}</small>` : ''}<b class="kk-lc"></b></button>`; }).join('')}</div>`; }
     a += `</div>`; }
   if (!D.meta.lwStart && isKp()) Promise.resolve().then(() => { if (!D.meta.lwStart) { D.meta.lwStart = lwMon(); D.meta.upd = nowISO(); touch(); } });
   Promise.resolve().then(kkFit);
-  /* gewählte Familie als Liste (rechts) */
-  const fm = N[ui.kkFam] && N[ui.kkFam].l === 1 ? ui.kkFam : null; let ls = '';
-  if (fm) { let i = 0; const row = (id, lv) => { const n = N[id], S0 = S[id], wl = wks(id), f = S0.R ? S0.n / S0.R : 0, inW = wS && wl.includes(wS);
-      return `<button class="kk-li l${lv}${id === sel ? ' sel' : ''}${inW ? ' w' : ''}${!S0.R ? ' np' : ''}" data-kkn="${id}" style="--i:${i++}"><span class="kk-ln">${esc(n.t)}</span>${wl.length ? `<i class="kk-lw">${wl.join(' ')}</i>` : ''}${S0.R ? (p ? `<b class="kk-lc${f === 1 ? ' ok' : ''}">${f === 1 ? '✓' : ''}</b>` : `<span class="kk-lb"><span style="width:${Math.round(f * 100)}%" class="${f * 2 >= 1 ? '' : 'lo'}"></span></span>`) : ''}</button>`; };
-    ls = `<div class="kk-ls" data-fam="${fm}"><div class="kk-lh"><b>${esc(N[fm].t)}</b><button class="lw-xb" data-kkfx title="schliessen">✕</button></div>${N[fm].k.map(b => row(b, 2) + N[b].k.map(x => row(x, 3)).join('')).join('')}</div>`; }
   /* Mitte antippen: Verband wählen (eine Stufe höher oder Unterstellte) */
   let vbp = ''; if (ui.kkVb) { const up = p ? ['g', g.name, '●●'] : g ? ['z', z.name, '●●●'] : z && (isKp() || d.zs.length > 1) ? ['r', isKp() ? 'Kp' : 'Zug', 'I'] : null;
     vbp = `<div class="kk-vb">${up ? `<button class="kk-sg kk-up" data-mobnav="akM|${up[0]}" title="${esc(up[1])}"><svg viewBox="-34 -34 68 60" width="40" height="34">${lwSig(up[2])}</svg><span class="kk-sn">‹ ${esc(up[1])}</span></button>` : ''}${kids.map(([k, n, l, on]) => `<button class="kk-sg${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${kSig(k)}<span class="kk-sn">${esc(n)}</span></button>`).join('')}</div>`; }
   h = h.replace('<div class="kk-w">', '<div class="kk-w">' + vbp);
-  return `<div class="card lw kk${fm ? ' hasl' : ''}"><div class="kk-side"><div class="pg-tools kk-pt"></div><div class="kk-ed">${edb}</div>${t}${ls}${a}</div>${h}</div>`;
+  return `<div class="card lw kk"><div class="kk-side"><div class="pg-tools kk-pt"></div><div class="kk-ed"><div class="kk-wk">${wkB}</div>${edb}</div>${t}${a}</div>${h}</div>`;
 }
 /* Kreis so gross wie möglich: Höhe bis zum unteren Rand (Handy: Breite) */
 function kkFit() { const e = document.querySelector('.kk-svg'); if (!e) return; if (innerWidth <= 700) { e.style.height = ''; return; } const r = e.getBoundingClientRect(), nav = document.querySelector('#fk-ftabs'), nb = nav && isMob() ? nav.getBoundingClientRect() : null, bot = nb && nb.top > innerHeight / 2 ? nb.top : innerHeight;
@@ -2716,13 +2718,12 @@ window.addEventListener('resize', () => kkFit());
 /* Bedienung */
 const KK_DT = {};
 document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.kk-vb [data-mobnav], .kk-sigs [data-mobnav]')) ui.kkVb = false; }, true);
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kkn],[data-kkz],[data-kkfx],[data-kksel],[data-kkw],[data-kked],[data-kkfn],[data-kkms],[data-kkall],[data-kkadd],[data-kkdel]'); if (!b) return; ev.preventDefault();
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kkn],[data-kkz],[data-kksel],[data-kkw],[data-kked],[data-kkfn],[data-kkms],[data-kkall],[data-kkadd],[data-kkdel]'); if (!b) return; ev.preventDefault();
   const D0 = b.dataset, N = kkCat().N, sel = ui.kkSel;
   if (D0.kkn) { if (Date.now() < (KK_DT.skip || 0)) return; const id = D0.kkn, w = ui.kkW != null ? ui.kkW : lwWoNow();
     if (isKp() && ui.kkEd && ui.kkW && N[id].l !== 1) { kkWoSet(id, w); ui.kkSel = id; }
-    else { ui.kkSel = sel === id ? null : id; let f = id; while (N[f] && N[f].l > 1) f = N[f].p; if (N[f] && N[f].l === 1) ui.kkFam = f; } }
-  else if (D0.kkz != null) { ui.kkVb = !ui.kkVb; ui.kkFam = null; ui.kkSel = null; }
-  else if (D0.kkfx != null) { ui.kkFam = null; ui.kkSel = null; }
+    else ui.kkSel = sel === id && !b.closest('.kk-inf') ? null : id; }
+  else if (D0.kkz != null) { ui.kkVb = !ui.kkVb; ui.kkSel = null; }
   else if (D0.kksel != null) ui.kkSel = null;
   else if (D0.kkw) { const w = +D0.kkw, cur = ui.kkW != null ? ui.kkW : lwWoNow(); ui.kkW = cur === w ? 0 : w; }
   else if (D0.kked != null) { if (!isKp()) return; ui.kkEd = !ui.kkEd; if (ui.kkEd) ui.kkW = 0; }
