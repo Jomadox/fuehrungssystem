@@ -636,3 +636,6 @@ body.fk-ftmap #fk-ftabs{z-index:1200}
 #fk .rs-kb b{padding:1px 7px;border-radius:8px;background:rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(0,0,0,.12)}#fk .rs-kb:hover .rg{background:#fff}
 @media (max-width:700px){#fk .rs-k{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:flex-start;padding:2px 10px 6px;scrollbar-width:none}#fk .rs-kb{flex:none}}
 #fk #sheet .rs-pz [data-zltog]{display:none}#fk #sheet .rs-pz{max-width:420px}#fk #sheet .rs-pz .zl{margin-top:8px}
+/* Beispieldaten: Knopf aktiv, rote Linie oben */
+#fk .fs-pick.on{background:#1d1d1d!important;color:#fff!important}#fk .fs-pick.on svg{color:#fff}
+html.bsp body::after{content:'';position:fixed;left:0;right:0;top:0;height:3px;background:#ff0000;z-index:99999;pointer-events:none}

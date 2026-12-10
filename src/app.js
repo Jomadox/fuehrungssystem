@@ -8,8 +8,12 @@ const setModus = m => { try { localStorage.setItem(MODE_KEY, m); } catch (e) {} 
 const BM = /*__BM_MODE__*/false; // Berufsmilitär: wie Kp Kdt, zusätzlich Kaderselektion
 const UOS = /*__UOS_MODE__*/false; // UOS: eine Klasse (Struktur eines Zuges) mit drei Gruppen, ohne Rollen
 document.querySelectorAll(UOS ? 'details[data-help="ausbildung"]' : BM ? 'details[data-help="kein"]' : 'details[data-help="lektionen"]').forEach(d => d.remove()); if (!BM) document.querySelectorAll('details[data-help="kader"]').forEach(d => d.remove()); // Hilfe: nur der passende Reiter
-const LS_KEY = GR_MODE ? 'fuehrungssystem_grfhr_v1' : UOS ? 'fuehrungssystem_uos_v1' : BM ? 'fuehrungssystem_bm_v1' : 'fuehrungssystem_kp_v1';
-if (BM && !GR_MODE) try { const o = localStorage.getItem('fuehrungssystem_kp_v1'); if (!localStorage.getItem(LS_KEY) && o) localStorage.setItem(LS_KEY, o); } catch (e) {} // Daten der bisherigen Kp-Version übernehmen
+/* Beispieldaten (Einstellungen): eigener Speicher, eigene Daten bleiben unberührt */
+const BSP_KEY = 'fuehrungssystem_beispiel_v1', BSP = !GR_MODE && !UOS && (() => { try { return localStorage.getItem(BSP_KEY) === '1'; } catch (e) { return false; } })();
+const bspSet = on => { try { if (on) { localStorage.setItem(BSP_KEY, '1'); localStorage.removeItem(LS_KEY_0 + '_beispiel'); } else localStorage.removeItem(BSP_KEY); } catch (e) {} location.reload(); };
+const LS_KEY_0 = GR_MODE ? 'fuehrungssystem_grfhr_v1' : UOS ? 'fuehrungssystem_uos_v1' : BM ? 'fuehrungssystem_bm_v1' : 'fuehrungssystem_kp_v1', LS_KEY = BSP ? LS_KEY_0 + '_beispiel' : LS_KEY_0;
+if (BSP) document.documentElement.classList.add('bsp');
+if (BM && !GR_MODE && !BSP) try { const o = localStorage.getItem('fuehrungssystem_kp_v1'); if (!localStorage.getItem(LS_KEY) && o) localStorage.setItem(LS_KEY, o); } catch (e) {} // Daten der bisherigen Kp-Version übernehmen
 const DEMO_MAP = "__DEMO_MAP__";
 const DEMO_MAP_W = __DEMO_MAP_W__, DEMO_MAP_H = __DEMO_MAP_H__;
 const KAT = ['Einsatz','Ausbildung','Ressource','Rapport','Logistik','Besonderes'], RES_ART = ['EV','MoE','MiE','NaE','WEB','ID','Ausgang','Urlaub','Ruhe','ABV','Sport'];
@@ -50,7 +54,7 @@ const fmtDT = s => { if (!s) return ''; const [d, t] = s.split('T'); return fmtD
 const fmtStand = () => { const s = D.meta.stand; if (!s) return '–'; const d = new Date(s); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 
 /* ===================== Rollen ===================== */
-const ROLE_KEY = UOS ? 'fuehrungssystem_uos_rolle_v1' : 'fuehrungssystem_rolle_v1';
+const ROLE_KEY = UOS ? 'fuehrungssystem_uos_rolle_v1' : BSP ? 'fuehrungssystem_rolle_beispiel_v1' : 'fuehrungssystem_rolle_v1';
 let ROLE = (() => { try { return localStorage.getItem(ROLE_KEY) || 'kp'; } catch (e) { return 'kp'; } })();
 const isKp = () => !UOS && (ROLE === 'kp' || ROLE === 'bm'); // BM und Kp Kdt bearbeiten alles
 const isBMr = () => BM && ROLE === 'bm';
@@ -120,6 +124,124 @@ function defaultStructure(d) {
     sys.bem = ''; d.systeme[g.id] = sys;
   }));
 }
+/* Beispieldaten (Einstellungen → Beispieldaten): Kp mit Zügen und Gruppen samt Funktionen (inkl. BES, Fahrer), laufende Woche mit Ausbildung,
+   Rapporten (KR mit Traktanden), Einsätzen mit Aktionsplanung (eine fertig, eine in Arbeit), Kompetenzstand nach Stoffplan, Mittel und Status, Lage */
+function bspData() {
+  const d = blankData(), D0 = D, R0 = ROLE; D = d; ROLE = 'kp';
+  try { bspFill(d); } finally { D = D0; ROLE = R0; _elCache = null; }
+  d.meta.stand = new Date().toISOString(); d.meta.fresh = true; d.meta.bsp = 1;
+  return d;
+}
+function bspFill(d) {
+  const today = isoDay(new Date()), M = mondayOf(today), day = i => addDays(M, i);
+  d.meta.verband = 'Kp 14-1/1'; d.meta.kdt = 'Hptm Muster'; d.meta.tag = today; d.meta.lwStart = addDays(M, -21); d.meta.startH = 5; d.meta.endH = 24;
+  const mk = (name, grs) => ({ id: 'z' + uid(), name, fuehrer: '', stv: '', gruppen: grs.map(g => ({ id: 'g' + uid(), name: g, fuehrer: '' })) });
+  d.zuege = [mk('Servizio', ['Kdo Gr', 'Log Gr', 'Si Gr']), mk('Ambos', ['Uno', 'Due', 'Tre', 'Quattro']), mk('Bivio', ['Uno', 'Due', 'Tre', 'Quattro']), mk('Canale', ['Uno', 'Due', 'Tre', 'Quattro'])];
+  const Z = n => d.zuege.find(z => z.name === n), G = (zn, gn) => Z(zn).gruppen.find(g => g.name === gn).id;
+  const S = Z('Servizio').id, A = Z('Ambos').id, B = Z('Bivio').id, C = Z('Canale').id, KAMPF = ['Ambos', 'Bivio', 'Canale'];
+  [['Ambos', 'Lt Keller', 'Wm Frei'], ['Bivio', 'Lt Meier', 'Wm Gerber'], ['Canale', 'Lt Brunner', 'Wm Huber'], ['Servizio', 'Hptfw Steiner', 'Fw Baumann']].forEach(([z, f, s]) => { Z(z).fuehrer = f; Z(z).stv = s; });
+  /* Personal mit Funktionen */
+  const NN = ['Muster', 'Keller', 'Meier', 'Brunner', 'Frei', 'Gerber', 'Huber', 'Steiner', 'Baumann', 'Fischer', 'Weber', 'Schmid', 'Graf', 'Wyss', 'Roth', 'Suter', 'Moser', 'Bühler', 'Zürcher', 'Hofer', 'Lüthi', 'Kunz', 'Marti', 'Bachmann', 'Widmer', 'Ammann', 'Egli', 'Kaufmann', 'Lehmann', 'Vogel', 'Bieri', 'Odermatt'];
+  const VN = ['Marco', 'Luca', 'Jan', 'Nico', 'Simon', 'Lars', 'Tim', 'Noah', 'Elias', 'Jonas', 'David', 'Fabian', 'Kevin', 'Raphael', 'Samuel', 'Joel', 'Dominik', 'Florian', 'Pascal', 'Lukas', 'Levin', 'Andrin', 'Silvan'];
+  let k = 0; const P = (gid, funktion, grad) => { const p = { id: 'p' + uid(), gruppeId: gid, funktion, grad, name: NN[(k * 7) % NN.length] + ' ' + VN[(k * 5) % VN.length], mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' }; k++; d.personen.push(p); return p; };
+  d.zuege.forEach(z => z.gruppen.forEach(g => {
+    const kampf = KAMPF.includes(z.name), fn = kampf ? ['GRFHR', 'TRP C', 'LMG', 'RGW', 'DRO', 'INF', 'INF', 'INF', 'FAHRER', 'BES', 'BES']
+      : g.name === 'Kdo Gr' ? ['GRFHR', 'GEF O', 'GEF O', 'TRP C', 'FAHRER', 'INF', 'INF'] : g.name === 'Log Gr' ? ['GRFHR', 'FAHRER', 'FAHRER', 'INF', 'INF', 'INF'] : ['GRFHR', 'TRP C', 'LMG', 'INF', 'INF', 'INF', 'INF', 'FAHRER'];
+    const ps = fn.map((f, i) => P(g.id, f, f === 'GRFHR' ? 'Kpl' : f === 'GEF O' ? 'Wm' : i === 9 && g.name === 'Quattro' ? 'Wm' : 'Sdt'));
+    g.fuehrer = 'Kpl ' + ps[0].name.split(' ')[0];
+    ps.forEach(p => { p.mi = p.funktion === 'LMG' ? { lmg: 1, mLmg: 800 } : p.funktion === 'RGW' ? { rgw: 1, mRgw: 4 } : p.funktion === 'GRFHR' ? { zf: 1, mHg: 6, mNbk: 4, san: 1 } : p.funktion === 'INF' ? { mStgw: 240 } : {}; });
+    const sys = {}; d.meta.systemTypen.forEach(t => sys[t] = 'ok'); sys.bem = '';
+    sys.fz = kampf ? [{ id: 'f' + uid(), typ: 'spz', nr: 'M+' + (30000 + k * 7), mi: { km: 400 } }] : g.name === 'Log Gr' ? [{ id: 'f' + uid(), typ: 'gmtf', nr: 'M+' + (40000 + k), mi: { km: 600 } }, { id: 'f' + uid(), typ: 'mtf', nr: 'M+' + (41000 + k), mi: { km: 600 } }] : [{ id: 'f' + uid(), typ: 'mtf', nr: 'M+' + (42000 + k), mi: { km: 500 } }];
+    d.systeme[g.id] = sys; }));
+  d.meta.miPers = 1;
+  /* Status: Ausfälle, Mängel, Mittel-Ist */
+  const pers = gid => d.personen.filter(p => p.gruppeId === gid);
+  pers(G('Bivio', 'Uno'))[6].status = 'verletzt (selbständig)'; pers(G('Bivio', 'Uno'))[6].bem = 'Knöchel';
+  pers(G('Canale', 'Tre'))[5].status = 'abwesend'; pers(G('Canale', 'Tre'))[6].status = 'abwesend'; pers(G('Canale', 'Tre'))[7].status = 'verletzt (nicht selbständig)';
+  pers(G('Ambos', 'Due'))[1].mat = 'Mangel'; pers(G('Ambos', 'Due'))[1].bem = 'Funkgerät defekt';
+  pers(G('Canale', 'Quattro'))[2].mun = 'Mangel';
+  const M0 = mondayOf(isoDay(new Date())); pers(G('Bivio', 'Due'))[7].abw = { a: 'U', von: addDays(M0, 3), bis: addDays(M0, 4) }; pers(G('Ambos', 'Tre'))[5].abw = { a: 'K', von: addDays(M0, 1), bis: addDays(M0, 2) };
+  Object.assign(d.systeme[G('Canale', 'Tre')], { Funk: 'eingeschränkt', bem: 'LMG in Reparatur', miIst: { lmg: 0, mLmg: 0 } });
+  Object.assign(d.systeme[G('Ambos', 'Quattro')], { miIst: { km: 120, mRgw: 2 } });
+  Object.assign(d.systeme[G('Servizio', 'Log Gr')], { miIst: { km: 250 } });
+  /* Orte (LV95, Raum Birmensdorf) */
+  const LL = (E, N) => { const y = (E - 2600000) / 1e6, x = (N - 1200000) / 1e6; return [(16.9023892 + 3.238272 * x - 0.270978 * y * y - 0.002528 * x * x - 0.0447 * y * y * x - 0.0140 * x * x * x) * 100 / 36, (2.6779094 + 4.728982 * y + 0.791484 * y * x + 0.1306 * y * x * x - 0.0436 * y * y * y) * 100 / 36]; };
+  const g0 = BM_GEO_DEF(), FR = (E, N) => [(E - (g0.e - g0.w / 2)) / g0.w, ((g0.n + g0.h / 2) - N) / g0.h];
+  const O = { kp: [2674000, 1249000, 'KP Birmensdorf'], om: [2674450, 1249450, 'Ortskampfanlage'], sp: [2672300, 1247300, 'Schiessplatz'], br: [2673300, 1249900, 'Reppischbrücke'], le: [2675200, 1248150, 'Lettenmatt'],
+    wu: [2675650, 1249300, 'Wulken'], bt: [2673800, 1247600, 'Breit'], gu: [2672800, 1250600, 'Gupf'], pa: [2674200, 1248700, 'Fahrzeugpark'], ws: [2673400, 1248400, 'Waldstück Risi'] };
+  d.fkU = { kp: { lat: LL(...O.kp)[0], lng: LL(...O.kp)[1] } };
+  d.zuege.forEach(z => { const o = z.name === 'Servizio' ? O.kp : z.name === 'Ambos' ? O.pa : z.name === 'Bivio' ? [2674150, 1248850] : [2673900, 1248800]; const [la, ln] = LL(o[0], o[1]); d.fkU[z.id] = { lat: la, lng: ln, follow: false }; });
+  /* Kompetenzen: Wochen 1–8 nach Reihenfolge im Stoffplan, Stand bis Woche 3 weitgehend, Woche 4 teilweise */
+  const L = STOFF().map(o => o.nr), per = Math.ceil(L.length / 8), wo = {}; L.forEach((n, i) => wo[n] = Math.min(8, Math.floor(i / per) + 1)); d.meta.kkWo = wo;
+  const ausb = d.personen.filter(p => !noAusb(p)), ok = (p, n) => d.ausb.push({ id: ausbId(p.id, n), pid: p.id, thema: n, st: 'ok' });
+  ausb.forEach((p, i) => L.forEach((n, j) => { const w = wo[n], h = (i * 31 + j * 17) % 100; if (w <= 2 ? h < 96 : w === 3 ? h < 85 : w === 4 ? h < 35 : false) ok(p, n); }));
+  d.personen.filter(p => p.funktion === 'FAHRER').forEach((p, i) => ok(p, FZ_KOMP[i % 3 === 0 ? 'mtf' : 'spz']));
+  d.personen.filter(p => p.funktion === 'FAHRER' && /Log|Kdo/.test((grOf(p.gruppeId) || { g: {} }).g.name || '')).forEach(p => { ok(p, FZ_KOMP.mtf); ok(p, FZ_KOMP.gmtf); });
+  const KW = w => L.filter(n => wo[n] === w), KS = (w, a, n) => KW(w).slice(a, a + n).join(', ');
+  /* Termine der laufenden Woche */
+  const T = (i, von, bis, element, kategorie, taetigkeit, o = {}) => { const t = NEW(katNorm(Object.assign({ id: 't' + uid(), datum: day(i), von, bis, element, kategorie, taetigkeit, ort: '', abhaengig: '' }, o))); if (o.at) { const q = O[o.at], [la, ln] = LL(q[0], q[1]); t.lat = la; t.lng = ln; t.ort = t.ort || q[2]; delete t.at; } d.termine.push(t); return t; };
+  const KR_N = ['Absicht Kdt für die Woche: Ausbildung Sperren und Angriff im überbauten Gelände', 'Woche 3 abgeschlossen, Stand Kompetenzen grün', 'Schwergewicht Woche 4: Stgw, LMG, RGW', 'Wachtablösung neu 18:00', 'Nachschub Mun bis Mi', 'Canale Tre: 2 Abwesende', 'Einsatz Mi und Fr', ''];
+  for (let i = 0; i < 5; i++) {
+    T(i, '06:00', '06:15', 'kp', 'Rapport', 'Hauptverlesen', { res: 'HV', at: 'kp' });
+    T(i, '11:45', '12:45', 'kp', 'Ressource', 'Mittagessen', { res: 'MiE' });
+    T(i, '17:30', '18:00', 'kp', 'Rapport', 'Dienstrapport', { res: 'DR', at: 'kp' });
+    T(i, '21:30', '21:45', 'kp', 'Rapport', 'Abendverlesen', { res: 'ABV' });
+  }
+  [0, 3].forEach(i => { const t = T(i, '06:30', '07:15', 'kp', 'Rapport', 'Kompanierapport', { res: 'KR', at: 'kp' }); t.trakt = trTpl('KR').map((x, j) => ({ t: x, n: KR_N[j] || '', ok: day(i) < today || j < 3 })); t.trK = 'KR'; });
+  T(1, '18:00', '18:45', 'kp', 'Rapport', 'Zfhr-Rapport, Befehlsausgabe Einsatz', { at: 'kp' });
+  T(4, '13:30', '14:30', 'kp', 'Rapport', 'Ausbildungsrapport', { res: 'ARK', at: 'kp' });
+  /* Ausbildung je Zug, mit Kompetenzen der laufenden Woche (4) */
+  const AU = (i, von, bis, el, txt, at, w, a, n) => T(i, von, bis, el, 'Ausbildung', txt, { at, kompetenzen: KS(w, a, n) });
+  AU(0, '07:30', '11:30', A, 'Ortskampf Gruppe', 'om', 4, 0, 3); AU(0, '07:30', '11:30', B, 'Schiessausbildung Stgw', 'sp', 4, 3, 3); AU(0, '07:30', '11:30', C, 'Sanitätsdienst, Verwundetentransport', 'kp', 4, 6, 2);
+  AU(0, '13:30', '17:00', A, 'Sperren aufbauen', 'br', 4, 8, 2); AU(0, '13:30', '17:00', B, 'LMG und RGW', 'sp', 4, 10, 2); AU(0, '13:30', '17:00', C, 'Ortskampf Gruppe', 'om', 4, 0, 3);
+  AU(1, '07:30', '11:30', A, 'Schiessausbildung Stgw', 'sp', 4, 3, 3); AU(1, '07:30', '11:30', B, 'Ortskampf Gruppe', 'om', 4, 0, 3); AU(1, '07:30', '11:30', C, 'Sperren aufbauen', 'br', 4, 8, 2);
+  AU(1, '13:30', '17:00', A, 'Drohne, Beobachten und Melden', 'gu', 4, 12, 2); AU(1, '13:30', '17:00', B, 'Sperren aufbauen', 'br', 4, 8, 2); AU(1, '13:30', '17:00', C, 'Schiessausbildung Stgw', 'sp', 4, 3, 3);
+  AU(2, '07:30', '11:00', A, 'Vorbereitung Einsatz', 'pa', 4, 14, 2); AU(2, '07:30', '11:00', B, 'Vorbereitung Einsatz', 'pa', 4, 14, 2); AU(2, '07:30', '11:00', C, 'Vorbereitung Einsatz', 'pa', 4, 14, 2);
+  AU(3, '07:30', '11:30', A, 'Angriff im überbauten Gelände', 'om', 5, 0, 3); AU(3, '07:30', '11:30', B, 'Feuerunterstützung', 'wu', 5, 3, 2); AU(3, '07:30', '11:30', C, 'Angriff im überbauten Gelände', 'om', 5, 0, 3);
+  AU(3, '13:30', '17:00', A, 'Fahrschule SPz', 'pa', 4, 16, 1); AU(3, '13:30', '17:00', B, 'Angriff im überbauten Gelände', 'om', 5, 0, 3); AU(3, '13:30', '17:00', C, 'Feuerunterstützung', 'wu', 5, 3, 2);
+  AU(0, '13:30', '15:00', G('Ambos', 'Quattro'), 'Besatzer: Bordwaffe SPz', 'pa', 4, 16, 1);
+  T(0, '07:00', '17:30', S, 'Logistik', 'KP-Betrieb, Führungsunterstützung', { at: 'kp' }); T(1, '07:00', '17:30', S, 'Logistik', 'KP-Betrieb, Führungsunterstützung', { at: 'kp' });
+  T(1, '15:00', '16:00', G('Servizio', 'Log Gr'), 'Logistik', 'Nachschub Mun 5,6 mm an Züge', { at: 'pa' });
+  T(2, '19:00', '20:00', A, 'Besonderes', 'Parkdienst SPz', { at: 'pa' });
+  T(5, '08:00', '18:00', 'kp', 'Ressource', 'Wochenendurlaub', { res: 'Urlaub' });
+  T(4, '15:00', '17:00', 'kp', 'Ressource', 'Innerer Dienst', { res: 'ID' });
+  /* Lage Rot und eigene Punkte */
+  const LG = (partei, nr, o, bez, anz, mittel, tat, quelle, sig, ri) => { const [x, y] = FR(o[0], o[1]); d.lage.push(NEW({ id: 'l' + uid(), partei, nr, feld: '', bezeichnung: bez, anzahl: anz, mittel, taetigkeit: tat, quelle, zeit: today + 'T' + ri, betrifft: 'kp', aktiv: true, x, y, sig: normSig(sig) })); };
+  LG('Rot', 1, [2675250, 1248100], 'Gegner Gr in Lettenmatt', '6', 'Stgw, 1 LMG', 'hält Gebäude Nord', G('Canale', 'Uno'), { fn: 'inf', size: 'gr' }, '07:40');
+  LG('Rot', 2, [2673600, 1250150], 'Beobachtungsposten', '2', 'Fernglas, Funk', 'beobachtet Brücke', G('Ambos', 'Quattro'), { fn: 'p-beob', size: '' }, '08:15');
+  LG('Rot', 3, [2676100, 1249900], 'Fahrzeuge, vermutlich Aufklärung', '2 Fz', '', 'Bewegung nach Westen', 'kp', { fn: 'pzaufkl', size: 'trp', st: 'gepl' }, '09:30');
+  LG('Blau', 1, O.kp, 'KP Kp', '', '', 'Führung', 'kp', { fn: 'p-stab', size: '' }, '06:00');
+  d.linien = [{ id: 'L' + uid(), typ: 'grenze', ebene: 'zug', pts: [FR(2673700, 1251300), FR(2673950, 1249600), FR(2674300, 1248300), FR(2674500, 1246700)], links: 'Ambos', rechts: 'Bivio', quelle: 'kp' },
+    { id: 'L' + uid(), typ: 'grenze', ebene: 'zug', pts: [FR(2674900, 1251300), FR(2675000, 1249600), FR(2675050, 1248600), FR(2675500, 1246700)], links: 'Bivio', rechts: 'Canale', quelle: 'kp' }].map(NEW);
+  /* Einsatz 1 (Mi): Aktionsplanung fertig, Variante 1 gewählt → Aufträge der Züge */
+  const E1 = T(2, '13:00', '18:00', 'kp', 'Einsatz', 'Sperren Reppischbrücke', { at: 'br', leistung: 'sperren' });
+  const E2 = T(4, '07:30', '11:30', 'kp', 'Einsatz', 'Angriff Lettenmatt', { at: 'le', leistung: 'nehmen' });
+  const sub = (V, tid, i, von, bis, el, txt, at, lst) => { const q = O[at], [la, ln] = LL(q[0], q[1]); (d.apterm || (d.apterm = [])).push(NEW({ id: 't' + uid(), datum: day(i), von, bis, element: el, kategorie: 'Einsatz', taetigkeit: txt, ort: q[2], abhaengig: '', lat: la, lng: ln, leistung: lst, apv: V.id, ap: tid })); };
+  const ap = (t, fn) => { ui.ap = t.id; try { apW(fn); } finally { ui.ap = null; } return (d.befehle || []).find(r => r.id === 'bef|' + t.id); };
+  const r1 = ap(E1, X => {
+    X.teil = [{ id: uid(), t: 'Wo kann der Gegner die Reppisch überschreiten?', prod: 'Skizze Übergänge', hr: 'Zfhr Ambos erkundet bis 10:00', del: A }, { id: uid(), t: 'Welche Mittel brauchen wir für die Sperre?', prod: 'Materialliste', hr: 'Hptfw bis 11:00', del: S }];
+    X.a = { bed: 'Bat hält den Raum Birmensdorf, Kp sperrt im Norden', leist: 'Kein Durchbruch über die Reppisch nach Norden', fg: 'frei: Einsatz der Züge · gebunden: Sperre bis 18:00' };
+    X.vars[0] = Object.assign(X.vars[0], { n: 'Sperre vorne', st: '+ früh wirksam\n+ gute Sicht auf die Brücke', sw: '− wenig Tiefe' });
+    X.vars.push({ id: uid(), n: 'Sperre in der Tiefe', u: {}, g: [], d: [], tl: [], st: '+ Reserve verfügbar', sw: '− Gegner gewinnt Raum' });
+    X.p = { lage: 'Gegnerische Aufklärung im Raum Wulken, Gegner Gr hält Lettenmatt.', erh: 'Kp 14-1/1 sperrt ab 13:00 die Reppischbrücke und verhindert ein Ausweichen des Gegners nach Norden.', blem: 'Der Gegner kann mit 2 Fz über die Brücke nach Norden ausweichen.', wlem: 'Weiter kann der Gegner die Reppisch zu Fuss im Waldstück Risi überschreiten.', iaf: 'In allen Fällen kann der Gegner die Brücke beobachten.',
+      pers: 'Ausfälle sofort melden.', nd: 'Jede Bewegung im Raum Wulken melden.', eins: 'Feuereröffnung nur auf Befehl Zfhr.', log: 'Mun bis 12:00 gefasst, Verpflegung kalt.', fu: 'Funk Kp-Netz, Rufnamen gemäss Liste.' };
+    X.sel = X.vars[0].id; X.fin = true; });
+  if (r1) { r1.absicht = 'Ich will mit Ambos die Brücke vorne sperren, mit Bivio aus Wulken überwachen und Canale als Reserve im Raum Breit halten, damit der Gegner nicht nach Norden ausweichen kann.'; r1.auf = { [S]: 'Betreibt den KP und stellt den Nachschub sicher.', [A]: 'Sperrt ab 13:00 die Reppischbrücke.', [B]: 'Überwacht ab 13:00 aus Wulken die Achse nach Norden.', [C]: 'Reserve im Raum Breit, bereit die Sperre zu verstärken.' }; r1.standort = 'KP Birmensdorf'; stamp(r1);
+    const V1 = r1.ap.vars[0], V2 = r1.ap.vars[1];
+    sub(V1, E1.id, 2, '13:00', '18:00', A, 'Sperren Reppischbrücke', 'br', 'sperren'); sub(V1, E1.id, 2, '13:00', '18:00', B, 'Überwachen Achse Nord', 'wu', 'überwachen'); sub(V1, E1.id, 2, '13:00', '18:00', C, 'Reserve, bereit verstärken', 'bt', 'sich bereithalten');
+    sub(V2, E1.id, 2, '13:00', '18:00', A, 'Sperren Waldstück Risi', 'ws', 'sperren'); sub(V2, E1.id, 2, '13:00', '18:00', C, 'Sperren Reppischbrücke', 'br', 'sperren'); sub(V2, E1.id, 2, '13:00', '18:00', B, 'Reserve', 'kp', 'sich bereithalten');
+    ui.ap = E1.id; try { apSync(); } finally { ui.ap = null; } }
+  /* Einsatz 2 (Fr): Aktionsplanung in Arbeit (Varianten) */
+  const r2 = ap(E2, X => { X.a = { bed: 'Bat nimmt Lettenmatt zurück', leist: 'Lettenmatt bis 11:30 in eigener Hand', fg: '' }; X.vars[0].n = 'Von Süden'; X.vars[0].st = '+ gedeckte Annäherung'; X.vars.push({ id: uid(), n: 'Von Osten', u: {}, g: [], d: [], tl: [], st: '+ Feuerunterstützung aus Wulken', sw: '− offenes Gelände' }); X.p = { lage: 'Gegner Gr hält Lettenmatt Gebäude Nord.', erh: 'Kp 14-1/1 nimmt bis 11:30 Lettenmatt.' }; });
+  if (r2) { sub(r2.ap.vars[0], E2.id, 4, '07:30', '11:30', C, 'Angriff Lettenmatt von Süden', 'le', 'nehmen'); sub(r2.ap.vars[0], E2.id, 4, '07:30', '11:30', B, 'Feuerunterstützung aus Wulken', 'wu', 'binden'); }
+  /* Anträge, Pendenzen */
+  d.antraege.push({ id: 'r' + uid(), zeit: today + 'T09:10', von: G('Canale', 'Tre'), an: C, typ: 'Verstärkung', text: '2 AdA als Ersatz für Abwesende', status: 'offen' });
+  d.antraege.push({ id: 'r' + uid(), zeit: today + 'T10:05', von: G('Ambos', 'Due'), an: A, typ: 'Nachschub Mun/Mat', text: 'Ersatz Funkgerät', status: 'offen' });
+  d.pend.push(NEW({ id: 'pd' + uid(), text: 'Schiessplatz für nächste Woche reservieren', wer: 'Fw', element: 'kp', bis: day(3), prio: 'normal', erledigt: false }), NEW({ id: 'pd' + uid(), text: 'LMG Canale Tre aus Reparatur abholen', wer: 'Hptfw', element: C, bis: day(2), prio: 'hoch', erledigt: false }));
+  { const B0 = d.meta.betreuer; let j = 0; d.termine.forEach(t => { if (t.kategorie === 'Ausbildung' && !t.betreuung) t.betreuung = B0[j++ % B0.length]; }); }
+}
+
+/* Testdaten (feste Woche 19.10.2026, Grundlage der Playwright-Tests und der Grfhr-Version) */
 function demoData() {
   if (UOS) return uosDemo();
   const d = blankData();
@@ -285,13 +407,13 @@ function touch(rerenderHeader = false) {
 }
 function save() {
   if (typeof AP_SW !== 'undefined' && AP_SW) { const v = AP_SW.vid; apUnswap(); try { save(); } finally { apSwap(v); } return; }
-  try { localStorage.setItem(LS_KEY, JSON.stringify(D)); $('#save-state').textContent = 'gespeichert ' + fmtStand().slice(-5); if (window.FSYNC && FSYNC.S.dir) FSYNC.queue(); }
+  try { localStorage.setItem(LS_KEY, JSON.stringify(D)); $('#save-state').textContent = 'gespeichert ' + fmtStand().slice(-5); if (window.FSYNC && FSYNC.S.dir && !BSP) FSYNC.queue(); }
   catch (e) { $('#save-state').textContent = 'Speichern im Browser nicht möglich: bitte «Daten sichern» verwenden'; }
 }
 function load() {
   try { const s = localStorage.getItem(LS_KEY); if (s) { D = migrate(JSON.parse(s)); return; } } catch (e) {}
   if (GR_MODE) { grDemo(); return; }
-  D = blankData(); defaultStructure(D); save(); // Start ohne Beispieldaten (02.12.2026)
+  D = BSP ? bspData() : (() => { const d = blankData(); defaultStructure(d); return d; })(); save(); // Start ohne Beispieldaten (02.12.2026); Beispiel nur über Einstellungen
 }
 function migrate(d) {
   const b = blankData();
@@ -3940,7 +4062,7 @@ const FSYNC = (() => {
   async function pick() { if (!ok) return; try { const d = await window.showDirectoryPicker({ id: 'fsync', mode: 'readwrite' }); S.dir = d; await idb('readwrite', s => s.put(d, 'dir')); try { localStorage.removeItem('fsSyncSeen'); } catch (e) {} S.state = 'ok'; await tick(); } catch (e) {} upd(); }
   async function drop() { S.dir = null; S.state = 'none'; S.last = null; try { await idb('readwrite', s => s.delete('dir')); localStorage.removeItem('fsSyncSeen'); } catch (e) {} upd(); }
   async function grant() { if (await perm(true)) await tick(); upd(); }
-  if (ok) { (async () => { try { S.dir = await idb('readonly', s => s.get('dir')) || null; } catch (e) {} if (S.dir) { await perm(false); upd(); tick(); } })();
+  if (ok && !BSP) { (async () => { try { S.dir = await idb('readonly', s => s.get('dir')) || null; } catch (e) {} if (S.dir) { await perm(false); upd(); tick(); } })();
     setInterval(tick, 10000); window.addEventListener('focus', () => tick());
     document.addEventListener('click', function once() { if (S.dir && S.state === 'need') { document.removeEventListener('click', once, true); grant(); } }, true); }
   return { ok, S, pick, drop, grant, tick, queue, write, myName, saveNow };
