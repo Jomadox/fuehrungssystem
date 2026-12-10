@@ -2639,20 +2639,21 @@ const kkP = (r, a) => { const t = a * Math.PI / 180; return [+(r * Math.sin(t)).
 const kkSeg = (r0, r1, a0, a1) => { const L = a1 - a0 > 180 ? 1 : 0, A = kkP(r1, a0), B = kkP(r1, a1), C = kkP(r0, a1), E = kkP(r0, a0); return `M${A}A${r1} ${r1} 0 ${L} 1 ${B}L${C}A${r0} ${r0} 0 ${L} 0 ${E}Z`; };
 const kkWrap = (s, n, nl) => { const w = String(s).split(' '), L = ['']; w.forEach(x => { const c = L[L.length - 1]; if (!c) L[L.length - 1] = x; else if ((c + ' ' + x).length <= n) L[L.length - 1] = c + ' ' + x; else L.push(x); });
   if (L.length > nl) { L.length = nl; L[nl - 1] += '…'; } return L.map(x => x.length > n + 1 ? x.slice(0, Math.max(1, n - 1)) + '…' : x); };
-function kkLay() { const { N, fam } = kkCat(), A = {}, wt = id => kkLeaf(id) ? 1 : N[id].k.reduce((s, x) => s + wt(x), 0);
+function kkLay(zf) { const { N, fam } = kkCat(), A = {}, wt = id => kkLeaf(id) ? 1 : N[id].k.reduce((s, x) => s + wt(x), 0);
   const G = N['0'].k; G.forEach((id, i) => A[id] = [i * 360 / G.length, (i + 1) * 360 / G.length]);
   const tot = fam.reduce((s, f) => s + Math.max(1, wt(f)), 0), gap = 1.6, u = (360 - gap * fam.length) / tot; let a = gap / 2;
   const put = (id, a0) => { const w = Math.max(1, wt(id)) * u; A[id] = [a0, a0 + w]; let b = a0; N[id].k.forEach(x => { put(x, b); b = A[x][1]; }); };
+  if (zf) { const u0 = 360 / Math.max(1, wt(zf)), put0 = (id, a0) => { A[id] = [a0, a0 + Math.max(1, wt(id)) * u0]; let b = a0; N[id].k.forEach(x => { put0(x, b); b = A[x][1]; }); }; put0(zf, 0); return A; }
   fam.forEach(f => { put(f, a); a = A[f][1] + gap; }); return A; }
 function viewAusbildung() {
-  const C = kkCat(), N = C.N, A = kkLay(), R = KK_R, d = mobDrill('akM', 'Kompetenz'), { z, g, p } = d;
+  const C = kkCat(), N = C.N, zf = N[ui.kkZ] && N[ui.kkZ].l === 1 ? ui.kkZ : null, A = kkLay(zf), R = KK_R, d = mobDrill('akM', 'Kompetenz'), { z, g, p } = d;
   const mem = gr => D.personen.filter(x => x.gruppeId === gr.id && !noAusb(x));
   const ps = p ? [p] : g ? mem(g) : z ? z.gruppen.flatMap(mem) : d.zs.flatMap(x => x.gruppen.flatMap(mem));
   if (!ps.length && !d.zs.length) return `<div class="card"><h2 class="ak-h2">Kompetenz</h2>${emptyPg(GL_IC, 'data-emgl="1"', 'Gliederung')}</div>`;
   const ed = p ? inZug(g.id) : g ? inZug(g.id) : z ? inZug(z.id) : isKp(), kp = isKp(), pe = kp && ui.kkEd;
   const AM = new Map((D.ausb || []).map(r => [r.id, r.st])), st = (x, id) => !kkPfl(x, id) ? 'np' : AM.get(ausbId(x.id, kkTh(id))) || '';
   const S = {}, LV = {}; C.ids.forEach(id => { let n = 0, r = 0; (LV[id] = kkLeaves(id)).forEach(l => ps.forEach(x => { const t = st(x, l); if (t !== 'np') { r++; if (t === 'ok') n++; } })); S[id] = { n, R: r }; });
-  const wN = lwWoNow(), wS = ui.kkW != null ? ui.kkW : wN, sel = N[ui.kkSel] && ui.kkSel !== '0' ? ui.kkSel : null, zf = N[ui.kkZ] ? ui.kkZ : null;
+  const wN = lwWoNow(), wS = ui.kkW != null ? ui.kkW : wN, sel = N[ui.kkSel] && ui.kkSel !== '0' ? ui.kkSel : null;
   const wks = id => [...new Set(LV[id].map(kkWo).filter(Boolean))].sort((a, b) => a - b);
   const W = Math.max(LW_W, ...Object.values(D.meta.kkWo || {}));
   /* Kacheln */
@@ -2665,15 +2666,14 @@ function viewAusbildung() {
     const lab = KK_K[n.t] || n.t, len = (b1 - b0) / 57.3 * rm;
     if (n.l <= 1) { const fs = Math.max(7, Math.min(n.l ? 14 : 11, len / ((lab.length + 1) * .62))), up = am < 90 || am > 270, rb = up ? rm - fs * .35 : rm + fs * .35, P0 = kkP(rb, up ? b0 : b1), P1 = kkP(rb, up ? b1 : b0), lb = kkWrap(lab, Math.floor(len / (fs * .58)), 1)[0];
       tx += `<path id="kkp${id.replace(/\./g, '_')}" d="M${P0}A${rb} ${rb} 0 0 ${up ? 1 : 0} ${P1}" fill="none"/><text class="kk-x l${n.l}${tc}" font-size="${fs}"><textPath href="#kkp${id.replace(/\./g, '_')}" startOffset="50%" text-anchor="middle">${esc(lb)}</textPath></text>`; }
-    else { const fs = Math.max(7, Math.min(12.5, len * .42)), nl = len >= fs * 2.3 ? 2 : 1, L = kkWrap(lab, Math.floor((r1 - r0 - 14) / (fs * .56)), nl), [x, y] = kkP(rm - 2, am), rot = am < 180 ? am - 90 : am + 90;
+    else { const fs = Math.max(7, Math.min(zf ? (n.l === 2 ? 20 : 16) : 12.5, len * .42)), nl = len >= fs * 2.3 ? 2 : 1, L = kkWrap(lab, Math.floor((r1 - r0 - 14) / (fs * .56)), nl), [x, y] = kkP(rm - 2, am), rot = am < 180 ? am - 90 : am + 90;
       tx += `<text class="kk-x${tc}" font-size="${fs.toFixed(1)}" transform="translate(${x} ${y}) rotate(${rot.toFixed(1)})" text-anchor="middle">${L.map((l, i) => `<tspan x="0" y="${((i - (L.length - 1) / 2) * fs * 1.1 + fs * .35).toFixed(1)}">${esc(l)}</tspan>`).join('')}</text>`; } };
-  N['0'].k.forEach(id => tile(id, R.g0, R.g1));
-  C.fam.forEach(f => { tile(f, R.f0, R.f1); N[f].k.forEach(b => { if (N[b].k.length) { tile(b, R.b0, R.b1); N[b].k.forEach(x => tile(x, R.s0, R.s1)); } else tile(b, R.b0, R.s1); }); });
-  /* Ausschnitt: Familie heranzoomen */
-  let vb = '-480 -480 960 960'; if (zf) { const [a0, a1] = A[zf], pts = []; for (let a = a0; a <= a1 + .01; a += Math.max(1, (a1 - a0) / 24)) pts.push(kkP(R.s1 + 6, a), kkP(R.f0 - 4, a)); pts.push(kkP(R.s1 + 6, a1), kkP(R.f0 - 4, a1));
-    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, m = Math.max(w, h); vb = `${(x0 + w / 2 - m / 2).toFixed(0)} ${(y0 + h / 2 - m / 2).toFixed(0)} ${m.toFixed(0)} ${m.toFixed(0)}`; }
+  if (!zf) N['0'].k.forEach(id => tile(id, R.g0, R.g1));
+  if (zf) N[zf].k.forEach(b => { if (N[b].k.length) { tile(b, 92, 262); N[b].k.forEach(x => tile(x, 268, 476)); } else tile(b, 92, 476); });
+  else C.fam.forEach(f => { tile(f, R.f0, R.f1); N[f].k.forEach(b => { if (N[b].k.length) { tile(b, R.b0, R.b1); N[b].k.forEach(x => tile(x, R.s0, R.s1)); } else tile(b, R.b0, R.s1); }); });
+  const vb = '-480 -480 960 960';
   const core = p ? `<g transform="scale(1.05) translate(0 -4)">${lwSdt('kkc')}</g>` : `<g transform="scale(1.1)">${lwSig(g ? '●●' : z ? '●●●' : 'I')}</g>`;
-  let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g class="kk-c" data-kkz=""><circle r="${R.c}"/>${core}</g>${s}<g class="kk-xs">${tx}</g></svg></div>`;
+  let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${zf ? `<g class="kk-c kk-cf" data-kkz="" ><title>zurück</title><circle r="86"/><path d="M-10 -52l-8 8 8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text y="8" text-anchor="middle" font-size="${Math.min(26, 150 / (N[zf].t.length * .6)).toFixed(1)}">${esc(N[zf].t)}</text></g>` : `<g class="kk-c" data-kkz=""><circle r="${R.c}"/>${core}</g>`}${s}<g class="kk-xs">${tx}</g></svg></div>`;
   /* Kopf: Verband/Sdt, Wochen, Werkzeuge */
   const pct = l => { let n = 0, r = 0; l.forEach(x => C.ids.filter(kkLeaf).forEach(id => { const t = st(x, id); if (t !== 'np') { r++; if (t === 'ok') n++; } })); return r ? Math.round(100 * n / r) : 0; };
   const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
