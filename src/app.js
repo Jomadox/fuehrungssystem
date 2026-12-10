@@ -3116,6 +3116,44 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   else if (ui.dpStep === id && d === t.datum) { ui.dpk = ui.dpStep = ui.dpM = null; }
   else { t.datum = d; delete t.bisDatum; ui.dpStep = id; ui.dpM = d.slice(0, 7); }
   stamp(t); touch(); dpRe(); }, true);
+/* Rapportvorbereitung (10.12.2026): Traktandenliste je Rapporttyp im Termin; Vorlage je Typ anpassbar (D.meta.trV) */
+const TR_V = {
+  KR: ['Orientierung Kdt', 'Rückblick', 'Ausbildung', 'Dienstbetrieb', 'Logistik', 'Personelles', 'Termine', 'Varia'],
+  DR: ['Präsenz', 'Rückblick Vortag', 'Tagesprogramm morgen', 'Dienstbetrieb (Wache, Ausgang, Urlaub)', 'Personelles / Sanität', 'Logistik', 'Varia'],
+  ARK: ['Rückblick Ausbildung', 'Stand Kompetenzen', 'Ausbildungsziele nächste Woche', 'Übungen / Anlagen', 'Betreuer, Material, Munition', 'Sicherheit', 'Varia'],
+  WplR: ['Belegung Anlagen', 'Infrastruktur', 'Schiessplätze / Sicherheit', 'Verkehr', 'Termine', 'Varia'],
+  RIO: ['Stand Ausbildung', 'Kader', 'Probleme', 'Anträge', 'Varia'],
+  MedR: ['Kranke / Verletzte', 'Dispensationen', 'Hygiene / Prävention', 'Varia'],
+  VpfR: ['Verpflegungsstärke', 'Menüplan', 'Fassungen / Abgaben', 'Besonderes (Biwak, Zwischenverpflegung)', 'Varia'],
+  AV: ['Bestand Soll / Ist', 'Absenzen', 'Tagesprogramm', 'Anzug / Material', 'Besonderes'],
+  FwR: ['Dienstbetrieb', 'Material / Munition', 'Fahrzeuge', 'Infrastruktur', 'Personelles', 'Varia'],
+  KPR: ['Lage', 'Verbindungen', 'KP-Betrieb', 'Wache / Sicherheit', 'Varia'],
+  ZfR: ['Rückblick', 'Meldungen Züge', 'Absicht Kdt', 'Aufträge', 'Koordination', 'Termine', 'Varia'],
+  '': ['Lage Rot', 'Lage Blau', 'Auftrag erfüllbar', 'Massnahmen', 'Anträge', 'Varia']
+};
+Object.assign(TR_V, { ARG: TR_V.ARK, 'AR 1': TR_V.ARK, 'AR 2': TR_V.ARK, RIU: TR_V.RIO, HV: TR_V.AV, ABV: TR_V.AV }); RAP_T.ZfR = 'Zfhr-Rapport';
+function trKey(t) { const r = t.res || ''; if (r) return r;
+  const s = (t.taetigkeit || '').toLowerCase(); return /verles/.test(s) ? 'AV' : /zfhr|zugführer/.test(s) ? 'ZfR' : /kader|kompanie|kp-?rap/.test(s) ? 'KR' : /dienst/.test(s) ? 'DR' : /ausb/.test(s) ? 'ARK' : /feldweibel|fw/.test(s) ? 'FwR' : /med|san/.test(s) ? 'MedR' : /verpf|küche/.test(s) ? 'VpfR' : ''; }
+const trTpl = k => ((D.meta.trV || {})[k] || TR_V[k] || TR_V['']).slice();
+const trUsed = t => (t.trakt || []).some(x => (x.n || '').trim() || x.ok);
+function trList(t) { const k = trKey(t); if (t.trakt && (t.trK === k || trUsed(t) || t.trM)) return t.trakt; return trTpl(k).map(x => ({ t: x, n: '', ok: false })); }
+function trMat(t) { const L = trList(t); if (t.trakt !== L) { t.trakt = L; t.trK = trKey(t); } return t.trakt; }
+const TR_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18h2"/></svg>';
+function trPanel(t, ro) { if (UOS || t.kategorie !== 'Rapport') return ''; const L = trList(t), op = ui.trOpen === t.id, ok = L.filter(x => x.ok).length, k = trKey(t), d = ro ? ' disabled' : '', id = esc(t.id);
+  const ch = `<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${op ? 'M6 9l6 6 6-6' : 'M9 6l6 6-6 6'}"/></svg>`;
+  const rows = op ? L.map((x, i) => `<li class="tr-r${x.ok ? ' ok' : ''}"><button type="button" class="tr-ck" data-trok="${id}|${i}" title="vorbereitet"${d}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></button><span class="tr-c"><input class="tr-t" data-trf="${id}|${i}|t" value="${esc(x.t)}"${d}><textarea class="tr-nt" data-trf="${id}|${i}|n" rows="${Math.max(1, (x.n || '').split('\n').length)}" placeholder="Notizen"${d}>${esc(x.n || '')}</textarea></span>${ro ? '' : `<button type="button" class="tr-x" data-trdel="${id}|${i}" title="Traktandum entfernen">✕</button>`}</li>`).join('') : '';
+  return `<div class="tr-w${op ? ' op' : ''}"><button type="button" class="bef-go tr-go" data-trop="${id}">${TR_IC}<b>Traktanden</b><span class="tr-n" title="${esc(artLbl(k) || 'Rapport')}">${ok}/${L.length}</span>${ch}</button>${op ? `<ol class="tr-l">${rows}</ol>${ro ? '' : `<div class="tr-ft"><button type="button" class="tr-b" data-tradd="${id}" title="Traktandum hinzufügen">+</button><button type="button" class="tr-b" data-trsv="${id}" title="Als Vorlage für ${esc(artLbl(k) || 'Rapport')} speichern"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>`}` : ''}</div>`; }
+function trRe(f) { const w = document.getElementById('fk-tm'); if (w && !w.hidden && typeof FK !== 'undefined' && FK.tm) FK.tm(); else render(); if (f) setTimeout(() => { const e = document.querySelector(f); if (e) e.focus(); }, 30); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-trop],[data-trok],[data-trdel],[data-tradd],[data-trsv]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const s = b.dataset;
+  if (s.trop) { ui.trOpen = ui.trOpen === s.trop ? null : s.trop; return trRe(); }
+  const [id, i] = (s.trok || s.trdel || s.tradd || s.trsv).split('|'), t = D.termine.find(x => x.id === id); if (!t || !canEdit('termine', t)) return;
+  if (s.trsv) { const V = D.meta.trV || (D.meta.trV = {}); V[trKey(t)] = trList(t).map(x => x.t.trim()).filter(Boolean); b.classList.add('done'); touch(); setTimeout(() => b.classList.remove('done'), 900); return; }
+  const L = trMat(t); t.trM = 1; let f = null;
+  if (s.trok) L[+i].ok = !L[+i].ok; else if (s.trdel) L.splice(+i, 1); else { L.push({ t: '', n: '', ok: false }); f = `[data-trf="${CSS.escape(id)}|${L.length - 1}|t"]`; }
+  stamp(t); touch(); trRe(f); }, true);
+document.addEventListener('input', ev => { const e = ev.target, s = e.dataset && e.dataset.trf; if (!s) return; const [id, i, k] = s.split('|'), t = D.termine.find(x => x.id === id); if (!t || !canEdit('termine', t)) return;
+  const L = trMat(t); if (!L[+i]) return; L[+i][k] = e.value; if (k === 't') t.trM = 1; if (e.tagName === 'TEXTAREA') { e.style.height = 'auto'; e.style.height = e.scrollHeight + 'px'; } stamp(t); touch(); }, true);
+document.addEventListener('keydown', ev => { const e = ev.target; if (ev.key !== 'Enter' || !e.dataset || !e.dataset.trf || e.tagName !== 'INPUT') return; ev.preventDefault(); ev.stopPropagation(); const n = e.parentNode.querySelector('textarea'); if (n) n.focus(); }, true);
 function calPanel(t) {
   const ro = !canEdit('termine', t);
   const a = k => `data-tbl="termine" data-id="${esc(t.id)}" data-key="${k}"${ro ? ' disabled' : ''}`;
@@ -3130,6 +3168,7 @@ function calPanel(t) {
     ${!ro && ui.dpk === t.id ? dpCal(t) : ''}
     <label class="tp-ic"><span class="row ort-row"><input ${a('ort')} value="${esc(t.ort)}" placeholder="Ort / Rasterfeld" title="Ort / Rasterfeld">${!ro && BM && typeof FK !== 'undefined' ? `<button class="ort-pick" data-ortpick="${esc(t.id)}" title="Ort auf der Karte antippen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>` : ''}</span></label>
     ${(() => { const op = ui.tmMore === t.id, sb = op || t.betreuung, sa = op || (t.bem || '').trim(); return (sb && sa ? '' : ro ? '' : `<div class="tp-more">${sb ? '' : `<button type="button" class="tp-mb" data-tmmore="${esc(t.id)}" title="Betreuung">${TP_PERS}</button>`}${sa ? '' : `<button type="button" class="tp-mb" data-tmmore="${esc(t.id)}" title="Besondere Anordnungen">${TP_BEM}</button>`}</div>`) + (sb ? `<div class="btb-w tp-ic">${TP_PERS}<span class="btb">${btrBtns(t, ro)}${t.betreuung ? `<button class="btb-m" data-inv="${esc(t.id)}" title="Einladung an ${esc(t.betreuung)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>` : ''}</span></div>` : '') + (sa ? `<label class="tp-ic">${TP_BEM}<textarea rows="2" ${a('bem')} placeholder="Besondere Anordnungen" title="Besondere Anordnungen">${esc(t.bem || '')}</textarea></label>` : ''); })()}
+    ${trPanel(t, ro)}
     ${typeof FK !== 'undefined' && BM ? (() => { const ap = ((D.befehle || []).find(r => r.id === 'bef|' + t.id) || {}).ap; return `<div class="bef-row">${ukBtn(t, ro)}${t.element === (isKp() ? 'kp' : ROLE) && t.kategorie === 'Einsatz' ? `<button class="bef-go bef-hl" data-apopen="${esc(t.id)}">${AP_IC}<b>Aktionsplanung</b>${ap ? '<i class="bef-dot"></i>' : ''}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>${ap && ap.fin ? `<div class="bef-pl"><button class="bef-go" data-apopen="${esc(t.id)}" data-ap5="1">${BEF_IC}<b>Befehlsausgabe</b><svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="bef-pb" data-prbef="${esc(t.id)}" title="Befehl drucken">${PR_IC}</button></div>` : ''}` : ''}</div>`; })() : ''}
 </div>`;
 }
