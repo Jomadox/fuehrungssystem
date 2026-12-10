@@ -2670,7 +2670,7 @@ function viewAusbildung() {
   N['0'].k.forEach(id => tile(id, R.g0, R.g1));
   C.fam.forEach(f => { tile(f, R.f0, R.f1); N[f].k.forEach(b => { if (N[b].k.length) { tile(b, R.b0, R.b1); N[b].k.forEach(x => tile(x, R.s0, R.s1)); } else tile(b, R.b0, R.s1); }); });
   /* Ausschnitt: Familie heranzoomen */
-  let vb = '-490 -490 980 980'; if (zf) { const [a0, a1] = A[zf], pts = []; for (let a = a0; a <= a1 + .01; a += Math.max(1, (a1 - a0) / 24)) pts.push(kkP(R.s1 + 6, a), kkP(R.f0 - 4, a)); pts.push(kkP(R.s1 + 6, a1), kkP(R.f0 - 4, a1));
+  let vb = '-480 -480 960 960'; if (zf) { const [a0, a1] = A[zf], pts = []; for (let a = a0; a <= a1 + .01; a += Math.max(1, (a1 - a0) / 24)) pts.push(kkP(R.s1 + 6, a), kkP(R.f0 - 4, a)); pts.push(kkP(R.s1 + 6, a1), kkP(R.f0 - 4, a1));
     const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, m = Math.max(w, h); vb = `${(x0 + w / 2 - m / 2).toFixed(0)} ${(y0 + h / 2 - m / 2).toFixed(0)} ${m.toFixed(0)} ${m.toFixed(0)}`; }
   const core = p ? `<g transform="scale(1.05) translate(0 -4)">${lwSdt('kkc')}</g>` : `<g transform="scale(1.1)">${lwSig(g ? '●●' : z ? '●●●' : 'I')}</g>`;
   let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g class="kk-c" data-kkz=""><circle r="${R.c}"/>${core}</g>${s}<g class="kk-xs">${tx}</g></svg></div>`;
@@ -2694,8 +2694,13 @@ function viewAusbildung() {
     if (kp && n.l === 1) a += `<div class="kk-add"><input class="kk-ni" data-kkni placeholder="${esc(n.t)} +" maxlength="80"><button class="lw-all" data-kkadd title="hinzufügen">+</button></div>`;
     if (kp && n.neu) a += `<div class="kk-add"><button class="kk-del" data-kkdel title="löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`;
     a += `</div>`; }
+  Promise.resolve().then(kkFit);
   return `<div class="card lw kk">${t}${a}${h}</div>`;
 }
+/* Kreis so gross wie möglich: Höhe bis zum unteren Rand (Handy: Breite) */
+function kkFit() { const e = document.querySelector('.kk-svg'); if (!e) return; if (innerWidth <= 700) { e.style.height = ''; return; } const r = e.getBoundingClientRect(), nav = document.querySelector('#fk-ftabs'), nb = nav && isMob() ? nav.getBoundingClientRect() : null, bot = nb && nb.top > innerHeight / 2 ? nb.top : innerHeight;
+  e.style.height = Math.max(280, Math.min(e.parentElement.clientWidth, bot - r.top - 6)) + 'px'; }
+window.addEventListener('resize', () => kkFit());
 /* Bedienung */
 const KK_DT = {};
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kkn],[data-kkz],[data-kksel],[data-kkw],[data-kked],[data-kkfn],[data-kkms],[data-kkall],[data-kkadd],[data-kkdel]'); if (!b) return; ev.preventDefault();
