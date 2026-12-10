@@ -2066,34 +2066,13 @@ function pagesWeek() {
 }
 
 /* ===================== Oberfläche ===================== */
-const TABS = [
-  ['pend','Führung'],['verband','Kraft'],['lage','Raum'],['termine','Zeit'],UOS ? ['lektionen','Beurteilung'] : ['ausbildung','Kompetenz'], ...(BM ? [['kader','Selektion']] : []), // Befehl/Anträge nur noch im Ausdruck (Handeintrag)
-];
 const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
-function syncTabs() {
-  const n = $('#tabs'); if (!n) return;
-  const y = window.scrollY, m = n.classList.contains('mini'), mob = isMob(), c = (m ? y > 8 : y > 40) || document.body.classList.contains('lage-fs') || mob;
-  if (m !== c) {
-    const sp = $('#tabs-sp');
-    if (c) { if (sp) sp.style.height = '0px'; } else { if (sp) sp.style.height = '0px'; n.classList.remove('open'); }
-    n.classList.toggle('mini', c);
-  }
-  const b = document.body, gm = b.classList.contains('gr-mini'), gc = gm ? y > 8 : y > 40;
-  if (gm !== gc) { b.classList.toggle('gr-mini', gc); if (!gc) grMenu(false); }
-  const hd = n.parentElement; if (hd && hd.classList.contains('app-head')) { hd.classList.remove('hdr-wrap'); if (!c && n.scrollWidth > n.clientWidth + 1) hd.classList.add('hdr-wrap'); }
-  document.documentElement.style.setProperty('--tabsH', (c ? 0 : n.offsetHeight) + 'px');
-}
 function grMenu(open) { document.body.classList.toggle('gr-open', open); const g = $('#gr-burger'); if (g) g.textContent = open ? '✕' : '☰'; }
 document.addEventListener('click', ev => {
   const t = ev.target; if (!t.closest) return;
   if (t.closest('#gr-burger')) { grMenu(!document.body.classList.contains('gr-open')); return; }
   if (t.closest('#gr-tabs [data-gtab]')) { grMenu(false); }
-  const n = $('#tabs'); if (!n || !n.classList.contains('mini')) return;
-  if (t.closest('.tabs-burger')) { n.classList.toggle('open'); return; }
-  if (t.closest('.tabs-top')) { n.classList.remove('open'); window.scrollTo(0, 0); return; }
-  if (n.classList.contains('open') && (!t.closest('#tabs') || t.closest('[data-tab]'))) n.classList.remove('open');
 }, true);
-window.addEventListener('scroll', syncTabs, { passive: true }); window.addEventListener('resize', syncTabs);
 function renderTabs() {
   if (UOS && currentTab === 'ausbildung') currentTab = 'lektionen';
   if (!UOS && currentTab === 'lektionen') currentTab = 'pend';
@@ -2102,8 +2081,6 @@ function renderTabs() {
   const dr = DRUCK.filter(([k]) => isKp() && (k === 'p-kp' || k === 'p-woche'));
   $('#druck-menu').innerHTML = '<div class="dm-t">Druckansicht</div>' + dr.map(([k, l]) => `<button data-druckview="${k}" class="${k === currentTab ? 'on' : ''}">${l}</button>`).join('');
   $('#btn-druckmenu').classList.toggle('on', currentTab.startsWith('p-'));
-  $('#tabs').innerHTML = `<button class="tabs-burger" title="Menü" aria-label="Menü">☰</button><button class="tabs-top">↑ Nach oben (Export, Import, Druck)</button>` + TABS.filter(([k]) => k !== 'kader' || isBMr()).map(([k, l]) => k === 'sep' ? '<span class="sep"></span>' : `<button data-tab="${k}" class="${k === currentTab ? 'on' : ''} ${k.startsWith('p-') ? 'print-tab' : ''}">${l}${k === 'pend' && pendOpen().length ? ` <span class="tab-badge">${pendOpen().length}</span>` : ''}</button>`).join('');
-  syncTabs();
 }
 function renderHeader() {
   uosRole();
@@ -2136,7 +2113,7 @@ function render() {
   try { syncAutoPend(); } catch (e) {}
   if (currentTab === 'kader' && !isBMr()) currentTab = 'pend';
   if (currentTab === 'systeme') { currentTab = 'verband'; ui.glMode = 'status'; }
-  if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage' || (currentTab === 'pend' && !ui.fuPend));
+  document.body.classList.toggle('lage-fs', currentTab === 'pend' && !ui.fuPend);
   renderTabs(); renderHeader();
   const v = $('#view');
   const fn = { 'p-zfhr': viewPrint, pend: () => '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewAktion, aktion: viewAktion, termine: viewTermine, uebung: viewUebung, rapport: viewRapport, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
@@ -3767,16 +3744,12 @@ function lageFs(on) { try { const d = document.documentElement;
   if (on && !fsEl()) { const f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { const r = f.call(d, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } }
   else if (!on && fsEl()) { const x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { const r = x.call(document); if (r && r.catch) r.catch(() => {}); } } } catch (e) {} }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tab],[data-druckview],#btn-druckmenu,select.hdr-druck'); if (!b) return; lageFs(b.dataset && b.dataset.tab === 'lage'); }, true);
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tab="lage"]'); if (!b) return; if (BM) return; setTimeout(() => { const m = document.querySelector('.lage-full'); if (m) window.scrollTo(0, Math.max(0, m.getBoundingClientRect().top + scrollY - 6)); }, 60); });
 // BM: prüfen, ob swisstopo erreichbar ist; sonst Karte hochladen anbieten
-window.addEventListener('online', () => { ui.probeKey = null; if (currentTab === 'lage') render(); });
-window.addEventListener('offline', () => { ui.probeKey = null; if (currentTab === 'lage') render(); });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button'); if (!b) return;
   if (b.id === 'sel-del') { selDelete(); return; }
   if (b.id === 'sel-close') { ui.sel = []; render(); return; }
   if (b.id === 'off-upload') { const f = $('#file-karte'); if (f) f.click(); return; }
   if (b.id === 'off-retry') { ui.probeKey = null; ui.mapOffline = false; render(); return; } });
-let lageRzT = null; window.addEventListener('resize', () => { if (currentTab !== 'lage') return; clearTimeout(lageRzT); lageRzT = setTimeout(() => { ui.mapAr = null; render(); }, 200); });
 /* BM: Auswahl auf der Karte (Klick, Ctrl/Cmd-Klick = mehrere), Löschen, Angaben bei Formationen */
 const selItems = () => (ui.sel || []).map(id => { const l = D.lage.find(x => x.id === id); if (l) return { k: 'lage', r: l }; const n = (D.linien || []).find(x => x.id === id); return n ? { k: 'linien', r: n } : null; }).filter(Boolean);
 function selDelete() {
@@ -3786,8 +3759,6 @@ function selDelete() {
   D.lage = D.lage.filter(r => !ids.has(r.id)); D.linien = (D.linien || []).filter(r => !ids.has(r.id));
   ui.sel = []; ui.sigTarget = null; touch(); render();
 }
-document.addEventListener('keydown', ev => { if (currentTab !== 'lage' || !(ui.sel || []).length) return; const tg = ev.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
-  if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); selDelete(); } else if (ev.key === 'Escape') { ui.sel = []; render(); } });
 function karteLeeren() {
   const L = D.lage.filter(r => canEdit('lage', r)), G = (D.linien || []).filter(r => canEdit('linien', r));
   if (!L.length && !G.length) { if (BM) alert('Die Karte ist bereits leer.'); return; }
@@ -3920,8 +3891,6 @@ document.addEventListener('click', ev => {
   }
   switch (b.id) {
     case 'btn-druckmenu': { if (!isKp()) { $('#druck-menu').hidden = true; currentTab = 'p-zfhr'; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); break; } const m = $('#druck-menu'); m.hidden = !m.hidden; break; }
-    case 'btn-export': exportData(); break;
-    case 'btn-import': $('#file-import').click(); break;
     case 'btn-clear-ops': if (confirm('Alle Termine löschen (auch Aufträge und Anträge)? Lagekarte, Verband und Personal bleiben.')) { [...D.termine, ...D.auftraege, ...D.antraege].forEach(r => tombstone(r.id)); D.termine = []; D.auftraege = []; D.antraege = []; ui.editTermin = null; touch(); render(); } break;
     case 'btn-reset-status': if (confirm('Alle Personen auf einsatzfähig und alle Systeme auf ok setzen?')) { D.personen.forEach(p => { p.status = 'einsatzfähig'; p.mat = 'ok'; p.mun = 'ok'; stamp(p); }); Object.values(D.systeme).forEach(s => { D.meta.systemTypen.forEach(t => { if (s[t] !== 'n/a') s[t] = 'ok'; }); stamp(s); }); touch(); render(); } break;
     case 'btn-new': if (confirm(UOS ? 'Wirklich alles löschen und mit einer leeren Klasse (drei Gruppen à 10 AdA) neu beginnen?' : 'Wirklich alles löschen und mit der Grundstruktur der Kp neu beginnen?')) { D = blankData(); defaultStructure(D); touch(); render(); } break;
