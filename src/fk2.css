@@ -578,7 +578,7 @@ body.fk-ftmap #fk-ftabs{z-index:1200}
 /* simp30: Leiste mit Symbolen */
 #fk-ftabs button{display:flex!important;align-items:center;gap:6px}
 #fk-ftabs .fti{flex:none;opacity:.75}#fk-ftabs button.on .fti{opacity:1}
-#fk-ftabs button.on{background:#1D1D1D!important;color:#fff!important}
+#fk-ftabs button.on{background:#E5E5E5!important;color:#1D1D1D!important;font-weight:600}.hdr-icons #fk-ftabs button.on,#fk-mtop #fk-ftabs button.on{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 @media (max-width:700px){#fk-ftabs button{flex-direction:column;gap:1px;padding:3px 5px!important;font-size:10px!important;line-height:12px!important;min-width:46px}#fk-ftabs .fti{width:18px;height:18px}}
 #fk #fk-print{display:none!important}
 #fk .pr-sc{display:flex;align-items:center;gap:10px;margin:4px 0 8px}#fk .pr-sc .chip{width:36px;height:34px;padding:0;font-size:18px;font-weight:600;justify-content:center;display:inline-flex;align-items:center}#fk .pr-sc b{min-width:96px;text-align:center;font-variant-numeric:tabular-nums}

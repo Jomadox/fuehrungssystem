@@ -620,7 +620,7 @@ function lstAuf(R, opt = {}) { if (!R.auf) return ''; const a = R.auf, ok = R.au
 function lstBlock(kind, id, name, opt = {}) {
   const R = lstEval(kind, id), z = R.zeit;
   let h = '<div class="lst-b">';
-  if (opt.ring !== false) h += `<div class="rg-w">${lstRing(kind, id, { px: opt.px })}</div>`;
+  if (opt.ring !== false) h += `<div class="rg-w">${lstRing(kind, id, { px: opt.px, sub: opt.sub })}</div>`;
   if (opt.auf !== false) h += lstAuf(R, opt);
   /* 3 nur Warnungen */
   if (z.last > 0 && z.ruhe < z.ruheMin) h += `<div class="lst-warn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Ruhe ${z.ruhe.toFixed(1)} von ${z.ruheMin} h</div>`;
@@ -664,6 +664,15 @@ function rgNodes(gids, A, ps) {
     const wl = k === 'funk' ? (sys === 'ausgefallen' ? 'r' : sys === 'eingeschränkt' ? 'y' : 'g') : lvP(i, s), al = mk ? lvP(mi, ms) : wl;
     N.push({ k, lv, gly, nm, s, i, ms, mi, wl, al, fr: mk ? (ms ? Math.min(1, mi / ms) : (mi ? 1 : 0)) : (s ? Math.min(1, i / s) : 1) }); });
   return N; }
+const rgSubs = (kind, id) => { const L = kind === 'kp' ? D.zuege.filter(z => inZug(z.id)).map(z => ['zug', z.id, z.name, z.gruppen.map(g => g.id)]) : kind === 'zug' ? ((zugOf(id) || {}).gruppen || []).map(g => ['gr', g.id, g.name, [g.id]]) : [];
+  return L.map(([k, i, nm, gids]) => { const s = sumStatus(gids.map(g => grStatus(g))); return { k, id: i, nm: nm || '', amp: s.amp, ef: s.ef, best: s.best }; }); };
+/* Segment antippen: Blatt = Verband wählen, Handy = eine Stufe tiefer, PC-Vollbild = Zug bzw. Gruppe öffnen */
+document.addEventListener('click', ev => { const s = ev.target.closest && ev.target.closest('[data-rgsub]'); if (!s) return; ev.preventDefault(); ev.stopPropagation();
+  const [k, id] = s.dataset.rgsub.split('|');
+  if (s.closest('#sheet') && window.fkSelect) { fkSelect(id); return; }
+  if (isMob()) { const r = k === 'gr' && grOf(id); ui.stM = k === 'zug' ? { z: id } : { z: r ? r.z.id : null, g: id }; render(); window.scrollTo(0, 0); return; }
+  if (k === 'zug') { ui.rgAt = id; ui.rgGr = null; } else ui.rgGr = ui.rgGr === id ? null : id; render(); }, true);
+document.addEventListener('click', ev => { const s = ev.target.closest && ev.target.closest('[data-rgup]'); if (!s) return; ev.preventDefault(); ui.rgAt = null; ui.rgGr = null; render(); });
 function lstRing(kind, id, opt = {}) {
   const px = opt.px || 280, sm = px < 200;
   let A, R = null, amp = 'na', mid = '';
@@ -676,7 +685,12 @@ function lstRing(kind, id, opt = {}) {
     const fk = Math.min(1, 58 / (String(A.ef).length * 13 + (String(A.best).length + 1) * 8));
     mid = sv + `<text x="150" y="190" text-anchor="middle" class="rg-ef"${fk < 1 ? ` style="font-size:${(22 * fk).toFixed(1)}px"` : ''}>${A.ef}<tspan class="rg-of"${fk < 1 ? ` style="font-size:${(14 * fk).toFixed(1)}px"` : ''}>/${A.best}</tspan></text>`; }
   const ac = { gruen: '#34c759', gelb: '#ffcc00', rot: '#FF0000' }[amp] || '#c7c7cc';
-  let h = `<svg class="rg${sm ? ' rg-sm' : ''}" viewBox="0 0 300 300" width="${px}" height="${px}" role="img">`;
+  /* Status aller Verbände in einem Kreis (Joshua 10.12.2026): äusserstes Band = ein Segment je direkt Unterstelltem, Farbe = dessen Ampel; Antippen = eine Stufe tiefer */
+  const SU = R && opt.sub ? rgSubs(kind, id) : [];
+  let h = `<svg class="rg${sm ? ' rg-sm' : ''}${SU.length ? ' rg-sb' : ''}" viewBox="${SU.length ? '-36 -36 372 372' : '0 0 300 300'}" width="${px}" height="${px}" role="img">`;
+  if (SU.length) { const n = SU.length, gp = n > 1 ? 2.5 : 0, sg = 360 / n;
+    SU.forEach((u, i) => { const a0 = i * sg + gp / 2, a1 = (i + 1) * sg - gp / 2, c = { gruen: '#34c759', gelb: '#ffcc00', rot: '#FF0000' }[u.amp] || '#c7c7cc', [tx, ty] = RG_AR((a0 + a1) / 2, 166);
+      h += `<g class="rg-su${opt.subOn === u.id ? ' on' : ''}" data-rgsub="${u.k}|${u.id}"><title>${esc(u.nm + ' ' + u.ef + '/' + u.best)}</title><path d="${n > 1 ? RG_ARC(166, a0, a1) : 'M150 -16A166 166 0 1 1 149.9 -16'}" stroke="${c}" stroke-width="30" fill="none"/><text x="${tx.toFixed(1)}" y="${(ty + 4.5).toFixed(1)}" text-anchor="middle" class="rg-st" fill="${u.amp === 'gelb' ? '#1D1D1D' : '#fff'}">${esc(u.nm.length > 9 ? u.nm.slice(0, 8) + '…' : u.nm)}</text></g>`; }); }
   /* äusserer Ring: Leistungen */
   if (R) { const n = RG_ORD.length, gap = 2.2, seg = (360 - 2 * 6) / n;
     let a = 3; RG_ORD.forEach((c, i) => { if (i === 7) a += 6; const a0 = a + gap / 2, a1 = a + seg - gap / 2, lv = R.lv(c), cur = c === R.B || c === R.W, [cx, cy] = RG_AR((a0 + a1) / 2, 128);
@@ -2360,11 +2374,11 @@ function kaForm(x) {
       <label>Gesprächsführer<input list="ks-btr" ${A('wer')} value="${esc(r.wer || '')}" placeholder="Grad Name"></label></div>
   </div>`;
 }
-const kaTop = b => { const f = ui.ka || {};
+const kaTop = (b, pre = '') => { const f = ui.ka || {};
   const md = f.mode || 'liste', hm = f.hkmode || 'pool', cur = b === 'hk' ? 'k' : md;
   const S = [['liste', 'Gespräch', 'Gespräch 1'], ['prio', 'Liste', 'Anwärterliste 1'], ['g2', 'Gespräch', 'Gespräch 2'], ['rang', 'Liste', 'Anwärterliste 2'], ['k', 'Kader', 'Höhere Kader']];
   const sub = b === 'hk' ? `<div class="seg ka-dg">${[['pool', 'Pool'], ['rang', 'Rangliste']].map(([k, l]) => `<button${hm === k ? ' class="on"' : ''} data-hkmode="${k}">${l}</button>`).join('')}</div>` : '';
-  return `<h2>Selektion</h2><div class="toolbar ka-top"><div class="seg ka-bereich ka-steps">${S.map(([k, l, t], i) => `<button${cur === k ? ' class="on"' : ''} ${k === 'k' ? `data-hkmode="${hm}"` : `data-kamode="${k}"`} title="${t}"><i>${i + 1}</i><span>${l}</span></button>`).join('')}</div>${sub}${b === 'uof' ? `<button class="ka-gf${f.grfhr ? ' on' : ''}" data-kagf title="Grfhr ${f.grfhr ? 'ausblenden' : 'einblenden'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3"/><path d="M6 4h12l-3 4 3 4H6"/></svg></button>` : ''}</div>`; };
+  return `<div class="toolbar ka-top">${pre}<div class="seg ka-bereich ka-steps">${S.map(([k, l, t], i) => `<button${cur === k ? ' class="on"' : ''} ${k === 'k' ? `data-hkmode="${hm}"` : `data-kamode="${k}"`} title="${t}"><i>${i + 1}</i><span>${l}</span></button>`).join('')}</div>${sub}${b === 'uof' ? `<button class="ka-gf${f.grfhr ? ' on' : ''}" data-kagf title="Grfhr ${f.grfhr ? 'ausblenden' : 'einblenden'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3"/><path d="M6 4h12l-3 4 3 4H6"/></svg></button>` : ''}<span style="flex:1"></span><div class="pg-tools"></div></div>`; };
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kagf]'); if (!b) return; ev.preventDefault(); ui.ka.grfhr = !ui.ka.grfhr; render(); });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-ktv],[data-kafoc],[data-kaback],[data-kast]'); if (!b) return; ev.preventDefault();
   if (b.dataset.ktv) { const s = b.closest('.kt-w').querySelector('select'); if (!s || s.value === b.dataset.ktv) return; s.value = b.dataset.ktv; s.dispatchEvent(new Event('input', { bubbles: true })); s.dispatchEvent(new Event('change', { bubbles: true })); return; }
@@ -2381,7 +2395,7 @@ function viewKader() {
   const pc = n => done.filter(x => kaPrio(x.r) === n).length;
   const kaF = f.zug !== 'all' || f.gr !== 'all' || f.st !== 'all', kaZ = f.zug !== 'all' && zugOf(f.zug) ? zugOf(f.zug).name : '', kaG = f.gr !== 'all' ? (D.zuege.flatMap(z => z.gruppen).find(g => g.id === f.gr) || {}).name || '' : '';
   const kaC = [kaZ, kaG, f.st === 'done' ? 'gesprochen' : f.st === 'offen' ? 'offen' : ''].filter(Boolean).map(esc).join(' · ');
-  let h = `<div class="card">${kaTop('uof').replace('<h2>Selektion</h2>', `<h2 class="ak-h2">${kaF ? '<button class="ak-back" data-kaback title="Alle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}Selektion${kaC ? `<small class="ak-crumb">${kaC}</small>` : ''}</h2>`)}
+  let h = `<div class="card">${kaTop('uof', `${kaF ? '<button class="ak-back" data-kaback title="Alle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>' : ''}${kaC ? `<small class="ak-crumb">${kaC}</small>` : ''}`)}
     <div class="ka-sum"><button class="ka-stb${f.st === 'done' ? ' on' : ''}" data-kast="done" title="gesprochen">✓ <b>${done.length}</b></button><span class="ka-bar"><i style="width:${all.length ? done.length / all.length * 100 : 0}%"></i></span><button class="ka-stb${f.st === 'offen' ? ' on' : ''}" data-kast="offen" title="offen">○ <b>${offen.length}</b></button>
       ${[1, 2, 3, 4].filter(n => pc(n)).map(n => `<span class="ka-prio ka-pd" style="background:${KA_PRIO[n][1]}" title="Prio ${n}">${pc(n)}</span>`).join('')}</div>
     <datalist id="ks-btr">${(D.meta.betreuer || []).map(b => `<option value="${esc(b)}">`).join('')}</datalist>`;
@@ -2869,11 +2883,10 @@ const P_ST_SHORT = { 'einsatzfähig': 'einsatzfähig', 'abwesend': 'abwesend', '
 const pAmp = p => pEf(p) ? (p.mat === 'Mangel' || p.mun === 'Mangel' ? 'gelb' : 'gruen') : pSt(p) === 'abwesend' ? 'gelb' : 'rot';
 function viewSystemeMob() {
   const d = mobDrill('stM', 'Statusübersicht'), { z, g, p } = d, st = D.meta.systemTypen;
-  let h = `<div class="card mob-card"><h2>Statusübersicht</h2>${d.crumb}`;
-  if (!z) { h += `${glBar()}${isKp() ? glKdo() : ''}<div class="mob-list">${d.zs.map(z => { const s = sumStatus(z.gruppen.map(g => grStatus(g.id)));
-      return mobItem(`data-mobnav="stM|z:${z.id}"`, esc(z.name), esc([z.fuehrer, z.gruppen.length + ' Gruppen'].filter(Boolean).join(' · ')), `${(R => lstChip(R, R.B) + ' ' + lstChip(R, R.W))(lstEval('zug', z.id))} <span class="pill amp-${s.amp}">${s.ef}/${s.best}</span>`); }).join('')}</div>${isKp() ? `<div class="mob-h">${esc(D.meta.verband || 'Kp')}</div>${lstBlock('kp', 'kp', D.meta.verband || 'Kp')}<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>` : ''}`; }
-  else if (!g) { h += `${lstBlock('zug', z.id, 'Z ' + z.name, { px: 300 })}<div class="rg-mg">${z.gruppen.map(g => { const R = lstEval('gr', g.id);
-      return `<button class="rg-b" data-mobnav="stM|g:${g.id}"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 160 })}${R.auf ? `<span class="rg-auf ${R.aufOk ? 'ok' : 'no'}"><i>${R.aufOk ? '✓' : '✗'}</i></span>` : ''}</button>`; }).join('')}</div><div class="zug-cols"><div class="zug-card zc"${zcSt(zCol(z))}>${glZh(z)}${isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div></div>`; }
+  let h = `<div class="card mob-card">${d.crumb}`;
+  if (!z) h += isKp() ? `${glBar()}${lstBlock('kp', 'kp', D.meta.verband || 'Kp', { sub: 1 })}${glKdo()}<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>`
+    : `<div class="mob-list">${d.zs.map(z => mobItem(`data-mobnav="stM|z:${z.id}"`, esc(z.name), esc(z.fuehrer || ''), '')).join('')}</div>`;
+  else if (!g) { h += `${lstBlock('zug', z.id, 'Z ' + z.name, { px: 300, sub: 1 })}<div class="zug-cols"><div class="zug-card zc"${zcSt(zCol(z))}>${glZh(z)}${isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div></div>`; }
   else if (!p) { const sys = D.systeme[g.id] || (D.systeme[g.id] = {}), sd = inZug(g.id) ? '' : ' disabled', ps = D.personen.filter(x => x.gruppeId === g.id);
     h += `${lstBlock('gr', g.id, g.name, { px: 300 })}
     <div class="zug-cols"><div class="zug-card zc"${zcSt(zCol(z))}><div class="gr-list" data-egz="${z.id}">${glGr(g)}</div></div></div>
@@ -2889,23 +2902,23 @@ function viewSystemeMob() {
 }
 /* BM PC: Matrix mit Verbänden oben (Zug › Gruppe) und Mitteln links */
 function viewSystemeMx() {
-  const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id) && (!ui.statZug || z.id === ui.statZug || !zugOf(ui.statZug))), grs = zs.flatMap(z => z.gruppen.map(g => ({ z, g, s: grStatus(g.id) })));
+  const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id));
   let h = setPanel('status', 'Einstellungen Statusübersicht', `Ruhe ≥ ${D.meta.ruheMin} h`, metaF('ruheMin', 'Ruhe mindestens (h pro 24 h)', 'number', 'min="0" max="24"') + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-reset-status">Status zurücksetzen</button></div>' : ''));
-  h += `<div class="card"><div class="mx-head"><h2 style="margin:0">Statusübersicht</h2>${glBar()}<span style="flex:1"></span>${pgTools('status', '')}</div>${isKp() ? glKdo() : ''}`;
-  const ZO = ui.zkOpen || (ui.zkOpen = {});
-  /* Statusringe je Zug (09.12.2026): Zug und Gruppen als konzentrische Kreise; Antippen öffnet Mittel (−/+) und Systeme */
-  const GO = ui.gkOpen || (ui.gkOpen = {}), sysV = [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']];
+  const gb = glBar(); if (_pgSet.gl && _pgSet.status) _pgSet.status = { title: 'Einstellungen', inner: _pgSet.gl.inner + _pgSet.status.inner };
+  h += `<div class="card"><div class="mx-head">${gb}<span style="flex:1"></span>${pgTools('status', '')}</div>`;
+  /* Ein Kreis je Stufe (10.12.2026): Kp-Kreis mit Segment je Zug, Zug-Kreis mit Segment je Gruppe; Segment antippen = tiefer, Mitte = zurück */
+  const sysV = [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']];
   const aufL = R => R.auf ? `<div class="rg-auf ${R.aufOk ? 'ok' : 'no'}" title="${esc(R.auf.leistung + (R.aufOk ? '' : ': ' + lstMiss(R, R.aufC).map(k => k.lbl).join(', ')))}"><i>${R.aufOk ? '✓' : '✗'}</i>${esc(R.auf.taetigkeit || R.auf.leistung)}</div>` : '';
-  zs.forEach(z => { const web = z.gruppen.map(g => g.id), Rz = lstEval('zug', z.id);
-    h += `<div class="rg-z"><div class="rg-zh"><h3>${esc(z.name)}</h3>${web.some(g => inZug(g)) && webNow([z.id, ...web]) ? `<button class="small lst-web" data-miweb="${web.join(',')}" title="WEB: Ist aller Gruppen = Anfangsbestand">↺</button>` : ''}</div><div class="rg-row"><div class="rg-t rg-tz${ZO[z.id] ? ' op' : ''}"><button class="rg-b" data-zkopen="${z.id}" title="${esc(z.name)}: Gliederung">${lstRing('zug', z.id, { px: 250 })}</button>${aufL(Rz)}</div>`;
-    z.gruppen.forEach(g => { const R = lstEval('gr', g.id), ed = inZug(g.id), op = !!GO[g.id], sy = D.systeme[g.id] || {}, U = miUsed([g.id]);
-      h += `<div class="rg-t${op ? ' op' : ''}"><button class="rg-b" data-gkopen="${g.id}" title="${esc(g.name)}: Mittel und Systeme"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 190 })}</button>${aufL(R)}
-        ${op ? `<div class="gk-det">${U.map(([k]) => `<label class="gk-mi"><span>${esc(MI_L(k))}</span>${miCell(g.id, k, !ed)}</label>`).join('')}
+  const zA = zs.find(z => z.id === ui.rgAt) || (!isKp() ? zs[0] : null);
+  if (!zA) { const Rk = lstEval('kp', 'kp');
+    h += `<div class="rg-one"><div class="rg-c">${lstRing('kp', 'kp', { px: 400, sub: 1 })}${aufL(Rk)}</div><div class="rg-d">${isKp() ? glKdo() + (zs.length ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : emptyPg(GL_IC, 'data-addzug="1"', 'Zug hinzufügen')) : ''}</div></div>`; }
+  else { const z = zA, web = z.gruppen.map(g => g.id), Rz = lstEval('zug', z.id), g = z.gruppen.find(x => x.id === ui.rgGr) || null;
+    h += `<div class="rg-one"><div class="rg-c">${isKp() ? `<button class="rg-up" data-rgup="1" title="zurück zur Kp">‹ ${esc(D.meta.verband || 'Kp')}</button>` : ''}${lstRing('zug', z.id, { px: 400, sub: 1, subOn: g && g.id })}${aufL(Rz)}${web.some(x => inZug(x)) && webNow([z.id, ...web]) ? `<button class="small lst-web" data-miweb="${web.join(',')}" title="WEB: Ist aller Gruppen = Anfangsbestand">↺</button>` : ''}</div><div class="rg-d">`;
+    if (g) { const R = lstEval('gr', g.id), ed = inZug(g.id), sy = D.systeme[g.id] || {}, U = miUsed([g.id]);
+      h += `<div class="rg-gk"><div class="rg-t">${lstRing('gr', g.id, { px: 190 })}${aufL(R)}</div><div class="gk-det">${U.map(([k]) => `<label class="gk-mi"><span>${esc(MI_L(k))}</span>${miCell(g.id, k, !ed)}</label>`).join('')}
           <div class="gk-sys">${st.map(q => { const v = sy[q] || 'ok'; return `<label><span>${esc(q)}</span>${sel(v, sysV, `class="mx-sel mx-${v.replace(/[^a-z]/g, '')}" data-sys="${g.id}" data-t="${esc(q)}"${ed ? '' : ' disabled'}`)}</label>`; }).join('')}</div>
-          <input class="mx-bem" data-sys="${g.id}" data-t="bem" value="${esc(sy.bem || '')}" placeholder="Bemerkung"${ed ? '' : ' disabled'}></div>` : ''}</div>`; });
-    const zo = !!ZO[z.id], og = z.gruppen.filter(g => zo || GO[g.id]);
-    h += '</div>' + (zo || og.length ? `<div class="zug-cols zug-opn"><div class="zug-card zc"${zcSt(zCol(z))}>${zo ? glZh(z) : ''}<div class="gr-list" data-egz="${z.id}">${og.map(glGr).join('')}</div>${zo && isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div></div>` : '') + '</div>'; });
-  if (isKp()) h += zs.length ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : emptyPg(GL_IC, 'data-addzug="1"', 'Zug hinzufügen');
+          <input class="mx-bem" data-sys="${g.id}" data-t="bem" value="${esc(sy.bem || '')}" placeholder="Bemerkung"${ed ? '' : ' disabled'}></div></div>`; }
+    h += `<div class="zug-cols zug-opn"><div class="zug-card zc"${zcSt(zCol(z))}>${g ? '' : glZh(z)}<div class="gr-list" data-egz="${z.id}">${(g ? [g] : z.gruppen).map(glGr).join('')}</div>${!g && isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div></div></div></div>`; }
   return h + '</div>';
 }
 function viewSysteme() {
