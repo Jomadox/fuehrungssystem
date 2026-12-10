@@ -2701,7 +2701,11 @@ function viewAusbildung() {
     else { /* Sdt, welche die Kompetenz noch nicht haben */
       const lack = ps.filter(x => st(x, sel) === '');
       a += `<div class="lw-ia">${lwRing(S0.R ? Math.round(100 * S0.n / S0.R) : 0)}<b class="lw-cnt">${S0.n}/${S0.R}</b>${ed && lack.length ? `<button class="lw-all" data-kkall title="alle ✓">✓</button>` : ''}</div>`;
-      a += `<div class="kk-ls">${lack.map(x => { const gx = D.zuege.flatMap(zz => zz.gruppen).find(y => y.id === x.gruppeId); return `<button class="kk-li kk-sd" ${inZug(x.gruppeId) ? `data-kkms="${esc(x.id)}"` : 'disabled'} style="--i:${i++}" title="✓"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('kl' + i)}</svg><span class="kk-ln">${esc(nameNV(x) || x.funktion || '?')}</span>${!g && gx ? `<small>${esc(gx.name)}</small>` : ''}<b class="kk-lc"></b></button>`; }).join('')}</div>`; }
+      if (!g) { /* Kp bzw. Zug: unterstellte Verbände mit Anzahl erfüllt / fehlt, antippen = tiefer */
+        const U = z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x), '●●']) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem), '●●●']);
+        a += `<div class="kk-ls">${U.map(([k, nm, P, sz]) => { const ok = P.filter(x => st(x, sel) === 'ok').length, no = P.filter(x => st(x, sel) === '').length, f = ok + no ? ok / (ok + no) : 0;
+          return `<button class="kk-li kk-vu" data-mobnav="akM|${k}" style="--i:${i++}"><svg viewBox="-34 -34 68 60" width="30" height="26">${lwSig(sz)}</svg><span class="kk-ln">${esc(nm)}</span><span class="kk-cnt"><b class="ok">${ok}</b><b class="no">${no}</b></span><span class="kk-lb"><span style="width:${Math.round(f * 100)}%" class="${f * 2 >= 1 ? '' : 'lo'}"></span></span><span class="kk-ar">›</span></button>`; }).join('')}</div>`; }
+      else a += `<div class="kk-ls">${lack.map(x => { const gx = D.zuege.flatMap(zz => zz.gruppen).find(y => y.id === x.gruppeId); return `<button class="kk-li kk-sd" ${inZug(x.gruppeId) ? `data-kkms="${esc(x.id)}"` : 'disabled'} style="--i:${i++}" title="✓"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('kl' + i)}</svg><span class="kk-ln">${esc(nameNV(x) || x.funktion || '?')}</span>${!g && gx ? `<small>${esc(gx.name)}</small>` : ''}<b class="kk-lc"></b></button>`; }).join('')}</div>`; }
     a += `</div>`; }
   if (!D.meta.lwStart && isKp()) Promise.resolve().then(() => { if (!D.meta.lwStart) { D.meta.lwStart = lwMon(); D.meta.upd = nowISO(); touch(); } });
   Promise.resolve().then(kkFit);

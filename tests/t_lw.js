@@ -10,7 +10,10 @@ console.log(w,r);ok(r.n===102&&r.t===102&&r.l1===5&&r.l0===5&&r.x===102&&!r.ow&&
 // Familie heranzoomen, Mitte = zurück
 await ck(m,'[data-kkn="1.3"]');let fz=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,document.querySelectorAll('.kk-inf .kk-li').length,!!document.querySelector('.kk-inf')]);console.log('liste',fz);ok(fz[0]===102&&fz[1]===9&&fz[2],'liste');
 await ck(m,'.kk-inf [data-kkn="1.3.3"]');ok(await m.evaluate(()=>ui.kkSel==='1.3.3'&&document.querySelectorAll('.kk-inf .kk-li').length===6),'liste tiefer');
-await ck(m,'.kk-inf [data-kkn="1.3.3.2"]');r=await m.evaluate(()=>[ui.kkSel,document.querySelectorAll('.kk-inf .kk-sd').length]);console.log('blatt',r);ok(r[0]==='1.3.3.2'&&r[1]>100,'blatt sdt');
+await ck(m,'.kk-inf [data-kkn="1.3.3.2"]');r=await m.evaluate(()=>[ui.kkSel,document.querySelectorAll('.kk-inf .kk-vu').length,document.querySelectorAll('.kk-inf .kk-cnt').length]);console.log('blatt',r);ok(r[0]==='1.3.3.2'&&r[1]===4&&r[2]===4,'blatt verbände');
+await m.evaluate(()=>document.querySelectorAll('.kk-inf .kk-vu')[1].click());await m.waitForTimeout(300);r=await m.evaluate(()=>[ui.kkSel,!!ui.akM.z,document.querySelectorAll('.kk-inf .kk-vu').length]);console.log('zug',r);ok(r[0]==='1.3.3.2'&&r[1]&&r[2]===4,'blatt gruppen');
+await m.evaluate(()=>document.querySelectorAll('.kk-inf .kk-vu')[0].click());await m.waitForTimeout(300);r=await m.evaluate(()=>[!!ui.akM.g,document.querySelectorAll('.kk-inf .kk-sd').length]);console.log('gr',r);ok(r[0]&&r[1]>=5,'blatt sdt');
+await ck(m,'[data-kkz]');await m.evaluate(()=>document.querySelector('.kk-vb .kk-up').click());await m.waitForTimeout(200);await ck(m,'[data-kkz]');await m.evaluate(()=>document.querySelector('.kk-vb .kk-up').click());await m.waitForTimeout(200);await ck(m,'[data-kkn="1.3.3.2"]');
 await ck(m,'.kk-bk');ok(await m.evaluate(()=>ui.kkSel==='1.3.3'),'zurück');
 await ck(m,'[data-kksel]');ok(await m.evaluate(()=>!document.querySelector('.kk-inf')&&!ui.kkSel),'liste zu');
 // Mitte: Verband wählen
