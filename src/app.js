@@ -2611,12 +2611,13 @@ const KK_K = { 'Einsatzvorbereitung (EV) / Wiedererstellung der Einsatzbereitsch
 /* pflichtige Funktionen (Vorgabe; Kdt ändert je Kompetenz, gilt für alles darunter) */
 const KK_FN0 = { '1.5.1': ['LMG'], '1.5.2': ['RGW'], '1.5.3': ['DRO'] };
 let KK_C = null, KK_CK = '';
-function kkCat() { const key = JSON.stringify(D.meta.kkNeu || []); if (KK_C && KK_CK === key) return KK_C;
+function kkCat() { const key = JSON.stringify([D.meta.kkNeu || [], D.meta.kkTxt || {}]); if (KK_C && KK_CK === key) return KK_C;
   const N = {}, fam = [], add = (id, t, p, l, g, neu) => { N[id] = { id, t, p, l, k: [], g, neu }; if (p) N[p].k.push(id); };
   KK_SP.forEach(([fid, ft, items]) => { const lv = fid === '0' ? 0 : 1; add(fid, ft, null, lv); if (lv) fam.push(fid); let i = 0, g = '';
     items.forEach(it => { if (typeof it === 'string' && it[0] === '§') { g = it.slice(1); return; } const [t, sub] = Array.isArray(it) ? it : [it], id = fid + '.' + (++i);
       add(id, t, fid, lv ? 2 : 0, g); (sub || []).forEach((s, j) => add(id + '.' + (j + 1), s, id, 3)); }); });
   (D.meta.kkNeu || []).forEach(x => { if (N[x.p] && !N[x.id]) add(x.id, x.t, x.p, N[x.p].l === 1 ? 2 : 3, '', true); });
+  const T = D.meta.kkTxt || {}; Object.keys(T).forEach(id => { if (N[id] && T[id]) { N[id].t0 = N[id].t; N[id].t = T[id]; } });
   KK_CK = key; return KK_C = { N, fam, ids: Object.keys(N).filter(id => id !== '0') }; }
 const kkLeaf = id => !kkCat().N[id].k.length && id !== '0' && kkCat().N[id].l !== 1;
 const kkLeaves = id => { const N = kkCat().N, o = [], w = x => { if (kkLeaf(x)) o.push(x); else N[x].k.forEach(w); }; w(id); return o; };
@@ -2684,7 +2685,7 @@ function viewAusbildung() {
   /* gewählte Kachel */
   let a = '';
   if (sel) { const n = N[sel], S0 = S[sel], wl = wks(sel), fl = kkFnOf(sel), path = []; for (let x = n.p; x && x !== '0'; x = N[x].p) path.unshift(N[x].t);
-    a = `<div class="lw-inf lw2-inf kk-inf"><div class="lw-it"><span class="lw-itl"><span>${path.length ? `<small>${esc(path.join(' › '))}${n.g ? ' · ' + esc(n.g) : ''}</small><br>` : ''}<b>${esc(n.t)}</b></span></span>${wl.length ? `<span class="kk-iw">W${wl.length > 2 ? wl[0] + '–' + wl[wl.length - 1] : wl.join(', ')}</span>` : ''}<button class="lw-xb" data-kksel="" title="schliessen">✕</button></div>`;
+    a = `<div class="lw-inf lw2-inf kk-inf"><div class="lw-it"><span class="lw-itl"><span>${path.length ? `<small>${esc(path.join(' › '))}${n.g ? ' · ' + esc(n.g) : ''}</small><br>` : ''}${kp ? `<input class="kk-tx" data-kktx="${esc(sel)}" value="${esc(n.t)}" maxlength="100" title="Bezeichnung">` : `<b>${esc(n.t)}</b>`}</span></span>${wl.length ? `<span class="kk-iw">W${wl.length > 2 ? wl[0] + '–' + wl[wl.length - 1] : wl.join(', ')}</span>` : ''}<button class="lw-xb" data-kksel="" title="schliessen">✕</button></div>`;
     a += `<div class="kk-fn">${[['', 'alle']].concat(FN_L.map(f => [f[0], f[0]])).map(([f, tl]) => { const on = f ? fl.includes(f) : !fl.length, F = FN_L.find(x => x[0] === f); return `<button class="kk-fb${on ? ' on' : ''}" ${kp ? `data-kkfn="${esc(f)}"` : 'disabled'} title="${esc(tl)}">${F ? fnSvg(F[2]) : 'alle'}</button>`; }).join('')}</div>`;
     if (p) { const L = LV[sel].filter(x => kkPfl(p, x)), v = !L.length ? 'np' : L.every(x => st(p, x) === 'ok') ? 'ok' : ''; a += `<div class="lw-ia"><button class="lw-st lw-st-${v || 'leer'}" ${ed && v !== 'np' ? `data-kkms="${esc(p.id)}"` : 'disabled'} title="${v === 'ok' ? 'erfüllt' : v === 'np' ? 'nicht pflichtig' : 'offen'}">${v === 'ok' ? '✓' : v === 'np' ? '–' : ''}</button>${n.l < 3 && L.length > 1 ? `<b class="lw-cnt">${L.filter(x => st(p, x) === 'ok').length}/${L.length}</b>` : ''}</div>`; }
     else if (S0.R) { const lack = ps.filter(x => LV[sel].some(l => st(x, l) === '')); a += `<div class="lw-ia">${lwRing(Math.round(100 * S0.n / S0.R))}<b class="lw-cnt">${S0.n}/${S0.R}</b>${ed ? `<button class="lw-all" data-kkall title="alle ✓">✓</button>` : ''}</div>${lack.length && g ? `<div class="lw-lack">${lack.map(x => `<button class="lw-lk" ${inZug(x.gruppeId) ? `data-kkms="${esc(x.id)}"` : 'disabled'} title="✓">${esc(nameNV(x) || x.funktion || '?')}</button>`).join('')}</div>` : ''}`; }
@@ -2716,6 +2717,12 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target
 document.addEventListener('pointerdown', ev => { const b = ev.target.closest && ev.target.closest('[data-kkn]'); if (!b || ui.kkEd) return; const n = b.dataset.kkn, now = Date.now(), m = ui.akM || {}, p = D.personen.find(x => x.id === m.p);
   if (KK_DT.n === n && now - KK_DT.t < 450 && p && inZug(p.gruppeId) && kkCat().N[n].l !== 1) { KK_DT.n = null; KK_DT.skip = now + 500; const L = kkLeaves(n).filter(x => kkPfl(p, x)); kkSet(p.id, n, L.every(x => ausbGet(p.id, kkTh(x)) === 'ok') ? '' : 'ok'); ui.kkSel = n; touch(); render(); return; }
   KK_DT.n = n; KK_DT.t = now; });
+/* Bezeichnung ändern (Kp); leer = ursprüngliche */
+document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.kktx == null || !isKp()) return; const id = t.dataset.kktx, n = kkCat().N[id]; if (!n) return; const v = t.value.trim();
+  if (n.neu) { D.meta.kkNeu = (D.meta.kkNeu || []).map(x => x.id === id ? Object.assign({}, x, { t: v || x.t }) : x); D.meta.upd = nowISO(); touch(); }
+  else kkMeta('kkTxt', m => { if (v && v !== (n.t0 || n.t)) m[id] = v; else if (!v || v === n.t0) delete m[id]; return m; });
+  setTimeout(render, 0); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.kktx != null) { ev.preventDefault(); ev.target.blur(); } });
 /* Woche 1 */
 document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.lwstart == null || !isKp()) return; D.meta.lwStart = t.value || ''; D.meta.upd = nowISO(); touch(); setTimeout(render, 0); });
 /* Regler: Sdt erfüllt bis Woche X */
@@ -3884,7 +3891,7 @@ function importData(file) {
 }
 /* ===================== Zusammenführen und Ordner-Abgleich ===================== */
 const ARRS = ['befehle', 'termine', 'auftraege', 'lage', 'antraege', 'personen', 'zuege', 'linien', 'ausb', 'pend', 'lektionen', 'lbew', 'kader', 'hkader', 'glStore', 'apterm', 'aplage', 'aplin', 'uebung'];
-const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'lwWo', 'lwStart', 'kkWo', 'kkFn', 'kkNeu', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail', 'btrTag'];
+const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'lwWo', 'lwStart', 'kkWo', 'kkFn', 'kkNeu', 'kkTxt', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail', 'btrTag'];
 const clone = o => JSON.parse(JSON.stringify(o));
 function mergeData(a, b) {
   const out = Object.assign({}, a);

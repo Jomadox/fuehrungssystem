@@ -19,6 +19,10 @@ await ck(m,'[data-kkw="3"]');ok(await m.evaluate(()=>document.querySelectorAll('
 await ck(m,'[data-kkn="1.5.1"]');r=await m.evaluate(()=>[kkFnOf('1.5.1.2').join(),document.querySelectorAll('.kk-fb.on').length]);ok(r[0]==='LMG'&&r[1]===1,'fn vorgabe '+r);
 await ck(m,'[data-kkfn="RGW"]');ok(await m.evaluate(()=>kkFnOf('1.5.1.3').join()==='LMG,RGW'),'fn dazu');await ck(m,'[data-kkfn=""]');ok(await m.evaluate(()=>kkFnOf('1.5.1.3').length===0),'fn alle');
 await ck(m,'[data-kkn="1.2.2"]');await ck(m,'[data-kkfn="DRO"]');ok(await m.evaluate(()=>kkFnOf('1.2.2').join()==='DRO'&&kkFnOf('1.2.3').length===0),'fn einzeln');
+// Bezeichnung ändern und zurücksetzen
+await ck(m,'[data-kksel]');await ck(m,'[data-kkn="1.4.4"]');await m.fill('[data-kktx]','Gefechtstechnik');await m.dispatchEvent('[data-kktx]','change');await m.waitForTimeout(300);
+ok(await m.evaluate(()=>kkCat().N['1.4.4'].t==='Gefechtstechnik'&&[...document.querySelectorAll('.kk-x')].some(e=>e.textContent==='Gefechtstechnik')),'umbenennen');
+await m.fill('[data-kktx]','');await m.dispatchEvent('[data-kktx]','change');await m.waitForTimeout(300);ok(await m.evaluate(()=>kkCat().N['1.4.4'].t==='Verfahren'&&!Object.keys(D.meta.kkTxt).length),'zurück');
 // neue Kompetenz in Familie
 await ck(m,'[data-kksel]');await ck(m,'[data-kkn="1.2"]');await m.fill('[data-kkni]','Orientieren bei Nacht');await m.press('[data-kkni]','Enter');await m.waitForTimeout(300);
 r=await m.evaluate(()=>{const n=(D.meta.kkNeu||[])[0];return [n&&n.p,document.querySelectorAll('.kk-t').length,n&&!!document.querySelector(`[data-kkn="${n.id}"]`),!!document.querySelector('[data-kkdel]')]});console.log('neu',r);ok(r[0]==='1.2'&&r[1]===85&&r[2]&&r[3],'neu');
@@ -37,5 +41,5 @@ await m.evaluate(()=>{const e=document.querySelector('[data-kkrng]');e.value=2;e
 }
 {const m=await (await b.newContext({viewport:{width:1400,height:850}})).newPage();m.on('pageerror',e=>errs.push(e.message));await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{D=demoData();setRole(D.zuege[1].id);touch();render()});await m.waitForTimeout(400);
 await m.evaluate(()=>{currentTab='ausbildung';ui.akM={};render()});await m.waitForTimeout(300);await ck(m,'[data-kkn="1.2"]');
-const r=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,!!document.querySelector('[data-kked]'),!!document.querySelector('[data-kkfn]'),!!document.querySelector('[data-kkni]'),document.querySelector('[data-lwstart]').disabled]);console.log('zfhr',r);ok(r[0]===84&&!r[1]&&!r[2]&&!r[3]&&r[4],'zfhr');}
+const r=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,!!document.querySelector('[data-kked]'),!!document.querySelector('[data-kkfn]'),!!document.querySelector('[data-kkni]')||!!document.querySelector('[data-kktx]'),document.querySelector('[data-lwstart]').disabled]);console.log('zfhr',r);ok(r[0]===84&&!r[1]&&!r[2]&&!r[3]&&r[4],'zfhr');}
 console.log(errs);if(errs.length)process.exit(1);await b.close()})();
