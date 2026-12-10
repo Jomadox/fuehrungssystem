@@ -104,7 +104,7 @@ const noAusb = p => isGrfhr(p) || /^besatzer/i.test(String(p.funktion || '').tri
 // «Nachname, Vorname» aus dem Feld Name («Nachname Vorname»)
 const nameNV = p => { const t = String(p.name || '').trim().split(/\s+/).filter(Boolean); let k = 1; while (k < t.length - 1 && /^(von|van|de|di|da|del|della|le|la|du|dos|der|ten|vom|zur|zum)$/i.test(t[k - 1])) k++; return t.length > k ? t.slice(0, k).join(' ') + ', ' + t.slice(k).join(' ') : t.join(' '); };
 const isGrfhr = p => /^(gfhr|grfhr|gr fhr|gruppenf)/i.test(String(p.funktion || '').trim());
-const GR_FUNKTIONEN = ['GRFHR','TRP C','LMG','RGW','INF','INF','INF','INF'];
+const GR_FUNKTIONEN = ['GRFHR','TRP C','LMG','RGW','','','',''];
 function defaultStructure(d) {
   if (UOS) { // Klasse = ein Zug mit drei Gruppen à 10 AdA
     d.meta.verband = 'UOS Inf 14'; d.meta.kdt = ''; d.meta.rasterCols = 10; d.meta.rasterRows = 10;
@@ -116,7 +116,7 @@ function defaultStructure(d) {
   const mk = (name, grs) => ({ id: 'z' + uid(), name, fuehrer: '', gruppen: grs.map(g => ({ id: 'g' + uid(), name: g, fuehrer: '' })) });
   d.zuege = [mk('Servizio', ['Kdo Gr','Log Gr','Si Gr']), mk('Ambos', ['Uno','Due','Tre','Quattro']), mk('Bivio', ['Uno','Due','Tre','Quattro']), mk('Canale', ['Uno','Due','Tre','Quattro'])];
   d.zuege.forEach(z => z.gruppen.forEach(g => {
-    const fn = (z.name === 'Servizio' && g.name !== 'Si Gr') ? ['Gfhr','AdA 1','AdA 2','AdA 3','AdA 4','AdA 5','AdA 6','AdA 7'] : [...GR_FUNKTIONEN];
+    const fn = (z.name === 'Servizio' && g.name !== 'Si Gr') ? ['Gfhr','','','','','','',''] : [...GR_FUNKTIONEN];
     if (['Ambos', 'Bivio', 'Canale'].includes(z.name)) fn.push(g.name === 'Quattro' ? 'Besatzer 1 (Uof)' : 'Besatzer 1', 'Besatzer 2');
     fn.forEach(f => d.personen.push({ id: 'p' + uid(), gruppeId: g.id, funktion: f, grad: f.endsWith('(Uof)') ? 'Uof' : f === 'Gfhr' ? 'Wm' : '', name: '', mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' }));
     const sys = {}; d.meta.systemTypen.forEach(t => sys[t] = 'ok');
@@ -145,11 +145,11 @@ function bspFill(d) {
   const VN = ['Marco', 'Luca', 'Jan', 'Nico', 'Simon', 'Lars', 'Tim', 'Noah', 'Elias', 'Jonas', 'David', 'Fabian', 'Kevin', 'Raphael', 'Samuel', 'Joel', 'Dominik', 'Florian', 'Pascal', 'Lukas', 'Levin', 'Andrin', 'Silvan'];
   let k = 0; const P = (gid, funktion, grad) => { const p = { id: 'p' + uid(), gruppeId: gid, funktion, grad, name: NN[(k * 7) % NN.length] + ' ' + VN[(k * 5) % VN.length], mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' }; k++; d.personen.push(p); return p; };
   d.zuege.forEach(z => z.gruppen.forEach(g => {
-    const kampf = KAMPF.includes(z.name), fn = kampf ? ['GRFHR', 'TRP C', 'LMG', 'RGW', 'DRO', 'INF', 'INF', 'INF', 'FAHRER', 'BES', 'BES']
-      : g.name === 'Kdo Gr' ? ['GRFHR', 'GEF O', 'GEF O', 'TRP C', 'FAHRER', 'INF', 'INF'] : g.name === 'Log Gr' ? ['GRFHR', 'FAHRER', 'FAHRER', 'INF', 'INF', 'INF'] : ['GRFHR', 'TRP C', 'LMG', 'INF', 'INF', 'INF', 'INF', 'FAHRER'];
+    const kampf = KAMPF.includes(z.name), fn = kampf ? ['GRFHR', 'TRP C', 'LMG', 'RGW', 'DRO', '', '', '', 'FAHRER', 'BES', 'BES']
+      : g.name === 'Kdo Gr' ? ['GRFHR', 'GEF O', 'GEF O', 'TRP C', 'FAHRER', '', ''] : g.name === 'Log Gr' ? ['GRFHR', 'FAHRER', 'FAHRER', '', '', ''] : ['GRFHR', 'TRP C', 'LMG', '', '', '', '', 'FAHRER'];
     const ps = fn.map((f, i) => P(g.id, f, f === 'GRFHR' ? 'Kpl' : f === 'GEF O' ? 'Wm' : i === 9 && g.name === 'Quattro' ? 'Wm' : 'Sdt'));
     g.fuehrer = 'Kpl ' + ps[0].name.split(' ')[0];
-    ps.forEach(p => { p.mi = p.funktion === 'LMG' ? { lmg: 1, mLmg: 800 } : p.funktion === 'RGW' ? { rgw: 1, mRgw: 4 } : p.funktion === 'GRFHR' ? { zf: 1, mHg: 6, mNbk: 4, san: 1 } : p.funktion === 'INF' ? { mStgw: 240 } : {}; });
+    ps.forEach(p => { p.mi = p.funktion === 'LMG' ? { lmg: 1, mLmg: 800 } : p.funktion === 'RGW' ? { rgw: 1, mRgw: 4 } : p.funktion === 'GRFHR' ? { zf: 1, mHg: 6, mNbk: 4, san: 1 } : !p.funktion ? { mStgw: 240 } : {}; });
     const sys = {}; d.meta.systemTypen.forEach(t => sys[t] = 'ok'); sys.bem = '';
     sys.fz = kampf ? [{ id: 'f' + uid(), typ: 'spz', nr: 'M+' + (30000 + k * 7), mi: { km: 400 } }] : g.name === 'Log Gr' ? [{ id: 'f' + uid(), typ: 'gmtf', nr: 'M+' + (40000 + k), mi: { km: 600 } }, { id: 'f' + uid(), typ: 'mtf', nr: 'M+' + (41000 + k), mi: { km: 600 } }] : [{ id: 'f' + uid(), typ: 'mtf', nr: 'M+' + (42000 + k), mi: { km: 500 } }];
     d.systeme[g.id] = sys; }));
@@ -424,6 +424,8 @@ function migrate(d) {
   try { miMig(d); } catch (e) { }
   if (!d.tomb) d.tomb = {};
   bmDefGeo(d);
+  d.personen.forEach(p => { if (/^(inf|ada|sdt)( ?\d+)?$/i.test(String(p.funktion || '').trim())) p.funktion = ''; }); // Funktion Inf entfällt (10.12.)
+  if (d.meta.kkFn) Object.keys(d.meta.kkFn).forEach(k => { const l = d.meta.kkFn[k]; if (Array.isArray(l) && l.includes('INF')) { const n = l.filter(x => x !== 'INF'); if (n.length) d.meta.kkFn[k] = n; else delete d.meta.kkFn[k]; } });
   if (!d.meta.wmDef) { d.personen.forEach(p => { if (p.funktion === 'Gfhr' && !p.grad) p.grad = 'Wm'; }); d.meta.wmDef = 1; }
   (d.termine || []).forEach(x => { if (x.kategorie === 'Auftrag/Ausbildung' || x.kategorie === 'Auftrag') x.kategorie = 'Ausbildung'; katNorm(x); });
   (d.lage || []).forEach(l => { if (l.partei !== 'Rot' && l.partei !== 'Blau') l.partei = 'Rot'; });
@@ -715,8 +717,7 @@ const miN = rec => rec.gruppeId ? zsOf(rec).length + (+(rec.mi || {})[hwOf(rec)[
 const MUN_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 21V10c0-3 1.2-5.5 2.5-7 1.3 1.5 2.5 4 2.5 7v11z"/><path d="M7 17h5"/><path d="M14 21v-8c0-2 .8-4 1.8-5 1 1 1.7 3 1.7 5v8z"/><path d="M14 18h3.5"/></svg>';
 /* Funktion in der Gliederung: Auswahl über Symbole (Signaturen 52.003: Person 5.3, Waffen 5.4 im Kreis, Drohne, Fahrer = geländetauglicher Lastkraftwagen 5.6) */
 const FN_W = d => `<circle cx="12" cy="12" r="10" stroke-width="1.5"/><path d="${d}" stroke-width="1.6"/>`;
-const FN_L = [['INF', /^inf/i, '<rect x="2.5" y="6" width="19" height="12" rx="1"/><path d="M2.5 6l19 12M21.5 6l-19 12"/>'],
-  ['GRFHR', /^(gfhr|grfhr|gr ?fhr|gruppenf)/i, '<path d="M11 3v13.5M11 3.5h5.5"/><circle cx="11" cy="19" r="2.5"/>'],
+const FN_L = [['GRFHR', /^(gfhr|grfhr|gr ?fhr|gruppenf)/i, '<path d="M11 3v13.5M11 3.5h5.5"/><circle cx="11" cy="19" r="2.5"/>'],
   ['TRP C', /^trp ?c/i, FN_W('M12 18V6M9.2 8.8 12 6l2.8 2.8')],
   ['LMG', /lmg/i, FN_W('M12 18V6M9.2 8.8 12 6l2.8 2.8M9.8 13h4.4')],
   ['RGW', /rgw/i, FN_W('M12 15.5V6M9.2 8.8 12 6l2.8 2.8M9.2 11.3 12 8.5l2.8 2.8M9.2 18.3 12 15.5l2.8 2.8')],
@@ -726,10 +727,10 @@ const FN_L = [['INF', /^inf/i, '<rect x="2.5" y="6" width="19" height="12" rx="1
   ['GEF O', /^gef ?o/i, '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>']];
 const fnSvg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const fnIc = p => { const f = fnOf(p.funktion); return f ? `<span class="fn-ic" title="${esc(f[0])}">${fnSvg(f[2])}</span>` : esc(p.funktion || ''); };
-const fnOf = f => { const v = String(f || '').trim(); return FN_L.slice(1).find(x => x[1].test(v)) || (!v || /^(inf|ada|sdt)\b/i.test(v) ? FN_L[0] : null); };
+const fnOf = f => { const v = String(f || '').trim(); return v && FN_L.find(x => x[1].test(v)) || null; };
 const fnBtn = (m, ed) => { const k = fnOf(m.funktion); return `<button type="button" class="fn-b${k ? '' : ' tx'}" data-fnpick="${esc(m.id)}" title="${esc(m.funktion || 'Funktion')}"${ed ? '' : ' disabled'}>${k ? fnSvg(k[2]) : esc(m.funktion || '–')}</button>`; };
 document.addEventListener('click', ev => { const P = document.getElementById('fn-pop'), b = ev.target.closest && ev.target.closest('[data-fnpick],[data-fnset]');
-  if (b && b.dataset.fnset != null) { const [id, v] = b.dataset.fnset.split('|'), p = D.personen.find(x => x.id === id); if (P) P.remove(); if (!p || !canEdit('personen', p)) return; p.funktion = v; stamp(p); touch(); render(); return; }
+  if (b && b.dataset.fnset != null) { const [id, v] = b.dataset.fnset.split('|'), p = D.personen.find(x => x.id === id); if (P) P.remove(); if (!p || !canEdit('personen', p)) return; p.funktion = (fnOf(p.funktion) || [])[0] === v ? '' : v; stamp(p); touch(); render(); return; }
   if (P) { P.remove(); if (b && P.dataset.id === b.dataset.fnpick) return; }
   if (!b) return; const p = D.personen.find(x => x.id === b.dataset.fnpick); if (!p) return; const cur = fnOf(p.funktion);
   const Q = document.createElement('div'); Q.id = 'fn-pop'; Q.dataset.id = p.id; Q.innerHTML = FN_L.map(([n, , d]) => `<button type="button" class="${cur && cur[0] === n ? 'on' : ''}" data-fnset="${esc(p.id)}|${n}" title="${n}">${fnSvg(d)}</button>`).join('');
@@ -3866,7 +3867,7 @@ document.addEventListener('click', ev => {
   if (b.dataset.statsel) { ui.statSel = ui.statSel === b.dataset.statsel ? null : b.dataset.statsel; render(); return; }
   if (b.dataset.statgr) { const o = ui.statOpen || (ui.statOpen = {}); o[b.dataset.statgr] = !(o[b.dataset.statgr] ?? !isKp()); render(); return; }
   if (b.dataset.addperson) { const g = b.dataset.addperson; if (!inZug(g)) return; D.personen.push(NEW({ id: 'p' + uid(), gruppeId: g, funktion: '', grad: '', name: '', mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' })); touch(); render(); setTimeout(() => { const l = [...document.querySelectorAll('.stat-sub input[data-key="funktion"]')].filter(i => (D.personen.find(p => p.id === i.dataset.id) || {}).gruppeId === g).pop(); if (l) l.focus(); }, 0); return; }
-  if (b.dataset.addmember) { if (!inZug(b.dataset.addmember)) return; D.personen.push(NEW({ id: 'p' + uid(), gruppeId: b.dataset.addmember, funktion: 'INF', grad: '', name: '', mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' })); touch(); render(); setTimeout(() => { const l = [...document.querySelectorAll(`.gm-r input[data-key="grad"]`)].filter(i => D.personen.find(p => p.id === i.dataset.id && p.gruppeId === b.dataset.addmember)).pop(); if (l) l.focus(); }, 0); return; }
+  if (b.dataset.addmember) { if (!inZug(b.dataset.addmember)) return; D.personen.push(NEW({ id: 'p' + uid(), gruppeId: b.dataset.addmember, funktion: '', grad: '', name: '', mittel: '', status: 'einsatzfähig', mat: 'ok', mun: 'ok', bem: '' })); touch(); render(); setTimeout(() => { const l = [...document.querySelectorAll(`.gm-r input[data-key="grad"]`)].filter(i => D.personen.find(p => p.id === i.dataset.id && p.gruppeId === b.dataset.addmember)).pop(); if (l) l.focus(); }, 0); return; }
   if (b.dataset.addzug) { D.zuege.push(NEW({ id: 'z' + uid(), name: 'Neuer Zug', fuehrer: '', gruppen: [] })); touch(); render(); return; }
   if (b.dataset.addgr) {
     const z = zugOf(b.dataset.addgr); const g = { id: 'g' + uid(), name: 'Gruppe ' + (z.gruppen.length + 1), fuehrer: '' }; z.gruppen.push(g); stamp(z);
