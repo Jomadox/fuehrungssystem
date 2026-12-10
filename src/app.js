@@ -2717,7 +2717,7 @@ function viewAusbildung() {
 }
 /* Kreis so gross wie möglich: Höhe bis zum unteren Rand (Handy: Breite) */
 function kkFit() { const e = document.querySelector('.kk-svg'); if (!e) return; if (innerWidth <= 700) { e.style.height = ''; return; } const r = e.getBoundingClientRect(), nav = document.querySelector('#fk-ftabs'), nb = nav && isMob() ? nav.getBoundingClientRect() : null, bot = nb && nb.top > innerHeight / 2 ? nb.top : innerHeight;
-  e.style.height = Math.max(280, Math.min(e.parentElement.clientWidth, bot - r.top - 6)) + 'px'; e.parentElement.style.setProperty('--kkd', e.getBoundingClientRect().width + 'px'); }
+  e.style.height = Math.max(280, Math.min(e.closest('.kk').clientWidth - 420, bot - r.top - 6)) + 'px'; e.parentElement.style.setProperty('--kkd', e.getBoundingClientRect().width + 'px'); }
 window.addEventListener('resize', () => kkFit());
 /* Bedienung */
 const KK_DT = {};
