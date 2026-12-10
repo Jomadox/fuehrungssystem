@@ -15,9 +15,10 @@ await ck(m,'[data-kked]');await ck(m,'[data-kkw="2"]');await ck(m,'[data-kkn="1.
 r=await m.evaluate(()=>[kkWo('1.2.1'),kkLeaves('1.3.2').every(x=>kkWo(x)===2),document.querySelectorAll('.kk-t.w').length,document.querySelector('.kk-wb.on').textContent]);console.log('wochen',r);ok(r[0]===2&&r[1]&&r[2]>=7&&r[3]==='2','wochen');
 await ck(m,'[data-kkn="1.2.1"]');ok(await m.evaluate(()=>kkWo('1.2.1')===0),'woche weg');await ck(m,'[data-kkn="1.2.1"]');
 await ck(m,'[data-kkw="3"]');ok(await m.evaluate(()=>document.querySelectorAll('.kk-t.w').length===0&&document.querySelectorAll('.kk-t.wo').length>=7),'andere woche');await ck(m,'[data-kked]');
-r=await m.evaluate(()=>[document.querySelectorAll('.kk-t.off').length,document.querySelectorAll('.kk-t:not(.off)').length,document.querySelectorAll('.kk-x:not(.off)').length]);console.log('nur woche',r);ok(r[0]>60&&r[1]===0,'nur woche 3');
+r=await m.evaluate(()=>[document.querySelectorAll('.kk-t.off').length,document.querySelectorAll('.kk-t:not(.off)').length,document.querySelectorAll('.kk-x:not(.off)').length]);console.log('nur woche',r);ok(r[0]===0,'leere woche zeigt alles');
 await ck(m,'[data-kkw="2"]');r=await m.evaluate(()=>[document.querySelectorAll('.kk-t:not(.off)').length,[...document.querySelectorAll('.kk-t:not(.off)')].every(e=>e.matches('.w,.wp'))]);console.log('woche 2',r);ok(r[0]===9&&r[1],'nur woche 2');
 await ck(m,'[data-kkw="2"]');ok(await m.evaluate(()=>!document.querySelector('.kk-t.off')),'alle');
+await ck(m,'[data-kked]');ok(await m.evaluate(()=>ui.kkEd&&!ui.kkW),'bearbeiten');
 // Pflicht je Funktion
 await ck(m,'[data-kkn="1.5.1"]');r=await m.evaluate(()=>[kkFnOf('1.5.1.2').join(),document.querySelectorAll('.kk-fb.on').length]);ok(r[0]==='LMG'&&r[1]===1,'fn vorgabe '+r);
 await ck(m,'[data-kkfn="RGW"]');ok(await m.evaluate(()=>kkFnOf('1.5.1.3').join()==='LMG,RGW'),'fn dazu');await ck(m,'[data-kkfn=""]');ok(await m.evaluate(()=>kkFnOf('1.5.1.3').length===0),'fn alle');
@@ -30,6 +31,7 @@ await m.fill('[data-kktx]','');await m.dispatchEvent('[data-kktx]','change');awa
 await ck(m,'[data-kksel]');await ck(m,'[data-kkn="1.2"]');await m.fill('[data-kkni]','Orientieren bei Nacht');await m.press('[data-kkni]','Enter');await m.waitForTimeout(300);await m.evaluate(()=>{ui.kkZ=null;render()});await m.waitForTimeout(200);
 r=await m.evaluate(()=>{const n=(D.meta.kkNeu||[])[0];return [n&&n.p,document.querySelectorAll('.kk-t').length,n&&!!document.querySelector(`[data-kkn="${n.id}"]`),!!document.querySelector('[data-kkdel]')]});console.log('neu',r);ok(r[0]==='1.2'&&r[1]===103&&r[2]&&r[3],'neu');
 await ck(m,'[data-kkdel]');ok(await m.evaluate(()=>document.querySelectorAll('.kk-t').length===102&&!D.meta.kkNeu.length),'neu löschen');
+await ck(m,'[data-kked]');
 // Gruppe: Stand als Band
 await m.click('.lw-kid >> nth=0');await m.waitForTimeout(300);await m.click('.lw-kid >> nth=0');await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.g&&!ui.akM.p),'gr');
 await m.evaluate(()=>{const ps=D.personen.filter(p=>p.gruppeId===ui.akM.g&&!noAusb(p));ps.forEach(p=>kkSet(p.id,'1.2.1','ok'));kkSet(ps[0].id,'1.3.2','ok');touch();render()});await m.waitForTimeout(300);

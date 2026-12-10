@@ -2656,10 +2656,11 @@ function viewAusbildung() {
   const wN = lwWoNow(), wS = ui.kkW != null ? ui.kkW : wN, sel = N[ui.kkSel] && ui.kkSel !== '0' ? ui.kkSel : null;
   const wks = id => [...new Set(LV[id].map(kkWo).filter(Boolean))].sort((a, b) => a - b);
   const W = Math.max(LW_W, ...Object.values(D.meta.kkWo || {}));
+  const hasW = !!wS && Object.values(D.meta.kkWo || {}).includes(wS);
   /* Kacheln */
   let s = '', tx = '';
   const tile = (id, r0, r1) => { const [a0, a1] = A[id], n = N[id], rm = (r0 + r1) / 2, pa = 1.6 / rm * 57.3, b0 = a0 + pa, b1 = Math.max(b0 + .2, a1 - pa), am = (a0 + a1) / 2, S0 = S[id];
-    const wl = wks(id), inW = wS && wl.includes(wS), fW = inW && LV[id].every(x => kkWo(x) === wS), off = wS && !pe && !inW, tc = (S0.R ? '' : ' np') + (fW && n.l !== 1 ? ' w' : '') + (off ? ' off' : ''), cls = ['kk-t', 'l' + n.l, inW ? (fW ? 'w' : 'wp') : wl.length ? 'wo' : '', !S0.R ? 'np' : '', off ? 'off' : '', id === sel ? 'sel' : ''].filter(Boolean).join(' ');
+    const wl = wks(id), inW = wS && wl.includes(wS), fW = inW && LV[id].every(x => kkWo(x) === wS), off = hasW && !pe && !inW, tc = (S0.R ? '' : ' np') + (fW && n.l !== 1 ? ' w' : '') + (off ? ' off' : ''), cls = ['kk-t', 'l' + n.l, inW ? (fW ? 'w' : 'wp') : wl.length ? 'wo' : '', !S0.R ? 'np' : '', off ? 'off' : '', id === sel ? 'sel' : ''].filter(Boolean).join(' ');
     s += `<g class="${cls}" data-kkn="${id}"><title>${esc(n.t)}${wl.length ? ' · W' + wl.join(', ') : ''}${S0.R ? ` · ${S0.n}/${S0.R}` : ''}</title><path d="${kkSeg(r0, r1, b0, b1)}"/>`;
     if (n.l !== 1 && S0.R) { const f = S0.n / S0.R, q0 = r1 - 7, q1 = r1 - 2; s += `<path class="kk-bb" d="${kkSeg(q0, q1, b0 + .4, b1 - .4)}"/>${f ? `<path class="kk-bf${f * 2 >= 1 ? '' : ' lo'}" d="${kkSeg(q0, q1, b0 + .4, b0 + .4 + (b1 - b0 - .8) * f)}"/>` : ''}`; }
     s += '</g>';
@@ -2680,22 +2681,22 @@ function viewAusbildung() {
   const cnt = {}; Object.values(D.meta.kkWo || {}).forEach(w => cnt[w] = (cnt[w] || 0) + 1);
   const lv = C.ids.filter(kkLeaf), sv = p ? (() => { let v = 0; for (let w = 1; w <= W; w++) { if (lv.filter(id => kkWo(id) === w).every(id => st(p, id) !== '')) v = w; else break; } return v; })() : 0;
   let t = `<div class="lw2-top kk-top">${z ? d.crumb : ''}<div class="lw-kids">${kids.map(([k, n, l, on]) => `<button class="lw-kid${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${lwRing(pct(l))}<span>${esc(n)}</span></button>`).join('')}</div><div class="lw2-tools">`;
-  let wr = `<label class="lw-wh" title="Woche 1 ab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" class="lw-ws" data-lwstart value="${esc(D.meta.lwStart || '')}"${kp ? '' : ' disabled'}></label>`;
-  if (kp) wr += `<button class="ak-eye kk-pe${pe ? ' on' : ''}" data-kked title="Kompetenzen der Woche zuteilen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
+  const edb = !kp ? '' : `<button class="ak-eye kk-pe${pe ? ' on' : ''}" data-kked title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
+  let wr = `<label class="lw-wh" title="Woche 1 ab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" class="lw-ws" data-lwstart value="${esc(D.meta.lwStart || '')}"${pe ? '' : ' disabled'}></label>`;
   if (p) t += `<div class="lw-reg" title="erfüllt bis Woche"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('lwr')}</svg><input type="range" class="lw-rng" data-kkrng="${esc(p.id)}" min="0" max="${W}" step="1" value="${sv}"${ed ? '' : ' disabled'}><b>W${sv}</b></div>`;
   t += `</div><div class="kk-wk">${wr}${Array.from({ length: W }, (_, i) => i + 1).map(w => `<button class="kk-wb${w === wS ? ' on' : ''}${w === wN ? ' now' : ''}${cnt[w] ? ' has' : ''}" data-kkw="${w}" title="${lwWoD(w) || 'Woche ' + w}${cnt[w] ? ' · ' + cnt[w] : ''}">${w}</button>`).join('')}</div></div>`;
   /* gewählte Kachel */
   let a = '';
   if (sel) { const n = N[sel], S0 = S[sel], wl = wks(sel), fl = kkFnOf(sel), path = []; for (let x = n.p; x && x !== '0'; x = N[x].p) path.unshift(N[x].t);
-    a = `<div class="lw-inf lw2-inf kk-inf"><div class="lw-it"><span class="lw-itl"><span>${path.length ? `<small>${esc(path.join(' › '))}${n.g ? ' · ' + esc(n.g) : ''}</small><br>` : ''}${kp ? `<input class="kk-tx" data-kktx="${esc(sel)}" value="${esc(n.t)}" maxlength="100" title="Bezeichnung">` : `<b>${esc(n.t)}</b>`}</span></span>${wl.length ? `<span class="kk-iw">W${wl.length > 2 ? wl[0] + '–' + wl[wl.length - 1] : wl.join(', ')}</span>` : ''}<button class="lw-xb" data-kksel="" title="schliessen">✕</button></div>`;
-    a += `<div class="kk-fn">${[['', 'alle']].concat(FN_L.map(f => [f[0], f[0]])).map(([f, tl]) => { const on = f ? fl.includes(f) : !fl.length, F = FN_L.find(x => x[0] === f); return `<button class="kk-fb${on ? ' on' : ''}" ${kp ? `data-kkfn="${esc(f)}"` : 'disabled'} title="${esc(tl)}">${F ? fnSvg(F[2]) : 'alle'}</button>`; }).join('')}</div>`;
+    a = `<div class="lw-inf lw2-inf kk-inf"><div class="lw-it"><span class="lw-itl"><span>${path.length ? `<small>${esc(path.join(' › '))}${n.g ? ' · ' + esc(n.g) : ''}</small><br>` : ''}${pe ? `<input class="kk-tx" data-kktx="${esc(sel)}" value="${esc(n.t)}" maxlength="100" title="Bezeichnung">` : `<b>${esc(n.t)}</b>`}</span></span>${wl.length ? `<span class="kk-iw">W${wl.length > 2 ? wl[0] + '–' + wl[wl.length - 1] : wl.join(', ')}</span>` : ''}<button class="lw-xb" data-kksel="" title="schliessen">✕</button></div>`;
+    a += `<div class="kk-fn">${[['', 'alle']].concat(FN_L.map(f => [f[0], f[0]])).map(([f, tl]) => { const on = f ? fl.includes(f) : !fl.length, F = FN_L.find(x => x[0] === f); return `<button class="kk-fb${on ? ' on' : ''}" ${pe ? `data-kkfn="${esc(f)}"` : 'disabled'} title="${esc(tl)}">${F ? fnSvg(F[2]) : 'alle'}</button>`; }).join('')}</div>`;
     if (p) { const L = LV[sel].filter(x => kkPfl(p, x)), v = !L.length ? 'np' : L.every(x => st(p, x) === 'ok') ? 'ok' : ''; a += `<div class="lw-ia"><button class="lw-st lw-st-${v || 'leer'}" ${ed && v !== 'np' ? `data-kkms="${esc(p.id)}"` : 'disabled'} title="${v === 'ok' ? 'erfüllt' : v === 'np' ? 'nicht pflichtig' : 'offen'}">${v === 'ok' ? '✓' : v === 'np' ? '–' : ''}</button>${n.l < 3 && L.length > 1 ? `<b class="lw-cnt">${L.filter(x => st(p, x) === 'ok').length}/${L.length}</b>` : ''}</div>`; }
     else if (S0.R) { const lack = ps.filter(x => LV[sel].some(l => st(x, l) === '')); a += `<div class="lw-ia">${lwRing(Math.round(100 * S0.n / S0.R))}<b class="lw-cnt">${S0.n}/${S0.R}</b>${ed ? `<button class="lw-all" data-kkall title="alle ✓">✓</button>` : ''}</div>${lack.length && g ? `<div class="lw-lack">${lack.map(x => `<button class="lw-lk" ${inZug(x.gruppeId) ? `data-kkms="${esc(x.id)}"` : 'disabled'} title="✓">${esc(nameNV(x) || x.funktion || '?')}</button>`).join('')}</div>` : ''}`; }
-    if (kp && n.l === 1) a += `<div class="kk-add"><input class="kk-ni" data-kkni placeholder="${esc(n.t)} +" maxlength="80"><button class="lw-all" data-kkadd title="hinzufügen">+</button></div>`;
-    if (kp && n.neu) a += `<div class="kk-add"><button class="kk-del" data-kkdel title="löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`;
+    if (pe && n.l === 1) a += `<div class="kk-add"><input class="kk-ni" data-kkni placeholder="${esc(n.t)} +" maxlength="80"><button class="lw-all" data-kkadd title="hinzufügen">+</button></div>`;
+    if (pe && n.neu) a += `<div class="kk-add"><button class="kk-del" data-kkdel title="löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`;
     a += `</div>`; }
   Promise.resolve().then(kkFit);
-  return `<div class="card lw kk">${t}${a}${h}</div>`;
+  return `<div class="card lw kk"><div class="kk-hd"><h2 class="ak-h2">Kompetenz</h2></div><div class="kk-ed">${edb}</div>${t}${a}${h}</div>`;
 }
 /* Kreis so gross wie möglich: Höhe bis zum unteren Rand (Handy: Breite) */
 function kkFit() { const e = document.querySelector('.kk-svg'); if (!e) return; if (innerWidth <= 700) { e.style.height = ''; return; } const r = e.getBoundingClientRect(), nav = document.querySelector('#fk-ftabs'), nb = nav && isMob() ? nav.getBoundingClientRect() : null, bot = nb && nb.top > innerHeight / 2 ? nb.top : innerHeight;
@@ -2706,17 +2707,17 @@ const KK_DT = {};
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kkn],[data-kkz],[data-kksel],[data-kkw],[data-kked],[data-kkfn],[data-kkms],[data-kkall],[data-kkadd],[data-kkdel]'); if (!b) return; ev.preventDefault();
   const D0 = b.dataset, N = kkCat().N, sel = ui.kkSel;
   if (D0.kkn) { if (Date.now() < (KK_DT.skip || 0)) return; const id = D0.kkn, w = ui.kkW != null ? ui.kkW : lwWoNow();
-    if (isKp() && ui.kkEd && w && N[id].l !== 1) { kkWoSet(id, w); ui.kkSel = id; }
+    if (isKp() && ui.kkEd && ui.kkW && N[id].l !== 1) { kkWoSet(id, w); ui.kkSel = id; }
     else { ui.kkSel = sel === id ? null : id; if (N[id].l === 1 && ui.kkZ !== id) ui.kkZ = id; } }
   else if (D0.kkz != null) { if (ui.kkZ) ui.kkZ = null; else ui.kkSel = null; }
   else if (D0.kksel != null) ui.kkSel = null;
   else if (D0.kkw) { const w = +D0.kkw, cur = ui.kkW != null ? ui.kkW : lwWoNow(); ui.kkW = cur === w ? 0 : w; }
-  else if (D0.kked != null) { if (!isKp()) return; ui.kkEd = !ui.kkEd; if (ui.kkEd && !(ui.kkW != null ? ui.kkW : lwWoNow())) ui.kkW = 1; }
-  else if (D0.kkfn != null) { if (!isKp() || !sel) return; kkFnSet(sel, D0.kkfn); }
+  else if (D0.kked != null) { if (!isKp()) return; ui.kkEd = !ui.kkEd; if (ui.kkEd) ui.kkW = 0; }
+  else if (D0.kkfn != null) { if (!isKp() || !ui.kkEd || !sel) return; kkFnSet(sel, D0.kkfn); }
   else if (D0.kkms) { const P = D.personen.find(x => x.id === D0.kkms); if (!P || !inZug(P.gruppeId) || !sel) return; const L = kkLeaves(sel).filter(x => kkPfl(P, x)); kkSet(P.id, sel, L.every(x => ausbGet(P.id, kkTh(x)) === 'ok') ? '' : 'ok'); touch(); }
   else if (D0.kkall != null) { const m = ui.akM || {}, z = D.zuege.find(x => x.id === m.z), g = z && z.gruppen.find(x => x.id === m.g), gs = g ? [g] : z ? z.gruppen : D.zuege.filter(x => inZug(x.id)).flatMap(x => x.gruppen);
     const P = D.personen.filter(x => gs.some(y => y.id === x.gruppeId) && !noAusb(x) && inZug(x.gruppeId)), L = kkLeaves(sel), v = P.every(x => L.every(l => !kkPfl(x, l) || ausbGet(x.id, kkTh(l)) === 'ok')) ? '' : 'ok'; P.forEach(x => kkSet(x.id, sel, v)); touch(); }
-  else if (D0.kkadd != null) { const i = document.querySelector('[data-kkni]'), v = i && i.value.trim(); if (!v || !isKp() || !sel) return; const id = 'n' + uid(); D.meta.kkNeu = (D.meta.kkNeu || []).concat({ id, p: sel, t: v }); D.meta.upd = nowISO(); touch(); ui.kkSel = id; }
+  else if (D0.kkadd != null) { const i = document.querySelector('[data-kkni]'), v = i && i.value.trim(); if (!v || !isKp() || !ui.kkEd || !sel) return; const id = 'n' + uid(); D.meta.kkNeu = (D.meta.kkNeu || []).concat({ id, p: sel, t: v }); D.meta.upd = nowISO(); touch(); ui.kkSel = id; }
   else if (D0.kkdel != null) { if (!isKp() || !N[sel] || !N[sel].neu) return; D.meta.kkNeu = (D.meta.kkNeu || []).filter(x => x.id !== sel); kkMeta('kkWo', m => { delete m[sel]; return m; }); ui.kkSel = null; }
   render(); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.kkni != null) { ev.preventDefault(); const b = document.querySelector('[data-kkadd]'); if (b) b.click(); } });
@@ -2725,13 +2726,13 @@ document.addEventListener('pointerdown', ev => { const b = ev.target.closest && 
   if (KK_DT.n === n && now - KK_DT.t < 450 && p && inZug(p.gruppeId) && kkCat().N[n].l !== 1) { KK_DT.n = null; KK_DT.skip = now + 500; const L = kkLeaves(n).filter(x => kkPfl(p, x)); kkSet(p.id, n, L.every(x => ausbGet(p.id, kkTh(x)) === 'ok') ? '' : 'ok'); ui.kkSel = n; touch(); render(); return; }
   KK_DT.n = n; KK_DT.t = now; });
 /* Bezeichnung ändern (Kp); leer = ursprüngliche */
-document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.kktx == null || !isKp()) return; const id = t.dataset.kktx, n = kkCat().N[id]; if (!n) return; const v = t.value.trim();
+document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.kktx == null || !isKp() || !ui.kkEd) return; const id = t.dataset.kktx, n = kkCat().N[id]; if (!n) return; const v = t.value.trim();
   if (n.neu) { D.meta.kkNeu = (D.meta.kkNeu || []).map(x => x.id === id ? Object.assign({}, x, { t: v || x.t }) : x); D.meta.upd = nowISO(); touch(); }
   else kkMeta('kkTxt', m => { if (v && v !== (n.t0 || n.t)) m[id] = v; else if (!v || v === n.t0) delete m[id]; return m; });
   setTimeout(render, 0); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.kktx != null) { ev.preventDefault(); ev.target.blur(); } });
 /* Woche 1 */
-document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.lwstart == null || !isKp()) return; D.meta.lwStart = t.value || ''; D.meta.upd = nowISO(); touch(); setTimeout(render, 0); });
+document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.lwstart == null || !isKp() || !ui.kkEd) return; D.meta.lwStart = t.value || ''; D.meta.upd = nowISO(); touch(); setTimeout(render, 0); });
 /* Regler: Sdt erfüllt bis Woche X */
 document.addEventListener('input', ev => { const t = ev.target; if (!t.dataset || !t.dataset.kkrng) return; const b = t.nextElementSibling; if (b) b.textContent = 'W' + t.value; });
 document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || !t.dataset.kkrng) return; const p = D.personen.find(x => x.id === t.dataset.kkrng); if (!p || !inZug(p.gruppeId)) return;
