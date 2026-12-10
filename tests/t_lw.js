@@ -8,8 +8,9 @@ await m.click('#fk-ftabs [data-ft="komp"]');await m.waitForTimeout(500);
 let r=await m.evaluate(()=>({t:document.querySelectorAll('.kk-t').length,n:kkCat().ids.length,l1:document.querySelectorAll('.kk-t.l1').length,l0:document.querySelectorAll('.kk-t.l0').length,x:document.querySelectorAll('.kk-x').length,ow:document.documentElement.scrollWidth>innerWidth+2,wk:document.querySelectorAll('.kk-wb').length,ed:!!document.querySelector('[data-kked]'),sv:document.querySelector('.kk-svg').getBoundingClientRect().width}));
 console.log(w,r);ok(r.n===102&&r.t===102&&r.l1===5&&r.l0===5&&r.x===102&&!r.ow&&r.wk===8&&r.ed&&r.sv>300,'kreis');
 // Familie heranzoomen, Mitte = zurück
-await ck(m,'[data-kkn="1.3"]');let fz=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,!!document.querySelector('.kk-cf'),!!document.querySelector('.kk-inf'),!document.querySelector('[data-kkn="1.2"]')]);console.log('fokus',fz);ok(fz[0]===39&&fz[1]&&fz[2]&&fz[3],'fokus');
-await ck(m,'[data-kkz]');ok(await m.evaluate(()=>document.querySelectorAll('.kk-t').length===102&&!document.querySelector('.kk-cf')),'fokus zurück');
+await ck(m,'[data-kkn="1.3"]');let fz=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,document.querySelectorAll('.kk-ls .kk-li').length,document.querySelectorAll('.kk-ls .kk-li.l2').length,!!document.querySelector('.kk-inf')]);console.log('liste',fz);ok(fz[0]===102&&fz[1]===39&&fz[2]===9&&fz[3],'liste');
+await ck(m,'.kk-ls [data-kkn="1.3.3.2"]');ok(await m.evaluate(()=>ui.kkSel==='1.3.3.2'&&!!document.querySelector('.kk-li.sel')&&!!document.querySelector('.kk-ls')),'liste wählen');
+await ck(m,'[data-kkfx]');ok(await m.evaluate(()=>!document.querySelector('.kk-ls')&&!ui.kkSel),'liste zu');
 // Wochen zuteilen: Stift, Woche 2, Kachel und Kompetenz mit Teilkompetenzen
 await ck(m,'[data-kked]');await ck(m,'[data-kkw="2"]');await ck(m,'[data-kkn="1.2.1"]');await ck(m,'[data-kkn="1.3.2"]');
 r=await m.evaluate(()=>[kkWo('1.2.1'),kkLeaves('1.3.2').every(x=>kkWo(x)===2),document.querySelectorAll('.kk-t.w').length,document.querySelector('.kk-wb.on').textContent]);console.log('wochen',r);ok(r[0]===2&&r[1]&&r[2]>=7&&r[3]==='2','wochen');
@@ -46,5 +47,5 @@ await m.evaluate(()=>{const e=document.querySelector('[data-kkrng]');e.value=2;e
 }
 {const m=await (await b.newContext({viewport:{width:1400,height:850}})).newPage();m.on('pageerror',e=>errs.push(e.message));await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{D=demoData();setRole(D.zuege[1].id);touch();render()});await m.waitForTimeout(400);
 await m.evaluate(()=>{currentTab='ausbildung';ui.akM={};render()});await m.waitForTimeout(300);await ck(m,'[data-kkn="1.2"]');
-const r=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,!!document.querySelector('[data-kked]'),!!document.querySelector('[data-kkfn]'),!!document.querySelector('[data-kkni]')||!!document.querySelector('[data-kktx]'),document.querySelector('[data-lwstart]').disabled]);console.log('zfhr',r);ok(r[0]===4&&!r[1]&&!r[2]&&!r[3]&&r[4],'zfhr');}
+const r=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,!!document.querySelector('[data-kked]'),!!document.querySelector('[data-kkfn]'),!!document.querySelector('[data-kkni]')||!!document.querySelector('[data-kktx]'),document.querySelector('[data-lwstart]').disabled]);console.log('zfhr',r);ok(r[0]===102&&!r[1]&&!r[2]&&!r[3]&&r[4],'zfhr');}
 console.log(errs);if(errs.length)process.exit(1);await b.close()})();
