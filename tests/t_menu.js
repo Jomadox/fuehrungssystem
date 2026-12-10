@@ -10,10 +10,10 @@ await m.click('#fk-ftabs [data-ft="gl"]');await m.waitForTimeout(600);
 console.log(w,'gl',await m.evaluate(()=>currentTab+' '+ui.glMode+' '+document.querySelector('#fk-ftabs .on')?.textContent));
 await m.click('#fk-ftabs [data-ft="karte"]');await m.waitForTimeout(600);
 console.log(w,'back',await m.evaluate(()=>currentTab+' '+document.querySelector('#fk-ftabs .on')?.textContent));
-await m.click('#fk-role');await m.waitForTimeout(400);
+await m.evaluate(()=>roleDlg(false));await m.waitForTimeout(400);
 console.log(w,'role',await m.evaluate(()=>!document.getElementById('qr-modal').hidden&&document.querySelectorAll('.rd-b').length));
 await m.screenshot({path:'rev/menu'+w+'c.png'});
 await m.evaluate(()=>qrClose());await m.click('#fk-set');await m.waitForTimeout(400);
-console.log(w,'set rolle',await m.evaluate(()=>document.querySelectorAll('#sheet .sec.rolle').length));
+console.log(w,'set rolle',await m.evaluate(()=>document.querySelectorAll('#sheet .rlsec .rl-b').length));
 }
 console.log(errs);await b.close()})();
