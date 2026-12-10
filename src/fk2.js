@@ -10,7 +10,6 @@ const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDat
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const fmtDay = s => { const d = new Date(s + 'T12:00'); return WD[d.getDay()] + ' ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); };
 const SIZES = [['trp', 'Trupp'], ['gr', 'Gruppe'], ['zug', 'Zug'], ['kp', 'Kompanie'], ['bat', 'Bataillon']];
-const SYS = ['Fz', 'Funk', 'LMg', 'Waffen', 'Optik'];
 const ZCOL = ['#1d1d1f', '#2e7d32', '#f57c00', '#f2c200', '#1e88e5', '#8e24aa'];
 const H0 = 5, H1 = 23; // Zeitleiste 05–23 Uhr
 
@@ -187,8 +186,6 @@ function stat(u) { if (u.side === 'R') return { best: 0, ef: 0, sys: {}, amp: 'n
   const s = u.kind === 'gr' ? grStatus(u.id) : u.kind === 'zug' ? zugStatus(u.z) : sumStatus(D.zuege.flatMap(z => z.gruppen.map(g => grStatus(g.id))));
   const sys = {}; D.meta.systemTypen.forEach((n, i) => { const v = s.sys[i]; if (v === 'eingeschränkt' || v === 'ausgefallen') sys[n] = v; });
   return { best: s.best, ef: s.ef, sys, amp: s.amp }; }
-function amp(r) { if (!r.best) return 'na'; const p = r.ef / r.best * 100, v = Object.values(r.sys);
-  if (p < V.rot || v.includes('ausgefallen')) return 'rot'; if (p < V.gelb || v.includes('eingeschränkt')) return 'gelb'; return 'gruen'; }
 
 /* ---------------- Position zur Zeit T ---------------- */
 function posAt(u, T, depth = 0) {
@@ -261,6 +258,7 @@ function sigApply(g, b) {
 
 /* ---------------- Karte ---------------- */
 const map = L.map($('#map'), { zoomControl: false, attributionControl: false }).setView([47.3556, 8.4430], 15);
+L.Marker.prototype.options.icon = L.divIcon({ className: '', html: '', iconSize: [0, 0] }); // kein Leaflet-Standardbild (fehlt in der Einzeldatei)
 const tileUrl = () => 'https://wmts.geo.admin.ch/1.0.0/' + (D.meta.karteLayer || GEO().layer || 'ch.swisstopo.pixelkarte-farbe') + '/default/current/3857/{z}/{x}/{y}.jpeg';
 const TILE = L.tileLayer(tileUrl(), { maxZoom: 19, maxNativeZoom: 18, opacity: (V.opac ?? 50) / 100 }).addTo(map);
 const MK = {}, PINS = L.layerGroup().addTo(map); let ROUTE = null;
@@ -540,7 +538,6 @@ function persSec(u) {
   return h + `<div class="row"><button class="ic-add add" data-padd="1" style="flex:1;width:auto" title="Soldat hinzufügen">+</button>${!P.length ? '<button class="add" data-pstd="1" style="flex:1;width:auto">+ Standardbesetzung</button>' : ''}</div></div>`;
 }
 /* Pendenzen */
-const PEND_ST = [['offen', 'offen'], ['in Bearbeitung', 'in Bearbeitung'], ['erledigt', 'erledigt']], PEND_PRIO = [['hoch', 'hoch'], ['normal', 'normal'], ['tief', 'tief']];
 function pendSec(u) { const L = (V.pend || []).filter(x => x.unit === u.id && x.st !== 'erledigt').sort((a, b) => String(a.termin || '~').localeCompare(String(b.termin || '~')));
   if (!L.length) return '';
   if (!L.length) return '';
@@ -713,7 +710,6 @@ function pgSecs() { if (!document.body.classList.contains('fk-full') || typeof _
   return ks.map(k => `<div class="sec pgsec"><h4><span>${esc(_pgSet[k].title)}</span></h4><div class="grid-form">${_pgSet[k].inner}</div></div>`).join(''); }
 { const hi = document.querySelector('header.app-head .hdr-icons'); if (hi && !document.getElementById('fk-gear')) { const g = document.createElement('button'); g.id = 'fk-gear'; g.className = 'ico'; g.title = 'Einstellungen'; g.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'; g.onclick = ev => { ev.stopPropagation(); if (document.body.classList.contains('fk-setov')) { K.set = false; K.help = false; renderSheet(); } else ovOpen(); }; hi.appendChild(g); } }
 function setSheet() { const op = V.opac ?? 50;
-  const ri = (v, u, l, on) => `<button class="li${on ? ' on' : ''}" data-role="${esc(v)}">${sigIcon(sigOf(u), 'Blau', 24)}<span>${esc(l)}</span></button>`;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x sh-new" data-newall="1" title="Alles neu beginnen"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button><button class="sh-x" id="set-help" title="Hilfe">?</button><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">${pgSecs()}
     ${fsSec()}<div class="sec dsec"><h4><span>Daten</span></h4><div class="d-row"><button class="fs-pick" id="set-exp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Exportieren</button><button class="fs-pick" id="set-imp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg>Importieren</button>${!document.body.classList.contains('fk-full') && !MOB() ? `<button class="fs-pick" id="set-prt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Drucken</button>` : ''}</div></div>
     <div class="sec"><h4><span>Karte</span></h4><div class="row kt-row"><label><span>Ebene</span><select data-set="layer">${[['ch.swisstopo.pixelkarte-farbe', 'Landeskarte farbig'], ['ch.swisstopo.pixelkarte-grau', 'Landeskarte grau'], ['ch.swisstopo.swissimage', 'SWISSIMAGE']].map(([k, l]) => `<option value="${k}"${(D.meta.karteLayer || GEO().layer || 'ch.swisstopo.pixelkarte-farbe') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label><label><span>Deckkraft <b id="op-v">${op} %</b></span><input type="range" min="10" max="100" step="5" data-set="opac" value="${op}"></label></div>
@@ -792,13 +788,13 @@ function renderSheet() {
   if (u && u.side !== 'B') mobTabs(sh, null);
   if (!u) { sh.hidden = true; sh.innerHTML = ''; document.body.classList.remove('shopen'); return; }
   sh.hidden = false;
-  const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs(), p = posAt(u, T);
+  const st = u.side === 'B' ? stat(u) : null, k = kids(u.id), T = nowAbs();
   if (u.side === 'B' && !K.task && !K.sgOpen) { sh.innerHTML = ringSheet(u, T); sh.classList.add('rgonly'); document.body.classList.add('shopen'); if ($('#tl').classList.contains('mhide')) { $('#tl').classList.remove('mhide'); setTimeout(() => map.invalidateSize(), 0); } return; }
   const own = u.id === roleUid(), canDel = u.side === 'R', ico = sigIcon(sigOf(u), u.side === 'R' ? (u.partei || 'Rot') : 'Blau', 44);
   let h = `<div class="sh-h"><span class="sh-ico">${ico}</span><div class="sh-nm">${u.side === 'B' ? `<b class="sh-nmt" id="sh-name">${esc(u.name)}</b>` : ''}</div>${own ? '' : `<button class="sh-x sh-sg${K.sgOpen ? ' on' : ''}" data-sgtog="1" title="Signatur bearbeiten"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`}${canDel ? `<button class="sh-x sh-del" data-delunit="1" title="${u.side === 'R' ? 'Löschen' : 'Verband löschen'}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<button class="sh-x" id="sh-x" title="Schliessen">✕</button></div>${!own && K.sgOpen ? `<div class="sg-ed">${sigEditor(sigOf(u), u.side === 'R' && u.partei && u.partei !== 'Rot' ? u.partei : u.side)}</div>` : ''}<div class="sh-b">`;
   h += `${u.side === 'B' ? `<div class="swr">${['', ...ZCOL].map(c => `<button class="sw${(u.color || '') === c ? ' on' : ''}" data-col="${c}" style="--c:${c || colOf(U(u.parent))}" title="${c ? '' : 'wie übergeordnet'}">${c ? '' : '↑'}</button>`).join('')}</div>` : ''}<div class="row"></div>`;
   if (u.side === 'B') {
-    { const tl = tasksOf(u.id).slice().sort((x, y) => tAbs(x, 'von') - tAbs(y, 'von')), tn = tl.find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis')), tx = tl.find(t => tAbs(t, 'von') > T);
+    { const tl = tasksOf(u.id).slice().sort((x, y) => tAbs(x, 'von') - tAbs(y, 'von')), tn = tl.find(t => tAbs(t, 'von') <= T && T < tAbs(t, 'bis'));
       const befS = id => (D.befehle || []).some(r => r.id === 'bef|' + id && r.ap && r.ap.fin) ? `<span class="stc-bef" data-befopen="${id}">${BEF_IC}Befehl</span>` : '';
       const card = (t, lb, nx) => t ? `<button class="stc${nx ? ' nx' : ' now'}" style="--c:${colOf(u)}" data-tfull="${t.id}"><small>${lb}</small><b>${esc(t.title || 'Auftrag')}</b><span>${nx && t.day !== V.day ? esc(fmtDay(t.day)) + ' · ' : ''}${esc(t.von)}–${esc(t.bis)}${t.ort ? ' · ' + esc(t.ort) : ''}</span>${(D.befehle || []).some(r => r.id === 'bef|' + t.id && r.ap && r.ap.fin) ? `<span class="stc-bef" data-befopen="${t.id}">${BEF_IC}Befehl</span>` : ''}</button>` : '';
       const sysx = Object.entries(st.sys);
@@ -935,7 +931,7 @@ function renderTL() {
   let h = `<div class="tl-bar"><button class="ib" id="d-prev">‹</button><div class="day">${innerWidth < 700 ? fmtDay(V.day).slice(0, 9) : fmtDay(V.day)}</div><button class="ib" id="d-next">›</button><input type="date" id="d-pick" value="${V.day}"><button class="ib" id="play" title="Abspielen">${K.play ? '❚❚' : '▶'}</button><input type="range" id="t-rng" list="t-snp" min="${H0 * 60}" max="${H1 * 60}" step="5" value="${K.t}"><datalist id="t-snp">${tSnaps().map(s => `<option value="${s}">`).join('')}</datalist></div>`;
   h += `<div class="tl-body"><div class="tl-row tl-head"><div class="tl-lbl"></div><div class="tl-trk" id="t-ruler">${hrs}<div class="tl-now" style="left:${TX(K.t)}%"></div></div></div>`;
   const LN = lanes(); h += LN.length ? '' : '<div class="tl-empty"></div>'; $('#tl').classList.toggle('bare', !LN.length);
-  LN.forEach(({ u, lv }) => { const k = kids(u.id).length, st = stat(u), c = colOf(u);
+  LN.forEach(({ u, lv }) => { const st = stat(u), c = colOf(u);
     const ts = tasksOf(u.id).filter(t => t.day === V.day || t.day === addDays(V.day, -1) || (t.bisDatum && t.day < V.day && t.bisDatum >= V.day));
     const bars = ts.map(t => { const s = tAbs(t, 'von') - day0, e = tAbs(t, 'bis') - day0; if (e <= H0 * 60 || s >= H1 * 60) return '';
       return `<div class="tl-t${K.task === t.id ? ' sel' : ''}" data-tt="${t.id}" style="--c:${c};left:${TX(Math.max(s, H0 * 60))}%;width:calc(${TX(Math.min(e, H1 * 60)) - TX(Math.max(s, H0 * 60))}% - 1px)" title="${esc(t.von + '–' + t.bis + ' ' + t.title + (t.ort ? ' · ' + t.ort : ''))}"><i class="rz l" data-rz="von"></i><span class="tt-x">${t.btr ? `<b class="btr" style="background:${btrCol(t.btr)}" title="Betreuung ${esc(t.btr)}"></b>` : ''}${t.kat && t.kat !== 'Ausbildung' ? `<b class="kat" style="background:${katCol(t.kat)}" title="${esc(t.kat)}"></b>` : ''}${esc(t.title || '…')}</span><i class="rz r" data-rz="bis"></i></div>`; }).join('');

@@ -22,14 +22,10 @@ const KAT_CLASS = {'Ressource':'k-res','Befehlsausgabe':'k-rap','Einsatz':'k-ein
 const CROSS = [['Rapport','Rapporte'],['Logistik','Logistik'],['Besonderes','Besonderes'],['Ressource','Retablierung']];
 const P_STATUS = ['einsatzfähig','abwesend','verletzt (selbständig)','verletzt (nicht selbständig)'];
 const S_STATUS = ['ok','eingeschränkt','ausgefallen','n/a'];
-const ART = ['Auftrag','Absicht','Besondere Anordnung'];
-const BEREICH = ['Allgemein','Material','Munition','Infrastruktur','Sanität','Verbindungen','Verpflegung'];
-const ANTRAG_TYP = ['Transport Verwundete','Transport Gefangene','Transport Gruppe','Nachschub Mun/Mat','Verstärkung','Anderes','Änderung'];
 const WD = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 
 let D = null;
 let currentTab = 'pend';
-let armedLage = null;          // Lage-Eintrag, dessen Position per Klick gesetzt wird
 let newLagePartei = 'Rot';
 const ui = { zfhrZug: null, grfhrGr: null, grfhrAll: false, zfhrAll: false, persGr: null, zoom: 0.6 };
 
@@ -344,7 +340,6 @@ const LST = [
 const LST_KOMP = { B1: ['1.1.1', '1.1.2', '1.1.3', '1.1.4', '1.1.5', '1.1.6.1', '1.1.6.2', '1.2.1', '1.2.2', '1.2.3', '1.4.4.1', '1.4.4.4'], W1: ['1.2.4', '1.3.1.1', '1.4.1'],
   W2: ['1.3.2.1', '1.3.2.2', '1.3.2.3', '1.3.2.4', '1.3.2.5', '1.4.4.5', '1.4.4.6', '1.3.9', '1.3.3.1', '1.3.3.2', '1.3.3.3', '1.3.3.4', '1.3.3.5', '1.3.3.6'],
   W3: ['1.3.1.2', '1.3.1.3', '1.3.7.1', '1.3.7.2', '1.4.2', '1.4.4.1', '1.4.4.3', '1.5.1.1', '1.5.1.2', '1.5.1.3', '1.5.1.4'], W4: ['1.5.2.1', '1.5.2.2', '1.5.2.3'], W5: ['1.4.4.2', '1.3.3.1', '1.3.3.2', '1.3.3.3', '1.3.3.4', '1.3.3.5', '1.3.3.6'], W6: ['1.4.4.7', '1.4.4.8', '1.4.4.9', '1.4.4.10'] };
-const LST_OPT = [['', '–'], ...LST.flatMap(([c, n, vs]) => vs.map(v => [v, v]))];
 const lstCode = v => { const r = LST.find(x => x[0] === v || x[2].includes(v)); return r ? r[0] : ''; };
 const lstName = c => (LST.find(x => x[0] === c) || ['', c || '–'])[1];
 const lstTip = c => { const r = LST.find(x => x[0] === c); return r ? (c[0] === 'B' ? 'Bewegung: ' : 'Wirkung: ') + r[1] + (r[2].length ? ' (' + r[2].join(', ') + ')' : '') : ''; };
@@ -550,14 +545,15 @@ function rgNodes(gids, A, ps) {
   return N; }
 function lstRing(kind, id, opt = {}) {
   const px = opt.px || 280, sm = px < 200;
-  let A, R = null, amp = 'na', mid = '', sub = '';
+  let A, R = null, amp = 'na', mid = '';
   if (kind === 'p') { const p = D.personen.find(x => x.id === id); if (!p) return ''; const m = pMi(p), a = { soll: {}, ist: {}, best: 1, ef: p.status === 'einsatzfähig' || !p.status ? 1 : 0, funk: '' };
     MI.forEach(([k]) => { a.soll[k] = a.ist[k] = +(m[k] || 0); }); A = a; amp = pAmp(p);
     const nm = (nameNV(p) || p.funktion || 'Sdt').split(/[ ,]+/).filter(Boolean);
     mid = `<text x="150" y="${nm[1] ? 146 : 156}" text-anchor="middle" class="rg-nm">${esc(nm[0] || '')}</text>${nm[1] ? `<text x="150" y="166" text-anchor="middle" class="rg-nm2">${esc(nm[1])}</text>` : ''}`; }
   else { R = lstEval(kind, id); A = R.A; const S = lstScope(kind, id), st = sumStatus(S.gids.map(g => grStatus(g))); amp = st.amp;
     const sv = sigIcon(normSig(lstSig(kind, id)), 'Blau', 62).replace('<svg ', '<svg x="119" y="104" ');
-    mid = sv + `<text x="150" y="${190}" text-anchor="middle" class="rg-ef">${A.ef}<tspan class="rg-of">/${A.best}</tspan></text>`; }
+    const fk = Math.min(1, 58 / (String(A.ef).length * 13 + (String(A.best).length + 1) * 8));
+    mid = sv + `<text x="150" y="190" text-anchor="middle" class="rg-ef"${fk < 1 ? ` style="font-size:${(22 * fk).toFixed(1)}px"` : ''}>${A.ef}<tspan class="rg-of"${fk < 1 ? ` style="font-size:${(14 * fk).toFixed(1)}px"` : ''}>/${A.best}</tspan></text>`; }
   const ac = { gruen: '#34c759', gelb: '#ffcc00', rot: '#ff3b30' }[amp] || '#c7c7cc';
   let h = `<svg class="rg${sm ? ' rg-sm' : ''}" viewBox="0 0 300 300" width="${px}" height="${px}" role="img">`;
   /* äusserer Ring: Leistungen */
@@ -574,7 +570,7 @@ function lstRing(kind, id, opt = {}) {
   N.forEach(x => { const [cx, cy] = RG_AR(x.a, rM), C = 2 * Math.PI * 18.5, on = C * x.fr;
     h += `<g class="rg-n" transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><title>${esc(x.nm + (x.k === 'funk' ? ': ' + (A.funk || 'ok') : ' ' + x.i + '/' + x.s) + (x.ms ? ' · ' + (FZ_PL[x.k] ? 'Kraftstoff ' : 'Mun ') + x.mi + '/' + x.ms : ''))}</title>
       <circle r="18.5" fill="none" stroke="#e5e5ea" stroke-width="4"/><circle r="18.5" fill="none" stroke="${RG_COL[x.al]}" stroke-width="4" stroke-dasharray="${on.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90)"/>
-      <circle r="15" fill="#fff" stroke="${x.wl === 'r' ? '#ff3b30' : '#1d1d1f'}" stroke-width="1.4"/>${x.gly ? `<g transform="translate(-10.8 -10.8) scale(.9)" fill="none" stroke="${x.wl === 'r' ? '#ff3b30' : '#1d1d1f'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${x.gly[0] === '<' ? x.gly : `<path d="${x.gly.replace(/<.*/, '')}"/>${x.gly.includes('<') ? x.gly.slice(x.gly.indexOf('<')) : ''}`}</g>` : `<text y="3.6" text-anchor="middle" class="rg-tx">${esc(x.nm)}</text>`}${x.s > 1 && !/^m/.test(x.k) ? `<g transform="translate(12 -13)"><circle r="7" fill="#1d1d1f"/><text y="3" text-anchor="middle" class="rg-bd">${x.i}</text></g>` : ''}</g>`; });
+      <circle r="15" fill="#fff" stroke="${x.wl === 'r' ? '#ff3b30' : '#1d1d1f'}" stroke-width="1.4"/>${x.gly ? `<g transform="translate(-10.8 -10.8) scale(.9)" fill="none" stroke="${x.wl === 'r' ? '#ff3b30' : '#1d1d1f'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${x.gly[0] === '<' ? x.gly : `<path d="${x.gly.replace(/<.*/, '')}"/>${x.gly.includes('<') ? x.gly.slice(x.gly.indexOf('<')) : ''}`}</g>` : `<text y="3.6" text-anchor="middle" class="rg-tx">${esc(x.nm)}</text>`}${x.s > 1 && !/^m/.test(x.k) ? `<g transform="translate(12 -13)">${(w => `<rect x="${-w / 2}" y="-7" width="${w}" height="14" rx="7" fill="#1d1d1f"/>`)(Math.max(14, String(x.i).length * 5.6 + 5))}<text y="3" text-anchor="middle" class="rg-bd">${x.i}</text></g>` : ''}</g>`; });
   /* Mitte: Gesundheit */
   h += `<circle cx="150" cy="150" r="${R ? 52 : 56}" fill="#fff" stroke="${ac}" stroke-width="7"/>${mid}</svg>`;
   return h; }
@@ -816,7 +812,6 @@ function befAuto(c) { const t = c.t, R = lstEval(c.kind, c.id), L = lstMeld(c.na
   const ba = [t.bem ? t.bem.trim() : '', ...ov(c.sub.map(s => s[0])).filter(x => (x.bem || '').trim()).map(x => (x.von || '') + ' ' + el(x.element).short + ': ' + x.bem.trim())].filter(Boolean).join('\n');
   return { rot: L[1].replace(/^Lage Rot: /, ''), blau: L[2].replace(/^Lage Blau: /, ''), absicht: '', auf, ba, standort: t.ort ? 'Kdt: ' + t.ort : '' }; }
 function befRec(c) { if (c.rec) return c.rec; const r = Object.assign({ id: 'bef|' + c.t.id, tid: c.t.id }, befAuto(c)); (D.befehle || (D.befehle = [])).push(r); c.rec = r; return r; }
-const befLbl = x => fmtDayShort(x.datum) + ' ' + (x.von || '') + ' ' + (x.taetigkeit || x.kategorie || 'Termin');
 /* ---- Aktionsplanung 5+2 (je Kp-Termin, gespeichert in D.befehle 'bef|<tid>'.ap) ---- */
 /* ---- Befehl als Word nach Vorlage (src/befehl_vorlage.dotx, Gliederung OAABS) ---- */
 const BEF_DOCX = /*__BEF_DOCX__*/null;
@@ -1198,7 +1193,6 @@ function besHTML(list, opt, termFilter) {
 const box = (title, inner, style = '', note = '') => `<div class="box" style="${style}"><div class="bh">${esc(title)}${note ? '<small>' + esc(note) + '</small>' : ''}</div><div class="bx">${inner}</div></div>`;
 
 /* ===================== Signaturen (nach Reglement 52.003 Signaturen, Schweizer Armee) ===================== */
-const PARTEIEN = ['Rot', 'Blau'];
 const P_COL = { Rot: '#c62828', Blau: '#1565c0', Neutral: '#2e7d32', Unbekannt: '#a07800' };
 const P_FILL = { Rot: '#f2687e', Blau: '#86d4f2', Neutral: '#a8dc8c', Unbekannt: '#f2ee6e' };
 const P_CODE = { Rot: 'R', Blau: 'B', Neutral: 'N', Unbekannt: 'U' };
@@ -1309,8 +1303,6 @@ const FZ_MODS = [
   ['drohne', 'Drohne (UAV)', c => `<circle cx="0" cy="0" r="46" fill="#fff" stroke="${c}"/><path d="M-30 -10L0 3L30 -10L29 -1L0 13L-29 -1Z" fill="${c}" stroke="none"/>`],
   ['anhl', 'Leichter Anhänger', c => LKW(c, [0], 1)], ['anhs', 'Schwerer Anhänger', c => LKW(c, [-18, 18], 1)],
 ];
-const PT_ABBR = { 'p-hind': { '': 'Hindernis', minen: 'Minenfeld', pzminen: 'Pz Minenfeld', trichter: 'Trichterspr Ldg', richtl: 'Richtldg leicht', richts: 'Richtldg schwer' }, 'p-pers': { '': 'Einzelperson', grfhr: 'Grfhr', zfhr: 'Zfhr', kdt: 'Einh Kdt' }, 'p-waffe': { stgw: 'Stgw', rakw: 'Rak W', kan: 'Kan', lw: 'Lwf', pzaw: 'Pz Abw', pzf: 'Pz Faust', pzawkan: 'Pz Abw Kan', pzawlw: 'Pz Abw Lwf', flabkan: 'Flab Kan', flablw: 'Flab Lwf', mw: 'Mö', artrakw: 'Art Rak W', haub: 'Haub', lwbb: 'Lwf B-B' }, 'p-pzfz': { kpz: 'Kpz', spz: 'Spz', mwpz: 'Mö Pz', pzj: 'Pz Jäger', aufkl: 'Aufkl Pz', pzhb: 'Pz Haub', flabpz: 'Flab Kan Pz', brpz: 'Brü Pz', genpz: 'G Pz', minpz: 'Mi Räum Pz', ihpz: 'Ih Pz', bergpz: 'Berge Pz', fhrpzr: 'Fhr Pz Raupe', fhrpzrad: 'Fhr Pz Rad', msp: 'MSP', sanpz: 'San Pz' }, 'p-fz': { motorrad: 'Motorrad', lkwb: 'Lkw bed gelg', lkwg: 'Lkw gelg', anhl: 'Anh leicht', anhs: 'Anh schwer', drohne: 'Drohne' }, 'p-fix': { '': 'FP', cp: 'CP', ap: 'AP', ep: 'EP', enp: 'ENP', anp: 'ANP', ekp: 'EKP', akp: 'AKP', log: 'Log P', pat: 'Pat SaP' }, 'p-posten': { '': 'Po', beob: 'Beob Po', artbeob: 'Art Beob Po', vlp: 'Vrk Ltg Po', lw: 'LW Po' }, 'p-einr': { irr: 'Camp Irr', '': 'Einr', anschl: 'Anschl P', san: 'San Hist', mw: 'Mö', pzaw: 'Pz Abw', werk: 'Werkst' } };
-const CAP_ABBR = { '': 'ohne', perm: 'Fhr P perm', temp: 'Fhr P temp' };
 const PT_MODS = { 'p-pers': PERS_MODS, 'p-waffe': WAFF_MODS, 'p-pzfz': FZ_PZ_MODS, 'p-fz': FZ_MODS, 'p-hind': HIND_MODS, 'p-fix': FIX_MODS, 'p-posten': POST_MODS, 'p-einr': EINR_MODS };
 const modOf = (fn, pm) => (PT_MODS[fn] || []).find(m => m[0] === (pm || '')) || (PT_MODS[fn] || [])[0];
 // als Linie/Fläche zu zeichnen (Linienwerkzeug); Punktsignaturen bleiben nur für bestehende Einträge darstellbar
@@ -1512,7 +1504,7 @@ function linieSVG(l, W, H, cell, sw, hl, draft) {
     s += `<path d="${tk}" stroke="#fff" stroke-width="${lw * 2}" stroke-opacity=".8"/><path d="${tk}" stroke="#000" stroke-width="${lw * .8}"/>`;
   }
   if ((l.typ === 'bek' || l.typ === 'fu') && P.length >= 2) {
-    const A0 = P[0], A1 = P[1], Z = P[P.length - 1], Z1 = P[P.length - 2], k = cell * 1.25 / 100, txt = (LIN_ABBR[l.typ] ? LIN_ABBR[l.typ] + ' ' : '') + (l.name || '');
+    const A0 = P[0], A1 = P[1], Z = P[P.length - 1], k = cell * 1.25 / 100, txt = (LIN_ABBR[l.typ] ? LIN_ABBR[l.typ] + ' ' : '') + (l.name || '');
     const stk = (dd, w) => `<path d="${dd}" stroke="#fff" stroke-width="${w * 2.2}" stroke-opacity=".8"/><path d="${dd}" stroke="#000" stroke-width="${w}"/>`;
     if (l.typ === 'bek') { // Regl 52.003 S. 32: Klammer beim eigenen Standort, Linie zum Ziel, Punkt am Ziel
       const dx = A1[0] - A0[0], dy = A1[1] - A0[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, nx = -uy, ny = ux, h = lw * 5, b = lw * 2.5;
@@ -1587,8 +1579,6 @@ function pfeilSVG(l, P, cell, sw, hl, draft) {
   if (zz) { const x0 = hlen * .55, n = 4, pts = []; for (let i = 0; i <= n; i++) pts.push(at(N, x0 + (i % 2 ? hlen * .2 : 0), hh * .62 - i * hh * 1.24 / n)); head = [NL, ...pts, NR]; }
   else head = [NL, T, NR];
   const outline = 'M' + pl([...Lf.slice().reverse()].reverse()) + 'L' + pl(head) + 'L' + pl(Rt.slice().reverse());
-  const shaftL = 'M' + pl(Lf), shaftR = 'M' + pl(Rt);
-  const fillD = outline + 'Z';
   if (hl) s += `<path d="${outline}" stroke="#f0a400" stroke-width="${lw * 5}" stroke-opacity=".6"/>`;
   s += `<path d="${outline}" stroke="#fff" stroke-width="${lw * 2.4}" stroke-opacity=".8"/>`;
   const dash = draft ? ` stroke-dasharray="${lw * 3} ${lw * 2}"` : '';
@@ -1695,32 +1685,6 @@ function geoParseCoord(s) {
   let [a, b] = nums; if (a < 1e6) a += 2e6; if (b < 1e6) b += 1e6; // LV03 -> LV95
   const E = a > b ? a : b, N = a > b ? b : a;
   return E > 2.4e6 && E < 2.9e6 && N > 1.05e6 && N < 1.35e6 ? [E, N] : null;
-}
-async function geoSearch(q) {
-  ui.geoResults = null; ui.geoMsg = 'Suche …'; render();
-  try {
-    const r = await fetch('https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&sr=2056&limit=8&searchText=' + encodeURIComponent(q));
-    const j = await r.json();
-    ui.geoResults = (j.results || []).map(x => { const a = x.attrs || {}; const v = [a.y, a.x].map(Number); const E = Math.max(...v), N = Math.min(...v); return { label: String(a.label || '').replace(/<[^>]+>/g, ''), E, N }; }).filter(x => x.E > 2e6 && x.N > 1e6);
-    ui.geoMsg = ui.geoResults.length ? '' : 'Nichts gefunden.';
-  } catch (e) { ui.geoMsg = 'Suche nicht möglich (offline?). Koordinaten direkt eingeben, z.B. 2674800 / 1245500.'; }
-  render();
-}
-async function geoSaveOffline() {
-  const g = D.geo; if (!g) return;
-  const { res, tiles } = wmtsTiles(g, 2000); if (!tiles.length) { ui.geoMsg = 'Ausschnitt zu gross.'; render(); return; }
-  const b = geoBox(g), w = Math.round(g.w / res), h = Math.round(g.h / res);
-  const k = Math.min(1, 2400 / Math.max(w, h)), cw = Math.round(w * k), ch = Math.round(h * k), px = k / res;
-  ui.geoMsg = `Lade ${tiles.length} Kacheln …`; render();
-  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cw, ch);
-  let bad = 0;
-  await Promise.all(tiles.map(tl => new Promise(ok => { const im = new Image(); im.crossOrigin = 'anonymous';
-    im.onload = () => { cx.drawImage(im, (tl.e - b.emin) * px, (b.nmax - tl.n) * px, tl.size * px + 1, tl.size * px + 1); ok(); };
-    im.onerror = () => { bad++; ok(); }; im.src = tl.url; })));
-  if (bad === tiles.length) { ui.geoMsg = 'Keine Kacheln erhalten (offline?). Ausschnitt nicht gespeichert.'; render(); return; }
-  try { D.karte = c.toDataURL('image/jpeg', 0.85); } catch (e) { ui.geoMsg = 'Der Browser erlaubt das Speichern der Kacheln nicht. Alternative: Ausschnitt in map.geo.admin.ch exportieren und als Datei laden.'; render(); return; }
-  D.karteW = cw; D.karteH = ch; D.karteGeo = Object.assign({}, g); D.karteUpd = nowISO();
-  ui.geoMsg = 'Offline-Ausschnitt gespeichert' + (bad ? ` (${bad} Kacheln fehlten)` : '') + '.'; touch(); render();
 }
 // Entwurf der aktuellen Linie / des Pfeils; cur = Mausposition (Bruchteile) für die Live-Vorschau
 function draftSVG(dr, cur) {
@@ -2062,8 +2026,6 @@ function render() {
   if (currentTab === 'befehl') befGrow(v);
   apMount(v);
   if (currentTab === 'termine') calMoreObs(v);
-  apMount(v);
-  if (currentTab === 'termine') calMoreObs(v);
   if (typeof FK !== 'undefined') FK.view(currentTab === 'pend' && !ui.fuPend);
 }
 const FK_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M3 6l6-2 6 2 6-2v10M3 6v14l6-2 6 2M9 4v14M15 6v6"/><circle cx="18" cy="18" r="3.2"/><path d="M18 16.5V18l1 .8"/></svg>';
@@ -2125,8 +2087,6 @@ function viewVerband() {
   const wide = mob && !isMob(), zcard = (z, cl, h) => `<div class="zug-card zc${cl}"${zcSt(zCol(z))}>${h}</div>`;
   const zc = !zP.length ? '' : wide ? `<div class="zug-cols">${zP.map(([z, b]) => zcard(z, ' eg-zu' + (zIn(z) ? ' eg-on' : ''), b)).join('')}</div>${zP.filter(([z]) => zIn(z)).map(([z, , h]) => `<div class="zug-cols zug-opn">${zcard(z, '', h)}</div>`).join('')}`
     : `<div class="zug-cols">${zP.map(([z, b, h]) => zcard(z, zIn(z) ? '' : ' eg-zu', b + h)).join('')}</div>`;
-  const ps = D.personen.filter(p => p.gruppeId === ui.persGr);
-  const s = ui.persGr ? grStatus(ui.persGr) : null;
   const kdo = `<div class="zug-card kdo-c"><div class="zh"><b>Kp Kdo</b><input data-meta="verband" value="${esc(D.meta.verband || '')}" placeholder="Verband" title="Verband"${kd}><label class="zl"><span>Kdt</span><input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Name Vorname" title="Kp Kdt"${kd}></label><label class="zl"><span>${STV_LBL}</span><input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Name Vorname" title="Kp Kdt Stv"${kd}></label></div></div>`;
   return `<div class="card">${BM && isKp() ? `<div class="gl-head"><h2>Einsatzgliederung</h2>${glBar()}</div>${kdo}` : '<h2>Einsatzgliederung</h2>' + glBar() + (isKp() ? kdo : '')}${zc ? zc : isKp() ? emptyPg(GL_IC, 'data-addzug="1"', 'Zug hinzufügen') : ''}${isKp() && zc ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : ''}</div>`;
 }
@@ -2314,7 +2274,7 @@ function kaForm(x) {
       <label>Gesprächsführer<input list="ks-btr" ${A('wer')} value="${esc(r.wer || '')}" placeholder="Grad Name"></label></div>
   </div>`;
 }
-const kaTop = b => { const f = ui.ka || {}, on = (x, m) => b === x && m ? ' class="on"' : '';
+const kaTop = b => { const f = ui.ka || {};
   const md = f.mode || 'liste', st = b === 'hk' ? 'k' : ['liste', 'g2'].includes(md) ? 'g' : 'l', dg = ['g2', 'rang'].includes(md) ? 2 : 1, hm = f.hkmode || 'pool';
   const S = [['g', 'Gespräch', `data-kamode="${dg === 2 ? 'g2' : 'liste'}"`], ['l', 'Liste', `data-kamode="${dg === 2 ? 'rang' : 'prio'}"`], ['k', 'Kader', `data-hkmode="${hm}"`]];
   const sub = st === 'k' ? [['pool', 'Pool'], ['rang', 'Rangliste']].map(([k, l]) => `<button${hm === k ? ' class="on"' : ''} data-hkmode="${k}">${l}</button>`).join('') : [[1, st === 'g' ? 'liste' : 'prio'], [2, st === 'g' ? 'g2' : 'rang']].map(([n, k]) => `<button${dg === n ? ' class="on"' : ''} data-kamode="${k}" title="Durchgang ${n}">${n}</button>`).join('');
@@ -2365,7 +2325,7 @@ function viewKader() {
     ['pos', 'mog'].forEach(e => { const arr = R.filter(x => x.r.g2erg === e);
       h += `<div class="rk-h" style="background:${KA_ERG[e][1]}">${KA_ERG[e][0]} <b>${arr.length}</b></div><ol class="rk-list" data-rk="${e}" start="${n + 1}">${arr.map(x => `<li class="rk-it" data-pid="${esc(x.p.id)}"><span class="rk-grip" title="ziehen zum Verschieben">⠿</span><span class="rk-nr">${++n}.</span><b>${esc(nameNV(x.p))}</b><small>${esc(x.z.name + ' · ' + x.g.name)}${x.r.g2bem ? ' · ' + esc(x.r.g2bem.slice(0, 80)) : ''}</small>
         <span class="rk-mv"><button class="small" data-rkmv="-1" data-pid="${esc(x.p.id)}" title="nach oben">▲</button><button class="small" data-rkmv="1" data-pid="${esc(x.p.id)}" title="nach unten">▼</button></span></li>`).join('') || '<li class="hint" style="list-style:none">–</li>'}</ol>`; });
-    const neg = R.length, nNeg = done.filter(x => x.r.g2erg === 'neg').length;
+    const nNeg = done.filter(x => x.r.g2erg === 'neg').length;
     if (nNeg) h += `<p class="hint">Negativ (nicht auf der Liste): ${done.filter(x => x.r.g2erg === 'neg').map(x => esc(nameNV(x.p))).join(', ')}</p>`;
     return h + '</div>';
   }
@@ -2534,8 +2494,6 @@ document.addEventListener('click', ev => {
 });
 
 /* ---- UOS: Lektionsbewertung (jede Lektion pro Anw nach fachlicher Richtigkeit und methodischer Effektivität) ---- */
-const LB_SK = [['', '–'], ['4', 'Übertroffen'], ['3', 'Erfüllt'], ['2', 'Mängel'], ['1', 'Fehlt']];
-const LB_TXT = { 4: 'Übertroffen', 3: 'Erfüllt', 2: 'Mängel', 1: 'Fehlt' };
 /* Kriterien der Lektionsbewertung (fach/meth bleiben als Schlüssel, damit frühere Beurteilungen erhalten bleiben) */
 const LB_K = [['ziel', 'Zielsetzung bekannt'], ['meth', 'Methodischer Aufbau korrekt'], ['eff', 'Methodische Effizienz'], ['fach', 'Fachlich korrekt'], ['raum', 'Räumlich organisiert'], ['check', 'Zielsetzung überprüft']];
 const lbSchnitt = r => { const v = LB_K.map(([k]) => +(r || {})[k]).filter(x => x >= 1); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; };
@@ -2574,13 +2532,6 @@ const ausbId = (pid, th) => 'ab|' + pid + '|' + th;
 const ausbGet = (pid, th) => { const r = (D.ausb || []).find(x => x.id === ausbId(pid, th)), v = r && (r.st === 'ok' || r.st === 'np') ? r.st : '';
   if (v !== 'ok' && KK_C && KK_C.N[th] && pid) { const p = (D.personen || []).find(x => x.id === pid); if (p && !kkPfl(p, th)) return 'np'; }
   return v; };
-function ausbSetMany(pids, th) {
-  const ok = pids.filter(pid => { const p = D.personen.find(x => x.id === pid); return p && inZug(p.gruppeId) && ausbGet(pid, th) !== 'np'; });
-  if (!ok.length) return;
-  const val = ok.every(pid => ausbGet(pid, th) === 'ok') ? '' : 'ok';
-  ok.forEach(pid => { const id = ausbId(pid, th); let r = D.ausb.find(x => x.id === id); if (!r) { r = NEW({ id, pid, thema: th, st: '' }); D.ausb.push(r); } if (r.st !== val) { r.st = val; stamp(r); } });
-  touch(); render();
-}
 const lwMon = () => { const d = new Date(new Date().toDateString()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 /* Woche 1 = Woche, in der der Kp Kdt die Kompetenz zuerst öffnet (Standard heute) */
 const lwWoNow = () => { const s = D.meta.lwStart || lwMon(); const d = (new Date(new Date().toDateString()) - new Date(s + 'T00:00')) / 864e5; return d < 0 ? 0 : Math.floor(d / 7) + 1; };
@@ -2810,7 +2761,7 @@ function viewSystemeMob() {
       return mobItem(`data-mobnav="stM|z:${z.id}"`, esc(z.name), esc([z.fuehrer, z.gruppen.length + ' Gruppen'].filter(Boolean).join(' · ')), `${(R => lstChip(R, R.B) + ' ' + lstChip(R, R.W))(lstEval('zug', z.id))} <span class="pill amp-${s.amp}">${s.ef}/${s.best}</span>`); }).join('')}</div>${isKp() ? `<div class="mob-h">${esc(D.meta.verband || 'Kp')}</div>${lstBlock('kp', 'kp', D.meta.verband || 'Kp')}` : ''}`; }
   else if (!g) { h += `${lstBlock('zug', z.id, 'Z ' + z.name, { px: 300 })}<div class="rg-mg">${z.gruppen.map(g => { const R = lstEval('gr', g.id);
       return `<button class="rg-b" data-mobnav="stM|g:${g.id}"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 160 })}${R.auf ? `<span class="rg-auf ${R.aufOk ? 'ok' : 'no'}"><i>${R.aufOk ? '✓' : '✗'}</i></span>` : ''}</button>`; }).join('')}</div>`; }
-  else if (!p) { const s = grStatus(g.id), sys = D.systeme[g.id] || (D.systeme[g.id] = {}), sd = inZug(g.id) ? '' : ' disabled', ps = D.personen.filter(x => x.gruppeId === g.id);
+  else if (!p) { const sys = D.systeme[g.id] || (D.systeme[g.id] = {}), sd = inZug(g.id) ? '' : ' disabled', ps = D.personen.filter(x => x.gruppeId === g.id);
     h += `${lstBlock('gr', g.id, g.name, { px: 300 })}
     <div class="mob-h">Soldaten</div><div class="mob-list">${ps.map(x => mobItem(`data-mobnav="stM|p:${x.id}"`, esc(nameNV(x) || 'Name fehlt'), esc([x.grad, x.funktion, x.mat === 'Mangel' ? 'Mat Mangel' : '', x.mun === 'Mangel' ? 'Mun Mangel' : ''].filter(Boolean).join(' · ')), `<span class="pill amp-${pAmp(x)}">${esc(P_ST_SHORT[x.status] || x.status || '–')}</span>`)).join('') || '<p class="hint">Noch keine Soldaten.</p>'}</div>
     ${sd ? '' : `<div class="row-actions"><button class="ic-add small" data-addperson="${g.id}" title="Soldat hinzufügen">+</button></div>`}
@@ -2828,8 +2779,6 @@ function viewSystemeMob() {
 function viewSystemeMx() {
   const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id) && (!ui.statZug || z.id === ui.statZug || !zugOf(ui.statZug))), grs = zs.flatMap(z => z.gruppen.map(g => ({ z, g, s: grStatus(g.id) })));
   const selG = ui.statSel && grs.find(x => x.g.id === ui.statSel) ? ui.statSel : null;
-  const zl = z => z.gruppen.length, zS = z => sumStatus(z.gruppen.map(g => grStatus(g.id)));
-  const ampTxt = a => a === 'na' ? '–' : a;
   let h = setPanel('status', 'Einstellungen Statusübersicht', `Ruhe ≥ ${D.meta.ruheMin} h`, metaF('ruheMin', 'Ruhe mindestens (h pro 24 h)', 'number', 'min="0" max="24"') + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-reset-status">Status zurücksetzen</button></div>' : ''));
   h += `<div class="card"><div class="mx-head"><h2 style="margin:0">Statusübersicht</h2><span style="flex:1"></span>${pgTools('status', '')}</div>`;
   { const zk = ui.statZug && zugOf(ui.statZug) ? zugOf(ui.statZug) : !isKp() ? zugOf(ROLE) : null, nm = zk ? 'Z ' + zk.name : D.meta.verband || 'Kp', R = lstEval(zk ? 'zug' : 'kp', zk ? zk.id : 'kp'), m = lstMeld(nm, R), ok = R.auf ? R.aufOk : true;
@@ -2858,7 +2807,6 @@ function viewSysteme() {
   if (BM) return viewSystemeMx();
   const st = D.meta.systemTypen, open = ui.statOpen || (ui.statOpen = {});
   const ncol = st.length + 5;
-  const allIds = D.zuege.flatMap(z => z.gruppen.map(g => g.id));
   let h = setPanel('status', 'Einstellungen Statusübersicht', `Ampel gelb < ${D.meta.gelb} %, rot < ${D.meta.rot} % · ${st.length} Systemtypen`, metaF('gelb', 'Ampel gelb unter % einsatzfähig', 'number', 'min="0" max="100"') + metaF('rot', 'Ampel rot unter % einsatzfähig', 'number', 'min="0" max="100"') + metaL('systemTypen', 'Systemtypen (mit Komma getrennt)')) + `<div class="card"><h2>Statusübersicht pro Gruppe</h2>
     <div class="toolbar"><button class="small" id="stat-open-all">▾ alle aufklappen</button><button class="small" id="stat-close-all">▸ alle zuklappen</button><span style="flex:1"></span>${isAdm() ? '<button class="small danger" id="btn-reset-status" title="Alle Personen einsatzfähig, alle Systeme ok">Status zurücksetzen</button>' : ''}</div>
     <div class="tbl-wrap"><table class="ed stat"><tr><th style="width:34px"></th><th>Gruppe</th><th>Personal</th>${st.map(t => `<th>${esc(t)}</th>`).join('')}<th>Bemerkung</th><th>Ampel</th></tr>`;
@@ -2881,19 +2829,16 @@ function viewSysteme() {
 
 /* ---- Termine ---- */
 function viewTermine() {
-  const day = D.meta.tag;
   return viewKalender(''); // Listenansicht entfernt (Joshua 25.11.)
 }
 
 /* ---- Kalender (Wochenansicht) ---- */
-const HOUR_PX = 46, SNAP = 15, LANE_H = 42, LBL_W = 112; let HOUR_W = 66;
+const SNAP = 15, LANE_H = 42, LBL_W = 112; let HOUR_W = 66;
 const calN = () => ui.calDays || (typeof AP_SW !== 'undefined' && AP_SW ? 3 : 7);
 /* Stundenbreite: Zeitachse füllt die verfügbare Breite (07.12.2026) */
 const calHourW = hours => { if (typeof AP_SW !== 'undefined' && AP_SW) return 66; const h = document.getElementById('cal-host'), w = (h && h.clientWidth) || (window.innerWidth - 40); return Math.max(48, Math.floor((w - LBL_W - 6) / Math.max(1, hours))); };
 let _calRz = 0; window.addEventListener('resize', () => { clearTimeout(_calRz); _calRz = setTimeout(() => { if (currentTab === 'termine' && document.getElementById('cal-host')) render(); }, 200); });
 function calDays() { const mo = mondayOf(D.meta.tag); return [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mo, i)); }
-let _twc = null;
-function txtPx(str, font) { if (!_twc) _twc = document.createElement('canvas').getContext('2d'); _twc.font = font + ' ' + getComputedStyle(document.body).fontFamily; return _twc.measureText(str).width; }
 function layoutDay(items, minDur = 20) {
   // Überlappende Termine nebeneinander anordnen
   const out = []; let cluster = [], clusterEnd = -1;
@@ -3214,7 +3159,7 @@ function calPanel(t) {
     ${t.kategorie === 'Einsatz' ? `<div class="lp-w"><span class="lp-t">Leistung</span>${lstPick(t, ro)}</div>` : ''}
     ${t.kategorie === 'Ausbildung' ? komPanel(t, ro, a) : ''}
     ${t.kategorie === 'Ausbildung' ? '' : `<label class="tp-ic"><svg class="tp-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><input ${a('taetigkeit')} value="${esc(t.taetigkeit)}" id="cal-first" list="tm-vs" autocomplete="off" placeholder="Tätigkeit" title="Tätigkeit">${tmVs(t)}</label>`}
-    <div class="tp-dt2"><svg class="tp-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><button type="button" class="tp-dd" data-dpk="${esc(t.id)}" title="Datum"${ro ? ' disabled' : ''}>${dpLbl(t)}</button><input type="time" step="300" ${a('von')} value="${esc(t.von)}" title="Von"><span class="tp-bis">–</span><input type="time" step="300" ${a('bis')} value="${esc(t.bis)}" title="Bis"></div>
+    <div class="tp-dt2"><button type="button" class="tp-dd" data-dpk="${esc(t.id)}" title="Datum"${ro ? ' disabled' : ''}>${dpLbl(t)}</button><input type="time" step="300" ${a('von')} value="${esc(t.von)}" title="Von"><span class="tp-bis">–</span><input type="time" step="300" ${a('bis')} value="${esc(t.bis)}" title="Bis"></div>
     ${!ro && ui.dpk === t.id ? dpCal(t) : ''}
     <label class="tp-ic"><span class="row ort-row"><input ${a('ort')} value="${esc(t.ort)}" placeholder="Ort / Rasterfeld" title="Ort / Rasterfeld">${!ro && BM && typeof FK !== 'undefined' ? `<button class="ort-pick" data-ortpick="${esc(t.id)}" title="Ort auf der Karte antippen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button>` : ''}</span></label>
     ${(() => { const op = ui.tmMore === t.id, sb = op || t.betreuung, sa = op || (t.bem || '').trim(); return (sb && sa ? '' : ro ? '' : `<div class="tp-more">${sb ? '' : `<button type="button" class="tp-mb" data-tmmore="${esc(t.id)}" title="Betreuung">${TP_PERS}</button>`}${sa ? '' : `<button type="button" class="tp-mb" data-tmmore="${esc(t.id)}" title="Besondere Anordnungen">${TP_BEM}</button>`}</div>`) + (sb ? `<div class="btb-w tp-ic">${TP_PERS}<span class="btb">${btrBtns(t, ro)}${t.betreuung ? `<button class="btb-m" data-inv="${esc(t.id)}" title="Einladung an ${esc(t.betreuung)}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>` : ''}</span></div>` : '') + (sa ? `<label class="tp-ic">${TP_BEM}<textarea rows="2" ${a('bem')} placeholder="Besondere Anordnungen" title="Besondere Anordnungen">${esc(t.bem || '')}</textarea></label>` : ''); })()}
@@ -3456,7 +3401,6 @@ document.addEventListener('pointerdown', ev => { const dm = $('#druck-menu'); if
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.editTermin) { ui.editTermin = null; render(); } if (ev.key === 'Escape' && ui.draw) { ui.draw = null; render(); } if (ev.key === 'Enter' && ui.draw && ui.draw.pts.length >= linMin(ui.draw.typ) && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { const b = $('#grenz-ok'); if (b) b.click(); } });
 
 /* ---- Aufträge ---- */
-const PEND_PRIO = [['hoch', 'hoch'], ['normal', 'normal'], ['tief', 'tief']];
 const pendOpen = () => (D.pend || []).filter(r => !r.erledigt && (isKp() || inZug(r.element) || r.by === ROLE));
 const tmWhen = tm => [tm.datum ? tm.datum.split('-').reverse().join('.') : '', tm.von].filter(Boolean).join(' ');
 const tmLabel = tm => (tm.taetigkeit || '(ohne Titel)') + (tmWhen(tm) ? ' (' + tmWhen(tm) + ')' : '');
@@ -3518,7 +3462,6 @@ document.addEventListener('click', ev => { if (ev.target.closest && ev.target.cl
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target && ev.target.closest && ev.target.closest('.fu-add')) { ev.preventDefault(); fuAdd(); } });
 
 /* ---- Lage ---- */
-const SIG_GRP_DONE = { 'p-irr': 1, 'p-text': 1, 'p-fix': 1, 'p-posten': 1, 'p-einr': 1, 'p-sperre': 1, 'p-pers': 1, 'p-waffe': 1, 'p-pzfz': 1, 'p-fz': 1, 'p-hind': 1, 'p-ied': 1 };
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-sigsub]'); if (!b) return; ui.sigSub = ui.sigSub === b.dataset.sigsub ? '' : b.dataset.sigsub; render(); });
 const linMin = typ => typ === 'pfeil' ? 4 : LIN_AREA[typ] ? 3 : 2; LINIEN_TYP.push(...Object.entries(FREE_TYP).filter(([k]) => !LINIEN_TYP.some(x => x[0] === k)));
 
@@ -3584,7 +3527,6 @@ function zrSet(z, patch) {
   if (S && S.geo && T.geo) (D.linien || []).filter(l => l.rahmen === z.id).forEach(l => { l.pts = (l.pts || []).map(([x, y]) => convPt(S, T, x, y).map(v => +v.toFixed(5))); stamp(l); });
   z.kmode = 'eigen'; stamp(z); touch(); render();
 }
-const ZR_SCALES = [500, 1000, 2000, 2500, 5000, 10000, 15000, 20000, 25000, 50000];
 async function zrSearch(q) {
   ui.zrResults = null; ui.zrMsg = 'Suche …'; render();
   try {
@@ -3636,19 +3578,6 @@ document.addEventListener('change', ev => {
   if (t.id === 'zr-cols') zrSet(z, { cols: +t.value });
   if (t.id === 'zr-rows') zrSet(z, { rows: +t.value });
 });
-const MT_I = {
-  text: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>',
-  clear: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#c00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
-  lbsave: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/></svg>',
-  lbload: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 14v6h16v-6"/></svg>',
-  search: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22s-7-7.2-7-12.5a7 7 0 0 1 14 0C19 14.8 12 22 12 22z"/><circle cx="12" cy="9.5" r="2.6" fill="currentColor"/></svg>',
-  upload: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
-  raster: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>',
-  unit: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3l9 9-9 9-9-9z" fill="#f08080" stroke="#000" stroke-width="1.6"/></svg>',
-  line: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 18C8 6 15 6 21 12"/></svg>',
-  sig: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="M6.5 14l3.5 7h-7zM14 14h7v7h-7z"/></svg>',
-  druck: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg>'
-};
 function lageCan() { const adm = isAdm(), z = adm ? null : roleZug(), m = z ? kmode(z) : 'kp';
   return { adm, z, m, search: adm || m === 'eigen', upload: adm, druck: adm ? !!D.geo : (m === 'aus' || (m === 'eigen' && !!(z.rahmen && z.rahmen.geo))) }; }
 // Bildschirmansicht (ui.mv, Einheiten des Rahmens) und Vorschlag Druckbereich
@@ -3711,13 +3640,12 @@ function karteLeeren() {
   if (!confirm(`Karte leeren: sämtliche ${L.length} Signaturen und ${G.length} Linien löschen?`)) return;
   const ids = new Set([...L, ...G].map(r => r.id)); ids.forEach(id => tombstone(id));
   D.lage = D.lage.filter(r => !ids.has(r.id)); D.linien = (D.linien || []).filter(r => !ids.has(r.id));
-  ui.sigTarget = null; armedLage = null; ui.hlLine = null; ui.sel = []; touch(); render();
+  ui.sigTarget = null; ui.hlLine = null; ui.sel = []; touch(); render();
 }
 function nextNr(partei) { return D.lage.filter(l => l.partei === partei).reduce((m, l) => Math.max(m, +l.nr || 0), 0) + 1; }
 function nowLocal() { const d = new Date(); return D.meta.tag + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 /* Ausschnitt mit der Maus ziehen: kurzer Klick setzt weiterhin Signaturen */
 // Massstab ändern (f > 1 = näher), Punkt unter Maus/Fingern bleibt stehen
-let mapWheelT = 0;
 
 /* ---- Anträge ---- */
 
@@ -3764,7 +3692,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.fkgo != null) { FK.open(b.dataset.fkgo); return; }
   if (b.dataset.pendtermin) { const tm = D.termine.find(x => x.id === b.dataset.pendtermin); if (tm) { currentTab = 'termine'; if (tm.datum) D.meta.tag = tm.datum; ui.editTermin = tm.id; render(); window.scrollTo(0, 0); } return; }
-  if (b.dataset.tab) { currentTab = b.dataset.tab; ui.fuPend = false; armedLage = null; ui.sel = []; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.tab) { currentTab = b.dataset.tab; ui.fuPend = false; ui.sel = []; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.del) {
     const arr = TABLES[b.dataset.del](); const i = arr.findIndex(r => r.id === b.dataset.id);
     if (i >= 0 && !canEdit(b.dataset.del, arr[i])) return;
@@ -3772,7 +3700,7 @@ document.addEventListener('click', ev => {
   }
   if (b.dataset.termmode) { ui.termMode = b.dataset.termmode; ui.editTermin = null; render(); return; }
   if (b.dataset.hlline) { ui.hlLine = ui.hlLine === b.dataset.hlline ? null : b.dataset.hlline; render(); return; }
-  if (b.dataset.sigtarget) { ui.sel = []; ui.sigTarget = ui.sigTarget === b.dataset.sigtarget ? null : b.dataset.sigtarget; armedLage = null; render(); return; }
+  if (b.dataset.sigtarget) { ui.sel = []; ui.sigTarget = ui.sigTarget === b.dataset.sigtarget ? null : b.dataset.sigtarget; render(); return; }
   if (b.dataset.sigfn || b.dataset.sigpartei || b.dataset.sigmod || b.dataset.sigpm || b.dataset.sigcap || b.dataset.sigsize || b.dataset.sigst || b.dataset.sigwt) {
     if (ui.draw && !b.closest('.sigpal.editing')) ui.draw = null;
     const apply = o => { if (b.dataset.sigfn) { if (o.fn !== b.dataset.sigfn) { o.pm = ''; o.cap = ''; o.wt = ''; o.txt = ''; if (b.dataset.sigfn === 'unit') o.mods = []; else { o.size = ''; o.st = ''; } } o.fn = b.dataset.sigfn; } if (b.dataset.sigsize) o.size = b.dataset.sigsize === '-' ? '' : b.dataset.sigsize; if (b.dataset.sigst) o.st = b.dataset.sigst === '-' ? '' : b.dataset.sigst; if (b.dataset.sigpm) o.pm = b.dataset.sigpm === '-' ? '' : b.dataset.sigpm; if (b.dataset.sigcap) o.cap = b.dataset.sigcap === '-' ? '' : b.dataset.sigcap; if (b.dataset.sigwt) o.wt = b.dataset.sigwt === '-' ? '' : b.dataset.sigwt; if (b.dataset.sigmod) { if (o.fn !== 'unit') { o.fn = 'unit'; o.mods = []; } const m = b.dataset.sigmod; const excl = { kpfix: 'kpmob', kpmob: 'kpfix' }[m]; o.mods = o.mods.includes(m) ? o.mods.filter(x => x !== m) : [...o.mods.filter(x => x !== excl), m]; } };
@@ -3790,18 +3718,17 @@ document.addEventListener('click', ev => {
     }
     render(); return;
   }
-  if (b.dataset.arm) { armedLage = b.dataset.arm; render(); return; }
   if (b.dataset.unpos) { const l = D.lage.find(x => x.id === b.dataset.unpos); if (l) { l.x = null; l.y = null; stamp(l); } touch(); render(); return; }
-  if (b.dataset.sigpfeil) { if (!ui.draw || ui.draw.typ !== 'pfeil') ui.draw = { typ: 'pfeil', pm: ui.pfeilPm || 'haupt', partei: ui.pfeilPartei || newLagePartei || 'Blau', name: '', pts: [] }; ui.sigTarget = null; armedLage = null; render(); return; }
+  if (b.dataset.sigpfeil) { if (!ui.draw || ui.draw.typ !== 'pfeil') ui.draw = { typ: 'pfeil', pm: ui.pfeilPm || 'haupt', partei: ui.pfeilPartei || newLagePartei || 'Blau', name: '', pts: [] }; ui.sigTarget = null; render(); return; }
   if (b.dataset.pfeilpm) { ui.pfeilPm = b.dataset.pfeilpm; if (ui.draw) ui.draw.pm = ui.pfeilPm; render(); return; }
   if (b.dataset.pfeilpartei) { ui.pfeilPartei = b.dataset.pfeilpartei; if (ui.draw) ui.draw.partei = ui.pfeilPartei; render(); return; }
-  if (b.dataset.siglin) { if (ui.draw && ui.draw.typ === 'pfeil') ui.draw = null; if (!ui.draw) ui.draw = { typ: ui.linTyp || 'grenze', ebene: ui.grenzEbene || 'zug', name: '', pts: [] }; ui.sigTarget = null; armedLage = null; render(); return; }
+  if (b.dataset.siglin) { if (ui.draw && ui.draw.typ === 'pfeil') ui.draw = null; if (!ui.draw) ui.draw = { typ: ui.linTyp || 'grenze', ebene: ui.grenzEbene || 'zug', name: '', pts: [] }; ui.sigTarget = null; render(); return; }
   if (b.dataset.lintyp) { ui.linTyp = b.dataset.lintyp; if (ui.draw) ui.draw.typ = ui.linTyp; else ui.draw = { typ: ui.linTyp, ebene: ui.grenzEbene || 'zug', name: '', pts: [] }; render(); return; }
   if (b.dataset.linebene) { ui.grenzEbene = b.dataset.linebene; if (ui.draw) ui.draw.ebene = ui.grenzEbene; render(); return; }
   if (b.dataset.geopick) { const [E, N] = b.dataset.geopick.split(',').map(Number); const w = D.geo ? D.geo.w : (ui.geoW || GEO_DEF_W); ui.geoResults = null; ui.geoMsg = ''; setGeo({ e: Math.round(E), n: Math.round(N), w, h: Math.round(w * D.meta.rasterRows / D.meta.rasterCols), layer: D.geo ? D.geo.layer : (ui.geoLayer || GEO_LAYERS[0][0]) }); return; }
   if (b.dataset.geomove && D.geo) { const [dx, dy] = b.dataset.geomove.split(',').map(Number); const g = D.geo; setGeo(Object.assign({}, g, { e: Math.round(g.e + dx * g.w / 4), n: Math.round(g.n + dy * g.h / 4) })); return; }
   if (b.dataset.geozoom && D.geo) { const g = D.geo, ws = GEO_WIDTHS.map(x => x[0]); let i = ws.findIndex(v => v >= g.w); if (i < 0) i = ws.length - 1; i = Math.max(0, Math.min(ws.length - 1, i + +b.dataset.geozoom)); const w = ws[i]; setGeo(Object.assign({}, g, { w, h: Math.round(g.h * w / g.w) })); return; }
-  if (b.dataset.druckview) { $('#druck-menu').hidden = true; currentTab = b.dataset.druckview; armedLage = null; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); return; }
+  if (b.dataset.druckview) { $('#druck-menu').hidden = true; currentTab = b.dataset.druckview; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.ausb) { const pid = b.dataset.ausb, t = b.dataset.ausbth, id = ausbId(pid, t); let r = D.ausb.find(x => x.id === id);
     if (!r) { r = NEW({ id, pid, thema: t, st: '' }); D.ausb.push(r); } if (!canEdit('ausb', r)) return;
     r.st = r.st === 'ok' ? 'np' : r.st === 'np' ? '' : 'ok'; stamp(r); touch(); render(); return; }
@@ -3838,7 +3765,7 @@ document.addEventListener('click', ev => {
     r.z.gruppen = r.z.gruppen.filter(g => g !== r.g); stamp(r.z); touch(); render(); return;
   }
   switch (b.id) {
-    case 'btn-druckmenu': { if (!isKp()) { $('#druck-menu').hidden = true; currentTab = 'p-zfhr'; armedLage = null; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); break; } const m = $('#druck-menu'); m.hidden = !m.hidden; break; }
+    case 'btn-druckmenu': { if (!isKp()) { $('#druck-menu').hidden = true; currentTab = 'p-zfhr'; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); break; } const m = $('#druck-menu'); m.hidden = !m.hidden; break; }
     case 'btn-export': exportData(); break;
     case 'btn-import': $('#file-import').click(); break;
     case 'btn-clear-ops': if (confirm('Alle Termine löschen (auch Aufträge und Anträge)? Lagekarte, Verband und Personal bleiben.')) { [...D.termine, ...D.auftraege, ...D.antraege].forEach(r => tombstone(r.id)); D.termine = []; D.auftraege = []; D.antraege = []; ui.editTermin = null; touch(); render(); } break;
@@ -4326,7 +4253,6 @@ function grSetAusb(pid, th, st) {
 }
 /* ---- Meldung Grfhr (Vorlage «Mdg Lagebild» Führungsprodukt Gruppe) ---- */
 const MDG_ART = ['Lagemeldung', 'Auftrag erfüllt', 'Auftrag nicht mehr erfüllbar'];
-const MDG_ANTR = [['vdt', 'Transport Verwundete'], ['gef', 'Transport Gefangene'], ['gr', 'Transport Gruppe'], ['nach', 'Nachschub Mun/Mat'], ['verst', 'Verstärkung']];
 const mdgTreff = a => [a.tp && 'Treffpunkt ' + a.tp, a.ident && 'Identifikation ' + a.ident, a.tzeit && 'Zeit ' + a.tzeit, a.ort].filter(Boolean).join(', ');
 const localNow = () => { const d = new Date(); return isoDay(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const grStatusText = () => { const s = grStatus(grGid()); return `${s.ef}/${s.best} einsatzfähig` + (s.abw ? `, ${s.abw} abwesend` : '') + (s.verl ? `, ${s.verl} verletzt` : '') + (s.mat ? `, Mat-Mangel ${s.mat}` : '') + (s.mun ? `, Mun-Mangel ${s.mun}` : ''); };
