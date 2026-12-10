@@ -713,7 +713,7 @@ const miGl = gid => { const L = MI.filter(([k]) => miSoll(gid, k)); return L.len
 const miPan = (ks, rec, attr, ro) => `<div class="pm-grid">${ks.map(k => `<label>${esc(MI_L(k))}<input type="number" min="0" ${attr}|${k}" value="${(rec.mi || {})[k] || ''}"${ro ? ' disabled' : ''}></label>`).join('')}</div>`;
 const miN = rec => rec.gruppeId ? zsOf(rec).length + (+(rec.mi || {})[hwOf(rec)[2]] > 0 ? 1 : 0) : Object.values(rec.mi || {}).filter(v => +v > 0).length;
 const MUN_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 21V10c0-3 1.2-5.5 2.5-7 1.3 1.5 2.5 4 2.5 7v11z"/><path d="M7 17h5"/><path d="M14 21v-8c0-2 .8-4 1.8-5 1 1 1.7 3 1.7 5v8z"/><path d="M14 18h3.5"/></svg>';
-/* Funktion in der Gliederung: Auswahl über Symbole (Signaturen 52.003: Person 5.3, Waffen 5.4 im Kreis, Drohne) */
+/* Funktion in der Gliederung: Auswahl über Symbole (Signaturen 52.003: Person 5.3, Waffen 5.4 im Kreis, Drohne, Fahrer = geländetauglicher Lastkraftwagen 5.6) */
 const FN_W = d => `<circle cx="12" cy="12" r="10" stroke-width="1.5"/><path d="${d}" stroke-width="1.6"/>`;
 const FN_L = [['INF', /^inf/i, '<rect x="2.5" y="6" width="19" height="12" rx="1"/><path d="M2.5 6l19 12M21.5 6l-19 12"/>'],
   ['GRFHR', /^(gfhr|grfhr|gr ?fhr|gruppenf)/i, '<path d="M11 3v13.5M11 3.5h5.5"/><circle cx="11" cy="19" r="2.5"/>'],
@@ -721,7 +721,7 @@ const FN_L = [['INF', /^inf/i, '<rect x="2.5" y="6" width="19" height="12" rx="1
   ['LMG', /lmg/i, FN_W('M12 18V6M9.2 8.8 12 6l2.8 2.8M9.8 13h4.4')],
   ['RGW', /rgw/i, FN_W('M12 15.5V6M9.2 8.8 12 6l2.8 2.8M9.2 11.3 12 8.5l2.8 2.8M9.2 18.3 12 15.5l2.8 2.8')],
   ['DRO', /^dro/i, '<path d="M2.5 9 12 14.5 21.5 9l-.3 3.2L12 17.5 2.8 12.2z" fill="currentColor"/>'],
-  ['FAHRER', /^(fahrer|fz ?fhr|mot ?fhr)/i, '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5h6M14.5 10.5h6M12 14.5V21"/>'],
+  ['FAHRER', /^(fahrer|fz ?fhr|mot ?fhr)/i, '<circle cx="12" cy="12" r="10" stroke-width="1.5"/><path d="M6.4 6.4Q12 10.8 17.6 6.4V16H6.4z" stroke-width="1.5"/><circle cx="7.6" cy="17.1" r="1.1" stroke-width="1.3"/><circle cx="12" cy="17.1" r="1.1" stroke-width="1.3"/><circle cx="16.4" cy="17.1" r="1.1" stroke-width="1.3"/>'],
   ['BES', /^bes/i, FN_W('M7 4v16M17 4v16M7 8.5l5-2.5 5 2.5M7 15.5l5 2.5 5-2.5')],
   ['GEF O', /^gef ?o/i, '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>']];
 const fnSvg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;

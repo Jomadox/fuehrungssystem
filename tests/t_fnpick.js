@@ -12,6 +12,8 @@ ok(await m.evaluate(()=>{const P=document.getElementById('fn-pop');return !!P&&P
 const id=await m.evaluate(()=>document.getElementById('fn-pop').dataset.id);
 await m.click('#fn-pop [title="DRO"]');await m.waitForTimeout(200);
 ok(await m.evaluate(id=>D.personen.find(p=>p.id===id).funktion==='DRO'&&!document.getElementById('fn-pop')&&document.querySelector(`[data-fnpick="${id}"] svg`)&&document.querySelector(`[data-fnpick="${id}"]`).title==='DRO',id),w+' DRO gesetzt');
+await m.click(`[data-fnpick="${id}"]`);await m.click('#fn-pop [title="FAHRER"]');await m.waitForTimeout(200);
+ok(await m.evaluate(id=>{const s=document.querySelector(`[data-fnpick="${id}"] svg`);return D.personen.find(p=>p.id===id).funktion==='FAHRER'&&s.querySelectorAll('circle').length===4&&s.querySelector('path').getAttribute('d').startsWith('M6.4 6.4Q')},id),w+' Fahrer = geländetauglicher Lastwagen 52.003');
 await m.click(`[data-fnpick="${id}"]`);await m.click('#fn-pop [title="LMG"]');await m.waitForTimeout(200);
 ok(await m.evaluate(id=>{const p=D.personen.find(p=>p.id===id);return p.funktion==='LMG'&&hwOf(p)[0]==='lmg'},id),w+' LMG = Hauptmittel LMG');
 ok(await m.evaluate(()=>{const g=D.zuege[0].gruppen[0];document.querySelector(`[data-addmember="${g.id}"]`).click();const p=D.personen.filter(x=>x.gruppeId===g.id).pop();return p.funktion==='INF'&&fnOf('')[0]==='INF'&&fnOf('AdA 3')[0]==='INF'&&fnOf('Breacher 1')===null}),w+' INF Standard');
