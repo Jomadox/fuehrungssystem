@@ -2596,7 +2596,7 @@ const lwSdt = id => { const B = 'M-38 40C-38 25-27 18-13 16h26c14 2 25 9 25 24z'
 const lwSig = n => `<rect x="-30" y="-19" width="60" height="38" fill="#fff" stroke="#1D1D1D" stroke-width="3.5"/><path d="M-30-19L30 19M30-19L-30 19" stroke="#1D1D1D" stroke-width="3"/>${n ? `<text y="-27" text-anchor="middle" class="lw-sz">${n}</text>` : ''}`;
 const lwRing = v => `<svg class="lw-mr" viewBox="0 0 36 36" width="26" height="26"><circle cx="18" cy="18" r="14" fill="none" stroke="#E5E5E5" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#1D1D1D" stroke-width="5" stroke-dasharray="${(87.96 * v / 100).toFixed(1)} 87.96" transform="rotate(-90 18 18)"/></svg>`;
 /* ---- Kompetenzkreis nach Stoffplan Inf (Joshua 10.12.2026): Kern = Grundlagen (0), Ring 1 = Familie, Ring 2 = Kompetenz, Ring 3 = Teilkompetenz ---- */
-const LW_W = 18;
+const LW_W = 8;
 const lwWoD = w => { const s = D.meta.lwStart; if (!s) return ''; const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + 7 * (w - 1)); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 const KK_SP = [
   ['0', 'Grundlagen', ['Umgangsformen', 'Militärisches Leben', 'Materielle Vorbereitung', 'Einsatzvorbereitung (EV) / Wiedererstellung der Einsatzbereitschaft (WEB)', 'Rechtliche Grundlagen']],
@@ -2656,7 +2656,7 @@ function viewAusbildung() {
   /* Kacheln */
   let s = '', tx = '';
   const tile = (id, r0, r1) => { const [a0, a1] = A[id], n = N[id], rm = (r0 + r1) / 2, pa = 1.6 / rm * 57.3, b0 = a0 + pa, b1 = Math.max(b0 + .2, a1 - pa), am = (a0 + a1) / 2, S0 = S[id];
-    const wl = wks(id), inW = wS && wl.includes(wS), fW = inW && LV[id].every(x => kkWo(x) === wS), tc = (S0.R ? '' : ' np') + (fW && n.l !== 1 ? ' w' : ''), cls = ['kk-t', 'l' + n.l, inW ? (fW ? 'w' : 'wp') : wl.length ? 'wo' : '', !S0.R ? 'np' : '', id === sel ? 'sel' : ''].filter(Boolean).join(' ');
+    const wl = wks(id), inW = wS && wl.includes(wS), fW = inW && LV[id].every(x => kkWo(x) === wS), off = wS && !pe && !inW, tc = (S0.R ? '' : ' np') + (fW && n.l !== 1 ? ' w' : '') + (off ? ' off' : ''), cls = ['kk-t', 'l' + n.l, inW ? (fW ? 'w' : 'wp') : wl.length ? 'wo' : '', !S0.R ? 'np' : '', off ? 'off' : '', id === sel ? 'sel' : ''].filter(Boolean).join(' ');
     s += `<g class="${cls}" data-kkn="${id}"><title>${esc(n.t)}${wl.length ? ' · W' + wl.join(', ') : ''}${S0.R ? ` · ${S0.n}/${S0.R}` : ''}</title><path d="${kkSeg(r0, r1, b0, b1)}"/>`;
     if (n.l !== 1 && S0.R) { const f = S0.n / S0.R, q0 = r1 - 7, q1 = r1 - 2; s += `<path class="kk-bb" d="${kkSeg(q0, q1, b0 + .4, b1 - .4)}"/>${f ? `<path class="kk-bf${f * 2 >= 1 ? '' : ' lo'}" d="${kkSeg(q0, q1, b0 + .4, b0 + .4 + (b1 - b0 - .8) * f)}"/>` : ''}`; }
     s += '</g>';

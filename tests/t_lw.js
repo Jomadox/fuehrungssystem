@@ -6,7 +6,7 @@ for(const [w,h] of [[1400,850],[390,844]]){const m=await (await b.newContext({vi
 await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{setRole('bm');D=demoData();touch();render()});await m.waitForTimeout(500);
 await m.click('#fk-ftabs [data-ft="komp"]');await m.waitForTimeout(500);
 let r=await m.evaluate(()=>({t:document.querySelectorAll('.kk-t').length,n:kkCat().ids.length,l1:document.querySelectorAll('.kk-t.l1').length,l0:document.querySelectorAll('.kk-t.l0').length,x:document.querySelectorAll('.kk-x').length,ow:document.documentElement.scrollWidth>innerWidth+2,wk:document.querySelectorAll('.kk-wb').length,ed:!!document.querySelector('[data-kked]'),sv:document.querySelector('.kk-svg').getBoundingClientRect().width}));
-console.log(w,r);ok(r.n===84&&r.t===84&&r.l1===5&&r.l0===5&&r.x===84&&!r.ow&&r.wk>=18&&r.ed&&r.sv>300,'kreis');
+console.log(w,r);ok(r.n===84&&r.t===84&&r.l1===5&&r.l0===5&&r.x===84&&!r.ow&&r.wk===8&&r.ed&&r.sv>300,'kreis');
 // Familie heranzoomen, Mitte = zurück
 const vb0=await m.evaluate(()=>document.querySelector('.kk-svg').getAttribute('viewBox'));await ck(m,'[data-kkn="1.3"]');const vb1=await m.evaluate(()=>document.querySelector('.kk-svg').getAttribute('viewBox'));ok(vb0!==vb1&&await m.evaluate(()=>!!document.querySelector('.kk-inf')),'zoom');
 await ck(m,'[data-kkz]');ok(await m.evaluate(()=>document.querySelector('.kk-svg').getAttribute('viewBox'))===vb0,'zoom zurück');
@@ -15,6 +15,9 @@ await ck(m,'[data-kked]');await ck(m,'[data-kkw="2"]');await ck(m,'[data-kkn="1.
 r=await m.evaluate(()=>[kkWo('1.2.1'),kkLeaves('1.3.2').every(x=>kkWo(x)===2),document.querySelectorAll('.kk-t.w').length,document.querySelector('.kk-wb.on').textContent]);console.log('wochen',r);ok(r[0]===2&&r[1]&&r[2]>=7&&r[3]==='2','wochen');
 await ck(m,'[data-kkn="1.2.1"]');ok(await m.evaluate(()=>kkWo('1.2.1')===0),'woche weg');await ck(m,'[data-kkn="1.2.1"]');
 await ck(m,'[data-kkw="3"]');ok(await m.evaluate(()=>document.querySelectorAll('.kk-t.w').length===0&&document.querySelectorAll('.kk-t.wo').length>=7),'andere woche');await ck(m,'[data-kked]');
+r=await m.evaluate(()=>[document.querySelectorAll('.kk-t.off').length,document.querySelectorAll('.kk-t:not(.off)').length,document.querySelectorAll('.kk-x:not(.off)').length]);console.log('nur woche',r);ok(r[0]>60&&r[1]===0,'nur woche 3');
+await ck(m,'[data-kkw="2"]');r=await m.evaluate(()=>[document.querySelectorAll('.kk-t:not(.off)').length,[...document.querySelectorAll('.kk-t:not(.off)')].every(e=>e.matches('.w,.wp'))]);console.log('woche 2',r);ok(r[0]===9&&r[1],'nur woche 2');
+await ck(m,'[data-kkw="2"]');ok(await m.evaluate(()=>!document.querySelector('.kk-t.off')),'alle');
 // Pflicht je Funktion
 await ck(m,'[data-kkn="1.5.1"]');r=await m.evaluate(()=>[kkFnOf('1.5.1.2').join(),document.querySelectorAll('.kk-fb.on').length]);ok(r[0]==='LMG'&&r[1]===1,'fn vorgabe '+r);
 await ck(m,'[data-kkfn="RGW"]');ok(await m.evaluate(()=>kkFnOf('1.5.1.3').join()==='LMG,RGW'),'fn dazu');await ck(m,'[data-kkfn=""]');ok(await m.evaluate(()=>kkFnOf('1.5.1.3').length===0),'fn alle');

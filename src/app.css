@@ -1303,6 +1303,7 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 .kk-t.sel>path:first-of-type{stroke:#1D1D1D;stroke-width:3.5}
 .kk-svg.pe .kk-t:not(.l1){cursor:copy}
 .kk-bb{fill:#E5E5E5}.kk-bf{fill:#2E9E44}.kk-bf.lo{fill:#F2B100}
+.kk-t.off{opacity:.13}.kk-x.off{display:none}
 .kk-xs{pointer-events:none}.kk-x{fill:#1D1D1D;font-family:inherit}.kk-x.l1{fill:#fff;font-weight:700;letter-spacing:.3px}
 .kk-x.np{fill:#BFBFBF}.kk-x.w{fill:#fff}.kk-x.l1.np{fill:#fff}
 .kk-iw{flex:none;background:#FF0000;color:#fff;border-radius:8px;padding:2px 7px;font-size:12px;font-weight:600}
