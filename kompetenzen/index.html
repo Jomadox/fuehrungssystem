@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kompetenzen">
 <link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <title>Kompetenzen</title>
 <style>
 *{box-sizing:border-box}
@@ -324,6 +325,7 @@ $('#fI').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if 
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
 $('#hH').innerHTML = IC.grip; $('#hF').innerHTML = IC.fest; $('#hV').innerHTML = IC.ver; $('#hE').innerHTML = $('#bE').innerHTML; $('#hI').innerHTML = $('#bI').innerHTML;
 render();
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
