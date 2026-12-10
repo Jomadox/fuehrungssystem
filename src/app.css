@@ -1286,7 +1286,7 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 .kk-top{margin-bottom:6px}
 .kk-line{display:flex;align-items:flex-end;gap:8px;width:100%;flex-wrap:nowrap}.kk .kk-sigs{display:flex;flex-direction:row!important;gap:0;flex-wrap:nowrap;overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:none}.kk .kk-wk{display:flex;flex-wrap:nowrap;gap:2px;width:auto;margin-left:auto}
 .lw .kk-sg{display:flex;flex-direction:column;align-items:center;gap:2px;border:0!important;background:none;padding:3px 4px!important;border-radius:8px!important;cursor:pointer;color:#1D1D1D;box-shadow:none!important;flex:none}.lw .kk-sg:hover{background:#F4F4F4}.lw .kk-sg.on{background:#E5E5E5}
-.kk-sn{font-size:10px;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kk-sg .kk-lb{width:34px;height:4px}
+.kk-sn{font-size:10px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kk-sg .kk-lb{width:34px;height:4px}
 .lw.kk .kk-wb{min-width:24px;width:24px;height:30px;padding:0!important}.kk .kk-wk{flex:none}
 .kk-hd{display:flex;align-items:center;justify-content:space-between;min-height:40px}.kk-hd .ak-h2{margin:0}
 .kk-ed{display:flex;justify-content:flex-end;align-items:center;gap:10px;min-height:0}.lw .kk-pe{width:40px;height:34px}
@@ -1310,7 +1310,7 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 .kk-lb{flex:none;width:44px;height:6px;border-radius:3px;background:#E5E5E5;overflow:hidden}.kk-lb span{display:block;height:100%;background:#2E9E44}.kk-lb span.lo{background:#F2B100}
 .kk-lc{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #BFBFBF;font-size:11px;display:flex;align-items:center;justify-content:center}.kk-lc.ok{background:#2E9E44;border-color:#2E9E44;color:#fff}
 @keyframes kkIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
-.kk-c{cursor:pointer}.kk-ct{font-size:10px;font-weight:700;fill:#1D1D1D;letter-spacing:.3px}.kk-c circle{fill:#fff;stroke:#1D1D1D;stroke-width:2}
+.kk-c{cursor:pointer}.kk-sl{font-size:20px;font-weight:700;fill:#1D1D1D;font-family:Arial,sans-serif}.kk-ct{font-weight:700;fill:#1D1D1D;letter-spacing:.3px}.kk-c circle{fill:#fff;stroke:#1D1D1D;stroke-width:2}
 .kk-t{cursor:pointer}.kk-t>path:first-of-type{fill:#fff;stroke:#BFBFBF;stroke-width:1}
 .kk-t.l1>path:first-of-type{fill:#1D1D1D;stroke:#1D1D1D}
 .kk-t.l0>path:first-of-type{fill:#F4F4F4}

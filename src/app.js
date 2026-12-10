@@ -2596,6 +2596,11 @@ const lwSdt = id => { const B = 'M-38 40C-38 25-27 18-13 16h26c14 2 25 9 25 24z'
 <path d="${H}" fill="#fff"/><g clip-path="url(#${id}h)"><g fill="#1D1D1D"><path d="M-16-19c4-4 10-3 10 2s-6 7-10 5-3-4 0-7z"/><path d="M3-28c5-2 10 1 9 5s-7 5-10 3-3-6 1-8z"/><path d="M8-10c4-2 9 0 9 4s-6 6-9 4-3-6 0-8z"/><circle cx="-6" cy="-6" r="2.6"/><circle cx="-2" cy="-18" r="1.6"/><circle cx="-17" cy="-4" r="2"/></g><g fill="#808080"><circle cx="-9" cy="-26" r="2.4"/><circle cx="13" cy="-19" r="2.4"/><circle cx="0" cy="-10" r="2.2"/></g></g>
 <path d="${H}" fill="none" stroke="#1D1D1D" stroke-width="3" stroke-linejoin="round"/>`; };
 const lwSig = n => `<rect x="-30" y="-19" width="60" height="38" fill="#fff" stroke="#1D1D1D" stroke-width="3.5"/><path d="M-30-19L30 19M30-19L-30 19" stroke="#1D1D1D" stroke-width="3"/>${n ? `<text y="-27" text-anchor="middle" class="lw-sz">${n}</text>` : ''}`;
+/* Beschriftung wie auf der Karte: Formationsnummer links, vorgesetzte Stufe rechts */
+const kkLab = (z, g) => { if (!z) { const nm = String(D.meta.verband || ''), mm = nm.match(/(\d+(?:-\d+)?)\s*\/\s*(\d+)\s*$/) || nm.match(/(\d+(?:-\d+)?)\s*$/); return mm ? (mm[2] ? [mm[2], mm[1]] : ['', mm[1]]) : ['', '']; }
+  const zb = String(D.zuege.indexOf(z) + 1); return g ? [String(z.gruppen.indexOf(g) + 1), zb] : [zb, '']; };
+const lwSigL = (n, L) => lwSig(n) + (L[0] ? `<text x="-35" y="8" text-anchor="end" class="kk-sl">${esc(L[0])}</text>` : '') + (L[1] ? `<text x="35" y="8" class="kk-sl">${esc(L[1])}</text>` : '');
+const kkSigSvg = (n, L, w = 66) => `<svg viewBox="-80 -34 160 60" width="${w}" height="${Math.round(w * 60 / 160)}">${lwSigL(n, L)}</svg>`;
 const lwRing = v => `<svg class="lw-mr" viewBox="0 0 36 36" width="26" height="26"><circle cx="18" cy="18" r="14" fill="none" stroke="#E5E5E5" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#1D1D1D" stroke-width="5" stroke-dasharray="${(87.96 * v / 100).toFixed(1)} 87.96" transform="rotate(-90 18 18)"/></svg>`;
 /* ---- Kompetenzkreis nach Stoffplan Inf (Joshua 10.12.2026): Kern = Grundlagen (0), Ring 1 = Familie, Ring 2 = Kompetenz, Ring 3 = Teilkompetenz ---- */
 const LW_W = 8;
@@ -2673,15 +2678,16 @@ function viewAusbildung() {
   N['0'].k.forEach(id => tile(id, R.g0, R.g1));
   C.fam.forEach(f => { tile(f, R.f0, R.f1); N[f].k.forEach(b => { if (N[b].k.length) { tile(b, R.b0, R.b1); N[b].k.forEach(x => tile(x, R.s0, R.s1)); } else tile(b, R.b0, R.s1); }); });
   const vb = '-480 -480 960 960';
-  const core = p ? `<g transform="scale(1.05) translate(0 -4)">${lwSdt('kkc')}</g>` : `<g transform="scale(1.1)">${lwSig(g ? '●●' : z ? '●●●' : 'I')}</g>`;
-  let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g class="kk-c" data-kkz=""><circle r="${R.c}"/><g transform="translate(0 -8)">${core}</g><text class="kk-ct" y="38" text-anchor="middle">Sdt</text></g>${s}<g class="kk-xs">${tx}</g></svg></div>`;
+  const core = p ? `<g transform="scale(1.05) translate(0 -4)">${lwSdt('kkc')}</g>` : `<g transform="scale(.8)">${lwSigL(g ? '●●' : z ? '●●●' : 'I', kkLab(z, g))}</g>`;
+  const cnm = p ? nameNV(p) || p.funktion || 'Sdt' : g ? g.name : z ? z.name : (D.meta.verband || 'Kp');
+  let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g class="kk-c" data-kkz=""><circle r="${R.c}"/><g transform="translate(0 -8)">${core}</g><text class="kk-ct" y="38" text-anchor="middle" font-size="${Math.min(12, 150 / Math.max(6, cnm.length * .62)).toFixed(1)}">${esc(cnm.length > 18 ? cnm.slice(0, 17) + '…' : cnm)}</text></g>${s}<g class="kk-xs">${tx}</g></svg></div>`;
   /* Kopf: Verband/Sdt, Wochen, Werkzeuge */
   const pct = l => { let n = 0, r = 0; l.forEach(x => C.ids.filter(kkLeaf).forEach(id => { const t = st(x, id); if (t !== 'np') { r++; if (t === 'ok') n++; } })); return r ? Math.round(100 * n / r) : 0; };
   const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
   const cnt = {}; Object.values(D.meta.kkWo || {}).forEach(w => cnt[w] = (cnt[w] || 0) + 1);
   const lv = C.ids.filter(kkLeaf), sv = p ? (() => { let v = 0; for (let w = 1; w <= W; w++) { if (lv.filter(id => kkWo(id) === w).every(id => st(p, id) !== '')) v = w; else break; } return v; })() : 0;
   const edb = !kp ? '' : `<button class="ak-eye kk-pe${pe ? ' on' : ''}" data-kked title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
-  const kSig = k => k[0] === 'p' ? `<svg viewBox="-40 -34 80 76" width="30" height="28">${lwSdt('ks' + k.slice(2))}</svg>` : `<svg viewBox="-34 -34 68 60" width="36" height="30">${lwSig(k[0] === 'z' ? '●●●' : '●●')}</svg>`;
+  const kSig = k => { if (k[0] === 'p') return `<svg viewBox="-40 -34 80 76" width="30" height="28">${lwSdt('ks' + k.slice(2))}</svg>`; const id = k.slice(2), zz = k[0] === 'z' ? D.zuege.find(x => x.id === id) : z, gg = k[0] === 'g' && zz ? zz.gruppen.find(x => x.id === id) : null; return kkSigSvg(k[0] === 'z' ? '●●●' : '●●', kkLab(zz, gg)); };
   const wkB = Array.from({ length: W }, (_, i) => i + 1).map(w => `<button class="kk-wb${w === wS ? ' on' : ''}${w === wN ? ' now' : ''}${cnt[w] ? ' has' : ''}" data-kkw="${w}" title="Woche ${w} · ${lwWoD(w)}${cnt[w] ? ' · ' + cnt[w] : ''}">${w}</button>`).join('');
   let t = `<div class="lw2-top kk-top">`;
   if (p) t += `<div class="lw-reg" title="erfüllt bis Woche"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('lwr')}</svg><input type="range" class="lw-rng" data-kkrng="${esc(p.id)}" min="0" max="${W}" step="1" value="${sv}"${ed ? '' : ' disabled'}><b>W${sv}</b></div>`;
@@ -2704,14 +2710,14 @@ function viewAusbildung() {
       if (!g) { /* Kp bzw. Zug: unterstellte Verbände mit Anzahl erfüllt / fehlt, antippen = tiefer */
         const U = z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x), '●●']) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem), '●●●']);
         a += `<div class="kk-ls">${U.map(([k, nm, P, sz]) => { const ok = P.filter(x => st(x, sel) === 'ok').length, no = P.filter(x => st(x, sel) === '').length, f = ok + no ? ok / (ok + no) : 0;
-          return `<button class="kk-li kk-vu" data-mobnav="akM|${k}" style="--i:${i++}"><svg viewBox="-34 -34 68 60" width="30" height="26">${lwSig(sz)}</svg><span class="kk-ln">${esc(nm)}</span><span class="kk-cnt"><b class="ok">${ok}</b><b class="no">${no}</b></span><span class="kk-lb"><span style="width:${Math.round(f * 100)}%" class="${f * 2 >= 1 ? '' : 'lo'}"></span></span><span class="kk-ar">›</span></button>`; }).join('')}</div>`; }
+          return `<button class="kk-li kk-vu" data-mobnav="akM|${k}" style="--i:${i++}">${kkSigSvg(sz, k[0] === 'z' ? kkLab(D.zuege.find(x => x.id === k.slice(2))) : kkLab(z, z.gruppen.find(x => x.id === k.slice(2))), 56)}<span class="kk-ln">${esc(nm)}</span><span class="kk-cnt"><b class="ok">${ok}</b><b class="no">${no}</b></span><span class="kk-lb"><span style="width:${Math.round(f * 100)}%" class="${f * 2 >= 1 ? '' : 'lo'}"></span></span><span class="kk-ar">›</span></button>`; }).join('')}</div>`; }
       else a += `<div class="kk-ls">${lack.map(x => { const gx = D.zuege.flatMap(zz => zz.gruppen).find(y => y.id === x.gruppeId); return `<button class="kk-li kk-sd" ${inZug(x.gruppeId) ? `data-kkms="${esc(x.id)}"` : 'disabled'} style="--i:${i++}" title="✓"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('kl' + i)}</svg><span class="kk-ln">${esc(nameNV(x) || x.funktion || '?')}</span>${!g && gx ? `<small>${esc(gx.name)}</small>` : ''}<b class="kk-lc"></b></button>`; }).join('')}</div>`; }
     a += `</div>`; }
   if (!D.meta.lwStart && isKp()) Promise.resolve().then(() => { if (!D.meta.lwStart) { D.meta.lwStart = lwMon(); D.meta.upd = nowISO(); touch(); } });
   Promise.resolve().then(kkFit);
   /* Mitte antippen: Verband wählen (eine Stufe höher oder Unterstellte) */
-  let vbp = ''; if (ui.kkVb) { const up = p ? ['g', g.name, '●●'] : g ? ['z', z.name, '●●●'] : z && (isKp() || d.zs.length > 1) ? ['r', isKp() ? 'Kp' : 'Zug', 'I'] : null;
-    vbp = `<div class="kk-vb">${up ? `<button class="kk-sg kk-up" data-mobnav="akM|${up[0]}" title="${esc(up[1])}"><svg viewBox="-34 -34 68 60" width="40" height="34">${lwSig(up[2])}</svg><span class="kk-sn">‹ ${esc(up[1])}</span></button>` : ''}${kids.map(([k, n, l, on]) => `<button class="kk-sg${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${kSig(k)}<span class="kk-sn">${esc(n)}</span></button>`).join('')}</div>`; }
+  let vbp = ''; if (ui.kkVb) { const up = p ? ['g', g.name, '●●', kkLab(z, g)] : g ? ['z', z.name, '●●●', kkLab(z)] : z && (isKp() || d.zs.length > 1) ? ['r', isKp() ? (D.meta.verband || 'Kp') : 'Zug', 'I', kkLab()] : null;
+    vbp = `<div class="kk-vb">${up ? `<button class="kk-sg kk-up" data-mobnav="akM|${up[0]}" title="${esc(up[1])}">${kkSigSvg(up[2], up[3], 72)}<span class="kk-sn">‹ ${esc(up[1])}</span></button>` : ''}${kids.map(([k, n, l, on]) => `<button class="kk-sg${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${kSig(k)}<span class="kk-sn">${esc(n)}</span></button>`).join('')}</div>`; }
   h = h.replace('<div class="kk-w">', '<div class="kk-w">' + vbp);
   return `<div class="card lw kk"><div class="kk-side"><div class="pg-tools kk-pt"></div><div class="kk-ed"><div class="kk-wk">${wkB}</div>${edb}</div>${t}${a}</div>${h}</div>`;
 }
