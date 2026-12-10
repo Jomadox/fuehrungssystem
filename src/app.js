@@ -2703,20 +2703,26 @@ function viewAusbildung() {
   if (fm) { let i = 0; const row = (id, lv) => { const n = N[id], S0 = S[id], wl = wks(id), f = S0.R ? S0.n / S0.R : 0, inW = wS && wl.includes(wS);
       return `<button class="kk-li l${lv}${id === sel ? ' sel' : ''}${inW ? ' w' : ''}${!S0.R ? ' np' : ''}" data-kkn="${id}" style="--i:${i++}"><span class="kk-ln">${esc(n.t)}</span>${wl.length ? `<i class="kk-lw">${wl.join(' ')}</i>` : ''}${S0.R ? (p ? `<b class="kk-lc${f === 1 ? ' ok' : ''}">${f === 1 ? '✓' : ''}</b>` : `<span class="kk-lb"><span style="width:${Math.round(f * 100)}%" class="${f * 2 >= 1 ? '' : 'lo'}"></span></span>`) : ''}</button>`; };
     ls = `<div class="kk-ls" data-fam="${fm}"><div class="kk-lh"><b>${esc(N[fm].t)}</b><button class="lw-xb" data-kkfx title="schliessen">✕</button></div>${N[fm].k.map(b => row(b, 2) + N[b].k.map(x => row(x, 3)).join('')).join('')}</div>`; }
+  /* Mitte antippen: Verband wählen (eine Stufe höher oder Unterstellte) */
+  let vbp = ''; if (ui.kkVb) { const up = p ? ['g', g.name, '●●'] : g ? ['z', z.name, '●●●'] : z && (isKp() || d.zs.length > 1) ? ['r', isKp() ? 'Kp' : 'Zug', 'I'] : null;
+    vbp = `<div class="kk-vb">${up ? `<button class="kk-sg kk-up" data-mobnav="akM|${up[0]}" title="${esc(up[1])}"><svg viewBox="-34 -34 68 60" width="40" height="34">${lwSig(up[2])}</svg><span class="kk-sn">‹ ${esc(up[1])}</span></button>` : ''}${kids.map(([k, n, l, on]) => `<button class="kk-sg${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${kSig(k)}<span class="kk-sn">${esc(n)}</span></button>`).join('')}</div>`; }
+  h = h.replace('<div class="kk-w">', '<div class="kk-w">' + vbp);
   return `<div class="card lw kk${fm ? ' hasl' : ''}"><div class="kk-side"><div class="pg-tools kk-pt"></div><div class="kk-ed">${edb}</div>${t}${ls}${a}</div>${h}</div>`;
 }
 /* Kreis so gross wie möglich: Höhe bis zum unteren Rand (Handy: Breite) */
 function kkFit() { const e = document.querySelector('.kk-svg'); if (!e) return; if (innerWidth <= 700) { e.style.height = ''; return; } const r = e.getBoundingClientRect(), nav = document.querySelector('#fk-ftabs'), nb = nav && isMob() ? nav.getBoundingClientRect() : null, bot = nb && nb.top > innerHeight / 2 ? nb.top : innerHeight;
-  e.style.height = Math.max(280, Math.min(e.parentElement.clientWidth, bot - r.top - 6)) + 'px'; }
+  e.style.height = Math.max(280, Math.min(e.parentElement.clientWidth, bot - r.top - 6)) + 'px'; e.parentElement.style.setProperty('--kkd', e.getBoundingClientRect().width + 'px'); }
 window.addEventListener('resize', () => kkFit());
 /* Bedienung */
 const KK_DT = {};
+document.addEventListener('click', ev => { if (ev.target.closest && ev.target.closest('.kk-vb [data-mobnav], .kk-sigs [data-mobnav]')) ui.kkVb = false; }, true);
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kkn],[data-kkz],[data-kkfx],[data-kksel],[data-kkw],[data-kked],[data-kkfn],[data-kkms],[data-kkall],[data-kkadd],[data-kkdel]'); if (!b) return; ev.preventDefault();
   const D0 = b.dataset, N = kkCat().N, sel = ui.kkSel;
   if (D0.kkn) { if (Date.now() < (KK_DT.skip || 0)) return; const id = D0.kkn, w = ui.kkW != null ? ui.kkW : lwWoNow();
     if (isKp() && ui.kkEd && ui.kkW && N[id].l !== 1) { kkWoSet(id, w); ui.kkSel = id; }
     else { ui.kkSel = sel === id ? null : id; let f = id; while (N[f] && N[f].l > 1) f = N[f].p; if (N[f] && N[f].l === 1) ui.kkFam = f; } }
-  else if (D0.kkz != null || D0.kkfx != null) { ui.kkFam = null; ui.kkSel = null; }
+  else if (D0.kkz != null) { ui.kkVb = !ui.kkVb; ui.kkFam = null; ui.kkSel = null; }
+  else if (D0.kkfx != null) { ui.kkFam = null; ui.kkSel = null; }
   else if (D0.kksel != null) ui.kkSel = null;
   else if (D0.kkw) { const w = +D0.kkw, cur = ui.kkW != null ? ui.kkW : lwWoNow(); ui.kkW = cur === w ? 0 : w; }
   else if (D0.kked != null) { if (!isKp()) return; ui.kkEd = !ui.kkEd; if (ui.kkEd) ui.kkW = 0; }

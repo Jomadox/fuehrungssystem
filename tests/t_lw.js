@@ -11,6 +11,10 @@ console.log(w,r);ok(r.n===102&&r.t===102&&r.l1===5&&r.l0===5&&r.x===102&&!r.ow&&
 await ck(m,'[data-kkn="1.3"]');let fz=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,document.querySelectorAll('.kk-ls .kk-li').length,document.querySelectorAll('.kk-ls .kk-li.l2').length,!!document.querySelector('.kk-inf')]);console.log('liste',fz);ok(fz[0]===102&&fz[1]===39&&fz[2]===9&&fz[3],'liste');
 await ck(m,'.kk-ls [data-kkn="1.3.3.2"]');ok(await m.evaluate(()=>ui.kkSel==='1.3.3.2'&&!!document.querySelector('.kk-li.sel')&&!!document.querySelector('.kk-ls')),'liste wählen');
 await ck(m,'[data-kkfx]');ok(await m.evaluate(()=>!document.querySelector('.kk-ls')&&!ui.kkSel),'liste zu');
+// Mitte: Verband wählen
+await ck(m,'[data-kkz]');r=await m.evaluate(()=>[document.querySelectorAll('.kk-vb .kk-sg').length,!!document.querySelector('.kk-vb .kk-up')]);console.log('vb',r);ok(r[0]===4&&!r[1],'vb popup');
+await m.evaluate(()=>document.querySelectorAll('.kk-vb .kk-sg')[1].click());await m.waitForTimeout(300);r=await m.evaluate(()=>[!!ui.akM.z,!document.querySelector('.kk-vb')]);ok(r[0]&&r[1],'vb gewählt');
+await ck(m,'[data-kkz]');r=await m.evaluate(()=>!!document.querySelector('.kk-vb .kk-up'));ok(r,'vb hoch');await m.evaluate(()=>document.querySelector('.kk-vb .kk-up').click());await m.waitForTimeout(300);ok(await m.evaluate(()=>!ui.akM.z),'vb kp');
 // Wochen zuteilen: Stift, Woche 2, Kachel und Kompetenz mit Teilkompetenzen
 await ck(m,'[data-kked]');await ck(m,'[data-kkw="2"]');await ck(m,'[data-kkn="1.2.1"]');await ck(m,'[data-kkn="1.3.2"]');
 r=await m.evaluate(()=>[kkWo('1.2.1'),kkLeaves('1.3.2').every(x=>kkWo(x)===2),document.querySelectorAll('.kk-t.w').length,document.querySelector('.kk-wb.on').textContent]);console.log('wochen',r);ok(r[0]===2&&r[1]&&r[2]>=7&&r[3]==='2','wochen');
