@@ -94,7 +94,7 @@ function blankData() {
   return {
     meta: { verband: '', kdt: '', beilage: '', tag: isoDay(new Date()), version: 1, stand: null,
       startH: 5, endH: 24, rasterCols: 20, rasterRows: 20, gelb: 85, rot: 70, karteOpac: 60,
-      systemTypen: ['Führung','VBR','Breacher','SMW','Funk'], betreuer: ['DOJ','HUJ','PUR','STM','CAM','SNJ'], ausbThemen: [], dsid: 'ds' + uid() + uid(), fresh: true },
+      systemTypen: [], sysNo: 1, betreuer: ['DOJ','HUJ','PUR','STM','CAM','SNJ'], ausbThemen: [], dsid: 'ds' + uid() + uid(), fresh: true },
     zuege: [], personen: [], systeme: {}, termine: [], auftraege: [], lage: [], antraege: [], linien: [], ausb: [], pend: [], lektionen: [], lbew: [], kader: [], hkader: [], glStore: [],
     karte: null, karteW: 1000, karteH: 1000, karteGeo: null, geo: BM ? BM_GEO_DEF() : null, geoUpd: BM ? '2026-11-27T00:00:00.000Z' : '', tomb: {}
   };
@@ -430,6 +430,8 @@ function migrate(d) {
   (d.termine || []).forEach(x => { if (x.kategorie === 'Auftrag/Ausbildung' || x.kategorie === 'Auftrag') x.kategorie = 'Ausbildung'; katNorm(x); });
   (d.lage || []).forEach(l => { if (l.partei !== 'Rot' && l.partei !== 'Blau') l.partei = 'Rot'; });
   (d.ausb || []).forEach(r => { if (String(r.thema).startsWith('k:')) { r.thema = r.thema.slice(2); r.id = 'ab|' + r.pid + '|' + r.thema; } });
+  /* Systeme Führung/VBR/Breacher/SMW/Funk/Bemerkung entfallen (Joshua 10.12.2026) */
+  if (!d.meta.sysNo) { d.meta.systemTypen = []; d.meta.sysNo = 1; }
   if (!d.meta.sysMi && Array.isArray(d.meta.systemTypen)) { d.meta.systemTypen = d.meta.systemTypen.filter(x => !['Fz', 'LMg', 'Mun', 'Betr.Stoff'].includes(x)); d.meta.sysMi = 1; } /* jetzt Mittel (Leistung) */
   if (!d.meta.dsid) d.meta.dsid = 'ds' + uid() + uid();
   if (!d.meta.noAP) { d.pend = (d.pend || []).filter(p => !/^pd(ib|ort)\|/.test(p.id || '')); (d.termine || []).forEach(x => { delete x.inBearb; delete x.ortPendOff; }); d.meta.noAP = 1; }
@@ -484,7 +486,10 @@ const FZ_T = [['mtf', 'MTF'], ['gmtf', 'GMTF'], ['spz', 'SPz']];
 const MI_P = ['lmg', 'rgw', 'zf', 'mw', 'rakp', 'mStgw', 'mLmg', 'mHg', 'mIk', 'mNbk', 'mRgw', 'mSpr', 'mLeu', 'san'];
 const MI_F = [...MI_P, 'km'];
 /* Hauptmittel aus der Funktion, Zusatzsysteme je Soldat (p.zs) */
-const hwOf = p => { const f = String(p.funktion || ''); return /lmg/i.test(f) ? ['lmg', 'LMG', 'mLmg'] : /rgw/i.test(f) ? ['rgw', 'RGW', 'mRgw'] : ['', 'Stgw', 'mStgw']; };
+/* Hauptwaffe: gewählt (p.hw) oder aus der Funktion */
+const hwOf = p => { const f = String(p.funktion || ''), k = p.hw || (/lmg/i.test(f) ? 'lmg' : /rgw/i.test(f) ? 'rgw' : 'stgw'); return k === 'lmg' ? ['lmg', 'LMG', 'mLmg'] : k === 'rgw' ? ['rgw', 'RGW', 'mRgw'] : ['', 'Stgw', 'mStgw']; };
+const FN_DL = '<datalist id="fn-dl"><option value="Grfhr"><option value="Grfhr Stv"><option value="LMG"><option value="RGW"><option value="Trp C"><option value="Fahrer"><option value="Besatzer"><option value="DRO"><option value="Gef O"></datalist>';
+const GS_O = [['einsatzfähig', 'ef'], ['verletzt (selbständig)', 'verl'], ['verletzt (nicht selbständig)', 'verl n.s.']];
 const ZS = [['rgw', 'RGW', 'mRgw'], ['lmg', 'LMG', 'mLmg'], ['zf', 'Zf'], ['mw', '6 cm Mw', 'mLeu'], ['rakp', 'Rak Pist', 'mLeu'], ['mHg', 'HG'], ['mIk', 'IK'], ['mNbk', 'NBK'], ['mSpr', 'Sprengladung'], ['san', 'San-Material'], ['mLeu', 'Leucht']];
 const zsOf = p => { const hw = hwOf(p)[0], m = p.mi || {}; return ZS.filter(([k, , mk]) => k !== hw && ((p.zs || []).includes(k) || +m[k] > 0)); };
 const pMi = p => { const m = Object.assign({}, p.mi); const hw = hwOf(p)[0]; if (hw) m[hw] = 1; (p.zs || []).forEach(k => { const z = ZS.find(x => x[0] === k); if (z && z[2] && !(+m[k] > 0)) m[k] = 1; }); return m; };
@@ -726,12 +731,13 @@ document.addEventListener('click', ev => { const P = document.getElementById('fn
   if (!b) return; const p = D.personen.find(x => x.id === b.dataset.fnpick); if (!p) return; const cur = fnOf(p.funktion);
   const Q = document.createElement('div'); Q.id = 'fn-pop'; Q.dataset.id = p.id; Q.innerHTML = FN_L.map(([n, , d]) => `<button type="button" class="${cur && cur[0] === n ? 'on' : ''}" data-fnset="${esc(p.id)}|${n}" title="${n}">${fnSvg(d)}</button>`).join('');
   document.body.appendChild(Q); const r = b.getBoundingClientRect(), W = document.documentElement.clientWidth, w = Q.offsetWidth; Q.style.left = Math.max(6, Math.min(W - w - 6, r.left)) + 'px'; Q.style.top = (r.bottom + 4) + 'px'; });
-const miBtn = (id, rec) => `<button class="small pm-tog${(ui.miOpen || {})[id] ? ' on' : ''}" data-pmtog="${esc(id)}" title="Status und Mittel">${MUN_IC}${miN(rec) ? `<b>${miN(rec)}</b>` : ''}</button>`;
+const miBtn = (id, rec) => `<button class="small pm-tog${(ui.miOpen || {})[id] ? ' on' : ''}" data-pmtog="${esc(id)}" title="Mittel">${MUN_IC}${miN(rec) ? `<b>${miN(rec)}</b>` : ''}</button>`;
 function gmMi(m, ro) { if (!(ui.miOpen || {})[m.id]) return ''; const hw = hwOf(m), Z = zsOf(m), id = esc(m.id), d = ro ? ' disabled' : '', v = k => (m.mi || {})[k] || '';
   const inp = (k, ph) => `<input type="number" min="0" data-pmi="${id}|${k}" value="${v(k)}" placeholder="${ph || ''}"${d}>`;
-  const t = k => `data-tbl="personen" data-id="${id}" data-key="${k}"${d}`;
-  return `<div class="pm-pan"><div class="pm-st">${sel(m.status || 'einsatzfähig', P_STATUS, t('status'))}${abwBtn(m)}<label>Mat${sel(m.mat || 'ok', ['ok', 'Mangel'], t('mat'))}</label><label>Mun${sel(m.mun || 'ok', ['ok', 'Mangel'], t('mun'))}</label></div><div class="pm-hw"><b>${esc(hw[1])}</b><label>Mun${inp(hw[2])}</label>${ro ? '' : '<i class="pm-sp"></i>'}</div>${Z.map(([k, n, mk]) => `<div class="pm-zs"><span>${esc(n)}</span>${mk ? `<label>Mun${inp(mk)}</label>` : `<label>Anz${inp(k)}</label>`}${ro ? '' : `<button class="small danger" data-pzdel="${id}|${k}" title="entfernen">✕</button>`}</div>`).join('')}
+  return `<div class="pm-pan"><div class="pm-hw">${sel(hw[0] || 'stgw', [['stgw', 'Stgw'], ['lmg', 'LMG'], ['rgw', 'RGW']], `class="pm-hws" data-phw="${id}" title="Waffensystem"${d}`)}<label>Mun${inp(hw[2])}</label>${ro ? '' : '<i class="pm-sp"></i>'}</div>${Z.map(([k, n, mk]) => `<div class="pm-zs"><span>${esc(n)}</span>${mk ? `<label>Mun${inp(mk)}</label>` : `<label>Anz${inp(k)}</label>`}${ro ? '' : `<button class="small danger" data-pzdel="${id}|${k}" title="entfernen">✕</button>`}</div>`).join('')}
     ${ro ? '' : `<select class="pm-add" data-pzadd="${id}"><option value="">+ Zusatzsystem</option>${ZS.filter(([k]) => k !== hw[0] && !Z.some(z => z[0] === k)).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select>`}</div>`; }
+document.addEventListener('change', ev => { const t = ev.target; if (!t || !t.dataset || !t.dataset.phw) return; const p = D.personen.find(x => x.id === t.dataset.phw); if (!p || !inZug(p.gruppeId)) return;
+  const o = hwOf(p)[2], v = (p.mi || {})[o]; p.hw = t.value; const n = hwOf(p)[2]; if (o !== n && v != null) { const m = Object.assign({}, p.mi); delete m[o]; m[n] = v; p.mi = m; } stamp(p); touch(); render(); });
 document.addEventListener('change', ev => { const t = ev.target; if (!t || !t.dataset || !t.dataset.pzadd) return; const p = D.personen.find(x => x.id === t.dataset.pzadd); if (!p || !inZug(p.gruppeId) || !t.value) return;
   p.zs = [...new Set([...(p.zs || []), t.value])]; stamp(p); touch(); render(); setTimeout(() => { const i = document.querySelector(`[data-pmi^="${p.id}|"][data-pmi$="|${(ZS.find(z => z[0] === t.value) || [])[2] || t.value}"]`); if (i) i.focus(); }, 30); });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-pzdel]'); if (!b) return; const [id, k] = b.dataset.pzdel.split('|'), p = D.personen.find(x => x.id === id); if (!p || !inZug(p.gruppeId)) return;
@@ -2164,7 +2170,7 @@ const TABLES = { pend: () => D.pend, termine: () => D.termine, auftraege: () => 
 /* ---- Verband & Personal ---- */
 function viewGlied() {
   /* Gliederung und Status zusammengeführt (10.12.2026, Variante C): Ringe sind der Einstieg, Antippen öffnet die Gliederung */
-  ui.glMode = 'status'; const h = viewSysteme(), fs = document.body.classList.contains('fk-full');
+  ui.glMode = 'status'; const h = viewSysteme() + FN_DL, fs = document.body.classList.contains('fk-full');
   return h.replace(/<h2([^>]*)>Statusübersicht<\/h2>/, (m, a) => `<h2${a}>${fs ? 'Status' : 'Kraft'}</h2>`);
 }
 const egChev = op => `<svg class="eg-chev${op ? ' op' : ''}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
@@ -2174,7 +2180,7 @@ const glZh = z => { const kd = isAdm() ? '' : ' disabled'; return `<div class="z
       </div>`; };
 const glGr = g => { const kd = isAdm() ? '' : ' disabled'; const mem = D.personen.filter(p => p.gruppeId === g.id); const ed = inZug(g.id); const ro = ed ? '' : ' disabled';
         return `<div class="gr-item" data-egg="${g.id}"><div class="gr-h">${isAdm() ? `<span class="eg-grip" data-egdrag="g" data-id="${g.id}" title="Gruppe in einen anderen Zug ziehen">⠿</span>` : ''}<input data-gr="${g.id}" data-k="name" value="${esc(g.name)}"${kd}>${UOS ? `</div><div class="gr-h"><input data-gr="${g.id}" data-k="fz" value="${esc(g.fz || '')}" placeholder="Fz der Gruppe" title="Fahrzeug der Gruppe" style="flex:1">` : ''}${isAdm() ? `<button class="small danger" data-delgr="${g.id}" title="Gruppe löschen">✕</button>` : ''}</div>
-        <div class="gr-mem" data-egm="${g.id}"><div class="gm-h"><span>Grad</span><span>Name</span><span>Funktion</span><span></span><span></span></div>${mem.map(m => `<div class="gm-r${pEf(m) ? '' : ' gm-x'}" data-egp="${esc(m.id)}">${ed ? `<span class="eg-grip" data-egdrag="p" data-id="${esc(m.id)}" title="In eine andere Gruppe ziehen">⠿</span>` : ''}<input data-tbl="personen" data-id="${esc(m.id)}" data-key="grad" value="${esc(m.grad)}" placeholder="Sdt"${ro}><input data-tbl="personen" data-id="${esc(m.id)}" data-key="name" value="${esc(m.name)}" placeholder="Name Vorname"${ro}>${fnBtn(m, ed)}${miBtn(m.id, m)}${ed ? `<button class="small danger" data-del="personen" data-id="${esc(m.id)}" title="Mitglied entfernen">✕</button>` : '<span></span>'}</div>${gmMi(m, !ed)}`).join('')}${gmFz(g.id, ed)}
+        <div class="gr-mem" data-egm="${g.id}"><div class="gm-h gm-s"><span>Grad</span><span>Name</span><span>Funktion</span><span>Gesundheit</span><span></span><span></span><span></span></div>${mem.map(m => `<div class="gm-r gm-s${pEf(m) ? '' : ' gm-x'}" data-egp="${esc(m.id)}">${ed ? `<span class="eg-grip" data-egdrag="p" data-id="${esc(m.id)}" title="In eine andere Gruppe ziehen">⠿</span>` : ''}<input data-tbl="personen" data-id="${esc(m.id)}" data-key="grad" value="${esc(m.grad)}" placeholder="Sdt"${ro}><input data-tbl="personen" data-id="${esc(m.id)}" data-key="name" value="${esc(m.name)}" placeholder="Name"${ro}><input data-tbl="personen" data-id="${esc(m.id)}" data-key="funktion" value="${esc(m.funktion || '')}" placeholder="Funktion" list="fn-dl"${ro}>${sel(m.status && m.status !== 'abwesend' ? m.status : 'einsatzfähig', GS_O, `class="gm-gs" data-tbl="personen" data-id="${esc(m.id)}" data-key="status" title="Gesundheit"${ro}`)}${abwBtn(m)}${miBtn(m.id, m)}${ed ? `<button class="small danger" data-del="personen" data-id="${esc(m.id)}" title="Mitglied entfernen">✕</button>` : '<span></span>'}</div>${gmMi(m, !ed)}`).join('')}${gmFz(g.id, ed)}
         ${ed ? `<button class="ic-add small" data-addmember="${g.id}" title="Mitglied hinzufügen">+</button><button class="small fz-add" data-addfz="${g.id}" title="Fahrzeug hinzufügen">+ ${lstIco('B2')}</button>` : ''} <span class="gm-n" title="${mem.length} Mitglieder"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>${mem.length}</span></div>${miGl(g.id)}</div>`; };
 
 
@@ -2878,7 +2884,7 @@ function viewSystemeMob() {
     h += `${lstBlock('gr', g.id, g.name, { px: 300 })}
     <div class="zug-cols"><div class="zug-card zc"${zcSt(zCol(z))}><div class="gr-list" data-egz="${z.id}">${glGr(g)}</div></div></div>
     ${miUsed([g.id]).length ? `<div class="mob-h">Mittel</div><div class="mob-form">${miUsed([g.id]).map(([k]) => `<label>${esc(MI_L(k))}${miCell(g.id, k, !!sd)}</label>`).join('')}${sd ? '' : `<label><button class="small" data-miweb="${g.id}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></label>`}</div>` : ''}
-    <div class="mob-h">Systeme</div><div class="mob-form">${st.map(t => `<label>${esc(t)}${sel(sys[t] || 'ok', S_STATUS, `class="ss-${(sys[t] || 'ok').replace(/[^a-z]/g, '')}" data-sys="${g.id}" data-t="${esc(t)}"${sd}`)}</label>`).join('')}<label class="mf-w">Bemerkung<input data-sys="${g.id}" data-t="bem" value="${esc(sys.bem || '')}"${sd}></label></div>`; }
+    `; }
   else { const ok = canEdit('personen', p), a = k => `data-tbl="personen" data-id="${esc(p.id)}" data-key="${k}"${ok ? '' : ' disabled'}`, chips = (k, opts) => `<div class="mob-chips">${opts.map(o => `<button class="mob-chip${(p[k] || opts[0]) === o ? ' on' : ''}" data-pset="${esc(p.id)}|${k}|${esc(o)}"${ok ? '' : ' disabled'}>${esc(P_ST_SHORT[o] || o)}</button>`).join('')}</div>`;
     h += `<div class="rg-w">${lstRing('p', p.id, { px: 240 })}</div><div class="mob-h">Status</div>${chips('status', P_STATUS)}<div class="ab-row">${abwBtn(p)}</div>
     <div class="mob-form"><label>Material${chips('mat', ['ok', 'Mangel'])}</label><label>Munition${chips('mun', ['ok', 'Mangel'])}</label>
@@ -2900,10 +2906,9 @@ function viewSystemeMx() {
   zs.forEach(z => { const web = z.gruppen.map(g => g.id), Rz = lstEval('zug', z.id);
     h += `<div class="rg-z"><div class="rg-zh"><h3>${esc(z.name)}</h3>${web.some(g => inZug(g)) && webNow([z.id, ...web]) ? `<button class="small lst-web" data-miweb="${web.join(',')}" title="WEB: Ist aller Gruppen = Anfangsbestand">↺</button>` : ''}</div><div class="rg-row"><div class="rg-t rg-tz${ZO[z.id] ? ' op' : ''}"><button class="rg-b" data-zkopen="${z.id}" title="${esc(z.name)}: Gliederung">${lstRing('zug', z.id, { px: 250 })}</button>${aufL(Rz)}</div>`;
     z.gruppen.forEach(g => { const R = lstEval('gr', g.id), ed = inZug(g.id), op = !!GO[g.id], sy = D.systeme[g.id] || {}, U = miUsed([g.id]);
-      h += `<div class="rg-t${op ? ' op' : ''}"><button class="rg-b" data-gkopen="${g.id}" title="${esc(g.name)}: Mittel und Systeme"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 190 })}</button>${aufL(R)}
+      h += `<div class="rg-t${op ? ' op' : ''}"><button class="rg-b" data-gkopen="${g.id}" title="${esc(g.name)}: Mittel"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 190 })}</button>${aufL(R)}
         ${op ? `<div class="gk-det">${U.map(([k]) => `<label class="gk-mi"><span>${esc(MI_L(k))}</span>${miCell(g.id, k, !ed)}</label>`).join('')}
-          <div class="gk-sys">${st.map(q => { const v = sy[q] || 'ok'; return `<label><span>${esc(q)}</span>${sel(v, sysV, `class="mx-sel mx-${v.replace(/[^a-z]/g, '')}" data-sys="${g.id}" data-t="${esc(q)}"${ed ? '' : ' disabled'}`)}</label>`; }).join('')}</div>
-          <input class="mx-bem" data-sys="${g.id}" data-t="bem" value="${esc(sy.bem || '')}" placeholder="Bemerkung"${ed ? '' : ' disabled'}></div>` : ''}</div>`; });
+</div>` : ''}</div>`; });
     const zo = !!ZO[z.id], og = z.gruppen.filter(g => zo || GO[g.id]);
     h += '</div>' + (zo || og.length ? `<div class="zug-cols zug-opn"><div class="zug-card zc"${zcSt(zCol(z))}>${zo ? glZh(z) : ''}<div class="gr-list" data-egz="${z.id}">${og.map(glGr).join('')}</div>${zo && isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div></div>` : '') + '</div>'; });
   if (isKp()) h += zs.length ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : emptyPg(GL_IC, 'data-addzug="1"', 'Zug hinzufügen');

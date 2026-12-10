@@ -1215,3 +1215,15 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 .rg-z>.zug-opn{margin-top:10px}.mob-card .zug-cols{margin-top:10px}
 .mx-head .gl-bm{flex:0 1 auto;margin:0}.mx-head .gl-bm>label{flex:0 1 auto}.mx-head .gl-bm .pg-tools{display:none}.mx-head .hint{margin:0}
 .ka-top .ak-crumb{font-size:13px;color:#808080}
+/* Soldatenzeile Gliederung (10.12.2026): Grad, Name, Funktion, Gesundheit, Abwesend, Mittel */
+#view .gm-r.gm-s,#view .gm-h.gm-s{grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr) 66px 30px 30px 22px!important;position:relative;align-items:center}
+#view .gm-h.gm-s{display:grid!important}#view .gm-h.gm-s>span{display:block!important;font-size:11px;color:#808080}
+#view .gm-r.gm-s>.eg-grip{position:absolute;left:-15px;top:50%;transform:translateY(-50%)}
+#view .gm-r.gm-s input{min-width:0}#view .gm-r.gm-s .gm-gs{min-width:0;width:100%;height:28px;font-size:12px;padding:2px 2px!important}
+#view .gm-r.gm-s .ab-b{min-width:0;width:30px;height:28px;padding:0!important;justify-content:center}#view .gm-r.gm-s .ab-b span{display:none}
+#view .gm-r.gm-s .gm-gs[data-key]{color:#1D1D1D}.gm-r.gm-x .gm-gs{color:#FF0000!important}
+.zug-opn .gr-list>.gr-item{min-width:430px}.pm-hws{height:26px;font-size:12.5px;font-weight:600;padding:2px 4px!important;min-width:0}
+@media (max-width:600px){.zug-opn .gr-list>.gr-item{min-width:0}
+ #view .gm-h.gm-s{display:none!important}
+ #view .gm-r.gm-s{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 30px 30px 22px!important;grid-template-areas:"gr nm nm nm nm dl" "fn fn gs ab mi .";row-gap:3px;padding-bottom:6px;border-bottom:1px solid #E5E5E5}
+ #view .gm-r.gm-s>input[data-key=grad]{grid-area:gr}#view .gm-r.gm-s>input[data-key=name]{grid-area:nm}#view .gm-r.gm-s>input[data-key=funktion]{grid-area:fn}#view .gm-r.gm-s>.gm-gs{grid-area:gs}#view .gm-r.gm-s>.ab-b{grid-area:ab}#view .gm-r.gm-s>.pm-tog{grid-area:mi}#view .gm-r.gm-s>.danger,#view .gm-r.gm-s>span:last-child{grid-area:dl}}

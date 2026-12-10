@@ -19,9 +19,7 @@ if(w>900){
  await m.click(`[data-mobnav="stM|z:${z}"]`);await m.waitForTimeout(300);ok(await m.evaluate(z=>!!document.querySelector(`[data-zug="${z}"][data-k="name"]`),z),w+' Zug: Zugangaben');
  await m.click(`[data-mobnav="stM|g:${g}"]`);await m.waitForTimeout(300);ok(await m.evaluate(g=>!!document.querySelector(`.gr-item[data-egg="${g}"] [data-addmember]`),g),w+' Gruppe: Mitglieder bearbeitbar');
 }
-await m.click(`[data-egp="${pid}"] [data-pmtog]`);await m.waitForTimeout(300);
-ok(await m.evaluate(id=>!!document.querySelector(`.pm-st [data-id="${id}"][data-key="status"]`)&&!!document.querySelector(`.pm-st [data-abk="${id}"]`),pid),w+' Patrone: Status und Abwesenheit');
-await m.selectOption(`.pm-st [data-id="${pid}"][data-key="status"]`,'verletzt (selbständig)');await m.waitForTimeout(300);
+await m.selectOption(`[data-egp="${pid}"] select.gm-gs`,'verletzt (selbständig)');await m.waitForTimeout(300);
 ok(await m.evaluate(id=>D.personen.find(p=>p.id===id).status==='verletzt (selbständig)'&&document.querySelector(`[data-egp="${id}"]`).classList.contains('gm-x'),pid),w+' Status gesetzt, Mitglied rot');
 ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),w+' kein Querlauf');
 await m.close();}
