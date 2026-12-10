@@ -2674,7 +2674,7 @@ function viewAusbildung() {
   C.fam.forEach(f => { tile(f, R.f0, R.f1); N[f].k.forEach(b => { if (N[b].k.length) { tile(b, R.b0, R.b1); N[b].k.forEach(x => tile(x, R.s0, R.s1)); } else tile(b, R.b0, R.s1); }); });
   const vb = '-480 -480 960 960';
   const core = p ? `<g transform="scale(1.05) translate(0 -4)">${lwSdt('kkc')}</g>` : `<g transform="scale(1.1)">${lwSig(g ? '●●' : z ? '●●●' : 'I')}</g>`;
-  let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g class="kk-c" data-kkz=""><circle r="${R.c}"/><g transform="translate(0 -8)">${core}</g><text class="kk-ct" y="38" text-anchor="middle">Kompetenz</text></g>${s}<g class="kk-xs">${tx}</g></svg></div>`;
+  let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g class="kk-c" data-kkz=""><circle r="${R.c}"/><g transform="translate(0 -8)">${core}</g><text class="kk-ct" y="38" text-anchor="middle">Sdt</text></g>${s}<g class="kk-xs">${tx}</g></svg></div>`;
   /* Kopf: Verband/Sdt, Wochen, Werkzeuge */
   const pct = l => { let n = 0, r = 0; l.forEach(x => C.ids.filter(kkLeaf).forEach(id => { const t = st(x, id); if (t !== 'np') { r++; if (t === 'ok') n++; } })); return r ? Math.round(100 * n / r) : 0; };
   const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
