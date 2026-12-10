@@ -340,9 +340,10 @@ const LST = [
   ['W4', 'sperren', ['sperren', 'stoppen', 'kanalisieren']],
   ['W5', 'überfallen', ['überfallen', 'Hinterhalt', 'gewaltsam aufklären']],
   ['W6', 'angreifen', ['nehmen', 'Handstreich', 'säubern', 'Gegenangriff', 'verfolgen']]];
-/* Leistungsstufe → nötige Kompetenzen (Stoffplan Inf, Annahme 10.12.2026; B2/B3: Fahrer über FZ_KOMP) */
-const LST_KOMP = { B1: ['1.2.1', '1.2.2', '1.2.3', '1.4.4.1'], W1: ['1.2.4', '1.3.1.1'], W2: ['1.3.2.1', '1.3.2.2', '1.3.2.3', '1.3.2.4', '1.3.2.5', '1.4.4.5', '1.4.4.6', '1.3.9'],
-  W3: ['1.3.1.2', '1.3.1.3', '1.3.3.1', '1.3.3.2', '1.3.3.3', '1.3.3.4', '1.3.7.1', '1.3.7.2', '1.4.2', '1.4.4.1', '1.4.4.3', '1.5.1.1', '1.5.1.2', '1.5.1.3', '1.5.1.4'], W4: ['1.5.2.1', '1.5.2.2', '1.5.2.3'], W5: ['1.4.4.2', '1.4.4.4'], W6: ['1.4.4.7', '1.4.4.8', '1.4.4.9', '1.4.4.10'] };
+/* Leistungsstufe → nötige Kompetenzen (Stoffplan Inf, Joshua 10.12.2026; Stufen bauen über pre aufeinander auf; B2/B3: Fahrer über FZ_KOMP, B3 nur mit Besatzern) */
+const LST_KOMP = { B1: ['1.1.1', '1.1.2', '1.1.3', '1.1.4', '1.1.5', '1.1.6.1', '1.1.6.2', '1.2.1', '1.2.2', '1.2.3', '1.4.4.1', '1.4.4.4'], W1: ['1.2.4', '1.3.1.1', '1.4.1'],
+  W2: ['1.3.2.1', '1.3.2.2', '1.3.2.3', '1.3.2.4', '1.3.2.5', '1.4.4.5', '1.4.4.6', '1.3.9', '1.3.3.1', '1.3.3.2', '1.3.3.3', '1.3.3.4', '1.3.3.5', '1.3.3.6'],
+  W3: ['1.3.1.2', '1.3.1.3', '1.3.7.1', '1.3.7.2', '1.4.2', '1.4.4.1', '1.4.4.3', '1.5.1.1', '1.5.1.2', '1.5.1.3', '1.5.1.4'], W4: ['1.5.2.1', '1.5.2.2', '1.5.2.3'], W5: ['1.4.4.2', '1.3.3.1', '1.3.3.2', '1.3.3.3', '1.3.3.4', '1.3.3.5', '1.3.3.6'], W6: ['1.4.4.7', '1.4.4.8', '1.4.4.9', '1.4.4.10'] };
 const LST_OPT = [['', '–'], ...LST.flatMap(([c, n, vs]) => vs.map(v => [v, v]))];
 const lstCode = v => { const r = LST.find(x => x[0] === v || x[2].includes(v)); return r ? r[0] : ''; };
 const lstName = c => (LST.find(x => x[0] === c) || ['', c || '–'])[1];
@@ -351,6 +352,7 @@ const RES_KAT = ['Verpflegung', 'Ruhe', 'ID', 'WEB', 'Sport'], LAST_KAT = ['Eins
 const katGrp = k => RES_KAT.includes(k) ? 'Ressource' : k, resArt = t => t.kategorie === 'Ressource' ? t.res || '' : t.kategorie;
 const miRec = gid => D.systeme[gid] || (D.systeme[gid] = { bem: '' });
 /* Fahrer automatisch aus der Kompetenz Fahrausbildung (1.5.5.1 MTF, 1.5.5.2 GMTF, 1.5.5.3 SPz) */
+const BES_FN = 'BES';
 const FZ_KOMP = { mtf: '1.5.5.1', gmtf: '1.5.5.2', spz: '1.5.5.3' };
 const drvOf = (gid, ef) => { const ok = {}; (D.ausb || []).forEach(a => { if (a.st === 'ok') (ok[a.pid] = ok[a.pid] || new Set()).add(String(a.thema)); });
   return D.personen.filter(p => p.gruppeId === gid && (!ef || p.status === 'einsatzfähig' || !p.status)).map(p => Object.keys(FZ_KOMP).filter(k => ok[p.id] && ok[p.id].has(FZ_KOMP[k]))).filter(t => t.length); };
@@ -408,12 +410,14 @@ function lstEval0(kind, id) {
     return { pl, idle }; };
   const fzCk = (keys, lbl) => { const s = seats(keys); let ant = []; if (s.pl < need) { let miss = need - s.pl; const fn = {}; let f = 0; while (miss > 0 && f < s.idle.length) { const k = s.idle[f]; miss -= FZ_PL[k]; fn[k] = (fn[k] || 0) + 1; f++; } Object.keys(fn).forEach(k => ant.push('Fahrer ' + (k === 'mtf' ? 'MTF' : k.toUpperCase()) + ' +' + fn[k])); if (miss > 0 && A.lg) { const a = Math.min(A.lg, Math.ceil(miss / 3)); ant.push('Abschub ' + a + ' liegend'); miss -= a * 3; } if (miss > 0) ant.push(lbl + ' +' + Math.ceil(miss / (FZ_PL[keys[keys.length - 1]] || 8))); }
     return ck('Plätze ' + lbl, s.pl >= need ? 'g' : 'r', s.pl, need, ant.join(', ')); };
+  /* B3 nur mit Besatzern (Funktion mit Rspz-Signatur) in der Gliederung */
+  const besN = D.personen.filter(p => S.gids.includes(p.gruppeId) && (p.status === 'einsatzfähig' || !p.status) && (fnOf(p.funktion) || [])[0] === BES_FN).length, besCk = () => ck('Besatzer', besN ? 'g' : 'r', besN, 1, 'Besatzer');
   const kmCk = () => ck('Kraftstoff', A.soll.km > 0 ? lvP(A.ist.km, A.soll.km) : (A.ist.km > 0 ? 'g' : 'r'), A.ist.km, A.soll.km, 'Kraftstoff +' + Math.max(1, A.soll.km - A.ist.km) + ' km');
   const def = {
     B0: { ck: [] },
     B1: { ck: [ck('Tragkraft', trag >= fuss ? 'g' : 'r', trag, fuss, A.lg ? 'Abschub ' + Math.min(A.lg, Math.ceil((fuss - trag) / 4)) + ' liegend' : 'Pers +' + (fuss - trag)), komp('B1')] },
     B2: { pre: 'B1', ck: [fzCk(['mtf', 'gmtf', 'spz'], 'Fz'), kmCk(), komp('B2')] },
-    B3: { pre: 'B1', ck: [fzCk(['gmtf', 'spz'], 'gesch Fz'), kmCk(), komp('B3')] },
+    B3: { pre: 'B1', ck: [besCk(), fzCk(['gmtf', 'spz'], 'gesch Fz'), kmCk(), komp('B3')] },
     W0: { ck: [ck('Personal', A.ef >= 1 ? 'g' : 'r', A.ef, 1, 'Pers')] },
     W1: { pre: 'W0', ck: [ck('Personal', A.ef >= 2 ? 'g' : 'r', A.ef, 2, 'Pers +' + (2 - A.ef)), komp('W1')] },
     W2: { pre: 'W1', ck: [ck('Personal', A.ef >= schutz ? 'g' : 'r', A.ef, schutz, 'Pers +' + (schutz - A.ef)), ck('Funk', A.funk === 'ausgefallen' ? 'r' : A.funk === 'eingeschränkt' ? 'y' : 'g', '', '', 'Funk instand'), komp('W2')] },
