@@ -11,43 +11,54 @@
 <title>Kompetenzen</title>
 <style>
 *{box-sizing:border-box}
+html,body{height:100%}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1D1D1D;background:#F5F5F5}
+body{margin:0;font:14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1D1D1D;background:#F0F0F0;display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 svg{display:block}
-#top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #E5E5E5;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:flex;align-items:center;gap:4px}
-#top h1{font-size:19px;margin:0 auto 0 4px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
-#top h1 small{font-weight:400;color:#808080;font-size:14px;margin-left:6px}
+#top{flex:none;background:#fff;border-bottom:1px solid #E5E5E5;padding:4px 8px;display:flex;align-items:center;gap:2px;min-height:48px}
+#top h1{font-size:17px;margin:0 auto 0 6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#top h1 small{font-weight:400;color:#808080;font-size:13px;margin-left:6px}
+#sel{display:none;flex:1;min-width:0;align-items:center;gap:2px}
+body.hs #sel{display:flex}body.hs #top h1,body.hs #tb0{display:none}
+#sel b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;padding-left:6px}
+#tb0{display:flex;gap:2px}
 .ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
 .ib:hover{background:#F0F0F0}.ib:disabled{opacity:.3;cursor:default;background:none}
 .ib.on{background:#1D1D1D;color:#fff}
-#q{display:none;width:100%;margin:0 12px 0;padding:9px 12px;border:1px solid #BFBFBF;border-radius:10px;font:inherit;background:#fff}
-#qb{background:#fff;padding:0 0 8px;display:none;position:sticky;top:57px;z-index:4;border-bottom:1px solid #E5E5E5}
-#qb.on{display:flex}#qb.on #q{display:block}
-main{max-width:860px;margin:0 auto;padding:10px 10px calc(env(safe-area-inset-bottom) + 90px)}
-section{background:#fff;border-radius:14px;margin:0 0 10px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-section>header{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-bottom:1px solid #E5E5E5;min-height:48px}
-section.zu>header{border-bottom:0}
-section>header .sn{font-weight:700;font-size:16px;flex:1;text-align:left;padding:8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-section>header .cnt{color:#808080;font-size:13px;min-width:22px;text-align:right}
-section>header .tg svg{transition:transform .15s}section.zu>header .tg svg{transform:rotate(-90deg)}
-section.zu .rows{display:none}
-section.hot>header{background:#E5E5E5}
-.rows{min-height:6px}
-.r{display:flex;align-items:center;gap:8px;padding:0 8px 0 0;min-height:46px;border-top:1px solid #F0F0F0;background:#fff;user-select:none;-webkit-user-select:none}
-.rows .r:first-child{border-top:0}
-.r .h{width:38px;align-self:stretch;display:grid;place-items:center;color:#BFBFBF;touch-action:none;cursor:grab;flex:none}
-.r .n{font-variant-numeric:tabular-nums;color:#808080;font-size:13px;width:30px;text-align:right;flex:none}
-.r .k{flex:1;min-width:0;text-align:left;padding:12px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.r .w{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;border:1.5px solid #1D1D1D;border-radius:6px;padding:1px 5px;min-width:34px;text-align:center;flex:none}
-.r .w.x{border-color:#FF0000;color:#FF0000}
-.r .a{flex:none}
-.r.neu .n{color:#1D1D1D;font-weight:700}
-.r.drag{position:fixed;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25);border-radius:10px;pointer-events:none;opacity:.95}
-.ph{height:46px;background:#E5E5E5;border-top:1px solid #F0F0F0}
-#add{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 18px);width:58px;height:58px;border-radius:50%;background:#1D1D1D;color:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:6}
-#addS{display:flex;justify-content:center;padding:4px 0 10px}
-#addS button{width:44px;height:44px;border-radius:50%;border:1.5px dashed #808080;display:grid;place-items:center;color:#808080}
+#q{flex:1;min-width:60px;max-width:220px;padding:7px 10px;border:1px solid #BFBFBF;border-radius:9px;font:inherit;display:none}
+#q.on{display:block}
+#B{flex:1;min-height:0;position:relative;display:grid;gap:5px;padding:5px;grid-auto-rows:100%}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0;background:#fff;border-radius:9px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.col>header{flex:none;display:flex;align-items:center;gap:2px;padding:0 2px 0 6px;height:32px;border-bottom:1px solid #E5E5E5}
+.col>header .sn{flex:1;min-width:0;text-align:left;font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:100%}
+.col>header .cnt{color:#808080;font-size:11px;padding-right:4px}
+.col.hot{outline:2px solid #1D1D1D}
+.lst{flex:1;min-height:0;display:flex;flex-direction:column;gap:2px;padding:3px;overflow-y:auto}
+.t{flex:none;height:var(--th,24px);font-size:var(--fs,12px);display:flex;align-items:center;gap:4px;padding:0 4px;border:1px solid #BFBFBF;border-radius:5px;background:#fff;user-select:none;-webkit-user-select:none;touch-action:none;cursor:grab;text-align:left;min-width:0}
+.t .n{color:#808080;font-variant-numeric:tabular-nums;font-size:.85em;min-width:1.9em;text-align:right;flex:none}
+.t .k{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .w{flex:none;font-size:.8em;font-variant-numeric:tabular-nums;color:#808080}
+.t .w.x{color:#FF0000;font-weight:700}
+.t i{flex:none;width:.7em;height:.7em;border:1.5px solid #1D1D1D;border-radius:2px;background:#1D1D1D}
+.t i.v{border-radius:50%;background:#fff}
+.t.neu .n{color:#1D1D1D;font-weight:700}
+.t.hit{border-color:#1D1D1D;border-width:2px}
+#B.dim .t{opacity:.28}
+#B.dim .t.sel,#B.dim .t.anc,#B.dim .t.kid,#B.dim .t.hit{opacity:1}
+.t.anc{background:#E5E5E5;border-color:#1D1D1D}
+.t.kid{border:1.5px dashed #1D1D1D}
+.t.sel{background:#1D1D1D;color:#fff;border-color:#1D1D1D}.t.sel .n,.t.sel .w{color:#BFBFBF}.t.sel i{border-color:#fff;background:#fff}.t.sel i.v{background:#1D1D1D}
+.t.dir{box-shadow:inset 3px 0 0 #1D1D1D}
+body.lk .t:not(.sel){cursor:crosshair}
+.t.drag{position:fixed;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;opacity:.95}
+.ph{flex:none;height:var(--th,24px);border-radius:5px;background:#E5E5E5}
+.ad{flex:none;height:var(--th,24px);border:1px dashed #BFBFBF;border-radius:5px;color:#808080;display:grid;place-items:center}
+.ad svg{width:14px;height:14px}
+.nc{display:grid;place-items:start center;padding-top:4px}
+.nc button{width:32px;height:32px;border-radius:50%;border:1.5px dashed #808080;color:#808080;display:grid;place-items:center}
+#ln{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;overflow:visible}
+body.narrow .t .k,body.narrow .t .w{display:none}body.narrow .t{justify-content:center;padding:0 2px}body.narrow .t .n{min-width:0;text-align:center;color:inherit}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 30px);color:#1D1D1D;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(29,29,29,.4)}
 .dh{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px;border-bottom:1px solid #E5E5E5;position:sticky;top:0;background:#fff;z-index:1}
@@ -55,8 +66,8 @@ dialog::backdrop{background:rgba(29,29,29,.4)}
 .db{padding:12px 16px 16px;display:grid;gap:12px}
 .f{display:grid;gap:4px}
 .f>span{font-size:12px;color:#808080}
-.f input,.f textarea,.f select{font:inherit;padding:9px 11px;border:1px solid #BFBFBF;border-radius:10px;width:100%;background:#fff;color:#1D1D1D}
-.f textarea{resize:vertical;min-height:62px}
+.f input,.f textarea,.f select{font:inherit;font-size:15px;padding:9px 11px;border:1px solid #BFBFBF;border-radius:10px;width:100%;background:#fff;color:#1D1D1D}
+.f textarea{resize:vertical;min-height:58px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .seg{display:flex;border:1px solid #BFBFBF;border-radius:10px;overflow:hidden;height:42px}
 .seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -69,45 +80,43 @@ dialog::backdrop{background:rgba(29,29,29,.4)}
 .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #BFBFBF;border-radius:16px;padding:4px 4px 4px 10px;font-size:13px;background:#fff}
 .chip.x{border-color:#FF0000;color:#FF0000}
 .chip button{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;color:#808080}
-.chip.pl{padding:4px 10px;border-style:dashed;color:#808080}
-.pick{position:relative}
-.pl-l{max-height:220px;overflow:auto;border:1px solid #E5E5E5;border-radius:10px;margin-top:4px}
-.pl-l button{display:flex;gap:8px;width:100%;text-align:left;padding:9px 11px;border-top:1px solid #F0F0F0}
-.pl-l button:first-child{border-top:0}
-.pl-l button:hover{background:#F5F5F5}
-.pl-l small{color:#808080;width:28px;text-align:right;flex:none}
 .del{color:#FF0000}
 #help ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 #help li{display:flex;gap:12px;align-items:center}
-#help li>span:first-child{width:34px;display:grid;place-items:center;flex:none}
-@media (max-width:520px){#top h1 small{display:none}.r .n{width:26px}}
+#help li>span:first-child{width:44px;display:grid;place-items:center;flex:none}
+@media (max-height:500px){#top{min-height:40px;padding:2px 8px}#top .ib{width:36px;height:36px}.col>header{height:24px}#B{gap:3px;padding:3px}.lst{gap:1px;padding:2px}}
 </style>
 </head>
 <body>
 <div id="top">
  <h1>Kompetenzen<small id="tot"></small></h1>
+ <div id="sel"><button class="ib" id="bX" title="Auswahl aufheben"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="selT"></b>
+  <button class="ib" id="bL" title="Lernpfad verbinden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></button>
+  <button class="ib" id="bEd" title="Bearbeiten"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+ </div>
+ <div id="tb0">
+ <input id="q" type="search" placeholder="Suchen" autocomplete="off">
  <button class="ib" id="bQ" title="Suchen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
- <button class="ib" id="bU" title="Rückgängig" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
  <button class="ib" id="bE" title="Exportieren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></button>
  <button class="ib" id="bI" title="Importieren"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></svg></button>
  <button class="ib" id="bH" title="Hilfe"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.6 2.6 0 115 1c-.8 1-2.5 1.4-2.5 3"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+ </div>
+ <button class="ib" id="bU" title="Rückgängig" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg></button>
  <input type="file" id="fI" accept=".json,application/json" hidden>
 </div>
-<div id="qb"><input id="q" type="search" placeholder="Suchen" autocomplete="off"></div>
-<main id="L"></main>
-<button id="add" title="Neue Kompetenz"><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-
+<div id="B"></div>
 <dialog id="dK"></dialog>
 <dialog id="dS"></dialog>
 <dialog id="help">
  <div class="dh"><b>Hilfe</b><button class="ib" data-close><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="db"><ul>
-  <li><span id="hH"></span><span>Ziehen: Reihenfolge und Strang ändern</span></li>
-  <li><span><b class="w" style="font-size:12px;border:1.5px solid #1D1D1D;border-radius:6px;padding:1px 5px">W3</b></span><span>Soll-Woche</span></li>
-  <li><span><b style="font-size:12px;border:1.5px solid #FF0000;color:#FF0000;border-radius:6px;padding:1px 5px">W2</b></span><span>Woche liegt vor einer Voraussetzung (Vorgänger im Strang oder «baut auf»)</span></li>
-  <li><span id="hF"></span><span>festigen (drillen)</span></li>
-  <li><span id="hV"></span><span>verstehen</span></li>
-  <li><span>Zeile</span><span>Kompetenz bearbeiten</span></li>
+  <li><span>Ziehen</span><span>Reihenfolge und Strang ändern; Reihenfolge im Strang = Lernpfad</span></li>
+  <li><span>Tippen</span><span>Lernpfad zeigen: grau = Voraussetzungen, gestrichelt = baut darauf auf</span></li>
+  <li><span id="hL"></span><span>Verbinden: weitere Kompetenzen antippen = Voraussetzung an/aus</span></li>
+  <li><span id="hEd"></span><span>Bearbeiten (Name, Soll-Woche, Art, Löschen)</span></li>
+  <li><span><b style="color:#FF0000;font-size:12px">W2</b></span><span>Soll-Woche liegt vor einer Voraussetzung</span></li>
+  <li><span><i style="display:block;width:10px;height:10px;background:#1D1D1D;border-radius:2px"></i></span><span>festigen (drillen)</span></li>
+  <li><span><i style="display:block;width:10px;height:10px;border:1.5px solid #1D1D1D;border-radius:50%"></i></span><span>verstehen</span></li>
   <li><span>Strang</span><span>Name antippen: umbenennen, verschieben, nach Woche ordnen</span></li>
   <li><span id="hE"></span><span>Katalog als JSON speichern (Übernahme ins Führungssystem)</span></li>
   <li><span id="hI"></span><span>Katalog aus JSON laden</span></li>
@@ -116,7 +125,6 @@ dialog::backdrop{background:rgba(29,29,29,.4)}
  <button id="bReset" style="justify-self:start;color:#808080;font-size:13px;text-decoration:underline">Ausgangskatalog laden</button>
  </div>
 </dialog>
-
 <script>
 "use strict";
 const BASIS = {"format":"kompetenzkatalog","version":1,"stand":"2026-12-10","wochen":18,"straenge":["Sich schützen","Beobachten & Melden","Kämpfen im Verband","Sturmgewehr","Pistole","Wachtdienst","Handmunition","Spezialisierung"],"kompetenzen":[{"nr":1,"kurz":"Umgangsformen","titel":"Umgangsformen: Grüssen, Gradkenntnisse, Ruhn- & Achtungstellung, An- & Abmelden, Gefechtsmeldung","l":"1","regl":"51.019.01, Kap 1 (Ziff 1–6), Ziff 18","strang":"Sich schützen","woche":1,"art":"festigen","baut":[]},{"nr":3,"kurz":"Material vorbereiten","titel":"Initiale Materialvorbereitung inkl Materialkenntnisse","l":"4","regl":"53.096, Kap 3 (Ziff 43–46); 51.019.01, Kap 2.3, Anh 4","strang":"Sich schützen","woche":2,"art":"verstehen","baut":[1]},{"nr":4,"kurz":"Einsatzvorbereitung","titel":"Einsatzvorbereitung","l":"1","regl":"51.019.01, Kap 2.2–2.3, Anh 3; 53.096, Kap 6.3","strang":"Sich schützen","woche":2,"art":"verstehen","baut":[3]},{"nr":6,"kurz":"CUF Self-Check","titel":"CUF: SATE, MAN DOWN, Self-Check","l":"1","regl":"59.005.02, Kap 3.1–3.2, 3.5; 59.003.04","strang":"Sich schützen","woche":3,"art":"festigen","baut":[1]},{"nr":7,"kurz":"CUF Tourniquet","titel":"CUF: Tourniquet SELF-AID, BUDDY-AID","l":"1","regl":"59.005.02, Kap 3.2, 4.1.6","strang":"Sich schützen","woche":4,"art":"festigen","baut":[6]},{"nr":8,"kurz":"CUF Bergen, Tragen","titel":"CUF: Bergen, Tragarten, San Barre","l":"1","regl":"59.005.02, Kap 3.2; 53.008.01, Kap 7.9.1","strang":"Sich schützen","woche":4,"art":"festigen","baut":[7]},{"nr":15,"kurz":"Schutzmaske","titel":"Schutzmaske: Einstellen, Aufsetzen, Alarm, Dichtigkeit, Handeln, Reinigung","l":"2","regl":"","strang":"Sich schützen","woche":5,"art":"festigen","baut":[3]},{"nr":16,"kurz":"Tarnung","titel":"Tarnung: Licht, Lärm, EM-Sigantur, Informationsraum (TOZZA)","l":"1","regl":"51.019.01, Kap 2.5.3.1, 2.5.3.6–2.5.3.9, Anh 7","strang":"Sich schützen","woche":6,"art":"verstehen","baut":[4]},{"nr":17,"kurz":"Nacht","titel":"Verhalten bei Nacht","l":"1","regl":"51.019.01, Kap 2.6; 53.008.01, Kap 10","strang":"Sich schützen","woche":6,"art":"verstehen","baut":[16]},{"nr":18,"kurz":"UAV / UGV","titel":"Verhalten bei UAV / UGV","l":"1","regl":"51.019.01, Kap 2.5.3.3–2.5.3.5","strang":"Sich schützen","woche":7,"art":"verstehen","baut":[16]},{"nr":19,"kurz":"Explosive Hazards","titel":"Verhalten bei Explosive Hazards","l":"1","regl":"51.019.01, Ziff 69; 53.008.01, Kap 7.9.3, Anh 2–3","strang":"Sich schützen","woche":8,"art":"verstehen","baut":[4]},{"nr":5,"kurz":"Leben im Feld","titel":"Leben im Feld (Notunterkunft)","l":"2","regl":"51.019.01, Anh 4","strang":"Sich schützen","woche":8,"art":"verstehen","baut":[4]},{"nr":9,"kurz":"TFC MARCH","titel":"TFC: MARCH","l":"1","regl":"59.005.02, Kap 3.3–3.4, 4; 59.003.04","strang":"Sich schützen","woche":9,"art":"festigen","baut":[7]},{"nr":10,"kurz":"TFC Druckverband","titel":"TFC: Druck, Packing, Verband","l":"1","regl":"59.005.02, Kap 4.1.5–4.1.8","strang":"Sich schützen","woche":10,"art":"festigen","baut":[9]},{"nr":13,"kurz":"TFC Blutung, Becken","titel":"TFC: Versteckte Blutung, Becken","l":"1","regl":"59.005.02, Kap 4.4","strang":"Sich schützen","woche":10,"art":"festigen","baut":[10]},{"nr":11,"kurz":"TFC Atemwege","titel":"TFC: Atemwege frei, Seitenlage","l":"1","regl":"59.005.02, Kap 4.2","strang":"Sich schützen","woche":11,"art":"festigen","baut":[9]},{"nr":12,"kurz":"TFC Thorax","titel":"TFC: Okklusivverband Thorax","l":"1","regl":"59.005.02, Kap 4.3","strang":"Sich schützen","woche":11,"art":"festigen","baut":[10]},{"nr":14,"kurz":"TFC Reassessment","titel":"TFC: Augen, Wärmeerhalt, Combat-Pill-Pack, MIST-Report, Reassessment (AVPU)","l":"1","regl":"59.005.02, Kap 3.7, 4.5–4.7","strang":"Sich schützen","woche":12,"art":"festigen","baut":[11,12,13,22]},{"nr":20,"kurz":"Gefechtszeichen","titel":"Gefechtszeichen & Kurzkommandi","l":"1","regl":"51.019.01, Kap 2.4.1 (Ziff 12–15)","strang":"Beobachten & Melden","woche":2,"art":"festigen","baut":[1]},{"nr":22,"kurz":"Melden AEIOU","titel":"Melden nach AEIOU inkl Meldezettel","l":"1","regl":"51.019.01, Ziff 17–18","strang":"Beobachten & Melden","woche":2,"art":"festigen","baut":[1]},{"nr":27,"kurz":"Geländetaufe, Kroki","titel":"Geländetaufe, Zifferblatt, Kroki","l":"1","regl":"51.019.01, Kap 2.5.1.2–2.5.1.3","strang":"Beobachten & Melden","woche":3,"art":"verstehen","baut":[22]},{"nr":29,"kurz":"Distanz, Ziele","titel":"Distanzen bestimmen, Ziele bezeichnen, Sektoren beobachten","l":"1","regl":"51.019.01, Kap 2.5.2, 2.5.4, 2.5.5, Ziff 51","strang":"Beobachten & Melden","woche":4,"art":"festigen","baut":[27]},{"nr":28,"kurz":"Karte, Bussole","titel":"Karte, Bussole, Azimut","l":"1","regl":"51.019.01, Kap 2.5.1.1; 51.210","strang":"Beobachten & Melden","woche":4,"art":"festigen","baut":[27]},{"nr":23,"kurz":"Funkgerät","titel":"Funkgerät laden & bedienen","l":"1","regl":"51.019.01, Ziff 80","strang":"Beobachten & Melden","woche":5,"art":"festigen","baut":[3]},{"nr":24,"kurz":"Sprechregeln","titel":"Sprechregeln inkl Buchstabiertabelle","l":"1","regl":"58.406; 51.019.01, Ziff 16","strang":"Beobachten & Melden","woche":6,"art":"festigen","baut":[23]},{"nr":30,"kurz":"RLV Bedienung","titel":"RLV: Montage & Bedienung","l":"1","regl":"53.156, Kap 2.1–2.7","strang":"Beobachten & Melden","woche":6,"art":"festigen","baut":[3]},{"nr":31,"kurz":"RLV Nacht","titel":"RLV: Bedienung bei Nacht (inkl Batteriewechsel)","l":"1","regl":"53.156, Kap 2.2–2.3, 3–4; 53.008.01, Kap 10.2","strang":"Beobachten & Melden","woche":7,"art":"festigen","baut":[30,17]},{"nr":25,"kurz":"Stellungsbezug","titel":"Deckungsangepasster Stellungsbezug, -wechsel","l":"1","regl":"51.019.01, Kap 2.4.2 (Ziff 22–24), 2.4.3.3","strang":"Kämpfen im Verband","woche":2,"art":"festigen","baut":[20]},{"nr":26,"kurz":"Bewegen im Gelände","titel":"Geländeangepasstes Bewegen inkl Winkel öffnen","l":"1","regl":"51.019.01, Kap 2.4.2 (Ziff 19–21); 53.008.01, Kap 6.3","strang":"Kämpfen im Verband","woche":3,"art":"festigen","baut":[25]},{"nr":79,"kurz":"Taktik Grundprinzip","titel":"Taktische Grundprinzipien","l":"1","regl":"53.008.01, Kap 4, 5.2, 6.1, 6.3; 51.019.01, Kap 2.4","strang":"Kämpfen im Verband","woche":4,"art":"verstehen","baut":[25,20]},{"nr":80,"kurz":"Feuer & Bewegung","titel":"Binom: Feuer & Bewegung","l":"1","regl":"51.019.01, Kap 3.3.1, Ziff 20, 26–27; 53.008.01, Kap 4.2","strang":"Kämpfen im Verband","woche":8,"art":"festigen","baut":[79,52,26]},{"nr":82,"kurz":"Formationen, 360°","titel":"Trupp: Formationen, Sektoren, Zifferblatt, 360° Sicherung","l":"1","regl":"51.019.01, Kap 3.1–3.2, 3.5; 53.008.01, Kap 7.5","strang":"Kämpfen im Verband","woche":8,"art":"festigen","baut":[79,29]},{"nr":83,"kurz":"Feuerüberfall","titel":"Trupp: Feuerüberfall","l":"1","regl":"51.019.01, Kap 3.4.3, 3.4.4.1, Ziff 26, 31","strang":"Kämpfen im Verband","woche":9,"art":"festigen","baut":[82,80]},{"nr":86,"kurz":"Gn Kontakt","titel":"Trupp: Verhalten bei gn Kontakt","l":"1","regl":"51.019.01, Kap 3.4, Ziff 17","strang":"Kämpfen im Verband","woche":10,"art":"festigen","baut":[83,22]},{"nr":21,"kurz":"HOK-Zeichen","titel":"HOK-Zeichen, -Kommandos, Fassaden, Öffnungen & Markierungen","l":"1","regl":"53.008.01, Kap 5.2–5.3, 6.2","strang":"Kämpfen im Verband","woche":10,"art":"festigen","baut":[20]},{"nr":81,"kurz":"Eindringtechnik","titel":"Binom: Eindringtechnik (Closed, Passing)","l":"1","regl":"53.008.01, Kap 7.6.3, 7.7.1–7.7.3","strang":"Kämpfen im Verband","woche":11,"art":"festigen","baut":[80,21]},{"nr":84,"kurz":"Einbruch","titel":"Trupp: Einbruch","l":"2","regl":"53.008.01, Kap 7.1–7.6, 7.8, 11.2","strang":"Kämpfen im Verband","woche":11,"art":"festigen","baut":[81,82]},{"nr":85,"kurz":"Treppe, Korridor","titel":"Trupp: Treppe / Korridor","l":"1","regl":"53.008.01, Kap 6.3.6, 7.7.4–7.7.5","strang":"Kämpfen im Verband","woche":12,"art":"festigen","baut":[84]},{"nr":45,"kurz":"Stgw Grundlagen","titel":"Grundlagen & Sicherheitsvorschriften","l":"1","regl":"53.096, Kap 1, 5","strang":"Sturmgewehr","woche":2,"art":"festigen","baut":[1]},{"nr":47,"kurz":"Proaktive Manip","titel":"Proaktive Manipulationen","l":"1","regl":"53.096, Kap 4, 6.2–6.7, 10","strang":"Sturmgewehr","woche":2,"art":"festigen","baut":[45]},{"nr":48,"kurz":"Reaktive Manip","titel":"Reaktive Manipulationen","l":"1","regl":"53.096, Kap 6.6, 6.8","strang":"Sturmgewehr","woche":3,"art":"festigen","baut":[47]},{"nr":55,"kurz":"Parkdienst Stgw","titel":"Parkdienst & Fubeko","l":"1","regl":"53.096, Kap 2","strang":"Sturmgewehr","woche":4,"art":"festigen","baut":[45]},{"nr":49,"kurz":"Trockendrills","titel":"Trockendrills","l":"1","regl":"53.096, Kap 7, 9, 11.7–11.8; 53.096.08","strang":"Sturmgewehr","woche":4,"art":"festigen","baut":[48]},{"nr":50,"kurz":"Einschiessen","titel":"Einschiessen","l":"2","regl":"53.096, Kap 2.6, 3, 4.2, 11.2.1, Anh 1","strang":"Sturmgewehr","woche":5,"art":"verstehen","baut":[47]},{"nr":46,"kurz":"Schiessgrundsätze","titel":"5 Grundsätze des Schiessens & Schiesssequenz in 7 Schritten","l":"1","regl":"53.096, Kap 8.1–8.2","strang":"Sturmgewehr","woche":6,"art":"verstehen","baut":[50]},{"nr":51,"kurz":"LN 1","titel":"Grundlagen (LN 1)","l":"1","regl":"53.096.08, Kap 4.2.4","strang":"Sturmgewehr","woche":6,"art":"festigen","baut":[46,49]},{"nr":52,"kurz":"LN 2 & 3","titel":"Schiesstraining: Innerhalb der Gesprächsdistanz (LN 2 & 3)","l":"3","regl":"53.096.08, Kap 5 (5.8, 5.13); 53.096, Kap 11.10","strang":"Sturmgewehr","woche":7,"art":"festigen","baut":[51]},{"nr":53,"kurz":"LN 4 & 5","titel":"Schiesstraining: Ausserhalb der Gesprächsdistanz (LN 4 & 5)","l":"3","regl":"53.096.08, Kap 6 (6.4, 6.6); 53.096, Kap 11.1–11.3","strang":"Sturmgewehr","woche":8,"art":"festigen","baut":[51,29]},{"nr":54,"kurz":"Wettschiessen 300m","titel":"Wettschiessen 300m","l":"1","regl":"","strang":"Sturmgewehr","woche":8,"art":"verstehen","baut":[53]},{"nr":72,"kurz":"LLM Bedienung","titel":"LLM: Montage, Batterien, Test, Reset, Bedienung, Störung","l":"1","regl":"53.096.06, Kap 1–2, 4, 6.1","strang":"Sturmgewehr","woche":9,"art":"festigen","baut":[47]},{"nr":73,"kurz":"LLM Justieren","titel":"LLM: Justieren, Einschiessen 10 m","l":"1","regl":"53.096.06, Kap 3, 6.1, Anh 1","strang":"Sturmgewehr","woche":10,"art":"verstehen","baut":[72,50]},{"nr":74,"kurz":"LLM Weisslicht","titel":"LLM: Schiessen mit Weisslicht","l":"1","regl":"53.096.06, Kap 2.4; 53.096, Kap 11.11.2; 53.008.01, Kap 10.6","strang":"Sturmgewehr","woche":10,"art":"festigen","baut":[73,17]},{"nr":75,"kurz":"LLM Rotlaser","titel":"LLM: Schiessen mit Rotlaser","l":"1","regl":"53.096.06, Kap 2.4, 6.2–6.3","strang":"Sturmgewehr","woche":11,"art":"festigen","baut":[73]},{"nr":76,"kurz":"LLM KD","titel":"LLM 9: Schiessen mit KD","l":"1","regl":"53.096.06, Kap 6, Anh 3; 53.156, Kap 2;","strang":"Sturmgewehr","woche":11,"art":"festigen","baut":[75,31]},{"nr":77,"kurz":"LLM LD","titel":"LLM: Schiessen mit LD","l":"1","regl":"53.096.06, Kap 6, Anh 3; 53.156, Kap 2.3;","strang":"Sturmgewehr","woche":12,"art":"festigen","baut":[75,31]},{"nr":78,"kurz":"GWA","titel":"GWA: Sicherheitsvorschriften, Montage, Manipulationen, Zielen, Schiessen, Parkdienst","l":"2","regl":"53.096.03, Kap 1–4; 53.008.01, Kap 9.2.3","strang":"Sturmgewehr","woche":13,"art":"festigen","baut":[51]},{"nr":56,"kurz":"Pist Grundlagen","titel":"Grundlagen & Sicherheitsvorschriften","l":"1","regl":"53.103, Kap 1, 4","strang":"Pistole","woche":2,"art":"festigen","baut":[45]},{"nr":57,"kurz":"Proaktive Manip","titel":"Proaktive Manipulationen","l":"1","regl":"53.103, Kap 5.1–5.3, 6","strang":"Pistole","woche":3,"art":"festigen","baut":[56]},{"nr":58,"kurz":"Reaktive Manip","titel":"Reaktive Manipulationen","l":"1","regl":"53.103, Kap 5.4, 5.6","strang":"Pistole","woche":4,"art":"festigen","baut":[57]},{"nr":59,"kurz":"Präventive Manip","titel":"Präventive Manipulationen","l":"1","regl":"53.103, Kap 5.5, 5.6.2","strang":"Pistole","woche":4,"art":"festigen","baut":[58]},{"nr":64,"kurz":"Parkdienst Pist","titel":"Parkdienst inkl Fubeko","l":"1","regl":"53.103, Kap 2–3","strang":"Pistole","woche":5,"art":"festigen","baut":[56]},{"nr":60,"kurz":"Trockendrills","titel":"Trockendrills","l":"1","regl":"53.103, Kap 7; 53.103.02, Kap 3.1.8–3.1.10, Beilage 4","strang":"Pistole","woche":6,"art":"festigen","baut":[59]},{"nr":61,"kurz":"Grundsätze, LN 1","titel":"5 Grundsätze des Schiessens inkl Einschiessen (LN 1)","l":"1","regl":"53.103, Kap 8; 53.103.02, Kap 3.2–3.3","strang":"Pistole","woche":6,"art":"verstehen","baut":[60,46]},{"nr":62,"kurz":"LN 2–6","titel":"Schiesstraining (LN 2-6)","l":"4","regl":"53.103.02, Kap 4.1, 5.1; 53.103, Kap 9.1–9.5","strang":"Pistole","woche":7,"art":"festigen","baut":[61]},{"nr":63,"kurz":"Wettschiessen 25m","titel":"Wettschiessen 25m","l":"1","regl":"","strang":"Pistole","woche":8,"art":"verstehen","baut":[62]},{"nr":44,"kurz":"Waffenwechsel","titel":"Waffenwechsel: Stgw, Pist, RSG","l":"2","regl":"53.103, Kap 9.6; 53.096, Kap 11.9","strang":"Pistole","woche":10,"art":"festigen","baut":[42,43,38]},{"nr":2,"kurz":"Rechtsgrundlagen","titel":"Rechtliche Grundlagen: Notwehr, Notwehrhilfe, Verhältnismässigkeit, Polizeibefugnisse VPA, ROE / ROB, KVR inkl Th Wachtdienst","l":"1","regl":"","strang":"Wachtdienst","woche":2,"art":"verstehen","baut":[1]},{"nr":32,"kurz":"Zwami Grundlagen","titel":"Zwami: Grundstellung, Waffenschutz, Gleitschritt, Ausweisen","l":"1","regl":"51.047, Kap 3.3.1–3.3.4; 51.301, Kap 5.4–5.5","strang":"Wachtdienst","woche":2,"art":"festigen","baut":[2]},{"nr":33,"kurz":"Blöcke, Abwehr","titel":"Blöcke, Befreiung, Abwehr","l":"1","regl":"51.047, Kap 3.3.5–3.3.7; 51.301, Kap 5.10","strang":"Wachtdienst","woche":3,"art":"festigen","baut":[32]},{"nr":34,"kurz":"Überwältigen","titel":"Überwältigen, Führen","l":"1","regl":"51.047, Kap 3.3.8–3.3.9","strang":"Wachtdienst","woche":4,"art":"festigen","baut":[33]},{"nr":35,"kurz":"Schliessen liegend","titel":"Schliessen liegend","l":"1","regl":"51.047, Kap 4.1–4.3.2","strang":"Wachtdienst","woche":4,"art":"festigen","baut":[34]},{"nr":36,"kurz":"Schliessen stehend","titel":"Schliessen stehend","l":"1","regl":"51.047, Kap 4.3.3–4.3.4","strang":"Wachtdienst","woche":5,"art":"festigen","baut":[35]},{"nr":37,"kurz":"Durchsuchung","titel":"Sicherheitsdurchsuchung inkl Beschlagnahmung","l":"1","regl":"51.301, Kap 5.6–5.9","strang":"Wachtdienst","woche":6,"art":"festigen","baut":[36]},{"nr":39,"kurz":"Personenkontrolle","titel":"Personenkontrolle","l":"1","regl":"51.301, Kap 5.1–5.6; 51.019.01, Ziff 39, 105","strang":"Wachtdienst","woche":6,"art":"festigen","baut":[37,22]},{"nr":40,"kurz":"Fahrzeugkontrolle","titel":"Fahrzeugkontrolle","l":"1","regl":"51.047, Kap 7.3.4–7.3.8; 51.301, Kap 5.7","strang":"Wachtdienst","woche":7,"art":"festigen","baut":[39]},{"nr":38,"kurz":"RSG 23","titel":"RSG 23: Sicherheit, Tragen, Einsatz, Hilfe","l":"1","regl":"51.047, Kap 5; 51.301, Kap 5.11.2, 7.2","strang":"Wachtdienst","woche":8,"art":"festigen","baut":[32]},{"nr":41,"kurz":"Entscheidungsdrill","titel":"Entscheidungsdrill","l":"2","regl":"51.301, Kap 7, Anh 5","strang":"Wachtdienst","woche":8,"art":"festigen","baut":[39,38]},{"nr":42,"kurz":"WD-Schiessen Stgw","titel":"WD-Schiessen Stgw","l":"2","regl":"51.301, Kap 4.4, 5.11.3, 6, Anh 3","strang":"Wachtdienst","woche":9,"art":"festigen","baut":[41,53]},{"nr":43,"kurz":"WD-Schiessen Pist","titel":"WD-Schiessen Pist","l":"2","regl":"51.301, Kap 5.11.3, 6, Anh 4","strang":"Wachtdienst","woche":10,"art":"festigen","baut":[41,62]},{"nr":65,"kurz":"HG Grundlagen","titel":"Grundlagen, Sicherheitsvorschriften inkl Test, Gefahrentraining, Vorbereiten Mark HG","l":"2","regl":"53.104, Kap 1, Ziff 19–21, 27–28, Kap 4","strang":"Handmunition","woche":2,"art":"festigen","baut":[45]},{"nr":66,"kurz":"HG LN 1","titel":"Handgranate: LN 1","l":"1","regl":"53.104, Ziff 16–18, 27, 34","strang":"Handmunition","woche":3,"art":"festigen","baut":[65]},{"nr":67,"kurz":"HG LN 2","titel":"Handgranate: LN 2","l":"1","regl":"53.104, Ziff 16, 35","strang":"Handmunition","woche":4,"art":"festigen","baut":[66]},{"nr":68,"kurz":"EUHG schulmässig","titel":"EUHG 11 schulmässig","l":"1","regl":"53.104, Ziff 29, 31, 44, 46","strang":"Handmunition","woche":4,"art":"festigen","baut":[66]},{"nr":69,"kurz":"EUHG gefechtsm.","titel":"EUHG 11 gefechtsmässig","l":"1","regl":"53.104, Ziff 30, 32, 35; 53.008.01, Kap 9.2.6","strang":"Handmunition","woche":5,"art":"festigen","baut":[68,26]},{"nr":70,"kurz":"IK","titel":"Einsatz der IK inkl schulmässig","l":"1","regl":"53.104, Kap 5–8; 53.008.01, Kap 9.2.5","strang":"Handmunition","woche":6,"art":"festigen","baut":[65]},{"nr":71,"kurz":"Nebelkörper","titel":"Einsatz Nebelkörper","l":"1","regl":"53.104, Kap 9; 53.008.01, Ziff 98–99","strang":"Handmunition","woche":6,"art":"festigen","baut":[65]},{"nr":94,"kurz":"Rak Pist","titel":"Rak Pist: Beleuchten, Signale","l":"","regl":"","strang":"Handmunition","woche":7,"art":"festigen","baut":[45]},{"nr":91,"kurz":"Sprengladungen","titel":"Sprengladungen: Sicherheit, Anbringen, Zünden","l":"","regl":"","strang":"Handmunition","woche":8,"art":"festigen","baut":[65]},{"nr":92,"kurz":"Breaching","titel":"Sprengladungen: Hindernis öffnen (Breaching)","l":"","regl":"","strang":"Handmunition","woche":12,"art":"festigen","baut":[91,84]},{"nr":110,"kurz":"Trp C","titel":"Truppchef (Trp C)","l":"","regl":"","strang":"Spezialisierung","woche":10,"art":"festigen","baut":[86,24]},{"nr":87,"kurz":"LMG Grundlagen","titel":"LMG: Grundlagen, Sicherheitsvorschriften, Manipulationen","l":"","regl":"","strang":"Spezialisierung","woche":11,"art":"festigen","baut":[47]},{"nr":88,"kurz":"LMG Schiessen","titel":"LMG: Schiessen, Stellungsbezug, Feuerleitung","l":"","regl":"","strang":"Spezialisierung","woche":11,"art":"festigen","baut":[87,51,25]},{"nr":111,"kurz":"LMg","titel":"Leichtes Maschinengewehr (LMg)","l":"","regl":"","strang":"Spezialisierung","woche":12,"art":"festigen","baut":[88]},{"nr":89,"kurz":"RGW Grundlagen","titel":"RGW: Grundlagen, Sicherheitsvorschriften, Manipulationen","l":"","regl":"","strang":"Spezialisierung","woche":13,"art":"festigen","baut":[45]},{"nr":90,"kurz":"RGW Schiessen","titel":"RGW: Schiessen gegen stehende und fahrende Fz","l":"","regl":"","strang":"Spezialisierung","woche":13,"art":"festigen","baut":[89,29]},{"nr":112,"kurz":"RGW","titel":"Rückstossfreier Granatwerfer (RGW)","l":"","regl":"","strang":"Spezialisierung","woche":14,"art":"festigen","baut":[90]},{"nr":109,"kurz":"Drohne","titel":"Drohne","l":"","regl":"","strang":"Spezialisierung","woche":15,"art":"festigen","baut":[28,18]},{"nr":95,"kurz":"Zf Schiessen","titel":"Zf: Beobachten, Zielbezeichnung, Schiessen","l":"","regl":"","strang":"Spezialisierung","woche":15,"art":"festigen","baut":[29,51]},{"nr":93,"kurz":"Mw Beleuchten","titel":"6 cm Mw: Beleuchten (Stellung, Feuerkommando)","l":"","regl":"","strang":"Spezialisierung","woche":16,"art":"festigen","baut":[65,28]},{"nr":96,"kurz":"Fahrer MTF","titel":"Fahrer Mannschaftstransporter","l":"","regl":"","strang":"Spezialisierung","woche":17,"art":"festigen","baut":[4]},{"nr":97,"kurz":"Fahrer GMTF","titel":"Fahrer GMTF","l":"","regl":"","strang":"Spezialisierung","woche":17,"art":"festigen","baut":[96]},{"nr":98,"kurz":"SPz Fahrer, RS","titel":"SPz: Fahrer und Richtschütze","l":"","regl":"","strang":"Spezialisierung","woche":18,"art":"festigen","baut":[97,29]}]};
@@ -128,6 +136,8 @@ const IC = {
  x: '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  xs: '<svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  bin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+ lf: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+ rt: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
  up: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
  dn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
  chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
@@ -136,9 +146,8 @@ const IC = {
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const clone = o => JSON.parse(JSON.stringify(o));
 
-/* Datenmodell: { wochen, straenge:[{name, zu, ids:[nr…]}], k:{nr:{…}} } */
+/* Datenmodell: { wochen, straenge:[{name, ids:[nr…]}], k:{nr:{…}} }; Reihenfolge im Strang = Lernpfad */
 function fromFile(j) {
   if (Array.isArray(j)) j = { kompetenzen: j };
   if (!j || !Array.isArray(j.kompetenzen)) throw new Error('kein Kompetenzkatalog');
@@ -155,14 +164,12 @@ function toFile(S) {
   return { format: 'kompetenzkatalog', version: 1, stand: new Date().toISOString().slice(0, 10), wochen: S.wochen, straenge: S.straenge.map(s => s.name),
     kompetenzen: S.straenge.flatMap(s => s.ids.map(n => { const o = S.k[n]; const r = { nr: o.nr, kurz: o.kurz, titel: o.titel, l: o.l, regl: o.regl, strang: s.name, woche: o.woche, art: o.art, baut: o.baut }; if (o.neu) r.neu = true; return r; })) };
 }
-let S, UNDO = [];
+let S, UNDO = [], SEL = null, LINK = false, QUERY = '';
 try { const t = localStorage.getItem(KEY); S = t ? JSON.parse(t) : null; } catch (e) { S = null; }
 if (!S || !S.k || !S.straenge) S = fromFile(BASIS);
-let ZU = new Set(); try { ZU = new Set(JSON.parse(localStorage.getItem(KEY + '.zu') || '[]')); } catch (e) {}
-const saveZu = () => { try { localStorage.setItem(KEY + '.zu', JSON.stringify([...ZU])); } catch (e) {} };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 function change(fn) { UNDO.push(JSON.stringify(S)); if (UNDO.length > 80) UNDO.shift(); fn(); save(); render(); }
-function undo() { if (!UNDO.length) return; S = JSON.parse(UNDO.pop()); save(); render(); if (dK.open) dK.close(); if (dS.open) dS.close(); }
+function undo() { if (!UNDO.length) return; S = JSON.parse(UNDO.pop()); if (SEL && !S.k[SEL]) SEL = null; save(); render(); if (dK.open) dK.close(); if (dS.open) dS.close(); }
 
 const strOf = nr => S.straenge.find(s => s.ids.includes(nr));
 const nextNr = () => Math.max(112, ...Object.keys(S.k).map(Number)) + 1;
@@ -170,33 +177,63 @@ const nextNr = () => Math.max(112, ...Object.keys(S.k).map(Number)) + 1;
 function prereq(nr) { const s = strOf(nr), i = s ? s.ids.indexOf(nr) : -1, r = new Set(S.k[nr].baut); if (i > 0) r.add(s.ids[i - 1]); return [...r].filter(n => S.k[n]); }
 const late = (nr, b) => S.k[b].woche > S.k[nr].woche;
 const bad = nr => prereq(nr).some(b => late(nr, b));
+const anc = (nr, s = new Set()) => { prereq(nr).forEach(q => { if (!s.has(q)) { s.add(q); anc(q, s); } }); return s; };
+const kids = nr => Object.keys(S.k).map(Number).filter(q => prereq(q).includes(nr));
 
-let QUERY = '';
+const B = $('#B');
 function render() {
   const q = QUERY.trim().toLowerCase();
-  const hit = o => !q || String(o.nr) === q || (o.kurz + ' ' + o.titel + ' ' + o.regl).toLowerCase().includes(q);
+  const hit = o => q && (String(o.nr) === q || (o.kurz + ' ' + o.titel + ' ' + o.regl).toLowerCase().includes(q));
+  const A = SEL ? anc(SEL) : null, K = SEL ? new Set(kids(SEL)) : null, Dp = SEL ? new Set(S.k[SEL].baut) : null;
   let h = '';
   S.straenge.forEach((s, si) => {
-    const ids = s.ids.filter(n => hit(S.k[n]));
-    if (q && !ids.length) return;
-    h += `<section data-s="${si}" class="${ZU.has(s.name) && !q ? 'zu' : ''}"><header><button class="ib tg" data-tg="${si}">${IC.chev}</button><button class="sn" data-sedit="${si}">${esc(s.name)}</button><span class="cnt">${s.ids.length}</span><button class="ib" data-addin="${si}" title="Neue Kompetenz">${IC.plus}</button></header><div class="rows" data-s="${si}">`;
-    ids.forEach(n => { const o = S.k[n];
-      h += `<div class="r${o.neu ? ' neu' : ''}" data-nr="${n}"><span class="h">${IC.grip}</span><span class="n">${n}</span><button class="k" data-edit="${n}" title="${esc(o.titel)}">${esc(o.kurz)}</button><span class="w${bad(n) ? ' x' : ''}">W${o.woche}</span><span class="a">${o.art === 'verstehen' ? IC.ver : IC.fest}</span></div>`; });
-    h += '</div></section>';
+    h += `<div class="col" data-s="${si}"><header><button class="sn" data-sedit="${si}" title="${esc(s.name)}">${esc(s.name)}</button><span class="cnt">${s.ids.length}</span></header><div class="lst" data-s="${si}">`;
+    s.ids.forEach(n => { const o = S.k[n];
+      const c = (o.neu ? ' neu' : '') + (hit(o) ? ' hit' : '') + (SEL === n ? ' sel' : A && A.has(n) ? ' anc' : K && K.has(n) ? ' kid' : '') + (Dp && Dp.has(n) ? ' dir' : '');
+      h += `<div class="t${c}" data-nr="${n}" title="${n} ${esc(o.kurz)}${o.titel ? ' · ' + esc(o.titel) : ''}"><span class="n">${n}</span><span class="k">${esc(o.kurz)}</span><span class="w${bad(n) ? ' x' : ''}">${o.woche}</span><i class="${o.art === 'verstehen' ? 'v' : ''}"></i></div>`; });
+    h += `<button class="ad" data-addin="${si}" title="Neue Kompetenz">${IC.plus}</button></div></div>`;
   });
-  if (!q) h += `<div id="addS"><button data-addstr title="Neuer Strang">${IC.plus}</button></div>`;
-  $('#L').innerHTML = h;
+  h += `<div class="nc"><button data-addstr title="Neuer Strang">${IC.plus}</button></div><svg id="ln"></svg>`;
+  B.style.gridTemplateColumns = `repeat(${S.straenge.length}, minmax(0,1fr)) 34px`;
+  B.innerHTML = h;
+  B.classList.toggle('dim', !!(SEL || q));
+  document.body.classList.toggle('hs', !!SEL); document.body.classList.toggle('lk', LINK);
+  $('#bL').classList.toggle('on', LINK);
+  if (SEL) $('#selT').textContent = SEL + ' ' + S.k[SEL].kurz;
   $('#tot').textContent = Object.keys(S.k).length + ' · ' + S.straenge.length + ' Stränge';
   $('#bU').disabled = !UNDO.length;
+  fit(); lines();
 }
+/* alles auf einen Bildschirm: Kachelhöhe nach längstem Strang */
+function fit() {
+  const mx = Math.max(1, ...S.straenge.map(s => s.ids.length)) + 1, l = B.querySelector('.lst');
+  if (!l) return; const H = l.clientHeight - 6;
+  const th = Math.max(10, Math.min(30, Math.floor((H + 1) / mx) - 1));
+  B.style.setProperty('--th', th + 'px'); B.style.setProperty('--fs', Math.max(9, Math.min(13, Math.round(th * .52))) + 'px');
+  const cw = l.clientWidth; document.body.classList.toggle('narrow', cw < 78);
+}
+/* Linien: «baut auf» der gewählten Kompetenz und was direkt darauf aufbaut */
+function lines() {
+  const sv = $('#ln'); if (!SEL || !sv) return; const R = B.getBoundingClientRect(), el = n => B.querySelector(`.t[data-nr="${n}"]`);
+  const me = el(SEL); if (!me) return; const m = me.getBoundingClientRect();
+  const pt = (r, tx) => { const cx = r.left + r.width / 2 - R.left, cy = r.top + r.height / 2 - R.top; return tx < cx ? [r.left - R.left, cy] : tx > cx + 1 ? [r.right - R.left, cy] : [cx, cy]; };
+  let h = '';
+  const ln = (a, b, red) => { const ra = el(a).getBoundingClientRect(), rb = el(b).getBoundingClientRect(); if (ra.left === rb.left) return;
+    const [x1, y1] = pt(ra, rb.left + rb.width / 2 - R.left), [x2, y2] = pt(rb, ra.left + ra.width / 2 - R.left), dx = (x2 - x1) / 2;
+    h += `<path d="M${x1} ${y1}C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}" fill="none" stroke="${red ? '#FF0000' : '#1D1D1D'}" stroke-width="1.6"${red ? ' stroke-dasharray="4 3"' : ''}/><circle cx="${x2}" cy="${y2}" r="2.6" fill="${red ? '#FF0000' : '#1D1D1D'}"/>`; };
+  S.k[SEL].baut.forEach(b => el(b) && ln(b, SEL, late(SEL, b)));
+  kids(SEL).forEach(k => S.k[k].baut.includes(SEL) && el(k) && ln(SEL, k, late(k, SEL)));
+  sv.innerHTML = h; void m;
+}
+addEventListener('resize', () => { fit(); const sv = $('#ln'); if (sv) sv.innerHTML = ''; lines(); });
 
 /* ---- Kompetenz bearbeiten ---- */
 const dK = $('#dK'), dS = $('#dS');
-let CUR = null, PICK = false;
-function openK(nr) { CUR = nr; PICK = false; drawK(); if (!dK.open) dK.showModal(); }
+let CUR = null;
+function openK(nr) { CUR = nr; drawK(); if (!dK.open) dK.showModal(); }
 function drawK() {
   const o = S.k[CUR]; if (!o) { dK.close(); return; }
-  const s = strOf(CUR), pre = prereq(CUR), si = S.straenge.indexOf(s), i = s.ids.indexOf(CUR), prev = i > 0 ? s.ids[i - 1] : null;
+  const s = strOf(CUR), si = S.straenge.indexOf(s);
   const chip = b => `<span class="chip${late(CUR, b) ? ' x' : ''}">${b} ${esc(S.k[b].kurz)} · W${S.k[b].woche}<button data-unbaut="${b}" title="Entfernen">${IC.xs}</button></span>`;
   dK.innerHTML = `<div class="dh"><b>${o.nr}</b><button class="ib del" data-delk title="Löschen">${IC.bin}</button><button class="ib" data-close title="Schliessen">${IC.x}</button></div>
   <div class="db">
@@ -207,19 +244,12 @@ function drawK() {
     <div class="f"><span>Soll-Woche</span><div class="stp"><button data-wk="-1">−</button><output id="wk">${o.woche}</output><button data-wk="1">+</button></div></div>
    </div>
    <div class="f"><span>Art</span><div class="seg"><button data-art="festigen" class="${o.art === 'festigen' ? 'on' : ''}">${IC.fest}festigen</button><button data-art="verstehen" class="${o.art === 'verstehen' ? 'on' : ''}">${IC.ver}verstehen</button></div></div>
-   <div class="f"><span>Baut auf</span><div class="chips">${prev != null && !o.baut.includes(prev) ? `<span class="chip${late(CUR, prev) ? ' x' : ''}" style="padding-right:10px;border-style:dotted">${prev} ${esc(S.k[prev].kurz)} · W${S.k[prev].woche}</span>` : ''}${o.baut.map(chip).join('')}<button class="chip pl" data-pick>${IC.plus.replace('width="20" height="20"', 'width="14" height="14"')}</button></div>
-   ${PICK ? `<div class="pick"><input id="pq" placeholder="Nr oder Name" autocomplete="off" style="font:inherit;padding:9px 11px;border:1px solid #BFBFBF;border-radius:10px;width:100%;margin-top:6px"><div class="pl-l" id="pl"></div></div>` : ''}</div>
+   ${o.baut.length ? `<div class="f"><span>Baut auf</span><div class="chips">${o.baut.map(chip).join('')}</div></div>` : ''}
    <div class="row2">
     <label class="f"><span>Lektionen</span><input data-k="l" value="${esc(o.l)}" inputmode="decimal"></label>
     <label class="f"><span>Reglement</span><input data-k="regl" value="${esc(o.regl)}"></label>
    </div>
   </div>`;
-  if (PICK) { const pq = $('#pq'); pq.focus(); pickList(''); pq.oninput = () => pickList(pq.value); }
-}
-function pickList(t) {
-  t = t.trim().toLowerCase(); const o = S.k[CUR];
-  const L = S.straenge.flatMap(s => s.ids).filter(n => n !== CUR && !o.baut.includes(n)).map(n => S.k[n]).filter(x => !t || String(x.nr).startsWith(t) || (x.kurz + ' ' + x.titel).toLowerCase().includes(t)).slice(0, 40);
-  $('#pl').innerHTML = L.map(x => `<button data-baut="${x.nr}"><small>${x.nr}</small>${esc(x.kurz)}</button>`).join('');
 }
 dK.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) return; const v = e.target.value;
   if (k === 'strang') { const to = S.straenge[+v]; change(() => { strOf(CUR).ids = strOf(CUR).ids.filter(n => n !== CUR); to.ids.push(CUR); }); drawK(); return; }
@@ -228,28 +258,27 @@ dK.addEventListener('click', e => { const b = e.target.closest('button'); if (e.
   if (b.dataset.wk) { change(() => { const o = S.k[CUR]; o.woche = Math.max(1, Math.min(99, o.woche + +b.dataset.wk)); }); drawK(); }
   else if (b.dataset.art) { change(() => { S.k[CUR].art = b.dataset.art; }); drawK(); }
   else if (b.dataset.unbaut) { change(() => { S.k[CUR].baut = S.k[CUR].baut.filter(n => n !== +b.dataset.unbaut); }); drawK(); }
-  else if (b.hasAttribute('data-pick')) { PICK = !PICK; drawK(); }
-  else if (b.dataset.baut) { change(() => { S.k[CUR].baut.push(+b.dataset.baut); }); PICK = false; drawK(); }
   else if (b.hasAttribute('data-delk')) { const o = S.k[CUR], refs = Object.values(S.k).filter(x => x.baut.includes(CUR)).length;
     if (!confirm(`Kompetenz ${o.nr} «${o.kurz}» löschen?` + (refs ? `\n${refs} Kompetenz(en) bauen darauf auf; der Verweis wird entfernt.` : ''))) return;
-    change(() => { const n = CUR; strOf(n).ids = strOf(n).ids.filter(x => x !== n); delete S.k[n]; Object.values(S.k).forEach(x => x.baut = x.baut.filter(y => y !== n)); }); dK.close(); }
+    const n = CUR; if (SEL === n) { SEL = null; LINK = false; }
+    change(() => { strOf(n).ids = strOf(n).ids.filter(x => x !== n); delete S.k[n]; Object.values(S.k).forEach(x => x.baut = x.baut.filter(y => y !== n)); }); dK.close(); }
   else if (b.hasAttribute('data-close')) dK.close(); });
 dK.addEventListener('close', () => { CUR = null; });
 
 function addK(si) {
-  const s = S.straenge[si == null ? 0 : si]; if (!s) return; const nr = nextNr();
+  const s = S.straenge[si]; if (!s) return; const nr = nextNr();
   const last = s.ids.length ? S.k[s.ids[s.ids.length - 1]] : null;
-  change(() => { S.k[nr] = { nr, kurz: 'Neue Kompetenz', titel: '', l: '', regl: '', woche: last ? last.woche : 1, art: 'festigen', baut: [], neu: true }; s.ids.push(nr); }); ZU.delete(s.name); saveZu(); render();
-  openK(nr); const i = dK.querySelector('[data-k="kurz"]'); i.focus(); i.select();
+  change(() => { S.k[nr] = { nr, kurz: 'Neue Kompetenz', titel: '', l: '', regl: '', woche: last ? last.woche : 1, art: 'festigen', baut: [], neu: true }; s.ids.push(nr); });
+  SEL = nr; LINK = false; render(); openK(nr); const i = dK.querySelector('[data-k="kurz"]'); i.focus(); i.select();
 }
 
-/* ---- Strang bearbeiten ---- */
+/* ---- Strang ---- */
 let CS = null;
 function openS(si) { CS = si; drawS(); if (!dS.open) dS.showModal(); }
 function drawS() { const s = S.straenge[CS];
-  dS.innerHTML = `<div class="dh"><b>Strang</b><button class="ib" data-mv="-1" title="Nach oben"${CS ? '' : ' disabled'}>${IC.up}</button><button class="ib" data-mv="1" title="Nach unten"${CS < S.straenge.length - 1 ? '' : ' disabled'}>${IC.dn}</button><button class="ib" data-sortw title="Nach Soll-Woche ordnen">${IC.sortw}</button><button class="ib del" data-dels title="Löschen"${s.ids.length ? ' disabled' : ''}>${IC.bin}</button><button class="ib" data-close>${IC.x}</button></div>
+  dS.innerHTML = `<div class="dh"><b>Strang</b><button class="ib" data-mv="-1" title="Nach links"${CS ? '' : ' disabled'}>${IC.lf}</button><button class="ib" data-mv="1" title="Nach rechts"${CS < S.straenge.length - 1 ? '' : ' disabled'}>${IC.rt}</button><button class="ib" data-sortw title="Nach Soll-Woche ordnen">${IC.sortw}</button><button class="ib del" data-dels title="Löschen"${s.ids.length ? ' disabled' : ''}>${IC.bin}</button><button class="ib" data-close>${IC.x}</button></div>
   <div class="db"><label class="f"><span>Name</span><input id="sname" value="${esc(s.name)}" maxlength="40"></label></div>`;
-  $('#sname').onchange = e => { const v = e.target.value.trim(); if (v && v !== s.name) change(() => { S.straenge[CS].name = v; }); };
+  $('#sname').onchange = e => { const v = e.target.value.trim(); if (v && S.straenge[CS] && v !== S.straenge[CS].name) change(() => { S.straenge[CS].name = v; }); };
 }
 dS.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === dS) { dS.close(); return; } if (!b || b.disabled) return;
   if (b.dataset.mv) { const j = CS + +b.dataset.mv; change(() => { const a = S.straenge; [a[CS], a[j]] = [a[j], a[CS]]; }); CS = j; drawS(); }
@@ -258,72 +287,68 @@ dS.addEventListener('click', e => { const b = e.target.closest('button'); if (e.
   else if (b.hasAttribute('data-close')) dS.close(); });
 dS.addEventListener('close', () => { const i = $('#sname'); if (i && i.value.trim() && S.straenge[CS] && i.value.trim() !== S.straenge[CS].name) { const v = i.value.trim(); change(() => { S.straenge[CS].name = v; }); } });
 
-/* ---- Ziehen ---- */
-let DR = null;
-function dragStart(e, row) {
-  e.preventDefault(); const r = row.getBoundingClientRect();
-  const ph = document.createElement('div'); ph.className = 'ph'; ph.style.height = r.height + 'px'; row.after(ph);
-  row.classList.add('drag'); Object.assign(row.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px' });
-  DR = { row, ph, dy: e.clientY - r.top, y: e.clientY, id: e.pointerId, hot: null };
-  document.body.appendChild(row); autoScroll();
+/* ---- Antippen / Ziehen ---- */
+let P = null, DR = null;
+function tap(nr) {
+  if (LINK && SEL && nr !== SEL) { change(() => { const o = S.k[SEL]; o.baut = o.baut.includes(nr) ? o.baut.filter(x => x !== nr) : o.baut.concat(nr); }); return; }
+  SEL = SEL === nr ? null : nr; if (!SEL) LINK = false; render();
 }
-function dragMove(e) { if (!DR || e.pointerId !== DR.id) return; DR.y = e.clientY; DR.row.style.top = (e.clientY - DR.dy) + 'px'; place(); }
-function place() {
-  const y = DR.y; let best = null;
-  document.querySelectorAll('#L section').forEach(sec => { const r = sec.getBoundingClientRect(); if (y >= r.top - 6 && y <= r.bottom + 6) best = sec; });
-  if (!best) { const secs = [...document.querySelectorAll('#L section')]; if (!secs.length) return; best = y < secs[0].getBoundingClientRect().top ? secs[0] : secs[secs.length - 1]; }
-  if (DR.hot && DR.hot !== best) DR.hot.classList.remove('hot');
-  DR.hot = best;
-  const rows = best.querySelector('.rows');
-  if (best.classList.contains('zu')) { best.classList.add('hot'); if (DR.ph.parentNode !== rows) rows.appendChild(DR.ph); return; }
-  best.classList.remove('hot');
-  const kids = [...rows.querySelectorAll('.r')]; let before = null;
-  for (const k of kids) { const r = k.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = k; break; } }
-  if (before) { if (DR.ph.nextSibling !== before) rows.insertBefore(DR.ph, before); } else if (DR.ph.parentNode !== rows || DR.ph.nextSibling) rows.appendChild(DR.ph);
+B.addEventListener('pointerdown', e => { const t = e.target.closest('.t'); if (!t || e.button > 0) return; e.preventDefault(); P = { t, x: e.clientX, y: e.clientY, id: e.pointerId }; });
+function dragStart(e) {
+  const row = P.t, r = row.getBoundingClientRect();
+  const ph = document.createElement('div'); ph.className = 'ph'; row.after(ph);
+  row.classList.add('drag'); Object.assign(row.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  DR = { row, ph, dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId, hot: null }; document.body.appendChild(row); $('#ln').innerHTML = '';
 }
-function autoScroll() { if (!DR) return; const m = 70, h = innerHeight; let v = 0;
-  if (DR.y < m + 60) v = -Math.ceil((m + 60 - DR.y) / 5); else if (DR.y > h - m) v = Math.ceil((DR.y - h + m) / 5);
-  if (v) { scrollBy(0, v); place(); } requestAnimationFrame(autoScroll); }
-function dragEnd(e) { if (!DR || (e && e.pointerId !== DR.id)) return;
-  const { row, ph, hot } = DR; const nr = +row.dataset.nr; DR = null; if (hot) hot.classList.remove('hot');
-  const rows = ph.parentNode, si = +rows.dataset.s;
-  const after = [...rows.children].slice(0, [...rows.children].indexOf(ph)).filter(x => x.classList.contains('r') && +x.dataset.nr !== nr).map(x => +x.dataset.nr);
-  const prevNr = after.length ? after[after.length - 1] : null;
-  row.remove(); ph.remove();
-  const from = strOf(nr), to = S.straenge[si];
-  const fi = from.ids.indexOf(nr), cur = to.ids.filter(x => x !== nr), ti = prevNr == null ? 0 : cur.indexOf(prevNr) + 1;
-  if (from === to && (fi === ti)) { render(); return; }
-  change(() => { from.ids = from.ids.filter(x => x !== nr); to.ids = to.ids.filter(x => x !== nr); to.ids.splice(ti, 0, nr); });
+addEventListener('pointermove', e => {
+  if (P && !DR && e.pointerId === P.id && Math.hypot(e.clientX - P.x, e.clientY - P.y) > 6) dragStart(e);
+  if (!DR || e.pointerId !== DR.id) return;
+  DR.row.style.left = (e.clientX - DR.dx) + 'px'; DR.row.style.top = (e.clientY - DR.dy) + 'px';
+  const cols = [...B.querySelectorAll('.col')]; let col = null, bd = 1e9;
+  cols.forEach(c => { const r = c.getBoundingClientRect(), d = e.clientX < r.left ? r.left - e.clientX : e.clientX > r.right ? e.clientX - r.right : 0; if (d < bd) { bd = d; col = c; } });
+  if (!col) return; if (DR.hot !== col) { DR.hot && DR.hot.classList.remove('hot'); col.classList.add('hot'); DR.hot = col; }
+  const l = col.querySelector('.lst'), ts = [...l.querySelectorAll('.t')]; let before = l.querySelector('.ad');
+  for (const k of ts) { const r = k.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { before = k; break; } }
+  if (DR.ph.nextSibling !== before) l.insertBefore(DR.ph, before);
+});
+function up(e) {
+  if (P && e.pointerId === P.id && !DR) { const nr = +P.t.dataset.nr; P = null; if (e.type === 'pointerup') tap(nr); return; }
+  P = null; if (!DR || e.pointerId !== DR.id) return;
+  const { row, ph, hot } = DR; DR = null; hot && hot.classList.remove('hot');
+  const nr = +row.dataset.nr, l = ph.parentNode, si = +l.dataset.s;
+  const pre = [...l.children].slice(0, [...l.children].indexOf(ph)).filter(x => x.classList.contains('t')).map(x => +x.dataset.nr);
+  const prevNr = pre.length ? pre[pre.length - 1] : null; row.remove(); ph.remove();
+  const from = strOf(nr), to = S.straenge[si], fi = from.ids.indexOf(nr), cur = to.ids.filter(x => x !== nr), ti = prevNr == null ? 0 : cur.indexOf(prevNr) + 1;
+  if (from === to && fi === ti) { render(); return; }
+  change(() => { from.ids = from.ids.filter(x => x !== nr); to.ids = cur; to.ids.splice(ti, 0, nr); });
 }
-document.addEventListener('pointermove', dragMove);
-document.addEventListener('pointerup', dragEnd);
-document.addEventListener('pointercancel', dragEnd);
-
-/* ---- Liste ---- */
-$('#L').addEventListener('pointerdown', e => { const h = e.target.closest('.h'); if (!h || e.button > 0 || QUERY.trim()) return; dragStart(e, h.closest('.r')); });
-$('#L').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.edit) openK(+b.dataset.edit);
-  else if (b.dataset.tg) { const s = S.straenge[+b.dataset.tg]; ZU.has(s.name) ? ZU.delete(s.name) : ZU.add(s.name); saveZu(); render(); }
-  else if (b.dataset.sedit) openS(+b.dataset.sedit);
+addEventListener('pointerup', up); addEventListener('pointercancel', up);
+B.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (!e.target.closest('.t') && SEL && !LINK) { SEL = null; render(); } return; }
+  if (b.dataset.sedit) openS(+b.dataset.sedit);
   else if (b.dataset.addin) addK(+b.dataset.addin);
   else if (b.hasAttribute('data-addstr')) { change(() => { let n = 'Neuer Strang', i = 2; while (S.straenge.some(s => s.name === n)) n = 'Neuer Strang ' + i++; S.straenge.push({ name: n, ids: [] }); }); openS(S.straenge.length - 1); const i = $('#sname'); i.focus(); i.select(); } });
-$('#add').onclick = () => { const s = $('#L section:not(.zu)'); addK(s ? +s.dataset.s : 0); };
+
+/* ---- Kopfzeile ---- */
+$('#bX').onclick = () => { SEL = null; LINK = false; render(); };
+$('#bL').onclick = () => { LINK = !LINK; render(); };
+$('#bEd').onclick = () => SEL && openK(SEL);
 $('#bU').onclick = undo;
-$('#bQ').onclick = () => { const on = !$('#qb').classList.contains('on'); $('#qb').classList.toggle('on', on); $('#bQ').classList.toggle('on', on); if (on) $('#q').focus(); else { QUERY = ''; $('#q').value = ''; render(); } };
+$('#bQ').onclick = () => { const q = $('#q'), on = !q.classList.contains('on'); q.classList.toggle('on', on); $('#bQ').classList.toggle('on', on); if (on) q.focus(); else { QUERY = ''; q.value = ''; render(); } };
 $('#q').oninput = e => { QUERY = e.target.value; render(); };
 $('#bH').onclick = () => $('#help').showModal();
 $('#help').addEventListener('click', e => { if (e.target === $('#help') || e.target.closest('[data-close]')) $('#help').close(); });
-$('#bReset').onclick = () => { if (confirm('Ausgangskatalog laden? Eigene Änderungen gehen verloren (Rückgängig bleibt möglich).')) { change(() => { S = fromFile(BASIS); }); $('#help').close(); } };
+$('#bReset').onclick = () => { if (confirm('Ausgangskatalog laden? Eigene Änderungen gehen verloren (Rückgängig bleibt möglich).')) { SEL = null; LINK = false; change(() => { S = fromFile(BASIS); }); $('#help').close(); } };
 $('#bE').onclick = () => { const d = new Date(), p = n => String(n).padStart(2, '0');
   const b = new Blob([JSON.stringify(toFile(S), null, 1)], { type: 'application/json' }), a = document.createElement('a');
   a.href = URL.createObjectURL(b); a.download = `Kompetenzkatalog_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
 $('#bI').onclick = () => $('#fI').click();
 $('#fI').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   f.text().then(t => { const N = fromFile(JSON.parse(t)); const n = Object.keys(N.k).length;
-    if (confirm(`${n} Kompetenzen in ${N.straenge.length} Strängen laden und den aktuellen Katalog ersetzen?`)) change(() => { S = N; }); })
+    if (confirm(`${n} Kompetenzen in ${N.straenge.length} Strängen laden und den aktuellen Katalog ersetzen?`)) { SEL = null; LINK = false; change(() => { S = N; }); } })
    .catch(err => alert('Datei nicht lesbar: ' + err.message)); };
-document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
-$('#hH').innerHTML = IC.grip; $('#hF').innerHTML = IC.fest; $('#hV').innerHTML = IC.ver; $('#hE').innerHTML = $('#bE').innerHTML; $('#hI').innerHTML = $('#bI').innerHTML;
+document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector('dialog[open]')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } else if (e.key === 'Escape' && SEL) { SEL = null; LINK = false; render(); } });
+$('#hL').innerHTML = $('#bL').innerHTML; $('#hEd').innerHTML = $('#bEd').innerHTML; $('#hE').innerHTML = $('#bE').innerHTML; $('#hI').innerHTML = $('#bI').innerHTML;
 render();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
