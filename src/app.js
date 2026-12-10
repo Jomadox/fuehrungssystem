@@ -2572,17 +2572,7 @@ function ausbSetMany(pids, th) {
   touch(); render();
 }
 const VBK = o => o.kat === 'Verband';
-/* ---- Lernweg: je Hauptkompetenz ein Pfad vom Sdt nach aussen, Subkompetenzen als Meilensteine ---- */
-const LW_DEP = { 2: [1], 3: [1], 4: [3], 5: [4], 6: [1], 7: [6], 8: [7], 9: [7], 10: [9], 11: [9], 12: [10], 13: [10], 14: [11, 12, 13, 22], 15: [3], 16: [4], 17: [16], 18: [16], 19: [4],
-  20: [1], 21: [20], 22: [1], 23: [3], 24: [23], 25: [20], 26: [25], 27: [22], 28: [27], 29: [27], 30: [3], 31: [30, 17],
-  32: [2], 33: [32], 34: [33], 35: [34], 36: [35], 37: [36], 38: [32], 39: [37, 22], 40: [39], 41: [39, 38], 42: [41, 53], 43: [41, 62], 44: [42, 43, 38],
-  45: [1], 47: [45], 48: [47], 49: [48], 50: [47], 46: [50], 51: [46, 49], 52: [51], 53: [51, 29], 54: [53], 55: [45],
-  56: [45], 57: [56], 58: [57], 59: [58], 60: [59], 61: [60, 46], 62: [61], 63: [62], 64: [56],
-  65: [45], 66: [65], 67: [66], 68: [66], 69: [68, 26], 70: [65], 71: [65],
-  72: [47], 73: [72, 50], 74: [73, 17], 75: [73], 76: [75, 31], 77: [75, 31], 78: [51], 87: [47], 88: [87, 51, 25], 89: [45], 90: [89, 29], 91: [65], 92: [91, 84], 93: [65, 28], 94: [45], 95: [29, 51], 96: [4], 97: [96], 98: [97, 29],
-  79: [25, 20], 80: [79, 52, 26], 81: [80, 21], 82: [79, 29], 83: [82, 80], 84: [81, 82], 85: [84], 86: [83, 22],
-  109: [28, 18], 110: [86, 24], 111: [88], 112: [90] };
-/* Stränge (Joshua 09.12.2026): wenige Pfade, je aufeinander aufbauend; jede Kompetenz = ein Meilenstein ([a, b] würde zusammenlegen, nur nach Rückfrage) */
+/* Kategorien des alten Katalogs (Termin-Kompetenzen, Status, Grfhr-Paket) */
 const LW_STR = [
   ['Sich schützen', [1, 3, 4, 6, 7, 8, 15, 16, 17, 18, 19, 5, 9, 10, 13, 11, 12, 14]],
   ['Beobachten & Melden', [20, 22, 27, 29, 28, 23, 24, 30, 31]],
@@ -2592,23 +2582,8 @@ const LW_STR = [
   ['Wachtdienst', [2, 32, 33, 34, 35, 36, 37, 39, 40, 38, 41, 42, 43]],
   ['Handmunition', [65, 66, 67, 68, 69, 70, 71, 94, 91, 92]],
   ['Spezialisierung', [110, 87, 88, 111, 89, 90, 112, 109, 95, 93, 96, 97, 98]]];
-/* nur verstehen (nicht festigen); alle übrigen Meilensteine sind zu festigen (drillen) */
-const LW_VER = new Set([2, 3, 4, 5, 16, 17, 18, 19, 27, 46, 50, 54, 61, 63, 73, 79]);
 LW_STR.forEach(([k, ms]) => ms.flat().forEach(n => { const o = STOFF_INF.find(x => x.nr === n); if (o) o.kat = k; }));
-let LW_G = null;
-function lwGraph() { if (LW_G) return LW_G;
-  const by = new Map(STOFF_INF.map(o => [o.nr, o])), kats = [], paths = {}, M = {}, pk = {};
-  LW_STR.forEach(([k, ms]) => { const P = ms.map(x => [].concat(x).filter(n => by.has(n))).filter(x => x.length); if (!P.length) return; kats.push(k);
-    paths[k] = P.map((ns, i) => { const m = { id: ns[0], ns, k, i, fest: ns.some(n => !LW_VER.has(n)) }; M[m.id] = m; ns.forEach(n => pk[n] = m); return m.id; }); });
-  STOFF_INF.forEach(o => { if (!pk[o.nr] && !VBK(o)) { const k = o.kat; if (!paths[k]) { paths[k] = []; kats.push(k); } const m = { id: o.nr, ns: [o.nr], k, i: paths[k].length, fest: !LW_VER.has(o.nr) }; M[m.id] = m; pk[o.nr] = m; paths[k].push(m.id); } });
-  return LW_G = { by, kats, paths, M, pk }; }
-/* Stand eines Meilensteins für eine Person: ok (alle pflichtigen Nrn erfüllt), np (keine pflichtig) oder '' */
-/* Soll-Woche je Kompetenz (D.meta.lwWo, Woche 1 = Woche ab D.meta.lwStart) */
-const lwWo = id => (D.meta.lwWo || {})[id] || 0;
 const lwWoNow = () => { const s = D.meta.lwStart; if (!s) return 0; const d = (new Date(new Date().toDateString()) - new Date(s + 'T00:00')) / 864e5; return d < 0 ? 0 : Math.floor(d / 7) + 1; };
-const lwMs = (pid, id) => { const st = lwGraph().M[id].ns.map(n => ausbGet(pid, String(n))).filter(t => t !== 'np'); return !st.length ? 'np' : st.every(t => t === 'ok') ? 'ok' : ''; };
-const lwMsSet = (pid, id, val) => lwGraph().M[id].ns.forEach(n => { if (ausbGet(pid, String(n)) !== 'np') lwSet(pid, n, val); });
-const LW_IFE = '<svg viewBox="0 0 24 24" width="18" height="18"><rect x="4" y="4" width="16" height="16" rx="3" fill="#1D1D1D"/><path d="M8 12.5l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>', LW_IVE = '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#1D1D1D" stroke-width="2"/><circle cx="12" cy="12" r="2.6" fill="#1D1D1D"/></svg>';
 function lwSet(pid, nr, val) { const id = ausbId(pid, String(nr)); let r = D.ausb.find(x => x.id === id); if (!r) { if (!val) return; r = NEW({ id, pid, thema: String(nr), st: '' }); D.ausb.push(r); } if (!canEdit('ausb', r)) return; if (r.st !== val) { r.st = val; stamp(r); } }
 /* Sdt: Kopf und Schultern mit Helm, Flecktarn, ohne Gesicht (Schwarz-Weiss) */
 const lwSdt = id => { const B = 'M-38 40C-38 25-27 18-13 16h26c14 2 25 9 25 24z', H = 'M-18 2C-20-19-11-31 0-31S20-19 18 2c-5-3-31-3-36 0z';
@@ -2620,107 +2595,133 @@ const lwSdt = id => { const B = 'M-38 40C-38 25-27 18-13 16h26c14 2 25 9 25 24z'
 <path d="${H}" fill="none" stroke="#1D1D1D" stroke-width="3" stroke-linejoin="round"/>`; };
 const lwSig = n => `<rect x="-30" y="-19" width="60" height="38" fill="#fff" stroke="#1D1D1D" stroke-width="3.5"/><path d="M-30-19L30 19M30-19L-30 19" stroke="#1D1D1D" stroke-width="3"/>${n ? `<text y="-27" text-anchor="middle" class="lw-sz">${n}</text>` : ''}`;
 const lwRing = v => `<svg class="lw-mr" viewBox="0 0 36 36" width="26" height="26"><circle cx="18" cy="18" r="14" fill="none" stroke="#E5E5E5" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#1D1D1D" stroke-width="5" stroke-dasharray="${(87.96 * v / 100).toFixed(1)} 87.96" transform="rotate(-90 18 18)"/></svg>`;
-/* Wochenraster: Spalten = Ausbildungswochen, Zeilen = Stränge, Kachel = Kompetenz in ihrer Soll-Woche, Pfeil = baut auf */
+/* ---- Kompetenzkreis nach Stoffplan Inf (Joshua 10.12.2026): Kern = Grundlagen (0), Ring 1 = Familie, Ring 2 = Kompetenz, Ring 3 = Teilkompetenz ---- */
 const LW_W = 18;
-const lwDeps = id => { const G = lwGraph(), m = G.M[id], prev = m.i ? [G.paths[m.k][m.i - 1]] : [], x = m.ns.flatMap(n => LW_DEP[n] || []).map(n => G.pk[n]).filter(q => q && q.k !== m.k).map(q => q.id); return [...new Set(prev.concat(x))]; };
-let LW_DP = null;
-const lwDepth = id => { const D0 = LW_DP || (LW_DP = {}); if (D0[id] != null) return D0[id]; D0[id] = 0; const d = lwDeps(id); return D0[id] = d.length ? 1 + Math.max(...d.map(lwDepth)) : 0; };
-const lwSug = id => { const G = lwGraph(), mx = Math.max(...Object.keys(G.M).map(k => lwDepth(+k))); return 1 + Math.round(lwDepth(id) * (LW_W - 1) / (mx || 1)); };
-const lwWk = id => lwWo(id) || lwSug(id);
-const lwAnc = (id, s = new Set()) => { lwDeps(id).forEach(q => { if (!s.has(q)) { s.add(q); lwAnc(q, s); } }); return s; };
-const lwKids = id => Object.keys(lwGraph().M).map(Number).filter(q => lwDeps(q).includes(id));
 const lwWoD = w => { const s = D.meta.lwStart; if (!s) return ''; const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + 7 * (w - 1)); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
-const lwCW = () => isMob() || (window.matchMedia && matchMedia('(max-width:700px)').matches) ? 108 : 146;
-const LW_HW = 46, LW_TH = 36, LW_HH = 40;
-const LW_FLAG = '<svg viewBox="0 0 24 24" width="12" height="12" fill="#FF0000"><path d="M5 21V3h12l-2.5 4L17 11H7v10z"/></svg>';
+const KK_SP = [
+  ['0', 'Grundlagen', ['Umgangsformen', 'Militärisches Leben', 'Materielle Vorbereitung', 'Einsatzvorbereitung (EV) / Wiedererstellung der Einsatzbereitschaft (WEB)', 'Rechtliche Grundlagen']],
+  ['1.1', 'Überleben', ['Leben im Feld', 'Tarnung', 'Verhalten mit UAV / UGV', 'Explosive Hazards', 'ABC-Schutzmaske', ['Sanitätsdienst', ['CUF', 'MARCH']]]],
+  ['1.2', 'Bewegen', ['Karte & Bussole', 'Geländeangepasstes Bewegen', 'Winkel öffnen', 'Stellungswahl & -wechsel']],
+  ['1.3', 'Wirken', [['Grundlagen', ['Distanzen bestimmen', 'Schiesssequenz in 7 Schritten', '5 Grundsätze des Schiessens']], ['Zwangsmittel', ['Grundlagen', 'Blöcke & Schläge', 'Überwältigen', 'Schliessen', 'Personendurchsuchung']],
+    ['Stgw, Pist, GWA, LLM', ['Sicherheitsvorschriften & Waffenkenntnis', 'Manipulationen', '(Einschiessen)', 'Treffen (LD / KD)', 'Parkdienst', 'Trockendrill']], ['Handwurfmunition (HG, NBK, IK)', ['Sicherheitsvorschriften', 'Treffen (LN1)']], 'Waffenwechsel', 'Entscheiden']],
+  ['1.4', 'Verband', ['Kommunizieren, Melden, Fk-Sprache', 'Taktische Grundprinzipien', 'Gefechtszeichen & Beschriftungen', '§1.4.1', 'Eigenschutz & Formationen', 'Koordiniertes Feuer', 'Feuer & Bewegung', 'Verhalten bei gn Kontakt', 'Feuer & Bewegung', 'Personenkontrolle', 'Fahrzeugkontrolle', 'Eindringtechnik', 'Einbruch in ein Gebäude', 'Treppentechnik', 'Spezialisation im Verband']],
+  ['1.5', 'Spezialisieren', [['LMG', ['Sicherheitsvorschriften & Waffenkenntnis', 'Manipulationen', 'Einschiessen', 'Treffen (LD / KD)', 'Parkdienst']], ['RGW', ['Sicherheitsvorschriften & Waffenkenntnis', 'Manipulationen', 'Treffen stehende Ziele / bewegliche Ziele', 'Parkdienst']],
+    ['Drohne', ['Sicherheitsvorschriften', 'Vorbereitung', 'Fliegen', 'Gezielter Einsatz Sensorik', 'Wartung']], ['Kdo', ['SE-135 laden & betreiben', 'SE-235 laden & betreiben', 'Fernantenne', 'WBG-Midragen', 'Befehlen (Struktur & Präsentation)', '3 Produkte der Fhr inkl Signaturen', 'Lagemeldung', 'Feldtelefon']]]]];
+const KK_K = { 'Einsatzvorbereitung (EV) / Wiedererstellung der Einsatzbereitschaft (WEB)': 'EV / WEB', 'Militärisches Leben': 'Mil Leben', 'Materielle Vorbereitung': 'Mat Vorbereitung', 'Rechtliche Grundlagen': 'Recht', 'Sicherheitsvorschriften & Waffenkenntnis': 'Sicherheit & Waffenkenntnis', 'Handwurfmunition (HG, NBK, IK)': 'Handwurfmun', 'Treffen stehende Ziele / bewegliche Ziele': 'Treffen steh / bewegl', 'Kommunizieren, Melden, Fk-Sprache': 'Kommunizieren, Melden', 'Befehlen (Struktur & Präsentation)': 'Befehlen', '3 Produkte der Fhr inkl Signaturen': '3 Produkte der Fhr' };
+/* pflichtige Funktionen (Vorgabe; Kdt ändert je Kompetenz, gilt für alles darunter) */
+const KK_FN0 = { '1.5.1': ['LMG'], '1.5.2': ['RGW'], '1.5.3': ['DRO'] };
+let KK_C = null, KK_CK = '';
+function kkCat() { const key = JSON.stringify(D.meta.kkNeu || []); if (KK_C && KK_CK === key) return KK_C;
+  const N = {}, fam = [], add = (id, t, p, l, g, neu) => { N[id] = { id, t, p, l, k: [], g, neu }; if (p) N[p].k.push(id); };
+  KK_SP.forEach(([fid, ft, items]) => { const lv = fid === '0' ? 0 : 1; add(fid, ft, null, lv); if (lv) fam.push(fid); let i = 0, g = '';
+    items.forEach(it => { if (typeof it === 'string' && it[0] === '§') { g = it.slice(1); return; } const [t, sub] = Array.isArray(it) ? it : [it], id = fid + '.' + (++i);
+      add(id, t, fid, lv ? 2 : 0, g); (sub || []).forEach((s, j) => add(id + '.' + (j + 1), s, id, 3)); }); });
+  (D.meta.kkNeu || []).forEach(x => { if (N[x.p] && !N[x.id]) add(x.id, x.t, x.p, N[x.p].l === 1 ? 2 : 3, '', true); });
+  KK_CK = key; return KK_C = { N, fam, ids: Object.keys(N).filter(id => id !== '0') }; }
+const kkLeaf = id => !kkCat().N[id].k.length && id !== '0' && kkCat().N[id].l !== 1;
+const kkLeaves = id => { const N = kkCat().N, o = [], w = x => { if (kkLeaf(x)) o.push(x); else N[x].k.forEach(w); }; w(id); return o; };
+const kkFnOf = id => { const N = kkCat().N, m = D.meta.kkFn || {}; for (let x = id; x; x = N[x] && N[x].p) { if (m[x]) return m[x]; if (KK_FN0[x]) return KK_FN0[x]; } return []; };
+const kkPfl = (p, id) => { const l = kkFnOf(id); if (!l.length) return true; const f = fnOf(p.funktion); return !!f && l.includes(f[0]); };
+const kkTh = id => 'k:' + id;
+const kkWo = id => (D.meta.kkWo || {})[id] || 0;
+const kkMeta = (k, f) => { D.meta[k] = f(Object.assign({}, D.meta[k] || {})); D.meta.upd = nowISO(); touch(); };
+/* Woche zuteilen: alle Blätter darunter; sind schon alle in dieser Woche, wird sie entfernt */
+const kkWoSet = (id, w) => kkMeta('kkWo', m => { const L = kkLeaves(id), off = L.every(x => m[x] === w); L.forEach(x => { if (off) delete m[x]; else m[x] = w; }); return m; });
+const kkFnSet = (id, f) => kkMeta('kkFn', m => { const N = kkCat().N, cur = kkFnOf(id), sub = x => { N[x].k.forEach(y => { delete m[y]; sub(y); }); }; sub(id);
+  m[id] = f === '' ? [] : cur.includes(f) ? cur.filter(x => x !== f) : cur.concat(f); return m; });
+function kkSet(pid, id, val) { const p = D.personen.find(x => x.id === pid); if (!p) return; kkLeaves(id).forEach(x => { if (kkPfl(p, x)) lwSet(pid, kkTh(x), val); }); }
+/* Geometrie (Winkel ab oben im Uhrzeigersinn) */
+const KK_R = { c: 54, g0: 58, g1: 116, f0: 122, f1: 180, b0: 186, b1: 316, s0: 322, s1: 476 };
+const kkP = (r, a) => { const t = a * Math.PI / 180; return [+(r * Math.sin(t)).toFixed(1), +(-r * Math.cos(t)).toFixed(1)]; };
+const kkSeg = (r0, r1, a0, a1) => { const L = a1 - a0 > 180 ? 1 : 0, A = kkP(r1, a0), B = kkP(r1, a1), C = kkP(r0, a1), E = kkP(r0, a0); return `M${A}A${r1} ${r1} 0 ${L} 1 ${B}L${C}A${r0} ${r0} 0 ${L} 0 ${E}Z`; };
+const kkWrap = (s, n, nl) => { const w = String(s).split(' '), L = ['']; w.forEach(x => { const c = L[L.length - 1]; if (!c) L[L.length - 1] = x; else if ((c + ' ' + x).length <= n) L[L.length - 1] = c + ' ' + x; else L.push(x); });
+  if (L.length > nl) { L.length = nl; L[nl - 1] += '…'; } return L.map(x => x.length > n + 1 ? x.slice(0, Math.max(1, n - 1)) + '…' : x); };
+function kkLay() { const { N, fam } = kkCat(), A = {}, wt = id => kkLeaf(id) ? 1 : N[id].k.reduce((s, x) => s + wt(x), 0);
+  const G = N['0'].k; G.forEach((id, i) => A[id] = [i * 360 / G.length, (i + 1) * 360 / G.length]);
+  const tot = fam.reduce((s, f) => s + Math.max(1, wt(f)), 0), gap = 1.6, u = (360 - gap * fam.length) / tot; let a = gap / 2;
+  const put = (id, a0) => { const w = Math.max(1, wt(id)) * u; A[id] = [a0, a0 + w]; let b = a0; N[id].k.forEach(x => { put(x, b); b = A[x][1]; }); };
+  fam.forEach(f => { put(f, a); a = A[f][1] + gap; }); return A; }
 function viewAusbildung() {
-  const G = lwGraph(), d = mobDrill('akM', 'Kompetenz'), { z, g, p } = d;
+  const C = kkCat(), N = C.N, A = kkLay(), R = KK_R, d = mobDrill('akM', 'Kompetenz'), { z, g, p } = d;
   const mem = gr => D.personen.filter(x => x.gruppeId === gr.id && !noAusb(x));
   const ps = p ? [p] : g ? mem(g) : z ? z.gruppen.flatMap(mem) : d.zs.flatMap(x => x.gruppen.flatMap(mem));
   if (!ps.length && !d.zs.length) return `<div class="card"><h2 class="ak-h2">Kompetenz</h2>${emptyPg(GL_IC, 'data-emgl="1"', 'Gliederung')}</div>`;
-  const ed = p ? inZug(g.id) : g ? inZug(g.id) : z ? inZug(z.id) : isKp(), woEd = isKp();
-  const ids = Object.keys(G.M).map(Number), S = {};
-  ids.forEach(id => { let n = 0, R = 0; ps.forEach(x => { const t = lwMs(x.id, id); if (t !== 'np') { R++; if (t === 'ok') n++; } }); S[id] = { n, R, lack: R - n, done: !R || n * 2 >= R, st: p ? lwMs(p.id, id) : '' }; });
-  const done = id => S[id].done, wN = lwWoNow(), sel = G.M[ui.lwSel] ? ui.lwSel : null;
-  const anc = sel ? lwAnc(sel) : new Set(), dsc = new Set(sel ? lwKids(sel) : []), onP = id => id === sel || anc.has(id) || dsc.has(id);
-  const nx = id => S[id].R && !done(id) && lwDeps(id).every(done), od = id => wN && S[id].R && !done(id) && lwWk(id) < wN;
-  const W = Math.max(LW_W, ...ids.map(lwWk)), cw = lwCW();
-  /* Lage der Kacheln: je Strang eine Zeile, in der Zelle der Woche gestapelt */
-  const pos = {}, rows = G.kats.map(k => { const c = {}; G.paths[k].forEach(id => { const w = lwWk(id); c[w] = (c[w] || 0) + 1; pos[id] = { w, j: c[w] - 1, k }; }); return { k, n: Math.max(1, ...Object.values(c)) }; });
-  let y = LW_HH; rows.forEach(r => { r.y = y; r.h = 14 + r.n * (LW_TH + 5); y += r.h; }); const H = y, Wd = LW_HW + W * cw;
-  const ry = {}; rows.forEach(r => ry[r.k] = r.y);
-  const tx = id => LW_HW + (pos[id].w - 1) * cw + 5, ty = id => ry[pos[id].k] + 8 + pos[id].j * (LW_TH + 5);
-  let h = `<div class="lw2-sc"><div class="lw2-g${sel ? ' hs' : ''}" style="width:${Wd}px;height:${H}px;--cw:${cw}px">`;
-  h += `<div class="lw2-hd"><div class="lw2-co">${p ? `<svg viewBox="-40 -34 80 76" width="34" height="34">${lwSdt('lwc')}</svg>` : `<svg viewBox="-34 -34 68 60" width="34" height="30">${lwSig(g ? '●●' : z ? '●●●' : 'I')}</svg>`}</div>${Array.from({ length: W }, (_, i) => `<div class="lw2-wk${i + 1 === wN ? ' now' : i + 1 < wN ? ' past' : ''}" style="left:${LW_HW + i * cw}px"><b>${i + 1}</b><small>${lwWoD(i + 1)}</small></div>`).join('')}</div>`;
-  if (wN && wN <= W) h += `<div class="lw2-now" style="left:${LW_HW + (wN - 1) * cw}px;top:${LW_HH}px;height:${H - LW_HH}px"></div>`;
-  rows.forEach((r, i) => { h += `<div class="lw2-row${i % 2 ? ' odd' : ''}" style="top:${r.y}px;height:${r.h}px"><button class="lw2-rh" data-lwfoc="${esc(r.k)}" title="${esc(r.k)}" style="height:${r.h}px">${akIc(r.k, 22)}</button></div>`; });
-  /* Pfeile: Voraussetzung → Kompetenz; rot gestrichelt = Woche passt nicht zum Aufbau */
-  let s = `<svg class="lw2-ar" width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}"><defs><marker id="lwah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4 0 8z" fill="#808080"/></marker><marker id="lwahr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4 0 8z" fill="#FF0000"/></marker></defs>`;
-  ids.forEach(id => lwDeps(id).forEach(q => { const bad = lwWk(q) > lwWk(id), on = sel && ((anc.has(q) && (anc.has(id) || id === sel)) || (q === sel && dsc.has(id))), same = pos[q].k === pos[id].k; if (!on && !bad && (sel || !same)) return;
-    const x0 = tx(q) + cw - 10, y0 = ty(q) + LW_TH / 2, x1 = tx(id), y1 = ty(id) + LW_TH / 2, dx = Math.max(24, Math.abs(x1 - x0) * .45);
-    const dd = x1 > x0 + 4 ? `M${x0} ${y0}C${x0 + dx} ${y0} ${x1 - dx} ${y1} ${x1} ${y1}` : `M${x0} ${y0}C${x0 + 30} ${y0} ${x0 + 30} ${(y0 + y1) / 2} ${(x0 + x1) / 2 + 10} ${(y0 + y1) / 2}S${x1 - 30} ${y1} ${x1} ${y1}`;
-    s += `<path class="lw2-a${same ? '' : ' x'}${bad ? ' bad' : ''}${on ? ' on' : ''}" d="${dd}" marker-end="url(#${bad || on ? 'lwahr' : 'lwah'})"/>`; }));
-  h += s + '</svg>';
-  ids.forEach(id => { const M0 = G.M[id], S0 = S[id], np = !S0.R, o = G.by.get(id);
-    const cls = ['lw2-t', M0.fest ? 'fe' : 've', np ? 'np' : !S0.lack ? 'ok' : S0.done ? 'gros' : '', od(id) ? 'od' : nx(id) ? 'nx' : '', lwWo(id) ? '' : 'sug', id === sel ? 'sel' : '', sel && !onP(id) ? 'dim' : ''].filter(Boolean).join(' ');
-    h += `<button class="${cls}" data-lwn="${id}" style="left:${tx(id)}px;top:${ty(id)}px;width:${cw - 10}px" title="${esc(M0.ns.map(n => n + ' ' + G.by.get(n).titel).join(' · '))}${p || np ? '' : ` · ${S0.n}/${S0.R}`}"><i></i>${lwDepth(id) === 0 ? LW_FLAG : ''}<span>${esc(akKurz(o))}</span>${!p && S0.lack && S0.n ? `<b>${S0.lack}</b>` : ''}</button>`; });
-  h += `</div></div>`;
-  /* Kopf: Verband/Sdt wählen, Werkzeuge */
-  const pct = l => { let n = 0, R = 0; l.forEach(x => ids.forEach(id => { const t = lwMs(x.id, id); if (t !== 'np') { R++; if (t === 'ok') n++; } })); return R ? Math.round(100 * n / R) : 0; };
+  const ed = p ? inZug(g.id) : g ? inZug(g.id) : z ? inZug(z.id) : isKp(), kp = isKp(), pe = kp && ui.kkEd;
+  const AM = new Map((D.ausb || []).map(r => [r.id, r.st])), st = (x, id) => !kkPfl(x, id) ? 'np' : AM.get(ausbId(x.id, kkTh(id))) || '';
+  const S = {}, LV = {}; C.ids.forEach(id => { let n = 0, r = 0; (LV[id] = kkLeaves(id)).forEach(l => ps.forEach(x => { const t = st(x, l); if (t !== 'np') { r++; if (t === 'ok') n++; } })); S[id] = { n, R: r }; });
+  const wN = lwWoNow(), wS = ui.kkW != null ? ui.kkW : wN, sel = N[ui.kkSel] && ui.kkSel !== '0' ? ui.kkSel : null, zf = N[ui.kkZ] ? ui.kkZ : null;
+  const wks = id => [...new Set(LV[id].map(kkWo).filter(Boolean))].sort((a, b) => a - b);
+  const W = Math.max(LW_W, ...Object.values(D.meta.kkWo || {}));
+  /* Kacheln */
+  let s = '', tx = '';
+  const tile = (id, r0, r1) => { const [a0, a1] = A[id], n = N[id], rm = (r0 + r1) / 2, pa = 1.6 / rm * 57.3, b0 = a0 + pa, b1 = Math.max(b0 + .2, a1 - pa), am = (a0 + a1) / 2, S0 = S[id];
+    const wl = wks(id), inW = wS && wl.includes(wS), fW = inW && LV[id].every(x => kkWo(x) === wS), tc = (S0.R ? '' : ' np') + (fW && n.l !== 1 ? ' w' : ''), cls = ['kk-t', 'l' + n.l, inW ? (fW ? 'w' : 'wp') : wl.length ? 'wo' : '', !S0.R ? 'np' : '', id === sel ? 'sel' : ''].filter(Boolean).join(' ');
+    s += `<g class="${cls}" data-kkn="${id}"><title>${esc(n.t)}${wl.length ? ' · W' + wl.join(', ') : ''}${S0.R ? ` · ${S0.n}/${S0.R}` : ''}</title><path d="${kkSeg(r0, r1, b0, b1)}"/>`;
+    if (n.l !== 1 && S0.R) { const f = S0.n / S0.R, q0 = r1 - 7, q1 = r1 - 2; s += `<path class="kk-bb" d="${kkSeg(q0, q1, b0 + .4, b1 - .4)}"/>${f ? `<path class="kk-bf${f * 2 >= 1 ? '' : ' lo'}" d="${kkSeg(q0, q1, b0 + .4, b0 + .4 + (b1 - b0 - .8) * f)}"/>` : ''}`; }
+    s += '</g>';
+    const lab = KK_K[n.t] || n.t, len = (b1 - b0) / 57.3 * rm;
+    if (n.l <= 1) { const fs = Math.max(7, Math.min(n.l ? 14 : 11, len / ((lab.length + 1) * .62))), up = am < 90 || am > 270, rb = up ? rm - fs * .35 : rm + fs * .35, P0 = kkP(rb, up ? b0 : b1), P1 = kkP(rb, up ? b1 : b0), lb = kkWrap(lab, Math.floor(len / (fs * .58)), 1)[0];
+      tx += `<path id="kkp${id.replace(/\./g, '_')}" d="M${P0}A${rb} ${rb} 0 0 ${up ? 1 : 0} ${P1}" fill="none"/><text class="kk-x l${n.l}${tc}" font-size="${fs}"><textPath href="#kkp${id.replace(/\./g, '_')}" startOffset="50%" text-anchor="middle">${esc(lb)}</textPath></text>`; }
+    else { const fs = Math.max(7, Math.min(12.5, len * .42)), nl = len >= fs * 2.3 ? 2 : 1, L = kkWrap(lab, Math.floor((r1 - r0 - 14) / (fs * .56)), nl), [x, y] = kkP(rm - 2, am), rot = am < 180 ? am - 90 : am + 90;
+      tx += `<text class="kk-x${tc}" font-size="${fs.toFixed(1)}" transform="translate(${x} ${y}) rotate(${rot.toFixed(1)})" text-anchor="middle">${L.map((l, i) => `<tspan x="0" y="${((i - (L.length - 1) / 2) * fs * 1.1 + fs * .35).toFixed(1)}">${esc(l)}</tspan>`).join('')}</text>`; } };
+  N['0'].k.forEach(id => tile(id, R.g0, R.g1));
+  C.fam.forEach(f => { tile(f, R.f0, R.f1); N[f].k.forEach(b => { if (N[b].k.length) { tile(b, R.b0, R.b1); N[b].k.forEach(x => tile(x, R.s0, R.s1)); } else tile(b, R.b0, R.s1); }); });
+  /* Ausschnitt: Familie heranzoomen */
+  let vb = '-490 -490 980 980'; if (zf) { const [a0, a1] = A[zf], pts = []; for (let a = a0; a <= a1 + .01; a += Math.max(1, (a1 - a0) / 24)) pts.push(kkP(R.s1 + 6, a), kkP(R.f0 - 4, a)); pts.push(kkP(R.s1 + 6, a1), kkP(R.f0 - 4, a1));
+    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, m = Math.max(w, h); vb = `${(x0 + w / 2 - m / 2).toFixed(0)} ${(y0 + h / 2 - m / 2).toFixed(0)} ${m.toFixed(0)} ${m.toFixed(0)}`; }
+  const core = p ? `<g transform="scale(1.05) translate(0 -4)">${lwSdt('kkc')}</g>` : `<g transform="scale(1.1)">${lwSig(g ? '●●' : z ? '●●●' : 'I')}</g>`;
+  let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g class="kk-c" data-kkz=""><circle r="${R.c}"/>${core}</g>${s}<g class="kk-xs">${tx}</g></svg></div>`;
+  /* Kopf: Verband/Sdt, Wochen, Werkzeuge */
+  const pct = l => { let n = 0, r = 0; l.forEach(x => C.ids.filter(kkLeaf).forEach(id => { const t = st(x, id); if (t !== 'np') { r++; if (t === 'ok') n++; } })); return r ? Math.round(100 * n / r) : 0; };
   const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
-  const nxL = ids.filter(nx).sort((a, b) => lwWk(a) - lwWk(b)).flatMap(id => G.M[id].ns);
-  const sv = p ? (() => { let v = 0; for (let w = 1; w <= W; w++) { if (ids.filter(id => lwWk(id) === w && S[id].R).every(done)) v = w; else break; } return v; })() : 0;
-  const ic = (pth, t, attr, cls = '') => `<button class="ak-eye lw2-b${cls}" ${attr} title="${t}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${pth}</svg></button>`;
-  const nSug = ids.filter(id => !lwWo(id)).length;
-  let t = `<div class="lw2-top">${z ? d.crumb : ''}<div class="lw-kids">${kids.map(([k, n, l, on]) => `<button class="lw-kid${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${lwRing(pct(l))}<span>${esc(n)}</span></button>`).join('')}</div><div class="lw2-tools">`;
-  t += `<label class="lw-wh" title="Woche 1 ab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" class="lw-ws" data-lwstart value="${esc(D.meta.lwStart || '')}"${woEd ? '' : ' disabled'}></label>`;
-  if (woEd && nSug) t += ic('<path d="M4 20L14 10"/><path d="M15 3v3M18.5 4.5l-2 2M20 9h-3M13 6.5l-1.5-1.5"/>', `Vorschlag übernehmen (${nSug})`, 'data-lwsug');
-  if (!p && nxL.length && ed) t += ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v6M9 16h6"/>', 'Ausbildung planen', `data-akplan="${esc(g ? g.id : z ? z.id : 'kp')}|${nxL.slice(0, 8).join(',')}"`);
-  if (p) t += `<div class="lw-reg" title="Stand bis Woche"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('lwr')}</svg><input type="range" class="lw-rng" data-lwrng="${esc(p.id)}" min="0" max="${W}" step="1" value="${sv}"${ed ? '' : ' disabled'}><b>W${sv}</b></div>`;
-  t += `</div></div>`;
-  /* gewählte Kompetenz */
+  const cnt = {}; Object.values(D.meta.kkWo || {}).forEach(w => cnt[w] = (cnt[w] || 0) + 1);
+  const lv = C.ids.filter(kkLeaf), sv = p ? (() => { let v = 0; for (let w = 1; w <= W; w++) { if (lv.filter(id => kkWo(id) === w).every(id => st(p, id) !== '')) v = w; else break; } return v; })() : 0;
+  let t = `<div class="lw2-top kk-top">${z ? d.crumb : ''}<div class="lw-kids">${kids.map(([k, n, l, on]) => `<button class="lw-kid${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${lwRing(pct(l))}<span>${esc(n)}</span></button>`).join('')}</div><div class="lw2-tools">`;
+  let wr = `<label class="lw-wh" title="Woche 1 ab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" class="lw-ws" data-lwstart value="${esc(D.meta.lwStart || '')}"${kp ? '' : ' disabled'}></label>`;
+  if (kp) wr += `<button class="ak-eye kk-pe${pe ? ' on' : ''}" data-kked title="Kompetenzen der Woche zuteilen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
+  if (p) t += `<div class="lw-reg" title="erfüllt bis Woche"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('lwr')}</svg><input type="range" class="lw-rng" data-kkrng="${esc(p.id)}" min="0" max="${W}" step="1" value="${sv}"${ed ? '' : ' disabled'}><b>W${sv}</b></div>`;
+  t += `</div><div class="kk-wk">${wr}${Array.from({ length: W }, (_, i) => i + 1).map(w => `<button class="kk-wb${w === wS ? ' on' : ''}${w === wN ? ' now' : ''}${cnt[w] ? ' has' : ''}" data-kkw="${w}" title="${lwWoD(w) || 'Woche ' + w}${cnt[w] ? ' · ' + cnt[w] : ''}">${w}</button>`).join('')}</div></div>`;
+  /* gewählte Kachel */
   let a = '';
-  if (sel) { const M0 = G.M[sel], S0 = S[sel], o = G.by.get(sel);
-    a = `<div class="lw-inf lw2-inf"><div class="lw-it"><span class="lw-ik" title="${M0.fest ? 'festigen' : 'verstehen'}">${M0.fest ? LW_IFE : LW_IVE}</span><span class="lw-itl"><span><b>${o.nr}</b> ${esc(o.titel)}</span></span><span class="lw2-wo">${akIc(M0.k, 16)}<input class="lw-wo" type="number" min="1" max="52" inputmode="numeric" data-lwwo="${sel}" value="${lwWo(sel) || ''}" placeholder="${lwSug(sel)}" title="Soll-Woche"${woEd ? '' : ' disabled'}></span><button class="lw-xb" data-lwsel="" title="schliessen">✕</button></div>${o.regl ? `<small>${esc(o.regl)}</small>` : ''}`;
-    if (p) { const st = S0.st; a += `<div class="lw-ia"><button class="lw-st lw-st-${st || 'leer'}" ${ed && st !== 'np' ? `data-lwms="${esc(p.id)}|${sel}"` : 'disabled'} title="${st === 'ok' ? 'erfüllt' : st === 'np' ? 'nicht pflichtig' : 'offen'}">${st === 'ok' ? '✓' : st === 'np' ? '–' : ''}</button></div>`; }
-    else if (S0.R) { const lack = ps.filter(x => lwMs(x.id, sel) === ''); a += `<div class="lw-ia">${lwRing(Math.round(100 * S0.n / S0.R))}<b class="lw-cnt">${S0.n}/${S0.R}</b>${ed ? `<button class="lw-all" data-lwall="${sel}" title="alle ✓">✓</button>` : ''}</div>${lack.length ? `<div class="lw-lack">${lack.map(x => `<button class="lw-lk" ${inZug(x.gruppeId) ? `data-lwms="${esc(x.id)}|${sel}"` : 'disabled'} title="✓">${esc(nameNV(x) || x.funktion || '?')}</button>`).join('')}</div>` : ''}`; }
+  if (sel) { const n = N[sel], S0 = S[sel], wl = wks(sel), fl = kkFnOf(sel), path = []; for (let x = n.p; x && x !== '0'; x = N[x].p) path.unshift(N[x].t);
+    a = `<div class="lw-inf lw2-inf kk-inf"><div class="lw-it"><span class="lw-itl"><span>${path.length ? `<small>${esc(path.join(' › '))}${n.g ? ' · ' + esc(n.g) : ''}</small><br>` : ''}<b>${esc(n.t)}</b></span></span>${wl.length ? `<span class="kk-iw">W${wl.length > 2 ? wl[0] + '–' + wl[wl.length - 1] : wl.join(', ')}</span>` : ''}<button class="lw-xb" data-kksel="" title="schliessen">✕</button></div>`;
+    a += `<div class="kk-fn">${[['', 'alle']].concat(FN_L.map(f => [f[0], f[0]])).map(([f, tl]) => { const on = f ? fl.includes(f) : !fl.length, F = FN_L.find(x => x[0] === f); return `<button class="kk-fb${on ? ' on' : ''}" ${kp ? `data-kkfn="${esc(f)}"` : 'disabled'} title="${esc(tl)}">${F ? fnSvg(F[2]) : 'alle'}</button>`; }).join('')}</div>`;
+    if (p) { const L = LV[sel].filter(x => kkPfl(p, x)), v = !L.length ? 'np' : L.every(x => st(p, x) === 'ok') ? 'ok' : ''; a += `<div class="lw-ia"><button class="lw-st lw-st-${v || 'leer'}" ${ed && v !== 'np' ? `data-kkms="${esc(p.id)}"` : 'disabled'} title="${v === 'ok' ? 'erfüllt' : v === 'np' ? 'nicht pflichtig' : 'offen'}">${v === 'ok' ? '✓' : v === 'np' ? '–' : ''}</button>${n.l < 3 && L.length > 1 ? `<b class="lw-cnt">${L.filter(x => st(p, x) === 'ok').length}/${L.length}</b>` : ''}</div>`; }
+    else if (S0.R) { const lack = ps.filter(x => LV[sel].some(l => st(x, l) === '')); a += `<div class="lw-ia">${lwRing(Math.round(100 * S0.n / S0.R))}<b class="lw-cnt">${S0.n}/${S0.R}</b>${ed ? `<button class="lw-all" data-kkall title="alle ✓">✓</button>` : ''}</div>${lack.length && g ? `<div class="lw-lack">${lack.map(x => `<button class="lw-lk" ${inZug(x.gruppeId) ? `data-kkms="${esc(x.id)}"` : 'disabled'} title="✓">${esc(nameNV(x) || x.funktion || '?')}</button>`).join('')}</div>` : ''}`; }
+    if (kp && n.l === 1) a += `<div class="kk-add"><input class="kk-ni" data-kkni placeholder="${esc(n.t)} +" maxlength="80"><button class="lw-all" data-kkadd title="hinzufügen">+</button></div>`;
+    if (kp && n.neu) a += `<div class="kk-add"><button class="kk-del" data-kkdel title="löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`;
     a += `</div>`; }
-  Promise.resolve().then(() => { const e = document.querySelector('.lw2-sc'), v = ui.lwScr; if (e && v) { e.scrollLeft = v[0]; e.scrollTop = v[1]; } });
-  return `<div class="card lw lw2"><h2 class="ak-h2">Kompetenz</h2>${t}${a}${h}</div>`;
+  return `<div class="card lw kk">${t}${a}${h}</div>`;
 }
 /* Bedienung */
-const LW_DR = {};
-document.addEventListener('click', ev => { if (LW_DR.moved) return; const b = ev.target.closest && ev.target.closest('[data-lwn],[data-lwfoc],[data-lwsel],[data-lwall],[data-lwms],[data-lwsug]'); if (!b) return; ev.preventDefault();
-  if (b.dataset.lwn) { if (Date.now() < (LW_DR.skip || 0)) return; const n = +b.dataset.lwn; ui.lwSel = ui.lwSel === n ? null : n; }
-  else if (b.dataset.lwfoc != null) { const G = lwGraph(), id = G.paths[b.dataset.lwfoc][0]; ui.lwSel = ui.lwSel === id ? null : id; }
-  else if (b.dataset.lwsel != null) ui.lwSel = null;
-  else if (b.dataset.lwsug != null) { if (!isKp()) return; const w = D.meta.lwWo = Object.assign({}, D.meta.lwWo || {}); Object.keys(lwGraph().M).forEach(id => { if (!w[id]) w[id] = lwSug(+id); }); D.meta.upd = nowISO(); touch(); }
-  else if (b.dataset.lwms) { const [pid, id] = b.dataset.lwms.split('|'); lwMsSet(pid, +id, lwMs(pid, +id) === 'ok' ? '' : 'ok'); touch(); }
-  else if (b.dataset.lwall) { const m = ui.akM || {}, z = D.zuege.find(x => x.id === m.z), g = z && z.gruppen.find(x => x.id === m.g); const gs = g ? [g] : z ? z.gruppen : D.zuege.filter(x => inZug(x.id)).flatMap(x => x.gruppen);
-    const pids = D.personen.filter(x => gs.some(y => y.id === x.gruppeId) && !noAusb(x) && inZug(x.gruppeId)).map(x => x.id), id = +b.dataset.lwall, v = pids.every(x => lwMs(x, id) !== '') ? '' : 'ok'; pids.forEach(x => lwMsSet(x, id, v)); touch(); }
+const KK_DT = {};
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kkn],[data-kkz],[data-kksel],[data-kkw],[data-kked],[data-kkfn],[data-kkms],[data-kkall],[data-kkadd],[data-kkdel]'); if (!b) return; ev.preventDefault();
+  const D0 = b.dataset, N = kkCat().N, sel = ui.kkSel;
+  if (D0.kkn) { if (Date.now() < (KK_DT.skip || 0)) return; const id = D0.kkn, w = ui.kkW != null ? ui.kkW : lwWoNow();
+    if (isKp() && ui.kkEd && w && N[id].l !== 1) { kkWoSet(id, w); ui.kkSel = id; }
+    else { ui.kkSel = sel === id ? null : id; if (N[id].l === 1 && ui.kkZ !== id) ui.kkZ = id; } }
+  else if (D0.kkz != null) { if (ui.kkZ) ui.kkZ = null; else ui.kkSel = null; }
+  else if (D0.kksel != null) ui.kkSel = null;
+  else if (D0.kkw) { const w = +D0.kkw, cur = ui.kkW != null ? ui.kkW : lwWoNow(); ui.kkW = cur === w ? 0 : w; }
+  else if (D0.kked != null) { if (!isKp()) return; ui.kkEd = !ui.kkEd; if (ui.kkEd && !(ui.kkW != null ? ui.kkW : lwWoNow())) ui.kkW = 1; }
+  else if (D0.kkfn != null) { if (!isKp() || !sel) return; kkFnSet(sel, D0.kkfn); }
+  else if (D0.kkms) { const P = D.personen.find(x => x.id === D0.kkms); if (!P || !inZug(P.gruppeId) || !sel) return; const L = kkLeaves(sel).filter(x => kkPfl(P, x)); kkSet(P.id, sel, L.every(x => ausbGet(P.id, kkTh(x)) === 'ok') ? '' : 'ok'); touch(); }
+  else if (D0.kkall != null) { const m = ui.akM || {}, z = D.zuege.find(x => x.id === m.z), g = z && z.gruppen.find(x => x.id === m.g), gs = g ? [g] : z ? z.gruppen : D.zuege.filter(x => inZug(x.id)).flatMap(x => x.gruppen);
+    const P = D.personen.filter(x => gs.some(y => y.id === x.gruppeId) && !noAusb(x) && inZug(x.gruppeId)), L = kkLeaves(sel), v = P.every(x => L.every(l => !kkPfl(x, l) || ausbGet(x.id, kkTh(l)) === 'ok')) ? '' : 'ok'; P.forEach(x => kkSet(x.id, sel, v)); touch(); }
+  else if (D0.kkadd != null) { const i = document.querySelector('[data-kkni]'), v = i && i.value.trim(); if (!v || !isKp() || !sel) return; const id = 'n' + uid(); D.meta.kkNeu = (D.meta.kkNeu || []).concat({ id, p: sel, t: v }); D.meta.upd = nowISO(); touch(); ui.kkSel = id; }
+  else if (D0.kkdel != null) { if (!isKp() || !N[sel] || !N[sel].neu) return; D.meta.kkNeu = (D.meta.kkNeu || []).filter(x => x.id !== sel); kkMeta('kkWo', m => { delete m[sel]; return m; }); ui.kkSel = null; }
   render(); });
-document.addEventListener('scroll', ev => { const e = ev.target; if (e && e.classList && e.classList.contains('lw2-sc')) ui.lwScr = [e.scrollLeft, e.scrollTop]; }, true);
-/* Soll-Woche und Woche 1 */
-let lwWoT = 0;
-const lwWoSet = (id, v) => { const w = D.meta.lwWo = Object.assign({}, D.meta.lwWo || {}); v = Math.round(+v); if (v >= 1 && v <= 52) w[id] = v; else delete w[id]; D.meta.upd = nowISO(); touch(); };
-document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || (t.dataset.lwwo == null && t.dataset.lwstart == null) || !isKp()) return;
-  if (t.dataset.lwstart != null) { D.meta.lwStart = t.value || ''; D.meta.upd = nowISO(); touch(); } else lwWoSet(t.dataset.lwwo, t.value);
-  clearTimeout(lwWoT); lwWoT = setTimeout(render, 0); });
-/* Regler: Stand des Sdt bis Woche X (Vorschau beim Ziehen, Übernahme beim Loslassen) */
-document.addEventListener('input', ev => { const t = ev.target; if (!t.dataset || !t.dataset.lwrng) return; const v = +t.value, b = t.nextElementSibling; if (b) b.textContent = 'W' + v;
-  document.querySelectorAll('.lw2-t[data-lwn]').forEach(e => { const id = +e.dataset.lwn; if (e.classList.contains('np')) return; e.classList.toggle('pv-ok', lwWk(id) <= v); e.classList.toggle('pv-no', lwWk(id) > v); }); });
-document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || !t.dataset.lwrng) return; const p = D.personen.find(x => x.id === t.dataset.lwrng); if (!p || !inZug(p.gruppeId)) return;
-  const v = +t.value; Object.keys(lwGraph().M).forEach(id => lwMsSet(p.id, +id, lwWk(+id) <= v ? 'ok' : '')); touch(); render(); });
-/* Kachel in andere Woche ziehen = Soll-Woche (nur Kp) */
-document.addEventListener('pointerdown', ev => { const b = ev.target.closest && ev.target.closest('.lw2-t[data-lwn]'); LW_DR.moved = false; if (!b) return;
-  /* zweimal antippen = erfüllt / offen (Sdt) */
-  const n = +b.dataset.lwn, now = Date.now(), m = ui.akM || {}, p = D.personen.find(x => x.id === m.p);
-  if (LW_DR.pdN === n && now - LW_DR.pdT < 450 && p && inZug(p.gruppeId)) { LW_DR.pdN = null; LW_DR.skip = now + 500; lwMsSet(p.id, n, lwMs(p.id, n) === 'ok' ? '' : 'ok'); ui.lwSel = n; touch(); render(); return; }
-  LW_DR.pdN = n; LW_DR.pdT = now; if (!isKp() || ev.button > 0) return; LW_DR.b = b; LW_DR.x = ev.clientX; LW_DR.y = ev.clientY; LW_DR.id = +b.dataset.lwn; });
-document.addEventListener('pointermove', ev => { const R = LW_DR; if (!R.b) return; const dx = ev.clientX - R.x; if (!R.moved && Math.abs(dx) < 8) return; if (!R.moved) { R.moved = true; R.b.classList.add('drag'); try { R.b.setPointerCapture(ev.pointerId); } catch (e) {} }
-  ev.preventDefault(); R.b.style.transform = `translateX(${dx}px)`; const g = R.b.parentElement, r = g.getBoundingClientRect(), cw = lwCW(), w = Math.max(1, Math.floor((ev.clientX - r.left - LW_HW) / cw) + 1); R.w = w;
-  let m = g.querySelector('.lw2-drop'); if (!m) { m = document.createElement('div'); m.className = 'lw2-drop'; g.appendChild(m); } m.style.left = (LW_HW + (w - 1) * cw) + 'px'; m.style.width = cw + 'px'; m.textContent = w; });
-['pointerup', 'pointercancel'].forEach(tp => document.addEventListener(tp, () => { const R = LW_DR; if (!R.b) return; const b = R.b; R.b = null; if (R.moved) { if (tp === 'pointerup' && R.w) { lwWoSet(R.id, R.w); ui.lwSel = R.id; } render(); setTimeout(() => { LW_DR.moved = false; }, 0); } }));
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.kkni != null) { ev.preventDefault(); const b = document.querySelector('[data-kkadd]'); if (b) b.click(); } });
+/* zweimal antippen = erfüllt / offen (Sdt) */
+document.addEventListener('pointerdown', ev => { const b = ev.target.closest && ev.target.closest('[data-kkn]'); if (!b || ui.kkEd) return; const n = b.dataset.kkn, now = Date.now(), m = ui.akM || {}, p = D.personen.find(x => x.id === m.p);
+  if (KK_DT.n === n && now - KK_DT.t < 450 && p && inZug(p.gruppeId) && kkCat().N[n].l !== 1) { KK_DT.n = null; KK_DT.skip = now + 500; const L = kkLeaves(n).filter(x => kkPfl(p, x)); kkSet(p.id, n, L.every(x => ausbGet(p.id, kkTh(x)) === 'ok') ? '' : 'ok'); ui.kkSel = n; touch(); render(); return; }
+  KK_DT.n = n; KK_DT.t = now; });
+/* Woche 1 */
+document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.lwstart == null || !isKp()) return; D.meta.lwStart = t.value || ''; D.meta.upd = nowISO(); touch(); setTimeout(render, 0); });
+/* Regler: Sdt erfüllt bis Woche X */
+document.addEventListener('input', ev => { const t = ev.target; if (!t.dataset || !t.dataset.kkrng) return; const b = t.nextElementSibling; if (b) b.textContent = 'W' + t.value; });
+document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || !t.dataset.kkrng) return; const p = D.personen.find(x => x.id === t.dataset.kkrng); if (!p || !inZug(p.gruppeId)) return;
+  const v = +t.value; kkCat().ids.filter(kkLeaf).forEach(id => { const w = kkWo(id); if (w && kkPfl(p, id)) lwSet(p.id, kkTh(id), w <= v ? 'ok' : ''); }); touch(); setTimeout(render, 0); });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-akplan]'); if (!b) return; ev.preventDefault();
   const [el, l] = b.dataset.akplan.split('|'), nrs = l.split(','), n = new Date(); n.setDate(n.getDate() + 1); const pad2 = x => String(x).padStart(2, '0');
   const t = NEW({ id: 't' + uid(), datum: n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate()), von: '08:00', bis: '09:00', element: el, kategorie: 'Ausbildung', kompetenzen: nrs.join(', '), taetigkeit: nrs.map(x => { const o = STOFF_INF.find(y => String(y.nr) === x); return o ? akKurz(o) : x; }).join(', '), ort: '', abhaengig: '' });
@@ -3883,7 +3884,7 @@ function importData(file) {
 }
 /* ===================== Zusammenführen und Ordner-Abgleich ===================== */
 const ARRS = ['befehle', 'termine', 'auftraege', 'lage', 'antraege', 'personen', 'zuege', 'linien', 'ausb', 'pend', 'lektionen', 'lbew', 'kader', 'hkader', 'glStore', 'apterm', 'aplage', 'aplin', 'uebung'];
-const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'lwWo', 'lwStart', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail', 'btrTag'];
+const SHARED_META = ['verband', 'kdt', 'beilage', 'version', 'startH', 'endH', 'rasterCols', 'rasterRows', 'gelb', 'rot', 'systemTypen', 'betreuer', 'ausbThemen', 'ausbStoff', 'lwWo', 'lwStart', 'kkWo', 'kkFn', 'kkNeu', 'kdtStv', 'karteOpac', 'extern', 'glAktiv', 'rasterOn', 'btrMail', 'btrTag'];
 const clone = o => JSON.parse(JSON.stringify(o));
 function mergeData(a, b) {
   const out = Object.assign({}, a);
