@@ -8,7 +8,7 @@ const r=await m.evaluate(()=>{setRole('bm');D=demoData();touch();const z=D.zuege
  const s=grStatus(g.id),A=lstEval('gr',g.id).A;return {e0,a0,ef:s.ef,abw:s.abw,aef:A.ef,best:s.best,zid:z.id,gid:g.id,pid:ps[3].id,meld:lstMeld(g.name,lstEval('gr',g.id))};});
 ok(r.ef===r.e0-1&&r.abw===1,w+' grStatus ef '+r.e0+'→'+r.ef+', abw '+r.abw);ok(r.aef===r.a0-1,w+' Leistung/Personal ef '+r.a0+'→'+r.aef);ok(/Lage Blau: /.test(r.meld)&&r.meld.includes((r.aef)+'/'+r.best),w+' Meldung '+r.aef+'/'+r.best);
 // Bedienung
-await m.evaluate(r=>{currentTab='verband';ui.glMode='status';ui.rgAt=r.zid;ui.rgGr=r.gid;ui.miOpen={[r.pid]:true};ui.stM={z:r.zid,g:r.gid,p:r.pid};render();},r);
+await m.evaluate(r=>{currentTab='verband';ui.glMode='status';ui.gkOpen={[r.gid]:true};ui.miOpen={[r.pid]:true};ui.stM={z:r.zid,g:r.gid,p:r.pid};render();},r);
 if(w<600) await m.evaluate(()=>{});
 const sel='[data-abk="'+r.pid+'"]';await m.waitForSelector(sel,{state:'attached'});
 await m.evaluate(s=>{const e=document.querySelector(s);e.scrollIntoView({block:'center'})},sel);await m.click(sel);

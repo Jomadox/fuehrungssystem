@@ -765,8 +765,9 @@ const RS_IC = { z: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" 
 function ringSheet(u, T) {
   const LK = u.kind === 'kp' ? 'kp' : u.kind, LI = u.kind === 'kp' ? 'kp' : u.id, R = lstEval(LK, LI), P = K.rgP || '', own = u.id === roleUid();
   const ok = R.auf ? R.aufOk : null, b = (k, t) => `<button class="rs-b${P === k ? ' on' : ''}${k === 'z' && ok === false ? ' no' : ''}" data-rgp="${k}" title="${t}">${RS_IC[k]}</button>`;
-  let h = `<div class="rs"><b id="sh-name" hidden>${esc(u.name)}</b><div class="rs-r" data-full="kraft" title="${esc(u.name)}: Status im Vollbild">${lstRing(LK, LI, { px: MOB() ? 220 : 290, sub: 1 })}</div>
-    <div class="rs-bar">${b('z', 'Zeitplan')}${own ? '' : `<button class="rs-b" data-sgtog="1" title="Signatur bearbeiten">${RS_IC.e}</button>`}<button class="rs-b" id="sh-x" title="Schliessen">✕</button></div>`;
+  let h = `<div class="rs"><b id="sh-name" hidden>${esc(u.name)}</b><div class="rs-r" data-full="kraft" title="${esc(u.name)}: Status im Vollbild">${lstRing(LK, LI, { px: MOB() ? 200 : 270 })}</div>
+    <div class="rs-bar">${b('z', 'Zeitplan')}${kids(u.id).some(x => x.side === 'B' && (x.kind === 'zug' || x.kind === 'gr')) ? b('k', 'Unterstellte') : ''}${own ? '' : `<button class="rs-b" data-sgtog="1" title="Signatur bearbeiten">${RS_IC.e}</button>`}<button class="rs-b" id="sh-x" title="Schliessen">✕</button></div>`;
+  { const ch = kids(u.id).filter(x => x.side === 'B' && (x.kind === 'zug' || x.kind === 'gr')); if (ch.length && P === 'k') h += `<div class="rs-k">${ch.map(x => `<button class="rs-kb" data-sel="${x.id}" title="${esc(x.name)}"><b>${esc(x.name)}</b>${lstRing(x.kind, x.id, { px: MOB() ? 92 : 112 })}</button>`).join('')}</div>`; }
   if (P === 'z') h += `<div class="rs-p rs-pz">${R.auf ? lstAuf(R, { tfull: 1 }) : ''}${zlBlock(u, T)}</div>`;
   return h + '</div>'; }
 function renderSheet() {
@@ -1063,7 +1064,7 @@ function open(spec) { const [w, id] = String(spec || '').split(':'); build();
   if (K.sel && U(K.sel)) { const p = posAt(U(K.sel), nowAbs()); map.panTo([p.lat, p.lng]); } }
 /* Verweise auf die übrigen Seiten */
 function link(k) { const [w, id] = k.split(':'), u = K.sel && U(K.sel), t = id && D.termine.find(x => x.id === id); stopPlay();
-  if (w === 'kraft') { currentTab = 'verband'; ui.glMode = 'status'; ui.statZug = null; ui.rgAt = u && u.side === 'B' && u.kind !== 'kp' ? u.z.id : null; ui.rgGr = u && u.kind === 'gr' ? u.id : null; ui.stM = u && u.side === 'B' && u.kind !== 'kp' ? { z: u.z.id, g: u.kind === 'gr' ? u.id : null } : {}; if (u && u.kind === 'gr') ui.persGr = u.id; }
+  if (w === 'kraft') { currentTab = 'verband'; ui.glMode = 'status'; ui.statZug = u && u.side === 'B' && u.kind !== 'kp' ? u.z.id : null; ui.statSel = null; if (u && u.kind === 'gr') (ui.gkOpen || (ui.gkOpen = {}))[u.id] = true; ui.stM = u && u.side === 'B' && u.kind !== 'kp' ? { z: u.z.id, g: u.kind === 'gr' ? u.id : null } : {}; if (u && u.kind === 'gr') ui.persGr = u.id; }
   else if (w === 'zeit') { currentTab = 'termine'; if (t) { D.meta.tag = t.datum || D.meta.tag; ui.editTermin = t.id; if (u && u.side === 'B' && isKp()) ui.calFilter = u.kind === 'kp' ? 'all' : u.z.id; } else { ui.editTermin = null; if (u && u.side === 'B' && isKp()) ui.calFilter = u.kind === 'kp' ? 'all' : u.z.id; } }
   else if (w === 'komp') { currentTab = 'ausbildung'; ui.akM = u && u.side === 'B' && u.kind !== 'kp' && u.z ? { z: u.z.id, g: u.kind === 'gr' ? u.id : null } : {}; ui.kkSel = null; }
   else if (w === 'sel') { currentTab = 'kader'; const f = ui.ka || (ui.ka = { zug: 'all', gr: 'all', st: 'all', mode: 'liste', grfhr: false }); f.zug = u && u.side === 'B' && u.kind !== 'kp' && u.z ? u.z.id : 'all'; f.gr = u && u.kind === 'gr' ? u.id : 'all'; }
@@ -1071,7 +1072,7 @@ function link(k) { const [w, id] = k.split(':'), u = K.sel && U(K.sel), t = id &
   else if (w === 'akt' || w === 'ap') { currentTab = 'aktion'; if (w === 'akt' && !id && !ui.apRet) ui.ap = null; ui.apRet = false; if (id && id !== ui.ap) { ui.ap = id; ui.apS = 1; ui.apV = null; ui.apBar = null; ui.apP = 0; } }
   else if (w === 'rp') { currentTab = 'rapport'; if (id && id !== ui.rp) { ui.rp = id; ui.rpR = 0; ui.rpZ = null; } }
   else if (w === 'uk') { currentTab = 'uebung'; if (id && id !== ui.uk) { ui.uk = id; ui.ukR = 1; ui.ukPh = null; ui.ukOs = null; } }
-  else if (w === 'gl') { currentTab = 'verband'; ui.glMode = 'status'; ui.statZug = null; ui.rgAt = u && u.z ? u.z.id : null; ui.rgGr = null; }
+  else if (w === 'gl') { currentTab = 'verband'; ui.glMode = 'status'; ui.statZug = null; if (u && u.z) (ui.zkOpen || (ui.zkOpen = {}))[u.z.id] = true; }
   render(); window.scrollTo(0, 0); if (w === 'zeit' && !t) setTimeout(() => { const e = document.querySelector('#view .calh-day[data-setday="' + todayISO() + '"]'); if (e) window.scrollTo(0, Math.max(0, scrollY + e.getBoundingClientRect().top - 70)); }, 60); if (w === 'zeit' && t) { setTimeout(() => { const e = document.querySelector('#view .cal-ev.sel'); if (e) e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, 60); } }
 FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklink]'); if (b) { ev.preventDefault(); link(b.dataset.fklink); } });
 /* Vollbild: Kopfknöpfe in die Titelzeile der Seite */
@@ -1157,7 +1158,6 @@ window.fkApSnap = (vid, T) => { let o = null; const run = () => { build1(); cons
     DL.forEach(l => { const p = (l.pts || []).map(q => Array.isArray(q) ? q : [q.lat, q.lng]); if (l.typ === 'punkt' && p.length) { it.push({ c: l.partei === 'Rot' ? 'R' : l.apo ? 'L' : 'U', svg: sigIcon(l.sig, l.partei || 'Blau', 40), ll: p[0] }); return; } if (p.length < 2) return; const red = l.partei === 'Rot'; it.push({ c: red ? 'R' : l.apo ? 'L' : 'U', p, red, raum: /raum/.test(l.typ || ''), pf: l.typ === 'pfeil' }); });
     o = { items: it }; };
   if (!AP_SW) { apSwap(vid); try { run(); } finally { apUnswap(); } } else run(); build(); return o || { items: [] }; };
-window.fkSelect = id => select(id);
 window.fkSigIcon = id => { const u = U(id === 'kp' ? 'kp' : id); return u ? sigIcon(sigOf(u), 'Blau', 40) : ''; };
 return { view, open, refresh: () => { if (K.set && !K.sel) renderSheet(); }, tm: () => { build(); renderMap(); renderTm(true); requestAnimationFrame(() => ftabs()); } };
 })();

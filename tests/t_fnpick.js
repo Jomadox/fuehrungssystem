@@ -3,7 +3,7 @@ const {chromium}=require('./pw');(async()=>{const b=await chromium.launch();let 
 for(const [w,h] of [[1400,850],[390,844]]){const m=await (await b.newContext({viewport:{width:w,height:h}})).newPage();m.on('pageerror',e=>{bad++;console.log('PERR',e.message)});
 await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{setRole('bm');D=demoData();touch();render()});await m.waitForTimeout(400);
 await m.click('#fk-ftabs [data-ft="kraft"]');await m.waitForTimeout(500);
-await m.evaluate(()=>{ui.rgAt=D.zuege[0].id;ui.rgGr=null;ui.statZug=null;ui.stM={z:D.zuege[0].id,g:D.zuege[0].gruppen[0].id};render()});await m.waitForTimeout(300);
+await m.evaluate(()=>{ui.zkOpen={};D.zuege.forEach(z=>ui.zkOpen[z.id]=true);ui.statZug=null;ui.stM={z:D.zuege[0].id,g:D.zuege[0].gruppen[0].id};render()});await m.waitForTimeout(300);
 ok(await m.evaluate(()=>!document.querySelector('.gm-r input[data-key="funktion"]')&&document.querySelectorAll('.gm-r .fn-b').length>0),w+' Funktion als Symbolknopf');
 ok(await m.evaluate(()=>{const b=document.querySelector('.pm-tog');return !!b&&!!b.querySelector('svg')&&!/·/.test(b.textContent)}),w+' Munition mit Symbol');
 ok(await m.evaluate(()=>{const r=[...document.querySelectorAll('.gm-r')].find(x=>x.offsetParent&&x.querySelector('.danger[data-del]'));const x=r.querySelector('.danger[data-del]').getBoundingClientRect(),mu=r.querySelector('.pm-tog').getBoundingClientRect(),f=r.querySelector('.fn-b').getBoundingClientRect();return x.left>=mu.right-1&&x.left>=f.right&&x.right<=r.getBoundingClientRect().right+1}),w+' ✕ am Zeilenende hinter der Munition');
