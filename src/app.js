@@ -2583,7 +2583,9 @@ const LW_STR = [
   ['Handmunition', [65, 66, 67, 68, 69, 70, 71, 94, 91, 92]],
   ['Spezialisierung', [110, 87, 88, 111, 89, 90, 112, 109, 95, 93, 96, 97, 98]]];
 LW_STR.forEach(([k, ms]) => ms.flat().forEach(n => { const o = STOFF_INF.find(x => x.nr === n); if (o) o.kat = k; }));
-const lwWoNow = () => { const s = D.meta.lwStart; if (!s) return 0; const d = (new Date(new Date().toDateString()) - new Date(s + 'T00:00')) / 864e5; return d < 0 ? 0 : Math.floor(d / 7) + 1; };
+const lwMon = () => { const d = new Date(new Date().toDateString()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+/* Woche 1 = Woche, in der der Kp Kdt die Kompetenz zuerst öffnet (Standard heute) */
+const lwWoNow = () => { const s = D.meta.lwStart || lwMon(); const d = (new Date(new Date().toDateString()) - new Date(s + 'T00:00')) / 864e5; return d < 0 ? 0 : Math.floor(d / 7) + 1; };
 function lwSet(pid, nr, val) { const id = ausbId(pid, String(nr)); let r = D.ausb.find(x => x.id === id); if (!r) { if (!val) return; r = NEW({ id, pid, thema: String(nr), st: '' }); D.ausb.push(r); } if (!canEdit('ausb', r)) return; if (r.st !== val) { r.st = val; stamp(r); } }
 /* Sdt: Kopf und Schultern mit Helm, Flecktarn, ohne Gesicht (Schwarz-Weiss) */
 const lwSdt = id => { const B = 'M-38 40C-38 25-27 18-13 16h26c14 2 25 9 25 24z', H = 'M-18 2C-20-19-11-31 0-31S20-19 18 2c-5-3-31-3-36 0z';
@@ -2597,7 +2599,7 @@ const lwSig = n => `<rect x="-30" y="-19" width="60" height="38" fill="#fff" str
 const lwRing = v => `<svg class="lw-mr" viewBox="0 0 36 36" width="26" height="26"><circle cx="18" cy="18" r="14" fill="none" stroke="#E5E5E5" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#1D1D1D" stroke-width="5" stroke-dasharray="${(87.96 * v / 100).toFixed(1)} 87.96" transform="rotate(-90 18 18)"/></svg>`;
 /* ---- Kompetenzkreis nach Stoffplan Inf (Joshua 10.12.2026): Kern = Grundlagen (0), Ring 1 = Familie, Ring 2 = Kompetenz, Ring 3 = Teilkompetenz ---- */
 const LW_W = 8;
-const lwWoD = w => { const s = D.meta.lwStart; if (!s) return ''; const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + 7 * (w - 1)); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
+const lwWoD = w => { const s = D.meta.lwStart || lwMon(); const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + 7 * (w - 1)); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 const KK_SP = [
   ['0', 'Grundlagen', ['Umgangsformen', 'Militärisches Leben', 'Materielle Vorbereitung', 'Einsatzvorbereitung (EV) / Wiedererstellung der Einsatzbereitschaft (WEB)', 'Rechtliche Grundlagen']],
   ['1.1', 'Überleben', ['Leben im Feld', 'Tarnung', 'Verhalten mit UAV / UGV', 'Explosive Hazards', 'ABC-Schutzmaske', ['Sanitätsdienst', ['CUF', 'MARCH']]]],
@@ -2672,17 +2674,18 @@ function viewAusbildung() {
   C.fam.forEach(f => { tile(f, R.f0, R.f1); N[f].k.forEach(b => { if (N[b].k.length) { tile(b, R.b0, R.b1); N[b].k.forEach(x => tile(x, R.s0, R.s1)); } else tile(b, R.b0, R.s1); }); });
   const vb = '-480 -480 960 960';
   const core = p ? `<g transform="scale(1.05) translate(0 -4)">${lwSdt('kkc')}</g>` : `<g transform="scale(1.1)">${lwSig(g ? '●●' : z ? '●●●' : 'I')}</g>`;
-  let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g class="kk-c" data-kkz=""><circle r="${R.c}"/>${core}</g>${s}<g class="kk-xs">${tx}</g></svg></div>`;
+  let h = `<div class="kk-w"><svg class="kk-svg${pe ? ' pe' : ''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g class="kk-c" data-kkz=""><circle r="${R.c}"/><g transform="translate(0 -8)">${core}</g><text class="kk-ct" y="38" text-anchor="middle">Kompetenz</text></g>${s}<g class="kk-xs">${tx}</g></svg></div>`;
   /* Kopf: Verband/Sdt, Wochen, Werkzeuge */
   const pct = l => { let n = 0, r = 0; l.forEach(x => C.ids.filter(kkLeaf).forEach(id => { const t = st(x, id); if (t !== 'np') { r++; if (t === 'ok') n++; } })); return r ? Math.round(100 * n / r) : 0; };
   const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
   const cnt = {}; Object.values(D.meta.kkWo || {}).forEach(w => cnt[w] = (cnt[w] || 0) + 1);
   const lv = C.ids.filter(kkLeaf), sv = p ? (() => { let v = 0; for (let w = 1; w <= W; w++) { if (lv.filter(id => kkWo(id) === w).every(id => st(p, id) !== '')) v = w; else break; } return v; })() : 0;
-  let t = `<div class="lw2-top kk-top">${z ? d.crumb : ''}<div class="lw-kids">${kids.map(([k, n, l, on]) => `<button class="lw-kid${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)}">${lwRing(pct(l))}<span>${esc(n)}</span></button>`).join('')}</div><div class="lw2-tools">`;
   const edb = !kp ? '' : `<button class="ak-eye kk-pe${pe ? ' on' : ''}" data-kked title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
-  let wr = `<label class="lw-wh" title="Woche 1 ab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" class="lw-ws" data-lwstart value="${esc(D.meta.lwStart || '')}"${pe ? '' : ' disabled'}></label>`;
+  const kSig = k => k[0] === 'p' ? `<svg viewBox="-40 -34 80 76" width="30" height="28">${lwSdt('ks' + k.slice(2))}</svg>` : `<svg viewBox="-34 -34 68 60" width="36" height="30">${lwSig(k[0] === 'z' ? '●●●' : '●●')}</svg>`;
+  const wkB = Array.from({ length: W }, (_, i) => i + 1).map(w => `<button class="kk-wb${w === wS ? ' on' : ''}${w === wN ? ' now' : ''}${cnt[w] ? ' has' : ''}" data-kkw="${w}" title="Woche ${w} · ${lwWoD(w)}${cnt[w] ? ' · ' + cnt[w] : ''}">${w}</button>`).join('');
+  let t = `<div class="lw2-top kk-top">${z ? d.crumb : ''}<div class="kk-line"><div class="lw-kids kk-sigs">${kids.map(([k, n, l, on]) => { const v = pct(l); return `<button class="kk-sg${on ? ' on' : ''}" data-mobnav="akM|${k}" title="${esc(n)} · ${v} %">${kSig(k)}<span class="kk-sn">${esc(n)}</span><span class="kk-lb"><span style="width:${v}%" class="${v * 2 >= 100 ? '' : 'lo'}"></span></span></button>`; }).join('')}</div><div class="kk-wk">${wkB}</div></div>`;
   if (p) t += `<div class="lw-reg" title="erfüllt bis Woche"><svg viewBox="-40 -34 80 76" width="22" height="22">${lwSdt('lwr')}</svg><input type="range" class="lw-rng" data-kkrng="${esc(p.id)}" min="0" max="${W}" step="1" value="${sv}"${ed ? '' : ' disabled'}><b>W${sv}</b></div>`;
-  t += `</div><div class="kk-wk">${wr}${Array.from({ length: W }, (_, i) => i + 1).map(w => `<button class="kk-wb${w === wS ? ' on' : ''}${w === wN ? ' now' : ''}${cnt[w] ? ' has' : ''}" data-kkw="${w}" title="${lwWoD(w) || 'Woche ' + w}${cnt[w] ? ' · ' + cnt[w] : ''}">${w}</button>`).join('')}</div></div>`;
+  t += `</div>`;
   /* gewählte Kachel */
   let a = '';
   if (sel) { const n = N[sel], S0 = S[sel], wl = wks(sel), fl = kkFnOf(sel), path = []; for (let x = n.p; x && x !== '0'; x = N[x].p) path.unshift(N[x].t);
@@ -2693,13 +2696,14 @@ function viewAusbildung() {
     if (pe && n.l === 1) a += `<div class="kk-add"><input class="kk-ni" data-kkni placeholder="${esc(n.t)} +" maxlength="80"><button class="lw-all" data-kkadd title="hinzufügen">+</button></div>`;
     if (pe && n.neu) a += `<div class="kk-add"><button class="kk-del" data-kkdel title="löschen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`;
     a += `</div>`; }
+  if (!D.meta.lwStart && isKp()) Promise.resolve().then(() => { if (!D.meta.lwStart) { D.meta.lwStart = lwMon(); D.meta.upd = nowISO(); touch(); } });
   Promise.resolve().then(kkFit);
   /* gewählte Familie als Liste (rechts) */
   const fm = N[ui.kkFam] && N[ui.kkFam].l === 1 ? ui.kkFam : null; let ls = '';
   if (fm) { let i = 0; const row = (id, lv) => { const n = N[id], S0 = S[id], wl = wks(id), f = S0.R ? S0.n / S0.R : 0, inW = wS && wl.includes(wS);
       return `<button class="kk-li l${lv}${id === sel ? ' sel' : ''}${inW ? ' w' : ''}${!S0.R ? ' np' : ''}" data-kkn="${id}" style="--i:${i++}"><span class="kk-ln">${esc(n.t)}</span>${wl.length ? `<i class="kk-lw">${wl.join(' ')}</i>` : ''}${S0.R ? (p ? `<b class="kk-lc${f === 1 ? ' ok' : ''}">${f === 1 ? '✓' : ''}</b>` : `<span class="kk-lb"><span style="width:${Math.round(f * 100)}%" class="${f * 2 >= 1 ? '' : 'lo'}"></span></span>`) : ''}</button>`; };
     ls = `<div class="kk-ls" data-fam="${fm}"><div class="kk-lh"><b>${esc(N[fm].t)}</b><button class="lw-xb" data-kkfx title="schliessen">✕</button></div>${N[fm].k.map(b => row(b, 2) + N[b].k.map(x => row(x, 3)).join('')).join('')}</div>`; }
-  return `<div class="card lw kk${fm ? ' hasl' : ''}"><div class="kk-hd"><h2 class="ak-h2">Kompetenz</h2></div><div class="kk-side"><div class="kk-ed">${edb}</div>${t}${ls}${a}</div>${h}</div>`;
+  return `<div class="card lw kk${fm ? ' hasl' : ''}"><div class="kk-side"><div class="pg-tools kk-pt"></div><div class="kk-ed">${edb}</div>${t}${ls}${a}</div>${h}</div>`;
 }
 /* Kreis so gross wie möglich: Höhe bis zum unteren Rand (Handy: Breite) */
 function kkFit() { const e = document.querySelector('.kk-svg'); if (!e) return; if (innerWidth <= 700) { e.style.height = ''; return; } const r = e.getBoundingClientRect(), nav = document.querySelector('#fk-ftabs'), nb = nav && isMob() ? nav.getBoundingClientRect() : null, bot = nb && nb.top > innerHeight / 2 ? nb.top : innerHeight;
@@ -2734,8 +2738,6 @@ document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset 
   else kkMeta('kkTxt', m => { if (v && v !== (n.t0 || n.t)) m[id] = v; else if (!v || v === n.t0) delete m[id]; return m; });
   setTimeout(render, 0); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.dataset && ev.target.dataset.kktx != null) { ev.preventDefault(); ev.target.blur(); } });
-/* Woche 1 */
-document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.lwstart == null || !isKp() || !ui.kkEd) return; D.meta.lwStart = t.value || ''; D.meta.upd = nowISO(); touch(); setTimeout(render, 0); });
 /* Regler: Sdt erfüllt bis Woche X */
 document.addEventListener('input', ev => { const t = ev.target; if (!t.dataset || !t.dataset.kkrng) return; const b = t.nextElementSibling; if (b) b.textContent = 'W' + t.value; });
 document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || !t.dataset.kkrng) return; const p = D.personen.find(x => x.id === t.dataset.kkrng); if (!p || !inZug(p.gruppeId)) return;

@@ -34,12 +34,12 @@ r=await m.evaluate(()=>{const n=(D.meta.kkNeu||[])[0];return [n&&n.p,document.qu
 await ck(m,'[data-kkdel]');ok(await m.evaluate(()=>document.querySelectorAll('.kk-t').length===102&&!D.meta.kkNeu.length),'neu löschen');
 await ck(m,'[data-kked]');
 // Gruppe: Stand als Band
-await m.click('.lw-kid >> nth=0');await m.waitForTimeout(300);await m.click('.lw-kid >> nth=0');await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.g&&!ui.akM.p),'gr');
+await m.click('.kk-sg >> nth=0');await m.waitForTimeout(300);await m.click('.kk-sg >> nth=0');await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.g&&!ui.akM.p),'gr');
 await m.evaluate(()=>{const ps=D.personen.filter(p=>p.gruppeId===ui.akM.g&&!noAusb(p));ps.forEach(p=>kkSet(p.id,'1.2.1','ok'));kkSet(ps[0].id,'1.3.2','ok');touch();render()});await m.waitForTimeout(300);
 r=await m.evaluate(()=>[document.querySelectorAll('.kk-bf').length,document.querySelectorAll('.kk-bf.lo').length]);console.log('band',r);ok(r[0]>=7&&r[1]>=5,'band');
 await ck(m,'[data-kkn="1.3.2"]');r=await m.evaluate(()=>document.querySelectorAll('.lw-lk').length);ok(r>=2,'fehlende '+r);await ck(m,'[data-kkall]');ok(await m.evaluate(()=>!document.querySelector('.lw-lk')),'alle ✓');
 // Soldat: zweimal antippen, Regler
-await m.click('.lw-kid >> nth=1');await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.p&&!!document.querySelector('[data-kkrng]')),'sdt');
+await m.click('.kk-sg >> nth=1');await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.p&&!!document.querySelector('[data-kkrng]')),'sdt');
 await pd(m,'[data-kkn="1.1.2"]');await pd(m,'[data-kkn="1.1.2"]');await m.waitForTimeout(200);ok(await m.evaluate(()=>ausbGet(ui.akM.p,'k:1.1.2')==='ok'),'doppeltipp');
 await m.evaluate(()=>{const e=document.querySelector('[data-kkrng]');e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});await m.waitForTimeout(300);
 ok(await m.evaluate(()=>ausbGet(ui.akM.p,'k:1.2.1')===''&&document.querySelector('[data-kkrng]').value==='1'),'regler 1');
@@ -47,5 +47,5 @@ await m.evaluate(()=>{const e=document.querySelector('[data-kkrng]');e.value=2;e
 }
 {const m=await (await b.newContext({viewport:{width:1400,height:850}})).newPage();m.on('pageerror',e=>errs.push(e.message));await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{D=demoData();setRole(D.zuege[1].id);touch();render()});await m.waitForTimeout(400);
 await m.evaluate(()=>{currentTab='ausbildung';ui.akM={};render()});await m.waitForTimeout(300);await ck(m,'[data-kkn="1.2"]');
-const r=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,!!document.querySelector('[data-kked]'),!!document.querySelector('[data-kkfn]'),!!document.querySelector('[data-kkni]')||!!document.querySelector('[data-kktx]'),document.querySelector('[data-lwstart]').disabled]);console.log('zfhr',r);ok(r[0]===102&&!r[1]&&!r[2]&&!r[3]&&r[4],'zfhr');}
+const r=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,!!document.querySelector('[data-kked]'),!!document.querySelector('[data-kkfn]'),!!document.querySelector('[data-kkni]')||!!document.querySelector('[data-kktx]'),!document.querySelector('[data-lwstart]')]);console.log('zfhr',r);ok(r[0]===102&&!r[1]&&!r[2]&&!r[3]&&r[4],'zfhr');}
 console.log(errs);if(errs.length)process.exit(1);await b.close()})();
