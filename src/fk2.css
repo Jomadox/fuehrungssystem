@@ -643,7 +643,7 @@ body.fk-maptop #fk #fk-mtop{display:flex;align-items:center;gap:4px;position:abs
 body.fk-on.fk-maptop #fk header{top:84px!important;right:24px!important}
 body.fk-maptop #fk-ftabs{position:static!important;bottom:auto!important;left:auto!important;transform:none!important;box-shadow:none!important;background:#E5E5E5!important;margin-right:4px;max-width:none}
 body.fk-maptop #fk #fk-set{width:36px!important;height:36px!important}body.fk-maptop #fk #sheet{top:134px!important;right:24px!important}
-#fk .rlsec .rl-b{padding:6px 14px 6px 8px}#fk .rlsec .rl-b svg{height:26px;width:auto;flex:none}#fk .rlsec .rl-b.on{background:#1D1D1D!important;color:#fff!important}
+.rlsec .d-row{display:flex;gap:8px;flex-wrap:wrap}#fk .rlsec .rl-b svg{height:18px;width:auto;flex:none}#fk .rlsec .rl-b.on{background:#1D1D1D!important;color:#fff!important}
 #fk .fl-go{position:absolute;top:10px;right:52px;z-index:20;background:#1D1D1D!important;color:#fff!important}#fk .dp-sb{padding-top:52px!important}
 #fk .dp-kh{justify-content:flex-end}#fk .dp-pa .chip{width:30px;height:30px!important;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;background:#fff!important;border:2px solid #E5E5E5!important}#fk .dp-pa .chip i{width:16px;height:16px;border-radius:50%;display:block}#fk .dp-pa .chip.pa-Blau i{background:#1565c0}#fk .dp-pa .chip.pa-Rot i{background:#FF0000}#fk .dp-pa .chip.on{border-color:#1D1D1D!important}
 #fk .sh-newb{color:#FF0000!important}#fk .sh-newb svg{color:#FF0000}#fk .sec-new{margin-top:8px}

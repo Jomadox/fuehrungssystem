@@ -11,5 +11,6 @@ if(w>900){ok(ft.p==='fk-mtop'&&st.p==='fk-mtop',w+' Reiter und ⚙ oben');ok(st.
   await m.click('#fk-ftabs [data-ft="karte"]');await m.waitForTimeout(500);ok((await bb('#fk-set')).p==='fk-mtop',w+' zurück auf Lage');}
 else{ok(ft.p==='BODY'&&ft.y>h-100,w+' Reiter unten wie Vollbild');ok(st.r>=ad.r,w+' ⚙ ganz rechts');}
 await m.click('#fk-set');await m.waitForTimeout(300);const n=await m.evaluate(()=>document.querySelectorAll('#fk #sheet .rlsec .rl-b').length);ok(n>=3,w+' Rolle in Einstellungen '+n);
+const fm=await m.evaluate(()=>{const r=document.querySelector('#fk #sheet .rlsec'),d=getComputedStyle(r.querySelector('.d-row')),bs=[...r.querySelectorAll('.rl-b')].map(x=>x.getBoundingClientRect()),ex=document.querySelector('#fk #set-exp').getBoundingClientRect();return d.display==='flex'&&d.gap==='8px'&&bs.every(q=>Math.abs(q.height-ex.height)<1)&&bs.every((q,i)=>!i||q.top>bs[i-1].top||q.left>=bs[i-1].right+7)});ok(fm,w+' Rolle formatiert wie Daten');
 if(w>900){const z=await m.evaluate(()=>D.zuege.find(z=>!/servizio/i.test(z.name)).id);await m.click(`#fk .rlsec [data-role="${z}"]`);await m.waitForTimeout(400);ok(await m.evaluate(z=>ROLE===z,z),w+' Rollenwechsel über Einstellungen');}
 }await b.close()})();
