@@ -21,6 +21,9 @@ const btrDot = (k, big) => k ? `<span class="btr-dot${big ? ' big' : ''}" style=
 const KAT_CLASS = {'Ressource':'k-res','Befehlsausgabe':'k-rap','Einsatz':'k-ein','Verpflegung':'k-res','Ruhe':'k-res','ID':'k-res','WEB':'k-res','Sport':'k-res','Ausbildung':'k-auftrag','Logistik':'k-log','Sanität':'k-san','Rapport':'k-rap','Meldung':'k-mdg','Besonderes':'k-bes'};
 const CROSS = [['Rapport','Rapporte'],['Logistik','Logistik'],['Besonderes','Besonderes'],['Ressource','Retablierung']];
 const P_STATUS = ['einsatzfähig','abwesend','verletzt (selbständig)','verletzt (nicht selbständig)'];
+/* Abwesenheit (10.12.2026, Joshua): Urlaub/Krank mit Zeitraum je Person (p.abw = {a:'U'|'K', von, bis}); wirkt am Tag auf ef/best, Personal und Leistungen */
+const abwOn = (p, d) => { const a = p && p.abw; if (!a || !a.von) return null; d = d || isoDay(new Date()); return d >= a.von && d <= (a.bis || a.von) ? (a.a || 'U') : null; };
+const pSt = p => abwOn(p) ? 'abwesend' : (p.status || 'einsatzfähig'), pEf = p => pSt(p) === 'einsatzfähig';
 const S_STATUS = ['ok','eingeschränkt','ausgefallen','n/a'];
 const WD = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 
@@ -350,7 +353,7 @@ const miRec = gid => D.systeme[gid] || (D.systeme[gid] = { bem: '' });
 const BES_FN = 'BES';
 const FZ_KOMP = { mtf: '1.5.5.1', gmtf: '1.5.5.2', spz: '1.5.5.3' };
 const drvOf = (gid, ef) => { const ok = {}; (D.ausb || []).forEach(a => { if (a.st === 'ok') (ok[a.pid] = ok[a.pid] || new Set()).add(String(a.thema)); });
-  return D.personen.filter(p => p.gruppeId === gid && (!ef || p.status === 'einsatzfähig' || !p.status)).map(p => Object.keys(FZ_KOMP).filter(k => ok[p.id] && ok[p.id].has(FZ_KOMP[k]))).filter(t => t.length); };
+  return D.personen.filter(p => p.gruppeId === gid && (!ef || pEf(p))).map(p => Object.keys(FZ_KOMP).filter(k => ok[p.id] && ok[p.id].has(FZ_KOMP[k]))).filter(t => t.length); };
 /* Anfangsbestand: Mittel je Soldat (p.mi) und je Fahrzeug (D.systeme[gid].fz = [{id, typ, nr, mi}]) */
 const FZ_T = [['mtf', 'MTF'], ['gmtf', 'GMTF'], ['spz', 'SPz']];
 const MI_P = ['lmg', 'rgw', 'zf', 'mw', 'rakp', 'mStgw', 'mLmg', 'mHg', 'mIk', 'mNbk', 'mRgw', 'mSpr', 'mLeu', 'san'];
@@ -377,7 +380,7 @@ function lstAgg(gids) {
   MI.forEach(([k]) => { A.soll[k] = 0; A.ist[k] = 0; });
   const km = [];
   gids.forEach(gid => { MI.forEach(([k]) => { if (k === 'km') { if (miSoll(gid, k) || miIst(gid, k)) km.push([miSoll(gid, k), miIst(gid, k)]); return; } A.soll[k] += miSoll(gid, k); A.ist[k] += miIst(gid, k); });
-    D.personen.filter(p => p.gruppeId === gid).forEach(p => { A.best++; if (p.status === 'einsatzfähig' || !p.status) A.ef++; else if (p.status === 'verletzt (selbständig)') A.gv++; else if (p.status === 'verletzt (nicht selbständig)') A.lg++; });
+    D.personen.filter(p => p.gruppeId === gid).forEach(p => { A.best++; const q = pSt(p); if (q === 'einsatzfähig') A.ef++; else if (q === 'verletzt (selbständig)') A.gv++; else if (q === 'verletzt (nicht selbständig)') A.lg++; });
     const f = (D.systeme[gid] || {}).Funk; if (f === 'ausgefallen' || (f === 'eingeschränkt' && A.funk === 'ok')) A.funk = f; });
   if (km.length) { A.soll.km = Math.min(...km.map(x => x[0])); A.ist.km = Math.min(...km.map(x => x[1])); } /* Reichweite = kleinste im Verband */
   return A; }
@@ -406,7 +409,7 @@ function lstEval0(kind, id) {
   const fzCk = (keys, lbl) => { const s = seats(keys); let ant = []; if (s.pl < need) { let miss = need - s.pl; const fn = {}; let f = 0; while (miss > 0 && f < s.idle.length) { const k = s.idle[f]; miss -= FZ_PL[k]; fn[k] = (fn[k] || 0) + 1; f++; } Object.keys(fn).forEach(k => ant.push('Fahrer ' + (k === 'mtf' ? 'MTF' : k.toUpperCase()) + ' +' + fn[k])); if (miss > 0 && A.lg) { const a = Math.min(A.lg, Math.ceil(miss / 3)); ant.push('Abschub ' + a + ' liegend'); miss -= a * 3; } if (miss > 0) ant.push(lbl + ' +' + Math.ceil(miss / (FZ_PL[keys[keys.length - 1]] || 8))); }
     return ck('Plätze ' + lbl, s.pl >= need ? 'g' : 'r', s.pl, need, ant.join(', ')); };
   /* B3 nur mit Besatzern (Funktion mit Rspz-Signatur) in der Gliederung */
-  const besN = D.personen.filter(p => S.gids.includes(p.gruppeId) && (p.status === 'einsatzfähig' || !p.status) && (fnOf(p.funktion) || [])[0] === BES_FN).length, besCk = () => ck('Besatzer', besN ? 'g' : 'r', besN, 1, 'Besatzer');
+  const besN = D.personen.filter(p => S.gids.includes(p.gruppeId) && pEf(p) && (fnOf(p.funktion) || [])[0] === BES_FN).length, besCk = () => ck('Besatzer', besN ? 'g' : 'r', besN, 1, 'Besatzer');
   const kmCk = () => ck('Kraftstoff', A.soll.km > 0 ? lvP(A.ist.km, A.soll.km) : (A.ist.km > 0 ? 'g' : 'r'), A.ist.km, A.soll.km, 'Kraftstoff +' + Math.max(1, A.soll.km - A.ist.km) + ' km');
   const def = {
     B0: { ck: [] },
@@ -546,7 +549,7 @@ function rgNodes(gids, A, ps) {
 function lstRing(kind, id, opt = {}) {
   const px = opt.px || 280, sm = px < 200;
   let A, R = null, amp = 'na', mid = '';
-  if (kind === 'p') { const p = D.personen.find(x => x.id === id); if (!p) return ''; const m = pMi(p), a = { soll: {}, ist: {}, best: 1, ef: p.status === 'einsatzfähig' || !p.status ? 1 : 0, funk: '' };
+  if (kind === 'p') { const p = D.personen.find(x => x.id === id); if (!p) return ''; const m = pMi(p), a = { soll: {}, ist: {}, best: 1, ef: pEf(p) ? 1 : 0, funk: '' };
     MI.forEach(([k]) => { a.soll[k] = a.ist[k] = +(m[k] || 0); }); A = a; amp = pAmp(p);
     const nm = (nameNV(p) || p.funktion || 'Sdt').split(/[ ,]+/).filter(Boolean);
     mid = `<text x="150" y="${nm[1] ? 146 : 156}" text-anchor="middle" class="rg-nm">${esc(nm[0] || '')}</text>${nm[1] ? `<text x="150" y="166" text-anchor="middle" class="rg-nm2">${esc(nm[1])}</text>` : ''}`; }
@@ -651,9 +654,9 @@ function miMig(d) { if (!d || !d.systeme || (d.meta || {}).miPers) return;
 function grStatus(gid) {
   const ps = D.personen.filter(p => p.gruppeId === gid);
   const best = ps.length;
-  const ef = ps.filter(p => p.status === 'einsatzfähig').length;
-  const abw = ps.filter(p => p.status === 'abwesend').length;
-  const verl = ps.filter(p => (p.status || '').startsWith('verletzt')).length;
+  const ef = ps.filter(pEf).length;
+  const abw = ps.filter(p => pSt(p) === 'abwesend').length;
+  const verl = ps.filter(p => pSt(p).startsWith('verletzt')).length;
   const mat = ps.filter(p => p.mat === 'Mangel').length;
   const mun = ps.filter(p => p.mun === 'Mangel').length;
   const sysObj = D.systeme[gid] || {};
@@ -1838,7 +1841,7 @@ function statusBlocksZugKompakt(z) {
     const bad = D.meta.systemTypen.map((t, i) => [t, s.sys[i]]).filter(([, v]) => v === 'eingeschränkt' || v === 'ausgefallen');
     return `<div class="gr-block"><div class="gbh"><span>${esc(g.name)}</span><span>${s.ef}/${s.best} ${ampDot(s.amp)}</span></div>
       <table class="pt"><tr><th class="l">Fkt</th><th>St</th><th>Mat</th><th>Mun</th></tr>
-      ${s.ps.map(p => `<tr><td class="l" title="${esc([p.grad, p.name].filter(Boolean).join(' '))}">${esc(p.funktion || [p.grad, p.name].filter(Boolean).join(' '))}</td>${pCell(p.status)}${mCell(p.mat)}${mCell(p.mun)}</tr>`).join('')}</table>
+      ${s.ps.map(p => `<tr><td class="l" title="${esc([p.grad, p.name].filter(Boolean).join(' '))}">${esc(p.funktion || [p.grad, p.name].filter(Boolean).join(' '))}</td>${pCell(pSt(p))}${mCell(p.mat)}${mCell(p.mun)}</tr>`).join('')}</table>
       <div class="sysline">${bad.length ? '<b>Sys:</b> ' + bad.map(([t, v]) => esc(t) + ' ' + (v === 'ausgefallen' ? '✗' : '!')).join(', ') : 'Systeme ok'}</div></div>`;
   }).join('') + `</div><div class="legend-print">St: ✓ einsatzfähig · A abw · V / V! verletzt · Mat/Mun: ✗ Mangel</div>`;
 }
@@ -1889,7 +1892,7 @@ function pagesGr(z, g) {
   const zp = it.length ? `<table class="pt"><tr><th>Zeit</th><th class="l">Wer</th><th class="l">Tätigkeit</th><th>Ort</th><th>Btr</th><th class="l">abhängig von</th></tr>` + it.map(x => `<tr><td style="white-space:nowrap">${x.t.kategorie === 'Entscheidpunkt' ? '◆ ' + fmtMin(x.s) : fmtMin(x.s) + '–' + fmtMin(x.e)}</td><td class="l">${esc(x.t.element === 'kp' ? 'Kp' : x.t.element === z.id ? 'Zug' : 'Gruppe')}</td><td class="wrap">${esc(x.t.taetigkeit)}${x.t.kategorie !== 'Ausbildung' ? ' <i>(' + esc(x.t.kategorie) + ')</i>' : ''}${kompText(x.t) ? `<div class="pt-komp">${esc(kompText(x.t))}</div>` : ''}</td><td>${esc(x.t.ort)}</td><td style="white-space:nowrap">${btrDot(x.t.betreuung)} ${esc(x.t.betreuung || '')}</td><td class="wrap">${esc(x.t.abhaengig)}</td></tr>`).join('') + '</table>' : '<p class="empty">keine Termine</p>';
   const bad = D.meta.systemTypen.map((t, i) => [t, s.sys[i]]).filter(([, v]) => v === 'eingeschränkt' || v === 'ausgefallen');
   const stt = `<table class="pt"><tr><th class="l">Funktion</th><th class="l">Grad, Name</th><th class="l">Mittel</th><th>St</th><th>Mat</th><th>Mun</th><th class="l">Bemerkung</th></tr>` +
-    s.ps.map(p => `<tr><td class="l">${esc(p.funktion)}</td><td class="l">${esc([p.grad, p.name].filter(Boolean).join(' '))}</td><td class="l">${esc(p.mittel)}</td>${pCell(p.status)}${mCell(p.mat)}${mCell(p.mun)}<td class="wrap">${esc(p.bem)}</td></tr>`).join('') + '</table>' +
+    s.ps.map(p => `<tr><td class="l">${esc(p.funktion)}</td><td class="l">${esc([p.grad, p.name].filter(Boolean).join(' '))}</td><td class="l">${esc(p.mittel)}</td>${pCell(pSt(p))}${mCell(p.mat)}${mCell(p.mun)}<td class="wrap">${esc(p.bem)}</td></tr>`).join('') + '</table>' +
     `<div class="legend-print"><b>${s.ef}/${s.best} einsatzfähig</b> ${ampDot(s.amp)} · ${bad.length ? 'Systeme: ' + bad.map(([t, v]) => esc(t) + ' ' + (v === 'ausgefallen' ? '✗' : '!')).join(', ') : 'Systeme ok'} · St: ✓ einsatzfähig · A abwesend · V / V! verletzt (nicht) selbständig</div>`;
   const p1 = `<div class="page a4">${pageHead(title, who, 1, 2)}
     <div class="cols flex1">
@@ -2752,8 +2755,35 @@ function mobDrill(key, title) {
   return { m, zs, z, g, p, crumb, back: z ? `<button class="mob-back" data-mobnav="${key}|${p ? 'g' : g ? 'z' : 'r'}">‹ zurück</button>` : '' };
 }
 const mobItem = (attr, main, sub, right) => `<button class="mob-item" ${attr}><span class="mi-t"><b>${main}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right || ''}<span class="mi-go">›</span></button>`;
+/* Abwesenheit: Symbol je Person (☀ Urlaub, Thermometer Krank), Fenster mit Art und Bereichskalender (1. Klick von, 2. Klick bis) */
+const ABW_IC = { U: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  K: '<path d="M10 14.3V5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9.5v7"/>', N: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15h6"/>' };
+const abwSvg = k => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ABW_IC[k]}</svg>`;
+const abwTxt = a => { const f = x => +x.slice(8) + '.' + +x.slice(5, 7) + '.'; return a && a.von ? f(a.von) + (a.bis && a.bis !== a.von ? '–' + f(a.bis) : '') : ''; };
+const abwIc = p => { const k = abwOn(p); return k ? `<span class="ab-ic" title="${k === 'K' ? 'krank' : 'Urlaub'}">${abwSvg(k)}</span>` : ''; };
+const abwBtn = p => { const a = p.abw && p.abw.von ? p.abw : null, on = abwOn(p), past = a && (a.bis || a.von) < isoDay(new Date());
+  return `<button type="button" class="ab-b${a ? '' : ' leer'}${on ? ' on' : ''}${past ? ' alt' : ''}" data-abk="${esc(p.id)}" title="${a ? (a.a === 'K' ? 'krank ' : 'Urlaub ') + abwTxt(a) : 'Abwesenheit'}"${canEdit('personen', p) ? '' : ' disabled'}>${abwSvg(a ? a.a || 'U' : 'N')}${a ? `<span>${abwTxt(a)}</span>` : ''}</button>`; };
+function abwPop() { let P = document.getElementById('ab-pop'); const st = ui.ab, p = st && D.personen.find(x => x.id === st.pid);
+  if (!p) { if (P) P.remove(); ui.ab = null; return; }
+  const a = p.abw || {}, sv = ui.dpM; ui.dpM = st.m || null; const cal = dpCal({ id: 'ab:' + p.id, datum: a.von || '', bisDatum: a.bis }).replace(/data-dpd="ab:[^|]*\|/g, 'data-abd="').replace(/data-dpm=/g, 'data-abm='); ui.dpM = sv;
+  if (!P) { P = document.createElement('div'); P.id = 'ab-pop'; document.body.appendChild(P); }
+  P.innerHTML = `<div class="ab-h">${['U', 'K'].map(k => `<button type="button" class="ab-a${a.von && (a.a || 'U') === k ? ' on' : ''}" data-aba="${k}" title="${k === 'K' ? 'krank' : 'Urlaub'}">${abwSvg(k)}</button>`).join('')}<span></span>${a.von ? `<button type="button" class="ab-a" data-ab0="1" title="keine Abwesenheit"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>` : ''}</div>${cal}`;
+  const b = document.querySelector(`[data-abk="${CSS.escape(p.id)}"]`), r = b ? b.getBoundingClientRect() : st.r || { left: 20, bottom: 80 }, W = document.documentElement.clientWidth, H = innerHeight, w = P.offsetWidth, h = P.offsetHeight;
+  if (b) st.r = { left: r.left, bottom: r.bottom, top: r.top };
+  P.style.left = Math.max(6, Math.min(W - w - 6, r.left)) + 'px'; P.style.top = Math.max(6, r.bottom + 4 + h > H ? (r.top || r.bottom) - h - 4 : r.bottom + 4) + 'px'; }
+function abwRe() { render(); if (window.FK && FK.refresh) FK.refresh(); abwPop(); }
+document.addEventListener('click', ev => { const P = document.getElementById('ab-pop'), b = ev.target.closest && ev.target.closest('[data-abk],[data-aba],[data-abd],[data-abm],[data-ab0]');
+  if (!b) { if (P && !P.contains(ev.target)) { P.remove(); ui.ab = null; } return; }
+  ev.preventDefault(); ev.stopPropagation();
+  if (b.dataset.abk) { const o = ui.ab && ui.ab.pid === b.dataset.abk; if (P) P.remove(); ui.ab = o ? null : { pid: b.dataset.abk }; if (!o) abwPop(); return; }
+  const st = ui.ab, p = st && D.personen.find(x => x.id === st.pid); if (!p || !canEdit('personen', p)) return; const a = p.abw && p.abw.von ? Object.assign({}, p.abw) : { a: 'U' }, td = isoDay(new Date());
+  if (b.dataset.abm) { const [y, m] = (st.m || (a.von || td).slice(0, 7)).split('-').map(Number); st.m = isoDay(new Date(y, m - 1 + +b.dataset.abm, 1)).slice(0, 7); abwPop(); return; }
+  if (b.dataset.ab0) { delete p.abw; P && P.remove(); ui.ab = null; stamp(p); touch(); abwRe(); return; }
+  if (b.dataset.aba) { a.a = b.dataset.aba; if (!a.von) { a.von = td; st.step = 1; } }
+  if (b.dataset.abd) { const d = b.dataset.abd; st.m = d.slice(0, 7); if (st.step && a.von && d >= a.von) { a.bis = d; st.step = 0; } else { a.von = d; delete a.bis; st.step = 1; } }
+  p.abw = a; stamp(p); touch(); abwRe(); }, true);
 const P_ST_SHORT = { 'einsatzfähig': 'einsatzfähig', 'abwesend': 'abwesend', 'verletzt (selbständig)': 'verletzt, selbst.', 'verletzt (nicht selbständig)': 'verletzt, nicht selbst.' };
-const pAmp = p => p.status === 'einsatzfähig' ? (p.mat === 'Mangel' || p.mun === 'Mangel' ? 'gelb' : 'gruen') : p.status === 'abwesend' ? 'gelb' : 'rot';
+const pAmp = p => pEf(p) ? (p.mat === 'Mangel' || p.mun === 'Mangel' ? 'gelb' : 'gruen') : pSt(p) === 'abwesend' ? 'gelb' : 'rot';
 function viewSystemeMob() {
   const d = mobDrill('stM', 'Statusübersicht'), { z, g, p } = d, st = D.meta.systemTypen;
   let h = `<div class="card mob-card"><h2>Statusübersicht</h2>${d.crumb}`;
@@ -2763,12 +2793,12 @@ function viewSystemeMob() {
       return `<button class="rg-b" data-mobnav="stM|g:${g.id}"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 160 })}${R.auf ? `<span class="rg-auf ${R.aufOk ? 'ok' : 'no'}"><i>${R.aufOk ? '✓' : '✗'}</i></span>` : ''}</button>`; }).join('')}</div>`; }
   else if (!p) { const sys = D.systeme[g.id] || (D.systeme[g.id] = {}), sd = inZug(g.id) ? '' : ' disabled', ps = D.personen.filter(x => x.gruppeId === g.id);
     h += `${lstBlock('gr', g.id, g.name, { px: 300 })}
-    <div class="mob-h">Soldaten</div><div class="mob-list">${ps.map(x => mobItem(`data-mobnav="stM|p:${x.id}"`, esc(nameNV(x) || 'Name fehlt'), esc([x.grad, x.funktion, x.mat === 'Mangel' ? 'Mat Mangel' : '', x.mun === 'Mangel' ? 'Mun Mangel' : ''].filter(Boolean).join(' · ')), `<span class="pill amp-${pAmp(x)}">${esc(P_ST_SHORT[x.status] || x.status || '–')}</span>`)).join('') || '<p class="hint">Noch keine Soldaten.</p>'}</div>
+    <div class="mob-h">Soldaten</div><div class="mob-list">${ps.map(x => mobItem(`data-mobnav="stM|p:${x.id}"`, esc(nameNV(x) || 'Name fehlt'), esc([x.grad, x.funktion, x.mat === 'Mangel' ? 'Mat Mangel' : '', x.mun === 'Mangel' ? 'Mun Mangel' : ''].filter(Boolean).join(' · ')), `${abwIc(x)}<span class="pill amp-${pAmp(x)}">${esc(P_ST_SHORT[pSt(x)] || pSt(x))}</span>`)).join('') || '<p class="hint">Noch keine Soldaten.</p>'}</div>
     ${sd ? '' : `<div class="row-actions"><button class="ic-add small" data-addperson="${g.id}" title="Soldat hinzufügen">+</button></div>`}
     ${miUsed([g.id]).length ? `<div class="mob-h">Mittel</div><div class="mob-form">${miUsed([g.id]).map(([k]) => `<label>${esc(MI_L(k))}${miCell(g.id, k, !!sd)}</label>`).join('')}${sd ? '' : `<label><button class="small" data-miweb="${g.id}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></label>`}</div>` : ''}
     <div class="mob-h">Systeme</div><div class="mob-form">${st.map(t => `<label>${esc(t)}${sel(sys[t] || 'ok', S_STATUS, `class="ss-${(sys[t] || 'ok').replace(/[^a-z]/g, '')}" data-sys="${g.id}" data-t="${esc(t)}"${sd}`)}</label>`).join('')}<label class="mf-w">Bemerkung<input data-sys="${g.id}" data-t="bem" value="${esc(sys.bem || '')}"${sd}></label></div>`; }
   else { const ok = canEdit('personen', p), a = k => `data-tbl="personen" data-id="${esc(p.id)}" data-key="${k}"${ok ? '' : ' disabled'}`, chips = (k, opts) => `<div class="mob-chips">${opts.map(o => `<button class="mob-chip${(p[k] || opts[0]) === o ? ' on' : ''}" data-pset="${esc(p.id)}|${k}|${esc(o)}"${ok ? '' : ' disabled'}>${esc(P_ST_SHORT[o] || o)}</button>`).join('')}</div>`;
-    h += `<div class="rg-w">${lstRing('p', p.id, { px: 240 })}</div><div class="mob-h">Status</div>${chips('status', P_STATUS)}
+    h += `<div class="rg-w">${lstRing('p', p.id, { px: 240 })}</div><div class="mob-h">Status</div>${chips('status', P_STATUS)}<div class="ab-row">${abwBtn(p)}</div>
     <div class="mob-form"><label>Material${chips('mat', ['ok', 'Mangel'])}</label><label>Munition${chips('mun', ['ok', 'Mangel'])}</label>
     <label>Grad<input ${a('grad')} value="${esc(p.grad || '')}"></label><label>Funktion<input ${a('funktion')} value="${esc(p.funktion || '')}"></label>
     <label class="mf-w">Name<input ${a('name')} value="${esc(p.name || '')}"></label><label class="mf-w">Mittel / Waffe<input ${a('mittel')} value="${esc(p.mittel || '')}"></label>
@@ -2798,8 +2828,8 @@ function viewSystemeMx() {
     h += `<div class="mx-det"><div class="mx-head"><h3 style="margin:0">${esc(x.z.name)} › ${esc(x.g.name)}${x.g.fuehrer ? ` <span class="hint" style="margin:0">${esc(x.g.fuehrer)}</span>` : ''}</h3><span style="flex:1"></span><button class="small" data-statsel="${selG}">✕ schliessen</button></div>
     ${ps.length ? editTable('personen', ps, [
       { key: 'funktion', label: 'Funktion', w: '120px' }, { key: 'grad', label: 'Grad', w: '70px' }, { key: 'name', label: 'Name' }, { key: 'mittel', label: 'Mittel / Waffe' },
-      { key: 'status', label: 'Status', type: 'select', options: P_STATUS, w: '190px' }, { key: 'mat', label: 'Mat', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'mun', label: 'Mun', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'bem', label: 'Bemerkung' }
-    ], { rowClass: r => r.status && r.status !== 'einsatzfähig' ? 'pers-warn' : '' }) : '<p class="hint">Noch keine Soldaten in dieser Gruppe.</p>'}${ed ? `<div class="row-actions" style="margin-top:4px"><button class="ic-add small" data-addperson="${selG}" title="Soldat hinzufügen">+</button></div>` : ''}</div>`; }
+      { key: 'status', label: 'Status', type: 'select', options: P_STATUS, w: '190px' }, { key: 'abw', label: 'Abwesend', type: 'html', html: abwBtn, w: '150px' }, { key: 'mat', label: 'Mat', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'mun', label: 'Mun', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'bem', label: 'Bemerkung' }
+    ], { rowClass: r => !pEf(r) ? 'pers-warn' : '' }) : '<p class="hint">Noch keine Soldaten in dieser Gruppe.</p>'}${ed ? `<div class="row-actions" style="margin-top:4px"><button class="ic-add small" data-addperson="${selG}" title="Soldat hinzufügen">+</button></div>` : ''}</div>`; }
   return h + '</div>';
 }
 function viewSysteme() {
@@ -2820,8 +2850,8 @@ function viewSysteme() {
       h += `<tr class="${sd ? 'ro' : ''}${isOpen ? ' stat-open' : ''}"><td><button class="small" data-statgr="${g.id}" title="${isOpen ? 'zuklappen' : 'Soldaten anzeigen'}">${isOpen ? '▾' : '▸'}</button></td><td><b>${esc(g.name)}</b>${g.fuehrer ? ` <span class="hint" style="margin:0">${esc(g.fuehrer)}</span>` : ''}</td><td style="white-space:nowrap"><span class="pill amp-${s.amp}" data-statgr="${g.id}" style="cursor:pointer">${s.ef}/${s.best} einsatzfähig</span>${extra ? ` <span class="hint" style="margin:0">${esc(extra)}</span>` : ''}</td>${st.map(t => `<td>${sel(sys[t] || 'ok', S_STATUS, `data-sys="${g.id}" data-t="${esc(t)}"${sd}`)}</td>`).join('')}<td><input data-sys="${g.id}" data-t="bem" value="${esc(sys.bem)}"${sd}></td><td><span class="pill amp-${s.amp}">${s.amp === 'na' ? '–' : s.amp}</span></td></tr>`;
       if (isOpen) h += `<tr class="stat-sub"><td></td><td colspan="${ncol - 1}">${ps.length ? editTable('personen', ps, [
         { key: 'funktion', label: 'Funktion', w: '120px' }, { key: 'grad', label: 'Grad', w: '70px' }, { key: 'name', label: 'Name' }, { key: 'mittel', label: 'Mittel / Waffe' },
-        { key: 'status', label: 'Status', type: 'select', options: P_STATUS, w: '190px' }, { key: 'mat', label: 'Mat', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'mun', label: 'Mun', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'bem', label: 'Bemerkung' }
-      ], { rowClass: r => r.status && r.status !== 'einsatzfähig' ? 'pers-warn' : '' }) : '<p class="hint">Noch keine Soldaten in dieser Gruppe.</p>'}${ed ? `<div class="row-actions" style="margin-top:4px"><button class="ic-add small" data-addperson="${g.id}" title="Soldat hinzufügen">+</button></div>` : ''}</td></tr>`;
+        { key: 'status', label: 'Status', type: 'select', options: P_STATUS, w: '190px' }, { key: 'abw', label: 'Abwesend', type: 'html', html: abwBtn, w: '150px' }, { key: 'mat', label: 'Mat', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'mun', label: 'Mun', type: 'select', options: ['ok', 'Mangel'], w: '85px' }, { key: 'bem', label: 'Bemerkung' }
+      ], { rowClass: r => !pEf(r) ? 'pers-warn' : '' }) : '<p class="hint">Noch keine Soldaten in dieser Gruppe.</p>'}${ed ? `<div class="row-actions" style="margin-top:4px"><button class="ic-add small" data-addperson="${g.id}" title="Soldat hinzufügen">+</button></div>` : ''}</td></tr>`;
     });
   });
   return h + '</table></div></div>';

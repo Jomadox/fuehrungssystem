@@ -1238,3 +1238,12 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 .kr-day{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}.kr-ln{border:1px solid #E5E5E5;border-radius:14px;padding:10px;min-width:0}
 .kr-ln h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px}.kr-ln h4 svg{height:24px;width:auto}
 .kr-ev{display:flex;flex-direction:column;border-style:solid;border-width:0 0 0 4px;padding:4px 8px;margin:0 0 6px;border-radius:6px}.kr-ev b{font-size:14px}.kr-ev small{font-size:12px;color:#4D4D4D}.kr-tm{font-size:12px;font-variant-numeric:tabular-nums;color:#4D4D4D}
+/* Abwesenheit (10.12.2026) */
+.ab-b{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13px;padding:4px 8px;border:1px solid #d2d2d7;border-radius:8px;background:#fff;color:#1d1d1d;cursor:pointer;white-space:nowrap;min-height:32px}
+.ab-b.leer{color:#bfbfbf;border-color:#e5e5e5}.ab-b.on{background:#1d1d1d;border-color:#1d1d1d;color:#fff}.ab-b.alt{color:#808080}.ab-b:disabled{cursor:default}
+.ab-row{margin:8px 0 4px}.ab-ic{display:inline-flex;vertical-align:middle;color:#4d4d4d;margin-right:4px}
+#ab-pop{position:fixed;z-index:10001;background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:8px;width:280px;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+#ab-pop .ab-h{display:flex;gap:6px;align-items:center;margin-bottom:6px}#ab-pop .ab-h span{flex:1}
+#ab-pop .ab-a{width:40px;height:36px;border:1px solid #d2d2d7;border-radius:8px;background:#fff;color:#1d1d1d;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#ab-pop .ab-a.on{background:#1d1d1d;border-color:#1d1d1d;color:#fff}
+#ab-pop .tp-dp{margin:0;border:0;padding:0}

@@ -121,7 +121,7 @@ function delUnit(u) {
   D.termine.filter(t => all.has(t.element)).forEach(t => tombstone(t.id)); D.termine = D.termine.filter(t => !all.has(t.element));
   if (u.kind === 'zug') D.zuege = D.zuege.filter(x => x !== u.z); else { u.z.gruppen = u.z.gruppen.filter(g => g.id !== u.id); stamp(u.z); }
   tombstone(u.id); if (D.fkU) all.forEach(id => delete D.fkU[id]); }
-function persShort(u) { const A = allPers(u).map(x => x.p); const n = st => A.filter(p => p.st === st).length, v = n('verletzt (selbständig)') + n('verletzt (nicht selbständig)'), ab = n('abwesend'), mm = A.filter(p => p.mat === 'Mangel' || p.mun === 'Mangel').length;
+function persShort(u) { const A = allPers(u).map(x => x.p); const n = st => A.filter(p => pSt(p) === st).length, v = n('verletzt (selbständig)') + n('verletzt (nicht selbständig)'), ab = n('abwesend'), mm = A.filter(p => p.mat === 'Mangel' || p.mun === 'Mangel').length;
   const L = [v ? v + ' verletzt' : '', ab ? ab + ' abwesend' : '', mm ? mm + ' Mangel' : ''].filter(Boolean); return `<small class="${L.length ? 'ps-bad' : ''}">${L.length ? esc(L.join(' · ')) : 'einsatzfähig'}</small>`; }
 /* Pendenzen */
 const pendPx = r => px(r, { txt: 'text', unit: 'element' }, { get: { termin: o => o.bis ? o.bis + 'T' + (o.von || '00:00') : '', st: o => o.erledigt ? 'erledigt' : o.inBearb ? 'in Bearbeitung' : 'offen' },
@@ -519,7 +519,7 @@ const katCol = k => (KAT.find(x => x[0] === k) || KAT[0])[1];
 const P_ST = [['einsatzfähig', 'einsatzfähig', '#34c759'], ['abwesend', 'abwesend', '#9e9e9e'], ['verletzt (selbständig)', 'verletzt, selbständig', '#e0a000'], ['verletzt (nicht selbständig)', 'verletzt, nicht selbständig', '#d32f2f']];
 const GR_FKT = ['Gfhr', 'Breacher 1', 'LMg 1', 'SMW 1', 'Trp C', 'Breacher 2', 'LMg 2', 'SMW 2'];
 const pers = u => (u && u.pers) || [];
-const pOk = p => !p.st || p.st === 'einsatzfähig';
+const pOk = p => pEf(p);
 const allPers = u => leaves(u).flatMap(l => pers(l).map(p => ({ p, g: l, z: U(l.parent) || l })));
 const pName = p => [p.grad, p.name].filter(Boolean).join(' ') || p.fkt || '–';
 const isGf = p => /^(gfhr|grfhr|gr fhr|gruppenf)/i.test(String(p.fkt || '').trim());
@@ -528,7 +528,7 @@ const sel = (v, opts, attr) => `<select ${attr}>${opts.map(([k, l]) => `<option 
 function persSec(u) {
   const P = pers(u), open = K.pOpen || (K.pOpen = {}), grs = V.units.filter(x => x.side === 'B' && !kids(x.id).length && sigOf(x).fn === 'unit');
   let h = `<div class="sec${shut('Personal')}"><h4 data-fold="Personal"><span>Personal</span><small>${P.filter(pOk).length}/${P.length}</small></h4>`;
-  h += P.map(p => { const s = P_ST.find(x => x[0] === (p.st || 'einsatzfähig')) || P_ST[0], A = k => `data-p="${p.id}|${k}"`;
+  h += P.map(p => { const s = P_ST.find(x => x[0] === pSt(p)) || P_ST[0], A = k => `data-p="${p.id}|${k}"`;
     return `<details class="pr" data-pid="${p.id}"${open[p.id] ? ' open' : ''}><summary><button class="pst" data-pst="${p.id}" style="--c:${s[2]}" title="${esc(s[1])}"></button><b>${esc(pName(p))}</b><small>${esc(p.fkt || '')}</small>${p.mat === 'Mangel' ? '<span class="tag">Mat</span>' : ''}${p.mun === 'Mangel' ? '<span class="tag">Mun</span>' : ''}</summary>
     <div class="pr-b"><div class="row"><label style="flex:0 0 64px;min-width:64px">Grad<input ${A('grad')} value="${esc(p.grad || '')}"></label><label>Name<input ${A('name')} value="${esc(p.name || '')}" placeholder="Name Vorname"></label></div>
     <div class="row"><label>Funktion<input ${A('fkt')} value="${esc(p.fkt || '')}"></label><label>Mittel / Waffe<input ${A('mittel')} value="${esc(p.mittel || '')}"></label></div>
