@@ -21,20 +21,22 @@ await drag(s0[1],`.t[data-nr="${a1[1]}"]`,false);const b1=await ids(1);ok(b1[1]=
 await g.click('#bU');await g.click('#bU');ok(JSON.stringify(await ids(0))===JSON.stringify(s0),n+' Rückgängig');
 // Antippen: Lernpfad
 const tapT=async nr=>{const h=await box(`.t[data-nr="${nr}"]`);if(n==='pc')await g.mouse.click(h.x+h.width/2,h.y+h.height/2);else await g.evaluate(([x,y])=>{const el=document.elementFromPoint(x,y);for(const ty of ['pointerdown','pointerup'])(ty==='pointerdown'?el:window).dispatchEvent(new PointerEvent(ty,{bubbles:true,pointerId:3,pointerType:'touch',clientX:x,clientY:y,isPrimary:true}));},[h.x+h.width/2,h.y+h.height/2]);await g.waitForTimeout(60);};
-await tapT(14);ok(await g.locator('.t.sel').count()===1&&await g.locator('.t.anc').count()>3,n+' Lernpfad sichtbar');ok(await g.locator('#ln path').count()>=1,n+' Linien');
-// verbinden: 14 baut zusätzlich auf 45
-await g.click('#bL');await tapT(45);ok(await g.evaluate(()=>S.k[14].baut.includes(45)),n+' verbunden');await tapT(45);ok(await g.evaluate(()=>!S.k[14].baut.includes(45)),n+' getrennt');
-await g.click('#bL');await g.click('#bEd');await g.waitForSelector('#dK[open]');ok(await g.locator('#dK .chip').count()>=1,n+' Baut-auf im Fenster');await g.click('#dK [data-close]');await g.click('#bX');ok(await g.locator('.t.sel').count()===0,n+' abgewählt');
+await tapT(14);ok(await g.locator('.t.sel').count()===1&&await g.locator('#bL,#ln,.t.anc').count()===0,n+' Auswahl ohne Verbindungen');
+await g.waitForTimeout(450);await tapT(14);ok(await g.locator('.t.sel').count()===0,n+' abgewählt');
+await g.waitForTimeout(450);await tapT(14);await tapT(14);ok(await g.isVisible('#dK[open]')&&(await g.textContent('#dK .dh b'))==='14',n+' Doppelklick bearbeitet');ok(await g.locator('#dK .chip').count()===0,n+' keine Baut-auf-Liste');await g.click('#dK [data-close]');
+await g.keyboard.press('Delete');ok(await g.locator('.t').count()===101&&!(await g.evaluate(()=>!!S.k[14])),n+' Entf löscht');await g.click('#bU');
+await g.waitForTimeout(450);await tapT(14);await g.keyboard.press('Backspace');ok(await g.locator('.t').count()===101,n+' Backspace löscht');await g.click('#bU');ok(await g.locator('.t').count()===102,n+' zurück');
+await g.waitForTimeout(450);await tapT(14);await g.click('#bDel');ok(await g.locator('.t').count()===101,n+' Papierkorb');await g.click('#bU');
 // Neue Kompetenz in Strang 7
 await g.click('[data-addin="7"]');await g.waitForSelector('#dK[open]');await g.fill('[data-k="kurz"]','Testkompetenz');await g.locator('[data-k="kurz"]').blur();
 await g.click('[data-wk="1"]');await g.click('[data-art="verstehen"]');await g.click('#dK [data-close]');
 ok(await g.locator('.t').count()===103,n+' 103');const nr=(await ids(7)).pop();ok(nr===113,n+' Nr 113');ok((await g.textContent('.t[data-nr="113"] .k'))==='Testkompetenz',n+' Name');
-await g.click('#bL');await tapT(1);await g.click('#bL');await g.click('#bX');
+await g.click('#bX');
 // Export
 const [dl]=await Promise.all([g.waitForEvent('download'),g.click('#bE')]);const p=await dl.path();const J=JSON.parse(fs.readFileSync(p,'utf8'));
-const k=J.kompetenzen.find(x=>x.nr===113);ok(J.format==='kompetenzkatalog'&&J.kompetenzen.length===103&&k&&k.art==='verstehen'&&k.baut.includes(1)&&k.strang==='Spezialisierung',n+' Export '+JSON.stringify(k));
+const k=J.kompetenzen.find(x=>x.nr===113);ok(J.format==='kompetenzkatalog'&&J.kompetenzen.length===103&&k&&k.art==='verstehen'&&k.strang==='Spezialisierung',n+' Export '+JSON.stringify(k));
 // Löschen mit Rückfrage
-await tapT(113);await g.click('#bEd');await g.click('[data-delk]');ok(dlg.some(m=>m.includes('löschen')),n+' Rückfrage');ok(await g.locator('.t').count()===102,n+' gelöscht');
+await g.waitForTimeout(450);await tapT(113);await tapT(113);await g.click('[data-delk]');ok(dlg.some(m=>m.includes('löschen')),n+' Rückfrage');ok(await g.locator('.t').count()===102,n+' gelöscht');
 await g.reload();await g.waitForSelector('.t');ok(await g.locator('.t').count()===102,n+' gespeichert');
 // Import
 fs.writeFileSync(p,JSON.stringify(J));const [fc]=await Promise.all([g.waitForEvent('filechooser'),g.click('#bI')]);await fc.setFiles(p);await g.waitForTimeout(300);ok(await g.locator('.t').count()===103,n+' Import');

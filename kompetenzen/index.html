@@ -45,19 +45,14 @@ body.hs #sel{display:flex}body.hs #top h1,body.hs #tb0{display:none}
 .t.neu .n{color:#1D1D1D;font-weight:700}
 .t.hit{border-color:#1D1D1D;border-width:2px}
 #B.dim .t{opacity:.28}
-#B.dim .t.sel,#B.dim .t.anc,#B.dim .t.kid,#B.dim .t.hit{opacity:1}
-.t.anc{background:#E5E5E5;border-color:#1D1D1D}
-.t.kid{border:1.5px dashed #1D1D1D}
+#B.dim .t.sel,#B.dim .t.hit{opacity:1}
 .t.sel{background:#1D1D1D;color:#fff;border-color:#1D1D1D}.t.sel .n,.t.sel .w{color:#BFBFBF}.t.sel i{border-color:#fff;background:#fff}.t.sel i.v{background:#1D1D1D}
-.t.dir{box-shadow:inset 3px 0 0 #1D1D1D}
-body.lk .t:not(.sel){cursor:crosshair}
 .t.drag{position:fixed;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;opacity:.95}
 .ph{flex:none;height:var(--th,24px);border-radius:5px;background:#E5E5E5}
 .ad{flex:none;height:var(--th,24px);border:1px dashed #BFBFBF;border-radius:5px;color:#808080;display:grid;place-items:center}
 .ad svg{width:14px;height:14px}
 .nc{display:grid;place-items:start center;padding-top:4px}
 .nc button{width:32px;height:32px;border-radius:50%;border:1.5px dashed #808080;color:#808080;display:grid;place-items:center}
-#ln{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;overflow:visible}
 body.narrow .t .k,body.narrow .t .w{display:none}body.narrow .t{justify-content:center;padding:0 2px}body.narrow .t .n{min-width:0;text-align:center;color:inherit}
 dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 30px);color:#1D1D1D;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(29,29,29,.4)}
@@ -91,8 +86,7 @@ dialog::backdrop{background:rgba(29,29,29,.4)}
 <div id="top">
  <h1>Kompetenzen<small id="tot"></small></h1>
  <div id="sel"><button class="ib" id="bX" title="Auswahl aufheben"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="selT"></b>
-  <button class="ib" id="bL" title="Lernpfad verbinden"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></button>
-  <button class="ib" id="bEd" title="Bearbeiten"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+  <button class="ib del" id="bDel" title="Löschen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
  </div>
  <div id="tb0">
  <input id="q" type="search" placeholder="Suchen" autocomplete="off">
@@ -111,10 +105,10 @@ dialog::backdrop{background:rgba(29,29,29,.4)}
  <div class="dh"><b>Hilfe</b><button class="ib" data-close><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div class="db"><ul>
   <li><span>Ziehen</span><span>Reihenfolge und Strang ändern; Reihenfolge im Strang = Lernpfad</span></li>
-  <li><span>Tippen</span><span>Lernpfad zeigen: grau = Voraussetzungen, gestrichelt = baut darauf auf</span></li>
-  <li><span id="hL"></span><span>Verbinden: weitere Kompetenzen antippen = Voraussetzung an/aus</span></li>
-  <li><span id="hEd"></span><span>Bearbeiten (Name, Soll-Woche, Art, Löschen)</span></li>
-  <li><span><b style="color:#FF0000;font-size:12px">W2</b></span><span>Soll-Woche liegt vor einer Voraussetzung</span></li>
+  <li><span>Tippen</span><span>auswählen</span></li>
+  <li><span>2× Tippen</span><span>bearbeiten (Name, Soll-Woche, Art)</span></li>
+  <li><span>Entf ⌫</span><span>ausgewählte Kompetenz löschen (Rückgängig ↶)</span></li>
+  <li><span><b style="color:#FF0000;font-size:12px">W2</b></span><span>Soll-Woche liegt vor der vorherigen Kompetenz im Strang</span></li>
   <li><span><i style="display:block;width:10px;height:10px;background:#1D1D1D;border-radius:2px"></i></span><span>festigen (drillen)</span></li>
   <li><span><i style="display:block;width:10px;height:10px;border:1.5px solid #1D1D1D;border-radius:50%"></i></span><span>verstehen</span></li>
   <li><span>Strang</span><span>Name antippen: umbenennen, verschieben, nach Woche ordnen</span></li>
@@ -164,7 +158,7 @@ function toFile(S) {
   return { format: 'kompetenzkatalog', version: 1, stand: new Date().toISOString().slice(0, 10), wochen: S.wochen, straenge: S.straenge.map(s => s.name),
     kompetenzen: S.straenge.flatMap(s => s.ids.map(n => { const o = S.k[n]; const r = { nr: o.nr, kurz: o.kurz, titel: o.titel, l: o.l, regl: o.regl, strang: s.name, woche: o.woche, art: o.art, baut: o.baut }; if (o.neu) r.neu = true; return r; })) };
 }
-let S, UNDO = [], SEL = null, LINK = false, QUERY = '';
+let S, UNDO = [], SEL = null, QUERY = '', LAST = { nr: 0, t: 0 };
 try { const t = localStorage.getItem(KEY); S = t ? JSON.parse(t) : null; } catch (e) { S = null; }
 if (!S || !S.k || !S.straenge) S = fromFile(BASIS);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -173,36 +167,32 @@ function undo() { if (!UNDO.length) return; S = JSON.parse(UNDO.pop()); if (SEL 
 
 const strOf = nr => S.straenge.find(s => s.ids.includes(nr));
 const nextNr = () => Math.max(112, ...Object.keys(S.k).map(Number)) + 1;
-/* Voraussetzungen: Vorgänger im Strang + «baut auf» */
-function prereq(nr) { const s = strOf(nr), i = s ? s.ids.indexOf(nr) : -1, r = new Set(S.k[nr].baut); if (i > 0) r.add(s.ids[i - 1]); return [...r].filter(n => S.k[n]); }
+/* Voraussetzung = vorherige Kompetenz im Strang (Reihenfolge = Lernpfad); «baut auf» bleibt nur in den Daten */
+function prereq(nr) { const s = strOf(nr), i = s ? s.ids.indexOf(nr) : -1; return i > 0 ? [s.ids[i - 1]] : []; }
 const late = (nr, b) => S.k[b].woche > S.k[nr].woche;
 const bad = nr => prereq(nr).some(b => late(nr, b));
-const anc = (nr, s = new Set()) => { prereq(nr).forEach(q => { if (!s.has(q)) { s.add(q); anc(q, s); } }); return s; };
-const kids = nr => Object.keys(S.k).map(Number).filter(q => prereq(q).includes(nr));
 
 const B = $('#B');
 function render() {
   const q = QUERY.trim().toLowerCase();
   const hit = o => q && (String(o.nr) === q || (o.kurz + ' ' + o.titel + ' ' + o.regl).toLowerCase().includes(q));
-  const A = SEL ? anc(SEL) : null, K = SEL ? new Set(kids(SEL)) : null, Dp = SEL ? new Set(S.k[SEL].baut) : null;
   let h = '';
   S.straenge.forEach((s, si) => {
     h += `<div class="col" data-s="${si}"><header><button class="sn" data-sedit="${si}" title="${esc(s.name)}">${esc(s.name)}</button><span class="cnt">${s.ids.length}</span></header><div class="lst" data-s="${si}">`;
     s.ids.forEach(n => { const o = S.k[n];
-      const c = (o.neu ? ' neu' : '') + (hit(o) ? ' hit' : '') + (SEL === n ? ' sel' : A && A.has(n) ? ' anc' : K && K.has(n) ? ' kid' : '') + (Dp && Dp.has(n) ? ' dir' : '');
+      const c = (o.neu ? ' neu' : '') + (hit(o) ? ' hit' : '') + (SEL === n ? ' sel' : '');
       h += `<div class="t${c}" data-nr="${n}" title="${n} ${esc(o.kurz)}${o.titel ? ' · ' + esc(o.titel) : ''}"><span class="n">${n}</span><span class="k">${esc(o.kurz)}</span><span class="w${bad(n) ? ' x' : ''}">${o.woche}</span><i class="${o.art === 'verstehen' ? 'v' : ''}"></i></div>`; });
     h += `<button class="ad" data-addin="${si}" title="Neue Kompetenz">${IC.plus}</button></div></div>`;
   });
-  h += `<div class="nc"><button data-addstr title="Neuer Strang">${IC.plus}</button></div><svg id="ln"></svg>`;
+  h += `<div class="nc"><button data-addstr title="Neuer Strang">${IC.plus}</button></div>`;
   B.style.gridTemplateColumns = `repeat(${S.straenge.length}, minmax(0,1fr)) 34px`;
   B.innerHTML = h;
-  B.classList.toggle('dim', !!(SEL || q));
-  document.body.classList.toggle('hs', !!SEL); document.body.classList.toggle('lk', LINK);
-  $('#bL').classList.toggle('on', LINK);
+  B.classList.toggle('dim', !!q);
+  document.body.classList.toggle('hs', !!SEL);
   if (SEL) $('#selT').textContent = SEL + ' ' + S.k[SEL].kurz;
   $('#tot').textContent = Object.keys(S.k).length + ' · ' + S.straenge.length + ' Stränge';
   $('#bU').disabled = !UNDO.length;
-  fit(); lines();
+  fit();
 }
 /* alles auf einen Bildschirm: Kachelhöhe nach längstem Strang */
 function fit() {
@@ -212,20 +202,7 @@ function fit() {
   B.style.setProperty('--th', th + 'px'); B.style.setProperty('--fs', Math.max(9, Math.min(13, Math.round(th * .52))) + 'px');
   const cw = l.clientWidth; document.body.classList.toggle('narrow', cw < 78);
 }
-/* Linien: «baut auf» der gewählten Kompetenz und was direkt darauf aufbaut */
-function lines() {
-  const sv = $('#ln'); if (!SEL || !sv) return; const R = B.getBoundingClientRect(), el = n => B.querySelector(`.t[data-nr="${n}"]`);
-  const me = el(SEL); if (!me) return; const m = me.getBoundingClientRect();
-  const pt = (r, tx) => { const cx = r.left + r.width / 2 - R.left, cy = r.top + r.height / 2 - R.top; return tx < cx ? [r.left - R.left, cy] : tx > cx + 1 ? [r.right - R.left, cy] : [cx, cy]; };
-  let h = '';
-  const ln = (a, b, red) => { const ra = el(a).getBoundingClientRect(), rb = el(b).getBoundingClientRect(); if (ra.left === rb.left) return;
-    const [x1, y1] = pt(ra, rb.left + rb.width / 2 - R.left), [x2, y2] = pt(rb, ra.left + ra.width / 2 - R.left), dx = (x2 - x1) / 2;
-    h += `<path d="M${x1} ${y1}C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}" fill="none" stroke="${red ? '#FF0000' : '#1D1D1D'}" stroke-width="1.6"${red ? ' stroke-dasharray="4 3"' : ''}/><circle cx="${x2}" cy="${y2}" r="2.6" fill="${red ? '#FF0000' : '#1D1D1D'}"/>`; };
-  S.k[SEL].baut.forEach(b => el(b) && ln(b, SEL, late(SEL, b)));
-  kids(SEL).forEach(k => S.k[k].baut.includes(SEL) && el(k) && ln(SEL, k, late(k, SEL)));
-  sv.innerHTML = h; void m;
-}
-addEventListener('resize', () => { fit(); const sv = $('#ln'); if (sv) sv.innerHTML = ''; lines(); });
+addEventListener('resize', fit);
 
 /* ---- Kompetenz bearbeiten ---- */
 const dK = $('#dK'), dS = $('#dS');
@@ -234,7 +211,6 @@ function openK(nr) { CUR = nr; drawK(); if (!dK.open) dK.showModal(); }
 function drawK() {
   const o = S.k[CUR]; if (!o) { dK.close(); return; }
   const s = strOf(CUR), si = S.straenge.indexOf(s);
-  const chip = b => `<span class="chip${late(CUR, b) ? ' x' : ''}">${b} ${esc(S.k[b].kurz)} · W${S.k[b].woche}<button data-unbaut="${b}" title="Entfernen">${IC.xs}</button></span>`;
   dK.innerHTML = `<div class="dh"><b>${o.nr}</b><button class="ib del" data-delk title="Löschen">${IC.bin}</button><button class="ib" data-close title="Schliessen">${IC.x}</button></div>
   <div class="db">
    <label class="f"><span>Kurzname</span><input data-k="kurz" value="${esc(o.kurz)}" maxlength="40"></label>
@@ -244,7 +220,6 @@ function drawK() {
     <div class="f"><span>Soll-Woche</span><div class="stp"><button data-wk="-1">−</button><output id="wk">${o.woche}</output><button data-wk="1">+</button></div></div>
    </div>
    <div class="f"><span>Art</span><div class="seg"><button data-art="festigen" class="${o.art === 'festigen' ? 'on' : ''}">${IC.fest}festigen</button><button data-art="verstehen" class="${o.art === 'verstehen' ? 'on' : ''}">${IC.ver}verstehen</button></div></div>
-   ${o.baut.length ? `<div class="f"><span>Baut auf</span><div class="chips">${o.baut.map(chip).join('')}</div></div>` : ''}
    <div class="row2">
     <label class="f"><span>Lektionen</span><input data-k="l" value="${esc(o.l)}" inputmode="decimal"></label>
     <label class="f"><span>Reglement</span><input data-k="regl" value="${esc(o.regl)}"></label>
@@ -257,10 +232,9 @@ dK.addEventListener('change', e => { const k = e.target.dataset.k; if (!k) retur
 dK.addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === dK) { dK.close(); return; } if (!b) return;
   if (b.dataset.wk) { change(() => { const o = S.k[CUR]; o.woche = Math.max(1, Math.min(99, o.woche + +b.dataset.wk)); }); drawK(); }
   else if (b.dataset.art) { change(() => { S.k[CUR].art = b.dataset.art; }); drawK(); }
-  else if (b.dataset.unbaut) { change(() => { S.k[CUR].baut = S.k[CUR].baut.filter(n => n !== +b.dataset.unbaut); }); drawK(); }
   else if (b.hasAttribute('data-delk')) { const o = S.k[CUR], refs = Object.values(S.k).filter(x => x.baut.includes(CUR)).length;
     if (!confirm(`Kompetenz ${o.nr} «${o.kurz}» löschen?` + (refs ? `\n${refs} Kompetenz(en) bauen darauf auf; der Verweis wird entfernt.` : ''))) return;
-    const n = CUR; if (SEL === n) { SEL = null; LINK = false; }
+    const n = CUR; if (SEL === n) SEL = null;
     change(() => { strOf(n).ids = strOf(n).ids.filter(x => x !== n); delete S.k[n]; Object.values(S.k).forEach(x => x.baut = x.baut.filter(y => y !== n)); }); dK.close(); }
   else if (b.hasAttribute('data-close')) dK.close(); });
 dK.addEventListener('close', () => { CUR = null; });
@@ -269,7 +243,7 @@ function addK(si) {
   const s = S.straenge[si]; if (!s) return; const nr = nextNr();
   const last = s.ids.length ? S.k[s.ids[s.ids.length - 1]] : null;
   change(() => { S.k[nr] = { nr, kurz: 'Neue Kompetenz', titel: '', l: '', regl: '', woche: last ? last.woche : 1, art: 'festigen', baut: [], neu: true }; s.ids.push(nr); });
-  SEL = nr; LINK = false; render(); openK(nr); const i = dK.querySelector('[data-k="kurz"]'); i.focus(); i.select();
+  SEL = nr; render(); openK(nr); const i = dK.querySelector('[data-k="kurz"]'); i.focus(); i.select();
 }
 
 /* ---- Strang ---- */
@@ -290,15 +264,18 @@ dS.addEventListener('close', () => { const i = $('#sname'); if (i && i.value.tri
 /* ---- Antippen / Ziehen ---- */
 let P = null, DR = null;
 function tap(nr) {
-  if (LINK && SEL && nr !== SEL) { change(() => { const o = S.k[SEL]; o.baut = o.baut.includes(nr) ? o.baut.filter(x => x !== nr) : o.baut.concat(nr); }); return; }
-  SEL = SEL === nr ? null : nr; if (!SEL) LINK = false; render();
+  const now = Date.now(), dbl = LAST.nr === nr && now - LAST.t < 400; LAST = { nr: dbl ? 0 : nr, t: now };
+  if (dbl) { SEL = nr; render(); openK(nr); return; }
+  SEL = SEL === nr ? null : nr; render();
 }
+function delSel() { const n = SEL; if (!n || !S.k[n]) return; SEL = null;
+  change(() => { strOf(n).ids = strOf(n).ids.filter(x => x !== n); delete S.k[n]; Object.values(S.k).forEach(x => x.baut = x.baut.filter(y => y !== n)); }); }
 B.addEventListener('pointerdown', e => { const t = e.target.closest('.t'); if (!t || e.button > 0) return; e.preventDefault(); P = { t, x: e.clientX, y: e.clientY, id: e.pointerId }; });
 function dragStart(e) {
   const row = P.t, r = row.getBoundingClientRect();
   const ph = document.createElement('div'); ph.className = 'ph'; row.after(ph);
   row.classList.add('drag'); Object.assign(row.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
-  DR = { row, ph, dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId, hot: null }; document.body.appendChild(row); $('#ln').innerHTML = '';
+  DR = { row, ph, dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId, hot: null }; document.body.appendChild(row); 
 }
 addEventListener('pointermove', e => {
   if (P && !DR && e.pointerId === P.id && Math.hypot(e.clientX - P.x, e.clientY - P.y) > 6) dragStart(e);
@@ -323,32 +300,31 @@ function up(e) {
   change(() => { from.ids = from.ids.filter(x => x !== nr); to.ids = cur; to.ids.splice(ti, 0, nr); });
 }
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
-B.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (!e.target.closest('.t') && SEL && !LINK) { SEL = null; render(); } return; }
+B.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) { if (!e.target.closest('.t') && SEL) { SEL = null; render(); } return; }
   if (b.dataset.sedit) openS(+b.dataset.sedit);
   else if (b.dataset.addin) addK(+b.dataset.addin);
   else if (b.hasAttribute('data-addstr')) { change(() => { let n = 'Neuer Strang', i = 2; while (S.straenge.some(s => s.name === n)) n = 'Neuer Strang ' + i++; S.straenge.push({ name: n, ids: [] }); }); openS(S.straenge.length - 1); const i = $('#sname'); i.focus(); i.select(); } });
 
 /* ---- Kopfzeile ---- */
-$('#bX').onclick = () => { SEL = null; LINK = false; render(); };
-$('#bL').onclick = () => { LINK = !LINK; render(); };
-$('#bEd').onclick = () => SEL && openK(SEL);
+$('#bX').onclick = () => { SEL = null; render(); };
+$('#bDel').onclick = delSel;
 $('#bU').onclick = undo;
 $('#bQ').onclick = () => { const q = $('#q'), on = !q.classList.contains('on'); q.classList.toggle('on', on); $('#bQ').classList.toggle('on', on); if (on) q.focus(); else { QUERY = ''; q.value = ''; render(); } };
 $('#q').oninput = e => { QUERY = e.target.value; render(); };
 $('#bH').onclick = () => $('#help').showModal();
 $('#help').addEventListener('click', e => { if (e.target === $('#help') || e.target.closest('[data-close]')) $('#help').close(); });
-$('#bReset').onclick = () => { if (confirm('Ausgangskatalog laden? Eigene Änderungen gehen verloren (Rückgängig bleibt möglich).')) { SEL = null; LINK = false; change(() => { S = fromFile(BASIS); }); $('#help').close(); } };
+$('#bReset').onclick = () => { if (confirm('Ausgangskatalog laden? Eigene Änderungen gehen verloren (Rückgängig bleibt möglich).')) { SEL = null; change(() => { S = fromFile(BASIS); }); $('#help').close(); } };
 $('#bE').onclick = () => { const d = new Date(), p = n => String(n).padStart(2, '0');
   const b = new Blob([JSON.stringify(toFile(S), null, 1)], { type: 'application/json' }), a = document.createElement('a');
   a.href = URL.createObjectURL(b); a.download = `Kompetenzkatalog_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
 $('#bI').onclick = () => $('#fI').click();
 $('#fI').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   f.text().then(t => { const N = fromFile(JSON.parse(t)); const n = Object.keys(N.k).length;
-    if (confirm(`${n} Kompetenzen in ${N.straenge.length} Strängen laden und den aktuellen Katalog ersetzen?`)) { SEL = null; LINK = false; change(() => { S = N; }); } })
+    if (confirm(`${n} Kompetenzen in ${N.straenge.length} Strängen laden und den aktuellen Katalog ersetzen?`)) { SEL = null; change(() => { S = N; }); } })
    .catch(err => alert('Datei nicht lesbar: ' + err.message)); };
 document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || document.querySelector('dialog[open]')) return;
-  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } else if (e.key === 'Escape' && SEL) { SEL = null; LINK = false; render(); } });
-$('#hL').innerHTML = $('#bL').innerHTML; $('#hEd').innerHTML = $('#bEd').innerHTML; $('#hE').innerHTML = $('#bE').innerHTML; $('#hI').innerHTML = $('#bI').innerHTML;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } else if (e.key === 'Escape' && SEL) { SEL = null; render(); } else if ((e.key === 'Delete' || e.key === 'Backspace') && SEL) { e.preventDefault(); delSel(); } });
+$('#hE').innerHTML = $('#bE').innerHTML; $('#hI').innerHTML = $('#bI').innerHTML;
 render();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
