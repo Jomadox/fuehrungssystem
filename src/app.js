@@ -591,14 +591,6 @@ const lstIco = c => LST_ICO[c] ? `<svg class="lst-i" viewBox="0 0 24 16" fill="n
 const lstChip = (R, c, big) => c ? `<span class="lst-c lv-${R.lv(c)}${big ? ' big' : ''}" title="${esc(lstTip(c))}">${lstIco(c)}${esc(lstName(c))}</span>` : '<span class="lst-c lv-r">–</span>';
 const lstHm = ms => { const d = new Date(ms); return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
 function pad2(n) { return String(n).padStart(2, '0'); }
-/* Meldung nach oben: Stufe · nächster Auftrag · Engpass · Antrag */
-/* Meldung grafisch: Zeilen nach Art mit Symbol und Farbe */
-function lstMeldHtml(m) { const I = d => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  const T = [[/^Lage Rot:/, 'bad', I('<path d="M12 3l9 9-9 9-9-9z"/>')], [/^Lage Blau:/, 'info', I('<rect x="3.5" y="6" width="17" height="12" rx="1.5"/>')], [/^Auftrag erfüllbar: Ja/, 'ok', I('<path d="M5 12.5l4.5 4.5L19 7.5"/>')], [/^Auftrag erfüllbar:/, 'bad', I('<path d="M6 6l12 12M18 6L6 18"/>')],
-    [/^Massnahmen:/, 'warn', I('<path d="M5 12h13M13 6l6 6-6 6"/>')], [/^Anträge:/, 'info', I('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h4"/>')]];
-  const L = String(m || '').split('\n'), hd = L.shift() || '';
-  return `<div class="lm-c"><div class="lm-h">${esc(hd)}</div>${L.map(l => { const t = T.find(x => x[0].test(l)) || [0, '', I('<circle cx="12" cy="12" r="2"/>')], i = l.indexOf(':'), k = i > 0 && i < 40 ? l.slice(0, i) : '', v = (k ? l.slice(i + 1) : l).trim().split('; ');
-    return `<div class="lm-r ${t[1]}"><i>${t[2]}</i><span>${k ? `<small>${esc(k)}</small>` : ''}${v.length > 1 ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : esc(v[0])}</span></div>`; }).join('')}</div>`; }
 function lstMeld(name, R) {
   const z = R.zeit, now = Date.now(), S = R.S, gp = c => R.gap(c).filter(k => k.lv === 'r'), gl = k => k.lbl + (k.soll !== '' ? ' ' + k.ist + '/' + k.soll : '');
   const rot = (D.lage || []).filter(l => l.partei === 'Rot' && l.aktiv !== false && (!l.betrifft || S.els.includes(l.betrifft))).map(l => [l.bezeichnung || sigName(l.sig || {}), [l.anzahl, l.mittel].filter(Boolean).join(', ')].filter(Boolean).join(' (') + ([l.anzahl, l.mittel].some(Boolean) ? ')' : '') + (l.feld ? ' in ' + l.feld : '') + (l.taetigkeit ? ', ' + l.taetigkeit : ''));
@@ -619,21 +611,20 @@ function lstMeld(name, R) {
   L.push('Massnahmen: ' + (mass.length ? mass.join('; ') : 'Auftrag weiterführen'));
   L.push('Anträge: ' + (ant.length ? ant.map(a => a[0] + ' → ' + lstName(a[1])).join('; ') : 'keine'));
   return L.join('\n'); }
-/* Block für Statusübersicht und Blatt: Achsen, Auftrag, Zeit, Meldung */
+/* Block für Statusübersicht und Blatt: Achsen, Auftrag, Zeit */
 const lstMiss = (R, c) => { const seen = new Set(), L = R.gap(c).filter(k => k.lv === 'r' && !seen.has(k.lbl) && seen.add(k.lbl)); return L; };
 const lstGp = (L, max = 4) => L.slice(0, max).map(k => `<span class="gp lv-${k.lv}">${esc(k.lbl)}${k.soll !== '' && k.soll != null && +k.soll > 0 ? ` <b>${k.ist}/${k.soll}</b>` : ''}</span>`).join('') + (L.length > max ? `<span class="gp lv-n" title="${esc(L.slice(max).map(k => k.lbl).join(', '))}">+${L.length - max}</span>` : '');
 /* Auftrag ausgeschrieben: Tätigkeit, Leistung, Zeit von–bis, Ort, ✓/✗, was fehlt */
 function lstAuf(R, opt = {}) { if (!R.auf) return ''; const a = R.auf, ok = R.aufOk, tag = opt.tfull ? 'button' : 'div', miss = ok ? [] : lstMiss(R, R.aufC);
   return `<${tag} class="lst-auf ${ok ? 'ok' : 'no'}"${opt.tfull ? ` data-tfull="${esc(a.id)}"` : ''}><span class="la-i">${ok ? '✓' : '✗'}</span><span class="la-t"><b>${esc(a.taetigkeit || a.leistung)}</b><small>${lstIco(R.aufC)}${esc(a.leistung)}</small><small>${esc(lstHm(tmAbs(a, 'von')))}${a.bis ? '–' + esc(a.bis) : ''}${a.ort ? ' · ' + esc(a.ort) : ''}</small></span>${opt.bef || ''}</${tag}>${miss.length ? `<div class="lst-miss">${lstGp(miss)}</div>` : ''}`; }
 function lstBlock(kind, id, name, opt = {}) {
-  const R = lstEval(kind, id), z = R.zeit, m = lstMeld(name, R);
+  const R = lstEval(kind, id), z = R.zeit;
   let h = '<div class="lst-b">';
   if (opt.ring !== false) h += `<div class="rg-w">${lstRing(kind, id, { px: opt.px })}</div>`;
   if (opt.auf !== false) h += lstAuf(R, opt);
   /* 3 nur Warnungen */
   if (z.last > 0 && z.ruhe < z.ruheMin) h += `<div class="lst-warn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>Ruhe ${z.ruhe.toFixed(1)} von ${z.ruheMin} h</div>`;
   if (opt.web && opt.web.some(g => inZug(g))) h += `<button class="small lst-web" data-miweb="${opt.web.join(',')}" title="WEB: Ist aller Gruppen = Anfangsbestand"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>`;
-  if (opt.meld !== false) h += `<details class="lst-m"><summary><svg class="lm-i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8 8.5h8M8 12h5"/></svg><span>Meldung</span><svg class="lm-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary>${lstMeldHtml(m)}<button class="small lm-copy" data-mcopy="${esc(m)}">Kopieren</button></details>`;
   return h + '</div>'; }
 /* ---- Statusring (09.12.2026, Joshua): Mitte Verband/Sdt (Farbe = Gesundheit), mittlerer Ring Systeme mit Munition/Kraftstoff als Rahmen,
    äusserer Ring taktische Leistungen im Uhrzeigersinn nach Eskalation. Signaturen nach Regl 52.003 (Waffen S. 50–51, Fahrzeuge S. 52–54). ---- */
@@ -760,11 +751,10 @@ document.addEventListener('change', ev => {
     render(); return; }
 });
 document.addEventListener('click', ev => {
-  const b = ev.target.closest && ev.target.closest('[data-mcopy],[data-miweb],[data-mxtog],[data-mistep],[data-gkopen]'); if (!b) return;
+  const b = ev.target.closest && ev.target.closest('[data-miweb],[data-mxtog],[data-mistep],[data-gkopen]'); if (!b) return;
   if (b.dataset.mistep) { const [g, k, d] = b.dataset.mistep.split('|'); if (!inZug(g)) return; const r = miRec(g); r.miIst = Object.assign({}, r.miIst, { [k]: Math.max(0, miIst(g, k) + +d) }); stamp(r); touch(); render(); if (window.FK && FK.refresh) FK.refresh(); return; }
   if (b.dataset.gkopen) { const o = ui.gkOpen || (ui.gkOpen = {}); o[b.dataset.gkopen] = !o[b.dataset.gkopen]; render(); return; }
   if (b.dataset.mxtog) { const o = ui.mxOpen || (ui.mxOpen = { mi: 1 }); o[b.dataset.mxtog] = !o[b.dataset.mxtog]; render(); return; }
-  if (b.dataset.mcopy != null) { const s = b.dataset.mcopy; (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => { b.textContent = 'Kopiert ✓'; }).catch(() => { b.textContent = '–'; }); return; }
   if (b.dataset.miweb) { const ids = b.dataset.miweb.split(',').filter(g => inZug(g)); ids.forEach(g => { const r = miRec(g); r.miIst = {}; stamp(r); }); touch(); render(); }
 });
 
@@ -2914,8 +2904,6 @@ function viewSystemeMx() {
   const selG = ui.statSel && grs.find(x => x.g.id === ui.statSel) ? ui.statSel : null;
   let h = setPanel('status', 'Einstellungen Statusübersicht', `Ruhe ≥ ${D.meta.ruheMin} h`, metaF('ruheMin', 'Ruhe mindestens (h pro 24 h)', 'number', 'min="0" max="24"') + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-reset-status">Status zurücksetzen</button></div>' : ''));
   h += `<div class="card"><div class="mx-head"><h2 style="margin:0">Statusübersicht</h2><span style="flex:1"></span>${pgTools('status', '')}</div>`;
-  { const zk = ui.statZug && zugOf(ui.statZug) ? zugOf(ui.statZug) : !isKp() ? zugOf(ROLE) : null, nm = zk ? 'Z ' + zk.name : D.meta.verband || 'Kp', R = lstEval(zk ? 'zug' : 'kp', zk ? zk.id : 'kp'), m = lstMeld(nm, R), ok = R.auf ? R.aufOk : true;
-    h += `<details class="lst-m mx-meld ${ok ? 'ok' : 'no'}"><summary><span class="mm-i">${ok ? '✓' : '✗'}</span><span>Meldung</span><svg class="lm-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary>${lstMeldHtml(m)}<button class="small lm-copy" data-mcopy="${esc(m)}">Kopieren</button></details>`; }
   /* Statusringe je Zug (09.12.2026): Zug und Gruppen als konzentrische Kreise; Antippen öffnet Mittel (−/+) und Systeme */
   const GO = ui.gkOpen || (ui.gkOpen = {}), sysV = [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']];
   const aufL = R => R.auf ? `<div class="rg-auf ${R.aufOk ? 'ok' : 'no'}" title="${esc(R.auf.leistung + (R.aufOk ? '' : ': ' + lstMiss(R, R.aufC).map(k => k.lbl).join(', ')))}"><i>${R.aufOk ? '✓' : '✗'}</i>${esc(R.auf.taetigkeit || R.auf.leistung)}</div>` : '';
@@ -3257,7 +3245,7 @@ function viewRapport() { const t = krT(); if (!t) return `<div class="card ap"><
     if (!sel) return h + '<p class="empty">–</p></div>';
     const dn = s => KR_PALF.some(([k]) => (N[s.id + '|' + k] || '').trim());
     h += `<div class="kr-subs">${subs.map(s => `<button data-krz="${esc(s.id)}" class="${s === sel ? 'on' : ''}${dn(s) ? ' dn' : ''}">${(window.fkSigIcon && fkSigIcon(s.id)) || ''}<span>${esc(s.name)}</span></button>`).join('')}</div>`;
-    const body = { P: '', A: krKomp(sel, t.datum), L: `<details class="kr-x"><summary>Statusübersicht</summary>${lstBlock(sel.kind, sel.id, sel.name, { px: isMob() ? 240 : 260, meld: false })}</details>`, F: '' };
+    const body = { P: '', A: krKomp(sel, t.datum), L: `<details class="kr-x"><summary>Statusübersicht</summary>${lstBlock(sel.kind, sel.id, sel.name, { px: isMob() ? 240 : 260 })}</details>`, F: '' };
     h += `<div class="kr-palf">${KR_PALF.map(([k, n]) => `<section class="kr-s"><h3><i>${k}</i>${n}</h3>${body[k]}${nt(sel.id + '|' + k)}</section>`).join('')}</div>`; }
   else { const d = addDays(t.datum, S); h += `<div class="kr-dh"><b>${esc(fmtDay(d))}</b></div>${krDay(d)}${nt('T' + S)}`; }
   return h + '</div>'; }
