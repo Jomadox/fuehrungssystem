@@ -2048,7 +2048,7 @@ function render() {
   if (BM) document.body.classList.toggle('lage-fs', currentTab === 'lage' || (currentTab === 'pend' && !ui.fuPend));
   renderTabs(); renderHeader();
   const v = $('#view');
-  const fn = { 'p-zfhr': viewPrint, pend: () => '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewAktion, aktion: viewAktion, termine: viewTermine, uebung: viewUebung, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
+  const fn = { 'p-zfhr': viewPrint, pend: () => '', verband: viewGlied, systeme: viewGlied, ausbildung: viewAusbildung, lektionen: () => '', kader: viewKader, befehl: viewAktion, aktion: viewAktion, termine: viewTermine, uebung: viewUebung, rapport: viewRapport, auftraege: () => '', lage: () => '', antraege: () => '', 'p-kp': viewPrint, 'p-zug': viewPrint, 'p-gr': viewPrint, 'p-woche': viewPrint }[currentTab];
   const cw = v.querySelector('.cal-wrap'), sx = cw ? cw.scrollLeft : 0;
   if (window.fkEmbed) fkEmbed(null);
   v.innerHTML = fn();
@@ -3155,7 +3155,41 @@ const trUsed = t => (t.trakt || []).some(x => (x.n || '').trim() || x.ok);
 function trList(t) { const k = trKey(t); if (t.trakt && (t.trK === k || trUsed(t) || t.trM)) return t.trakt; return trTpl(k).map(x => ({ t: x, n: '', ok: false })); }
 function trMat(t) { const L = trList(t); if (t.trakt !== L) { t.trakt = L; t.trK = trKey(t); } return t.trakt; }
 const TR_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18h2"/></svg>';
-function trPanel(t, ro) { if (UOS || t.kategorie !== 'Rapport') return ''; const L = trList(t), op = ui.trOpen === t.id, ok = L.filter(x => x.ok).length, k = trKey(t), d = ro ? ' disabled' : '', id = esc(t.id);
+/* Kompanierapport (10.12.2026, Joshua): Vollbild mit Reitern Rückblick (PALF je Unterstellter) und Ausblick T+1 … T+3 */
+const KR_PALF = [['P', 'Personelles'], ['A', 'Ausbildung'], ['L', 'Logistik'], ['F', 'Führung']];
+const krT = () => D.termine.find(x => x.id === ui.rp);
+const krSubs = t => { const e = el(t.element); if (e.type === 'zug' || (e.type !== 'kp' && D.zuege.some(z => z.id === t.element))) { const z = D.zuege.find(x => x.id === t.element); return z ? z.gruppen.map(g => ({ id: g.id, kind: 'gr', name: g.name, ps: D.personen.filter(p => p.gruppeId === g.id) })) : []; }
+  return D.zuege.map(z => ({ id: z.id, kind: 'zug', name: 'Z ' + z.name, ps: z.gruppen.flatMap(g => D.personen.filter(p => p.gruppeId === g.id)) })); };
+const krWo = d => { const s = D.meta.lwStart || lwMon(), k = (parseDay(d) - parseDay(s)) / 864e5; return k < 0 ? 0 : Math.floor(k / 7) + 1; };
+function krKomp(s, d) { const w = krWo(d), ps = s.ps.filter(p => !noAusb(p)), AM = new Map((D.ausb || []).map(r => [r.id, r.st])), M = D.meta.kkWo || {};
+  const R = Object.keys(M).filter(id => M[id] && M[id] <= w && kkCat().N[id] && kkLeaf(id)).map(id => { let n = 0, r = 0; ps.forEach(p => { if (!kkPfl(p, id)) return; r++; if (AM.get(ausbId(p.id, kkTh(id))) === 'ok') n++; }); return { id, w: M[id], n, r }; })
+    .filter(x => x.r && (x.w === w || x.n < x.r)).sort((a, b) => b.w - a.w || kkCmp(a.id, b.id));
+  if (!R.length) return '<p class="kr-0">–</p>';
+  return `<ul class="kr-k">${R.map(x => { const o = STOFF().find(y => y.nr === x.id) || {}, p = Math.round(100 * x.n / x.r); return `<li class="${x.w < w ? 'rest' : ''}" title="${esc(o.titel || x.id)}"><span class="kr-kw">W${x.w}</span><span class="kr-kt">${esc(o.k || o.titel || x.id)}</span><span class="kr-kb"><i style="width:${p}%"></i></span><b>${x.n}/${x.r}</b></li>`; }).join('')}</ul>`; }
+function krDay(d) { const lanes = [{ id: 'kp', name: 'Kp' }].concat(D.zuege.map(z => ({ id: z.id, name: z.name }))), it = dayItems(d).filter(x => x.t.kategorie !== 'Entscheidpunkt');
+  const col = ln => { const L = it.filter(x => laneOf(x.t.element) === ln.id); return `<div class="kr-ln"><h4>${(window.fkSigIcon && fkSigIcon(ln.id)) || ''}<span>${esc(ln.name)}</span></h4>${L.length ? L.map(x => { const t = x.t, e = el(t.element);
+    return `<div class="kr-ev ${KAT_CLASS[t.kategorie] || 'k-bes'}"><span class="kr-tm">${x.carry ? '◂ ' : ''}${fmtMin(x.s)}–${fmtMin(x.e)}</span><b>${esc(t.taetigkeit || artLbl(t.res) || t.kategorie)}</b><small>${esc([e.type === 'gr' ? e.short || e.name : '', t.ort, t.betreuung].filter(Boolean).join(' · '))}</small></div>`; }).join('') : '<p class="kr-0">–</p>'}</div>`; };
+  return `<div class="kr-day">${lanes.map(col).join('')}</div>`; }
+function viewRapport() { const t = krT(); if (!t) return `<div class="card ap"><h2>Rapport</h2><p class="empty">–</p></div>`;
+  const ed = canEdit('termine', t), ro = ed ? '' : ' readonly', N = t.krn || {}, S = ui.rpR || 0, subs = krSubs(t);
+  const nt = (k, ph) => `<textarea class="bef-ta kr-nt" rows="2" data-krn="${esc(k)}" placeholder="${esc(ph || 'Notizen')}"${ro}>${esc(N[k] || '')}</textarea>`;
+  const T = [['Rückblick', '↺']].concat([1, 2, 3].map(k => { const d = addDays(t.datum, k); return ['T+' + k + ' ' + WD[parseDay(d).getDay()].slice(0, 2) + ' ' + fmtDayShort(d), k]; }));
+  let h = `<div class="card ap kr"><h2 class="ap-hd"><div class="ap-auf ap-auf1 k-rap"><b>${esc(t.taetigkeit || artLbl(t.res) || 'Rapport')}</b><span>${esc(fmtDayShort(t.datum))} ${esc(t.von || '')}–${esc(t.bis || '')}${t.ort ? ' · ' + esc(t.ort) : ''}</span></div>
+    <nav class="ap-steps uk-tabs">${T.map(([n, i], k) => `<button data-krr="${k}" class="${S === k ? 'on' : ''}" title="${esc(n)}"><i>${i}</i><span>${esc(n)}</span></button>`).join('')}</nav></h2>`;
+  if (S === 0) { const sel = subs.find(s => s.id === ui.rpZ) || subs[0];
+    if (!sel) return h + '<p class="empty">–</p></div>';
+    const dn = s => KR_PALF.some(([k]) => (N[s.id + '|' + k] || '').trim());
+    h += `<div class="kr-subs">${subs.map(s => `<button data-krz="${esc(s.id)}" class="${s === sel ? 'on' : ''}${dn(s) ? ' dn' : ''}">${(window.fkSigIcon && fkSigIcon(s.id)) || ''}<span>${esc(s.name)}</span></button>`).join('')}</div>`;
+    const body = { P: `<details class="kr-x" open><summary>Statusmeldung</summary>${lstMeldHtml(lstMeld(sel.name, lstEval(sel.kind, sel.id)))}</details>`, A: krKomp(sel, t.datum), L: `<details class="kr-x"><summary>Statusübersicht</summary>${lstBlock(sel.kind, sel.id, sel.name, { px: isMob() ? 240 : 260, meld: false })}</details>`, F: '' };
+    h += `<div class="kr-palf">${KR_PALF.map(([k, n]) => `<section class="kr-s"><h3><i>${k}</i>${n}</h3>${body[k]}${nt(sel.id + '|' + k)}</section>`).join('')}</div>`; }
+  else { const d = addDays(t.datum, S); h += `<div class="kr-dh"><b>${esc(fmtDay(d))}</b></div>${krDay(d)}${nt('T' + S)}`; }
+  return h + '</div>'; }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-krr],[data-krz]'); if (!b || currentTab !== 'rapport') return; ev.preventDefault(); ev.stopPropagation(); const s = b.dataset;
+  if (s.krr != null) ui.rpR = +s.krr; else ui.rpZ = s.krz;
+  render(); window.scrollTo(0, 0); }, true);
+document.addEventListener('input', ev => { const e = ev.target, k = e.dataset && e.dataset.krn; if (k == null || currentTab !== 'rapport') return; const t = krT(); if (!t || !canEdit('termine', t)) return;
+  (t.krn || (t.krn = {}))[k] = e.value; if (!e.value) delete t.krn[k]; stamp(t); touch(); }, true);
+function trPanel(t, ro) { if (UOS || t.kategorie !== 'Rapport') return ''; if (trKey(t) === 'KR') return `<div class="tr-w"><button type="button" class="bef-go bef-hl tr-go" data-rpopen="${esc(t.id)}">${TR_IC}<b>Traktanden</b>${t.krn && Object.keys(t.krn).length ? '<i class="bef-dot"></i>' : ''}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>`; const L = trList(t), op = ui.trOpen === t.id, ok = L.filter(x => x.ok).length, k = trKey(t), d = ro ? ' disabled' : '', id = esc(t.id);
   const ch = `<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${op ? 'M6 9l6 6 6-6' : 'M9 6l6 6-6 6'}"/></svg>`;
   const rows = op ? L.map((x, i) => `<li class="tr-r${x.ok ? ' ok' : ''}"><button type="button" class="tr-ck" data-trok="${id}|${i}" title="vorbereitet"${d}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></button><span class="tr-c"><input class="tr-t" data-trf="${id}|${i}|t" value="${esc(x.t)}"${d}><textarea class="tr-nt" data-trf="${id}|${i}|n" rows="${Math.max(1, (x.n || '').split('\n').length)}" placeholder="Notizen"${d}>${esc(x.n || '')}</textarea></span>${ro ? '' : `<button type="button" class="tr-x" data-trdel="${id}|${i}" title="Traktandum entfernen">✕</button>`}</li>`).join('') : '';
   return `<div class="tr-w${op ? ' op' : ''}"><button type="button" class="bef-go tr-go" data-trop="${id}">${TR_IC}<b>Traktanden</b><span class="tr-n" title="${esc(artLbl(k) || 'Rapport')}">${ok}/${L.length}</span>${ch}</button>${op ? `<ol class="tr-l">${rows}</ol>${ro ? '' : `<div class="tr-ft"><button type="button" class="tr-b" data-tradd="${id}" title="Traktandum hinzufügen">+</button><button type="button" class="tr-b" data-trsv="${id}" title="Als Vorlage für ${esc(artLbl(k) || 'Rapport')} speichern"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div>`}` : ''}</div>`; }
