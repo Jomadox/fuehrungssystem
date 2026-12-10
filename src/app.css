@@ -1361,3 +1361,14 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 .tr-c .tr-nt:focus{background:#E5E5E5}.tr-x{flex:none;border:0;background:none;color:#BFBFBF;font-size:14px;padding:8px 4px;cursor:pointer}.tr-x:hover{color:#FF0000}
 .tr-ft{display:flex;gap:6px;margin-top:8px}.tr-b{width:36px;height:32px;border:1px solid #d2d2d7;border-radius:8px;background:#fff;color:#1D1D1D;font-size:18px;display:grid;place-items:center;cursor:pointer;padding:0}.tr-b:hover{border-color:#1D1D1D}.tr-b.done{background:#1D1D1D;color:#fff}
 .cal-panel .tr-c .tr-t{min-height:0!important}.cal-panel .tr-c .tr-nt{min-height:32px!important}
+/* Gliederung PC: Kdo in einer Zeile, angetippter Zug darunter mit Gruppen nebeneinander */
+.kdo-c .zh{flex-wrap:wrap;margin:0}.kdo-c .zh>b{flex:none}.kdo-c .zh>input{flex:1 1 160px;min-width:0}.kdo-c .zh label.zl{flex:1 1 200px}.kdo-c .zh label.zl input{flex:1 1 auto;min-width:0}
+.zug-card.eg-on{background:#f2f2f2}
+.zug-opn .zh{flex-wrap:nowrap}.zug-opn .zh label.zl{flex:1 1 200px}
+.zug-opn .gr-list{flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start}.zug-opn .gr-list>.gr-item{flex:1 1 280px;min-width:260px;width:auto}
+.zug-opn .gr-list>.gr-item:not(:first-child) .gm-h{display:grid}
+/* Gliederung: Gültigkeit als ein Feld mit Bereichskalender */
+.gl-ph{position:relative}.gl-dd{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;padding:5px 10px;border:1px solid #d2d2d7;border-radius:8px;background:#fff;color:#1d1d1d;cursor:pointer;white-space:nowrap;min-height:34px}.gl-dd.leer{color:#808080}
+.gl-d0{border:0;background:none;color:#808080;font-size:13px;cursor:pointer;padding:4px}
+.gl-ph .tp-dp{position:absolute;top:calc(100% + 6px);left:0;z-index:60;background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:8px;width:280px;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.gl-bm .gl-ph{flex:none}.gl-bm .gl-ph .gl-dd{border:1px solid #d2d2d7!important;background:#fff!important;width:auto!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;padding:5px 10px!important}
