@@ -49,10 +49,10 @@ r=await m.evaluate(()=>[document.querySelectorAll('.kk-bf').length,document.quer
 await ck(m,'[data-kkn="1.3.2.1"]');r=await m.evaluate(()=>document.querySelectorAll('.kk-sd').length);ok(r>=2,'fehlende '+r);await ck(m,'.kk-sd');ok(await m.evaluate(n=>document.querySelectorAll('.kk-sd').length===n-1,r),'sdt ✓');await ck(m,'[data-kkall]');ok(await m.evaluate(()=>!document.querySelector('.kk-sd')),'alle ✓');
 // Soldat: zweimal antippen, Regler
 await ck(m,'[data-kkz]');await m.evaluate(n=>document.querySelectorAll('.kk-vb .kk-sg:not(.kk-up)')[n].click(),1);await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.p&&!!document.querySelector('[data-kkrng]')),'sdt');
-await pd(m,'[data-kkn="1.1.2"]');await pd(m,'[data-kkn="1.1.2"]');await m.waitForTimeout(200);ok(await m.evaluate(()=>ausbGet(ui.akM.p,'k:1.1.2')==='ok'),'doppeltipp');
+await pd(m,'[data-kkn="1.1.2"]');await pd(m,'[data-kkn="1.1.2"]');await m.waitForTimeout(200);ok(await m.evaluate(()=>ausbGet(ui.akM.p,'1.1.2')==='ok'),'doppeltipp');
 await m.evaluate(()=>{const e=document.querySelector('[data-kkrng]');e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});await m.waitForTimeout(300);
-ok(await m.evaluate(()=>ausbGet(ui.akM.p,'k:1.2.1')===''&&document.querySelector('[data-kkrng]').value==='1'),'regler 1');
-await m.evaluate(()=>{const e=document.querySelector('[data-kkrng]');e.value=2;e.dispatchEvent(new Event('change',{bubbles:true}))});await m.waitForTimeout(300);ok(await m.evaluate(()=>ausbGet(ui.akM.p,'k:1.3.2.4')==='ok'),'regler 2');
+ok(await m.evaluate(()=>ausbGet(ui.akM.p,'1.2.1')===''&&document.querySelector('[data-kkrng]').value==='1'),'regler 1');
+await m.evaluate(()=>{const e=document.querySelector('[data-kkrng]');e.value=2;e.dispatchEvent(new Event('change',{bubbles:true}))});await m.waitForTimeout(300);ok(await m.evaluate(()=>ausbGet(ui.akM.p,'1.3.2.4')==='ok'),'regler 2');
 }
 {const m=await (await b.newContext({viewport:{width:1400,height:850}})).newPage();m.on('pageerror',e=>errs.push(e.message));await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{D=demoData();setRole(D.zuege[1].id);touch();render()});await m.waitForTimeout(400);
 await m.evaluate(()=>{currentTab='ausbildung';ui.akM={};render()});await m.waitForTimeout(300);await ck(m,'[data-kkn="1.2"]');
