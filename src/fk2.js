@@ -10,7 +10,7 @@ const addDays = (s, n) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDat
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const fmtDay = s => { const d = new Date(s + 'T12:00'); return WD[d.getDay()] + ' ' + pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); };
 const SIZES = [['trp', 'Trupp'], ['gr', 'Gruppe'], ['zug', 'Zug'], ['kp', 'Kompanie'], ['bat', 'Bataillon']];
-const ZCOL = ['#1d1d1f', '#2e7d32', '#f57c00', '#f2c200', '#1e88e5', '#8e24aa'];
+const ZCOL = ['#1D1D1D', '#2e7d32', '#f57c00', '#f2c200', '#1565c0', '#8e24aa'];
 const H0 = 5, H1 = 23; // Zeitleiste 05–23 Uhr
 
 /* ---------------- Daten: Sicht auf die Daten des Führungssystems ----------------
@@ -216,7 +216,7 @@ function symSVG(u, st, px = 64) {
   const amp = st && (st.amp === 'gelb' || st.amp === 'rot') ? `<circle cx="${P === 'Rot' ? 52 : 75}" cy="${P === 'Rot' ? -52 : -50}" r="17" fill="${{ gruen: '#2e7d32', gelb: '#e0a000', rot: '#d32f2f' }[st.amp]}" stroke="#fff" stroke-width="6"/>` : '';
   let bar = ''; if (st && typeof LST_ICO !== 'undefined') { const T = nowAbs(), a = tasksOf(u.id).find(t => tAbs(t, 'von') <= T && tAbs(t, 'bis') > T), tm = a && D.termine.find(x => x.id === a.id), c = tm && tm.leistung && lstCode(tm.leistung);
     if (c && LST_ICO[c]) bar = `<g transform="translate(-104,-112)"><rect width="66" height="48" rx="12" fill="#fff" stroke="#1565c0" stroke-width="4"/><svg x="7" y="6" width="52" height="36" viewBox="0 0 24 16" fill="none" stroke="#1565c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LST_ICO[c]}</svg><title>${esc(tm.leistung)}</title></g>`; }
-  const nm = unit ? `<title>${esc(u.name || '')}</title>` : `<text x="0" y="${P === 'Rot' ? 112 : 104}" text-anchor="middle" font-family="-apple-system,Arial" font-weight="700" font-size="34" fill="#1d1d1f" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(String(u.name || '').slice(0, 16))}</text>`;
+  const nm = unit ? `<title>${esc(u.name || '')}</title>` : `<text x="0" y="${P === 'Rot' ? 112 : 104}" text-anchor="middle" font-family="-apple-system,Arial" font-weight="700" font-size="34" fill="#1D1D1D" stroke="#fff" stroke-width="9" paint-order="stroke">${esc(String(u.name || '').slice(0, 16))}</text>`;
   return `<svg width="${px}" height="${px * 1.1}" viewBox="-95 -100 190 220" style="overflow:visible">${sigBody(g, P).body}${bar}${amp}${lbl}${nm}</svg>`;
 }
 /* Signatur-Editor (Modifikatoren wie im Reiter Raum) */
@@ -300,7 +300,7 @@ function renderGrid() { const g = GEO(), b = geoBox(g), cs = g.w / NC(), sz = ma
   const ci0 = Math.floor((E0 - b.emin) / st) * k, ci1 = Math.ceil((E1 - b.emin) / st) * k, ri0 = Math.floor((b.nmax - N1) / st) * k, ri1 = Math.ceil((b.nmax - N0) / st) * k;
   const key = [ci0, ci1, ri0, ri1, k, b.emin, b.nmax, cs].join();
   if (key !== GRDK) { GRDK = key; GRD.clearLayers(); const km = v => Math.abs(v / 1000 - Math.round(v / 1000)) < 1e-6;
-    const o = (edge, kml) => ({ color: '#1d1d1f', weight: 1, opacity: edge ? .5 : kml ? .4 : .22, interactive: false });
+    const o = (edge, kml) => ({ color: '#1D1D1D', weight: 1, opacity: edge ? .5 : kml ? .4 : .22, interactive: false });
     const nA = b.nmax - (ri0 - k) * cs, nB = b.nmax - (ri1 + k) * cs, eA = b.emin + (ci0 - k) * cs, eB = b.emin + (ci1 + k) * cs;
     if ((ci1 - ci0) / k < 400) for (let c = ci0; c <= ci1; c += k) { const E = b.emin + c * cs; L.polyline([lv2ll(E, nA), lv2ll(E, (nA + nB) / 2), lv2ll(E, nB)], o(c === 0 || c === NC(), km(E))).addTo(GRD); }
     if ((ri1 - ri0) / k < 400) for (let r = ri0; r <= ri1; r += k) { const N = b.nmax - r * cs; L.polyline([lv2ll(eA, N), lv2ll((eA + eB) / 2, N), lv2ll(eB, N)], o(r === 0 || r === NR(), km(N))).addTo(GRD); } }
@@ -348,7 +348,7 @@ function renderPins() {
   const ts = tasksOf(u.id).filter(t => t.lat != null && t.day === V.day).sort((a, b) => toMin(a.von) - toMin(b.von)), T = nowAbs();
   if (!ts.length) return;
   const p0 = posAt(u, tAbs(ts[0], 'von') - 61);
-  ROUTE = L.polyline([[p0.lat, p0.lng], ...ts.map(t => [t.lat, t.lng])], { color: '#1d1d1f', weight: 3, dashArray: '6 6', opacity: .7 }).addTo(map);
+  ROUTE = L.polyline([[p0.lat, p0.lng], ...ts.map(t => [t.lat, t.lng])], { color: '#1D1D1D', weight: 3, dashArray: '6 6', opacity: .7 }).addTo(map);
   ts.forEach((t, i) => { const act = tAbs(t, 'von') <= T && T < tAbs(t, 'bis');
     const m = L.marker([t.lat, t.lng], { draggable: true, icon: L.divIcon({ className: 't-pin' + (act ? ' act' : ''), html: `<div><b>${i + 1}</b>${esc(t.von)} ${esc(t.title || '')}</div>`, iconSize: [0, 0] }) }).addTo(PINS);
     m.on('dragend', ev => { const ll = ev.target.getLatLng(); t.lat = ll.lat; t.lng = ll.lng; commit(); });
@@ -484,14 +484,14 @@ function drawPalSheet() { const t = K.dtpl; if (t.typ === 'punkt' && !t.sig) t.s
   const on = (k, sub) => t.typ === k && (sub == null || (k === 'pfeil' ? t.pm === sub : k === 'punkt' ? normSig(t.sig).fn === sub : true)) ? ' on' : '';
   const it = (key, img, lbl, k, sub) => `<button class="sg-b dp-b${on(k, sub)}" data-dpi="${key}" title="${esc(lbl)}">${img}<span>${esc(lbl)}</span></button>`;
   const IT = {}, reg = (key, img, lbl, k, sub) => { IT[key] = [key, img, lbl, k, sub]; return it(key, img, lbl, k, sub); };
-  const sec = (n, items) => `${n ? `<div class="sg-k">${n}</div>` : ''}<div class="sg-grid dp-grid">${items}</div>`;
-  let h = `<button class="sh-x fl-x" id="dp-x">✕</button><div class="sh-b fl-b"><button class="ib go-top" id="dp-go">In der Karte zeichnen</button><div class="sg">`;
+  const sec = (n, items) => `<div class="sg-grid dp-grid">${items}</div>`;
+  let h = `<button class="sh-x fl-x" id="dp-x">✕</button><button class="sh-x fl-go" id="dp-go" title="In der Karte zeichnen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><div class="sh-b fl-b dp-sb"><div class="sg">`;
   h += '\u0000'; let b = '';
   const fk = FREE_TYP[t.typ] ? t.typ : (K.dpFree || 'fpoly');
   b += sec('Text', reg('text', '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>', 'Textfeld', 'text') + `<button class="sg-b dp-b${FREE_TYP[t.typ] ? ' on' : ''}" data-dpi="${fk}" title="frei zeichnen">${FIC[fk]}<span>frei</span></button>`) + (FREE_TYP[t.typ] ? `<div class="sg-chips dp-col">${Object.entries(FREE_TYP).map(([k, l]) => `<button class="chip dfree${t.typ === k ? ' on' : ''}" data-dpi="${k}" title="${esc(l)}">${FIC[k].replace(/width="34" height="34"/, 'width="22" height="22"')}</button>`).join('')}<span class="dp-sep"></span>${FREE_COL.map(([k, l]) => `<button class="chip dcol${(t.col || '#1565c0') === k ? ' on' : ''}" data-dcol="${k}" title="${l}" style="--c:${k}"></button>`).join('')}</div>` : '');
   Object.entries(FREE_TYP).forEach(([k, l]) => { IT[k] = [k, FIC[k], l, k]; });
   DP_SEC.forEach(([n, L]) => { b += sec(n, L.map(k => reg(k, dpPrev(k), dpShort(dName(k)), k)).join('')); }); h += b;
-  { const pa = t.partei || 'Blau'; h += `<div class="sg-k dp-kh"><span>Pfeile</span><span class="sg-chips dp-pa">${[['Blau', 'Freund'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${pa === k ? ' on' : ''} pa-${k}" data-ptpa="${k}">${l}</button>`).join('')}</span></div>`; }
+  { const pa = t.partei || 'Blau'; h += `<div class="sg-k dp-kh"><span class="sg-chips dp-pa">${[['Blau', 'Freund'], ['Rot', 'Gegner']].map(([k, l]) => `<button class="chip${pa === k ? ' on' : ''} pa-${k}" data-ptpa="${k}" title="${l}"><i></i></button>`).join('')}</span></div>`; }
   h += sec('', PFEIL_PM.map(([k, l]) => reg('pfeil|' + k, dpPrev('pfeil', k, t.partei), l.replace('Abgebrochener Angriff', 'Abgebrochen').replace('Abgebrochen und in Stellung', 'In Stellung'), 'pfeil', k)).join(''));
   h += sec('Punkte', PTD_L.map(([k, l]) => reg('punkt|' + k, sigIcon({ fn: k }, t.partei || 'Blau', 34), l, 'punkt', k)).join(''));
   h += `</div>`;
@@ -512,9 +512,9 @@ document.addEventListener('pointerdown', ev => { const h = ev.target.closest && 
   const mv = e => { const rs = [...box.querySelectorAll('.btr-r[data-bidx]')]; to = rs.findIndex(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; }); if (to < 0) to = rs.length - 1; else if (to > from) to--; rs.forEach((r, i) => r.classList.toggle('drop', i === (to >= from ? to + 1 : to) && to !== from)); };
   const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); row.classList.remove('drg'); box.querySelectorAll('.drop').forEach(r => r.classList.remove('drop')); if (to === from) return; const L = btrL().slice(), [k] = L.splice(from, 1); L.splice(to, 0, k); V.btr = L; D.meta.upd = new Date().toISOString(); commit(); renderSheet(); };
   addEventListener('pointermove', mv); addEventListener('pointerup', up); }, true);
-const BTR_COL = ['#e53935', '#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00897b', '#6d4c41', '#d81b60'];
+const BTR_COL = ['#e53935', '#1565c0', '#43a047', '#fb8c00', '#8e24aa', '#00897b', '#6d4c41', '#d81b60'];
 const btrCol = k => BTR_COL[Math.max(0, btrL().indexOf(k)) % BTR_COL.length];
-const KAT = [['Ausbildung', '#3d6fb0'], ['Einsatz', '#c8453a'], ['Ressource', '#2f8f73'], ['Rapport', '#b9800f'], ['Logistik', '#8a5a34'], ['Besonderes', '#6e6e73']];
+const KAT = [['Ausbildung', '#3d6fb0'], ['Einsatz', '#c8453a'], ['Ressource', '#2f8f73'], ['Rapport', '#b9800f'], ['Logistik', '#8a5a34'], ['Besonderes', '#808080']];
 const katCol = k => (KAT.find(x => x[0] === k) || KAT[0])[1];
 const P_ST = [['einsatzfähig', 'einsatzfähig', '#34c759'], ['abwesend', 'abwesend', '#9e9e9e'], ['verletzt (selbständig)', 'verletzt, selbständig', '#e0a000'], ['verletzt (nicht selbständig)', 'verletzt, nicht selbständig', '#d32f2f']];
 const GR_FKT = ['Gfhr', 'Breacher 1', 'LMg 1', 'SMW 1', 'Trp C', 'Breacher 2', 'LMg 2', 'SMW 2'];
@@ -644,7 +644,7 @@ const prDims = () => { const kp = isKp(), c = kp ? (D.meta.rasterCols || 20) : 1
 let PRR = null;
 function prRect() { if (PRR) { map.removeLayer(PRR); PRR = null; } if (!K.print || !(PR_PROD().find(p => p[0] === K.print.prod) || [])[2]) return;
   const c = map.getCenter(), [E, N] = ll2lv(c.lat, c.lng), { w, h } = prDims();
-  PRR = L.rectangle([lv2ll(E - w / 2, N - h / 2), lv2ll(E + w / 2, N + h / 2)], { color: '#ff3b30', weight: 2, dashArray: '6 4', fillColor: '#ff3b30', fillOpacity: .06, interactive: false }).addTo(map); }
+  PRR = L.rectangle([lv2ll(E - w / 2, N - h / 2), lv2ll(E + w / 2, N + h / 2)], { color: '#FF0000', weight: 2, dashArray: '6 4', fillColor: '#FF0000', fillOpacity: .06, interactive: false }).addTo(map); }
 map.on('move', () => { if (PRR) prRect(); });
 function printOpen() { setMode(null); K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; K.set = false; K.help = false;
   const g = D.geo || BM_GEO_DEF(); let sc = PR_SC.find(s => s * prW() >= g.w - 1) || 25000; K.print = K.print || { prod: PR_PROD()[0][0], sc };
