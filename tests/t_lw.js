@@ -6,9 +6,9 @@ for(const [w,h] of [[1400,850],[390,844]]){const m=await (await b.newContext({vi
 await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{setRole('bm');D=demoData();touch();render()});await m.waitForTimeout(500);
 await m.click('#fk-ftabs [data-ft="komp"]');await m.waitForTimeout(500);
 let r=await m.evaluate(()=>({t:document.querySelectorAll('.kk-t').length,n:kkCat().ids.length,l1:document.querySelectorAll('.kk-t.l1').length,l0:document.querySelectorAll('.kk-t.l0').length,x:document.querySelectorAll('.kk-x').length,ow:document.documentElement.scrollWidth>innerWidth+2,wk:document.querySelectorAll('.kk-wb').length,ed:!!document.querySelector('[data-kked]'),sv:document.querySelector('.kk-svg').getBoundingClientRect().width}));
-console.log(w,r);ok(r.n===102&&r.t===102&&r.l1===5&&r.l0===5&&r.x===102&&!r.ow&&r.wk===8&&r.ed&&r.sv>300,'kreis');
+console.log(w,r);ok(r.n===106&&r.t===106&&r.l1===5&&r.l0===5&&r.x===106&&!r.ow&&r.wk===8&&r.ed&&r.sv>300,'kreis');
 // Familie heranzoomen, Mitte = zurück
-await ck(m,'[data-kkn="1.3"]');let fz=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,document.querySelectorAll('.kk-inf .kk-li').length,!!document.querySelector('.kk-inf')]);console.log('liste',fz);ok(fz[0]===102&&fz[1]===9&&fz[2],'liste');
+await ck(m,'[data-kkn="1.3"]');let fz=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,document.querySelectorAll('.kk-inf .kk-li').length,!!document.querySelector('.kk-inf')]);console.log('liste',fz);ok(fz[0]===106&&fz[1]===9&&fz[2],'liste');
 await ck(m,'.kk-inf [data-kkn="1.3.3"]');ok(await m.evaluate(()=>ui.kkSel==='1.3.3'&&document.querySelectorAll('.kk-inf .kk-li').length===6),'liste tiefer');
 await ck(m,'.kk-inf [data-kkn="1.3.3.2"]');r=await m.evaluate(()=>[ui.kkSel,document.querySelectorAll('.kk-inf .kk-vu').length,document.querySelectorAll('.kk-inf .kk-cnt').length]);console.log('blatt',r);ok(r[0]==='1.3.3.2'&&r[1]===4&&r[2]===4,'blatt verbände');
 await m.evaluate(()=>document.querySelectorAll('.kk-inf .kk-vu')[1].click());await m.waitForTimeout(300);r=await m.evaluate(()=>[ui.kkSel,!!ui.akM.z,document.querySelectorAll('.kk-inf .kk-vu').length]);console.log('zug',r);ok(r[0]==='1.3.3.2'&&r[1]&&r[2]===4,'blatt gruppen');
@@ -39,8 +39,8 @@ ok(await m.evaluate(()=>kkCat().N['1.4.4'].t==='Gefechtstechnik'&&[...document.q
 await m.fill('[data-kktx]','');await m.dispatchEvent('[data-kktx]','change');await m.waitForTimeout(300);ok(await m.evaluate(()=>kkCat().N['1.4.4'].t==='Verfahren'&&!Object.keys(D.meta.kkTxt).length),'zurück');
 // neue Kompetenz in Familie
 await ck(m,'[data-kksel]');await ck(m,'[data-kkn="1.2"]');await m.fill('[data-kkni]','Orientieren bei Nacht');await m.press('[data-kkni]','Enter');await m.waitForTimeout(300);await m.evaluate(()=>{ui.kkZ=null;render()});await m.waitForTimeout(200);
-r=await m.evaluate(()=>{const n=(D.meta.kkNeu||[])[0];return [n&&n.p,document.querySelectorAll('.kk-t').length,n&&!!document.querySelector(`[data-kkn="${n.id}"]`),!!document.querySelector('[data-kkdel]')]});console.log('neu',r);ok(r[0]==='1.2'&&r[1]===103&&r[2]&&r[3],'neu');
-await ck(m,'[data-kkdel]');ok(await m.evaluate(()=>document.querySelectorAll('.kk-t').length===102&&!D.meta.kkNeu.length),'neu löschen');
+r=await m.evaluate(()=>{const n=(D.meta.kkNeu||[])[0];return [n&&n.p,document.querySelectorAll('.kk-t').length,n&&!!document.querySelector(`[data-kkn="${n.id}"]`),!!document.querySelector('[data-kkdel]')]});console.log('neu',r);ok(r[0]==='1.2'&&r[1]===107&&r[2]&&r[3],'neu');
+await ck(m,'[data-kkdel]');ok(await m.evaluate(()=>document.querySelectorAll('.kk-t').length===106&&!D.meta.kkNeu.length),'neu löschen');
 await ck(m,'[data-kked]');
 // Gruppe: Stand als Band
 await ck(m,'[data-kkz]');await m.evaluate(n=>document.querySelectorAll('.kk-vb .kk-sg:not(.kk-up)')[n].click(),0);await m.waitForTimeout(300);await ck(m,'[data-kkz]');await m.evaluate(n=>document.querySelectorAll('.kk-vb .kk-sg:not(.kk-up)')[n].click(),0);await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.g&&!ui.akM.p),'gr');
@@ -56,5 +56,5 @@ await m.evaluate(()=>{const e=document.querySelector('[data-kkrng]');e.value=2;e
 }
 {const m=await (await b.newContext({viewport:{width:1400,height:850}})).newPage();m.on('pageerror',e=>errs.push(e.message));await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{D=demoData();setRole(D.zuege[1].id);touch();render()});await m.waitForTimeout(400);
 await m.evaluate(()=>{currentTab='ausbildung';ui.akM={};render()});await m.waitForTimeout(300);await ck(m,'[data-kkn="1.2"]');
-const r=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,!!document.querySelector('[data-kked]'),!!document.querySelector('[data-kkfn]'),!!document.querySelector('[data-kkni]')||!!document.querySelector('[data-kktx]'),!document.querySelector('[data-lwstart]')]);console.log('zfhr',r);ok(r[0]===102&&!r[1]&&!r[2]&&!r[3]&&r[4],'zfhr');}
+const r=await m.evaluate(()=>[document.querySelectorAll('.kk-t').length,!!document.querySelector('[data-kked]'),!!document.querySelector('[data-kkfn]'),!!document.querySelector('[data-kkni]')||!!document.querySelector('[data-kktx]'),!document.querySelector('[data-lwstart]')]);console.log('zfhr',r);ok(r[0]===106&&!r[1]&&!r[2]&&!r[3]&&r[4],'zfhr');}
 console.log(errs);if(errs.length)process.exit(1);await b.close()})();

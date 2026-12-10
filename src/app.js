@@ -340,7 +340,7 @@ const LST = [
   ['W4', 'sperren', ['sperren', 'stoppen', 'kanalisieren']],
   ['W5', 'überfallen', ['überfallen', 'Hinterhalt', 'gewaltsam aufklären']],
   ['W6', 'angreifen', ['nehmen', 'Handstreich', 'säubern', 'Gegenangriff', 'verfolgen']]];
-/* Leistungsstufe → nötige Kompetenzen (Stoffplan Inf, Annahme 10.12.2026; Fahrer B2/B3 nicht im Stoffplan) */
+/* Leistungsstufe → nötige Kompetenzen (Stoffplan Inf, Annahme 10.12.2026; B2/B3: Fahrer über FZ_KOMP) */
 const LST_KOMP = { B1: ['1.2.1', '1.2.2', '1.2.3', '1.4.4.1'], W1: ['1.2.4', '1.3.1.1'], W2: ['1.3.2.1', '1.3.2.2', '1.3.2.3', '1.3.2.4', '1.3.2.5', '1.4.4.5', '1.4.4.6', '1.3.9'],
   W3: ['1.3.1.2', '1.3.1.3', '1.3.3.1', '1.3.3.2', '1.3.3.3', '1.3.3.4', '1.3.7.1', '1.3.7.2', '1.4.2', '1.4.4.1', '1.4.4.3', '1.5.1.1', '1.5.1.2', '1.5.1.3', '1.5.1.4'], W4: ['1.5.2.1', '1.5.2.2', '1.5.2.3'], W5: ['1.4.4.2', '1.4.4.4'], W6: ['1.4.4.7', '1.4.4.8', '1.4.4.9', '1.4.4.10'] };
 const LST_OPT = [['', '–'], ...LST.flatMap(([c, n, vs]) => vs.map(v => [v, v]))];
@@ -350,8 +350,8 @@ const lstTip = c => { const r = LST.find(x => x[0] === c); return r ? (c[0] === 
 const RES_KAT = ['Verpflegung', 'Ruhe', 'ID', 'WEB', 'Sport'], LAST_KAT = ['Einsatz', 'Ausbildung'];
 const katGrp = k => RES_KAT.includes(k) ? 'Ressource' : k, resArt = t => t.kategorie === 'Ressource' ? t.res || '' : t.kategorie;
 const miRec = gid => D.systeme[gid] || (D.systeme[gid] = { bem: '' });
-/* Fahrer automatisch aus der Kompetenz (Stoffplan 96 MTF, 97 GMTF, 98 SPz) */
-const FZ_KOMP = { mtf: '96', gmtf: '97', spz: '98' };
+/* Fahrer automatisch aus der Kompetenz Fahrausbildung (1.5.5.1 MTF, 1.5.5.2 GMTF, 1.5.5.3 SPz) */
+const FZ_KOMP = { mtf: '1.5.5.1', gmtf: '1.5.5.2', spz: '1.5.5.3' };
 const drvOf = (gid, ef) => { const ok = {}; (D.ausb || []).forEach(a => { if (a.st === 'ok') (ok[a.pid] = ok[a.pid] || new Set()).add(String(a.thema)); });
   return D.personen.filter(p => p.gruppeId === gid && (!ef || p.status === 'einsatzfähig' || !p.status)).map(p => Object.keys(FZ_KOMP).filter(k => ok[p.id] && ok[p.id].has(FZ_KOMP[k]))).filter(t => t.length); };
 /* Anfangsbestand: Mittel je Soldat (p.mi) und je Fahrzeug (D.systeme[gid].fz = [{id, typ, nr, mi}]) */
@@ -592,6 +592,7 @@ const FN_L = [['INF', /^inf/i, '<rect x="2.5" y="6" width="19" height="12" rx="1
   ['LMG', /lmg/i, '<path d="M2 10h15l2-1.5h3V11h-5"/><path d="M5 10v3l-3 2"/><path d="M9 11l-1.5 3h2.5l1-3"/><path d="M13 11l-2 8M13 11l2 8"/>'],
   ['RGW', /rgw/i, '<rect x="3" y="9" width="15" height="5" rx="1"/><path d="M18 10l4 1.5-4 1.5"/><path d="M8 14l-1 4M12 14v3"/>'],
   ['DRO', /^dro/i, '<circle cx="5.5" cy="5.5" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M7.5 7.5l2 2M16.5 7.5l-2 2M7.5 16.5l2-2M16.5 16.5l-2-2"/>'],
+  ['FAHRER', /^(fahrer|fz ?fhr|mot ?fhr)/i, '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 10.5h6M14.5 10.5h6M12 14.5V21"/>'],
   ['GEF O', /^gef ?o/i, '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>']];
 const fnSvg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const fnIc = p => { const f = fnOf(p.funktion); return f ? `<span class="fn-ic" title="${esc(f[0])}">${fnSvg(f[2])}</span>` : esc(p.funktion || ''); };
@@ -2600,10 +2601,10 @@ const KK_SP = [
     ['LLM', ['Sicherheitsvorschriften & Manipulationen', 'Einschiessen', 'Treffen Weisslicht / Rotlaser', 'Treffen mit RLV', 'Parkdienst']], ['Handwurfmunition (HG, NBK, IK)', ['Sicherheitsvorschriften', 'Treffen (LN1)']], 'Waffenwechsel', 'Entscheiden']],
   ['1.4', 'Verband', ['Kommunizieren, Melden, Fk-Sprache', 'Taktische Grundprinzipien', 'Gefechtszeichen & Beschriftungen', ['Verfahren', ['Eigenschutz & Formationen', 'Koordiniertes Feuer', 'Feuer & Bewegung', 'Verhalten bei gn Kontakt', 'Personenkontrolle', 'Fahrzeugkontrolle', 'Eindringtechnik', 'Einbruch in ein Gebäude', 'Treppentechnik', 'Einsatz von HMunKHZü (LN 2)', 'Spezialisation im Verband']]]],
   ['1.5', 'Spezialisieren', [['LMG', ['Sicherheitsvorschriften & Waffenkenntnis', 'Manipulationen', 'Einschiessen', 'Treffen (LD / KD)', 'Parkdienst']], ['RGW', ['Sicherheitsvorschriften & Waffenkenntnis', 'Manipulationen', 'Treffen stehende Ziele / bewegliche Ziele', 'Parkdienst']],
-    ['Drohne', ['Sicherheitsvorschriften', 'Vorbereitung', 'Fliegen', 'Gezielter Einsatz Sensorik', 'Wartung']], ['Kdo', ['SE-135 laden & betreiben', 'SE-235 laden & betreiben', 'Fernantenne', 'WBG-Midragen', 'Befehlen (Struktur & Präsentation)', '3 Produkte der Fhr inkl Signaturen', 'Lagemeldung', 'Feldtelefon']]]]];
+    ['Drohne', ['Sicherheitsvorschriften', 'Vorbereitung', 'Fliegen', 'Gezielter Einsatz Sensorik', 'Wartung']], ['Kdo', ['SE-135 laden & betreiben', 'SE-235 laden & betreiben', 'Fernantenne', 'WBG-Midragen', 'Befehlen (Struktur & Präsentation)', '3 Produkte der Fhr inkl Signaturen', 'Lagemeldung', 'Feldtelefon']], ['Fahrausbildung', ['MTF', 'GMTF', 'SPz']]]]];
 const KK_K = { 'Einsatzvorbereitung (EV) / Wiedererstellung der Einsatzbereitschaft (WEB)': 'EV / WEB', 'Militärisches Leben': 'Mil Leben', 'Materielle Vorbereitung': 'Mat Vorbereitung', 'Rechtliche Grundlagen': 'Recht', 'Sicherheitsvorschriften & Waffenkenntnis': 'Sicherheit & Waffenkenntnis', 'Handwurfmunition (HG, NBK, IK)': 'Handwurfmun', 'Treffen stehende Ziele / bewegliche Ziele': 'Treffen steh / bewegl', 'Sicherheitsvorschriften & Manipulationen': 'Sicherheit & Manipulationen', 'Treffen Weisslicht / Rotlaser': 'Treffen Weisslicht / Rot', 'Kommunizieren, Melden, Fk-Sprache': 'Kommunizieren, Melden', 'Befehlen (Struktur & Präsentation)': 'Befehlen', '3 Produkte der Fhr inkl Signaturen': '3 Produkte der Fhr' };
 /* pflichtige Funktionen (Vorgabe; Kdt ändert je Kompetenz, gilt für alles darunter) */
-const KK_FN0 = { '1.5.1': ['LMG'], '1.5.2': ['RGW'], '1.5.3': ['DRO'] };
+const KK_FN0 = { '1.5.1': ['LMG'], '1.5.2': ['RGW'], '1.5.3': ['DRO'], '1.5.5': ['FAHRER'] };
 let KK_C = null, KK_CK = '';
 function kkCat() { const M = (typeof D !== 'undefined' && D && D.meta) || {}, key = JSON.stringify([M.kkNeu || [], M.kkTxt || {}]); if (KK_C && KK_CK === key) return KK_C;
   const N = {}, fam = [], add = (id, t, p, l, g, neu) => { N[id] = { id, t, p, l, k: [], g, neu }; if (p) N[p].k.push(id); };

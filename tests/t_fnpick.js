@@ -8,7 +8,7 @@ ok(await m.evaluate(()=>!document.querySelector('.gm-r input[data-key="funktion"
 ok(await m.evaluate(()=>{const b=document.querySelector('.pm-tog');return !!b&&!!b.querySelector('svg')&&!/·/.test(b.textContent)}),w+' Munition mit Symbol');
 ok(await m.evaluate(()=>{const r=[...document.querySelectorAll('.gm-r')].find(x=>x.offsetParent&&x.querySelector('.danger[data-del]'));const x=r.querySelector('.danger[data-del]').getBoundingClientRect(),mu=r.querySelector('.pm-tog').getBoundingClientRect(),f=r.querySelector('.fn-b').getBoundingClientRect();return x.left>=mu.right-1&&x.left>=f.right&&x.right<=r.getBoundingClientRect().right+1}),w+' ✕ am Zeilenende hinter der Munition');
 const fb=await m.$('.gm-r .fn-b:visible');await fb.click();await m.waitForTimeout(200);
-ok(await m.evaluate(()=>{const P=document.getElementById('fn-pop');return !!P&&P.querySelectorAll('svg').length===7&&P.getBoundingClientRect().right<=innerWidth}),w+' Auswahl mit 7 Symbolen');
+ok(await m.evaluate(()=>{const P=document.getElementById('fn-pop');return !!P&&P.querySelectorAll('svg').length===8&&P.getBoundingClientRect().right<=innerWidth}),w+' Auswahl mit 8 Symbolen');
 const id=await m.evaluate(()=>document.getElementById('fn-pop').dataset.id);
 await m.click('#fn-pop [title="DRO"]');await m.waitForTimeout(200);
 ok(await m.evaluate(id=>D.personen.find(p=>p.id===id).funktion==='DRO'&&!document.getElementById('fn-pop')&&document.querySelector(`[data-fnpick="${id}"] svg`)&&document.querySelector(`[data-fnpick="${id}"]`).title==='DRO',id),w+' DRO gesetzt');
