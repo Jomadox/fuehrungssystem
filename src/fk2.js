@@ -172,7 +172,7 @@ const nowAbs = () => Date.parse(V.day + 'T00:00') / 60000 + K.t;
 
 /* ---------------- Kompetenzen ---------------- */
 const KATS = () => [...new Set(STOFF().map(o => o.kat))];
-function parseKomp(str) { const out = []; String(str || '').split(/[,;\s]+/).forEach(p => { const m = /^(\d+)\s*[-–]\s*(\d+)$/.exec(p); if (m) { for (let i = +m[1]; i <= +m[2] && i - +m[1] < 100; i++) out.push(String(i)); } else if (/^(\d+(\.\d+)*|n\w+)$/.test(p)) out.push(p); }); return [...new Set(out)]; }
+function parseKomp(str) { const out = []; String(str || '').split(/[,;\s]+/).forEach(p => { const m = /^(\d+)\s*[-–]\s*(\d+)$/.exec(p); if (m) { for (let i = +m[1]; i <= +m[2] && i - +m[1] < 100; i++) out.push(String(i)); } else if (/^(K?\d+(\.\d+)*|n\w+)$/.test(p)) out.push(p); }); return [...new Set(out)]; }
 const leaves = u => { const k = kids(u.id); return k.length ? k.flatMap(leaves) : [u]; };
 const ancestors = u => { const a = []; let p = U(u.parent); while (p && a.length < 10) { a.push(p); p = U(p.parent); } return a; };
 function kompDone(u, T) { const s = new Set(); [u, ...ancestors(u)].forEach(x => tasksOf(x.id).forEach(t => { if (t.komp && tAbs(t, 'bis') <= T) parseKomp(t.komp).forEach(n => s.add(n)); })); return s; }

@@ -15,7 +15,7 @@ if(w<600){await m.evaluate(([z,g])=>{ui.stM={z,g};render()},[z,g]);await m.waitF
 await m.click('[data-gled]');await m.waitForTimeout(200);
 ok(await m.evaluate(R=>{const r=document.querySelector(R);return !!r.querySelector('input[data-key=grad]')&&!!r.querySelector('input[data-key=name]')&&!!r.querySelector('select.gm-fn')},R),w+' Bearbeitungsmodus: Grad, Name, Funktion änderbar');
 await m.click('[data-gled]');await m.waitForTimeout(200);
-ok(await m.evaluate(id=>{window.kkSpez=pid=>pid===id?['RGW']:[];const p=D.personen.find(p=>p.id===id);p.funktion='';p.fnMan=false;p.hw='';render();return p.funktion==='RGW'&&hwOf(p)[0]==='rgw'},pid),w+' Funktion und Standardsystem aus Spez-Kompetenz');
+ok(await m.evaluate(id=>{window.kkSpez=pid=>pid===id?['RGW']:[];window.kkHas=()=>true;_skC.clear();const p=D.personen.find(p=>p.id===id);p.funktion='';p.fnMan=false;p.hw='';render();return p.funktion==='RGW'&&hwOf(p)[0]==='rgw'},pid),w+' Funktion und Standardsystem aus Spez-Kompetenz');
 ok(await m.evaluate(id=>{window.kkHas=(pid,k)=>k!=='K9.2';_skC.clear();const p=D.personen.find(p=>p.id===id);return hwOf(p)[0]===''&&!sysOk(p,'rgw')&&sysOk(p,'lmg')},pid),w+' ohne Kompetenz RGW kein System RGW');
 await m.evaluate(id=>{ui.miOpen={[id]:true};render()},pid);await m.waitForTimeout(200);
 ok(await m.evaluate(id=>{const s=document.querySelector(`[data-phw="${id}"] option[value=rgw]`),a=document.querySelector(`[data-pzadd="${id}"] option[value=rgw]`);return s&&s.disabled&&(!a||a.disabled)},pid),w+' RGW in der Auswahl gesperrt');
