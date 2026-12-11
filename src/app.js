@@ -149,7 +149,7 @@ function bspFill(d) {
       : g.name === 'Kdo Gr' ? ['GRFHR', 'GEF O', 'GEF O', 'TRP C', 'FAHRER', '', ''] : g.name === 'Log Gr' ? ['GRFHR', 'FAHRER', 'FAHRER', '', '', ''] : ['GRFHR', 'TRP C', 'LMG', '', '', '', '', 'FAHRER'];
     const ps = fn.map((f, i) => P(g.id, f, f === 'GRFHR' ? 'Kpl' : f === 'GEF O' ? 'Wm' : i === 9 && g.name === 'Quattro' ? 'Wm' : 'Sdt'));
     g.fuehrer = 'Kpl ' + ps[0].name.split(' ')[0];
-    ps.forEach(p => { p.mi = p.funktion === 'LMG' ? { lmg: 1, mLmg: 800 } : p.funktion === 'RGW' ? { rgw: 1, mRgw: 4 } : p.funktion === 'GRFHR' ? { zf: 1, mHg: 6, mNbk: 4, san: 1 } : !p.funktion ? { mStgw: 240 } : {}; });
+    ps.forEach(p => { p.mi = p.funktion === 'LMG' ? { lmg: 1, mLmg: 800 } : p.funktion === 'RGW' ? { rgw: 1, mRgw: 4 } : p.funktion === 'GRFHR' ? { mHg: 6, mNbk: 4, san: 1 } : !p.funktion ? { mStgw: 240 } : {}; });
     const sys = {}; d.meta.systemTypen.forEach(t => sys[t] = 'ok'); sys.bem = '';
     sys.fz = kampf ? [{ id: 'f' + uid(), typ: 'spz', nr: 'M+' + (30000 + k * 7), mi: { km: 400 } }] : g.name === 'Log Gr' ? [{ id: 'f' + uid(), typ: 'gmtf', nr: 'M+' + (40000 + k), mi: { km: 600 } }, { id: 'f' + uid(), typ: 'mtf', nr: 'M+' + (41000 + k), mi: { km: 600 } }] : [{ id: 'f' + uid(), typ: 'mtf', nr: 'M+' + (42000 + k), mi: { km: 500 } }];
     d.systeme[g.id] = sys; }));
@@ -448,7 +448,7 @@ const AMP_RANK = { na: 0, gruen: 1, gelb: 2, rot: 3 };
    Termine: Einsatz/Ausbildung = Belastung, Verpflegung/Ruhe/ID/WEB/Sport = Ressource. */
 const MI = [
   ['fahrer', 'Fahrer', 'Pers'],
-  ['lmg', 'LMG', 'Wf'], ['rgw', 'RGW', 'Wf'], ['zf', 'Zf', 'Wf'], ['mw', '6 cm Mw', 'Wf'], ['rakp', 'Rak Pist', 'Wf'],
+  ['lmg', 'LMG', 'Wf'], ['rgw', 'RGW', 'Wf'],
   ['mStgw', 'Stgw', 'Mun'], ['mLmg', 'LMG', 'Mun'], ['mHg', 'HG', 'Mun'], ['mIk', 'IK', 'Mun'], ['mNbk', 'NBK', 'Mun'], ['mRgw', 'RGW', 'Mun'], ['mSpr', 'Sprengladung', 'Mun'], ['mLeu', 'Leucht', 'Mun'],
   ['mtf', 'MTF', 'Fz'], ['gmtf', 'GMTF', 'Fz'], ['spz', 'SPz', 'Fz'], ['km', 'Kraftstoff (km)', 'Fz'],
   ['san', 'San-Material', 'San']];
@@ -483,7 +483,7 @@ const drvOf = (gid, ef) => { const ok = {}; (D.ausb || []).forEach(a => { if (a.
   return D.personen.filter(p => p.gruppeId === gid && (!ef || pEf(p))).map(p => Object.keys(FZ_KOMP).filter(k => ok[p.id] && ok[p.id].has(FZ_KOMP[k]))).filter(t => t.length); };
 /* Anfangsbestand: Mittel je Soldat (p.mi) und je Fahrzeug (D.systeme[gid].fz = [{id, typ, nr, mi}]) */
 const FZ_T = [['mtf', 'MTF'], ['gmtf', 'GMTF'], ['spz', 'SPz']];
-const MI_P = ['lmg', 'rgw', 'zf', 'mw', 'rakp', 'mStgw', 'mLmg', 'mHg', 'mIk', 'mNbk', 'mRgw', 'mSpr', 'mLeu', 'san'];
+const MI_P = ['lmg', 'rgw', 'mStgw', 'mLmg', 'mHg', 'mIk', 'mNbk', 'mRgw', 'mSpr', 'mLeu', 'san'];
 const MI_F = [...MI_P, 'km'];
 /* Hauptmittel aus der Funktion, Zusatzsysteme je Soldat (p.zs) */
 /* Hauptwaffe: gewählt (p.hw) oder aus der Funktion */
@@ -498,10 +498,13 @@ const fnSel = (m, ro) => { const f = String(m.funktion || '').trim(), k = fnOf(f
   return sel(v, O, `class="gm-fn" data-tbl="personen" data-id="${esc(m.id)}" data-key="funktion" title="Funktion"${ro}`); };
 /* Soldatenzeile (Joshua 11.12.2026): Grad, Name und Funktion nur im Bearbeitungsmodus (ui.glEd) änderbar; Name antippen = Kompetenzen des Sdt; Funktion sonst aus der Spez-Kompetenz */
 const KK_IC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>';
-const kkGo = o => { if (typeof kkOpen === 'function') kkOpen(o); else if (typeof link === 'function') link('komp'); };
+/* Kompetenzbaum nur, wenn vorhanden (kkOpen aus dem Stoffplan-Baum); sonst keine Knöpfe */
+const kkOn = () => typeof kkOpen === 'function';
+const kkGo = o => { if (kkOn()) kkOpen(o); };
+const kkBtn = (a, id, t) => kkOn() ? `<button class="ico kk-go" data-${a}="${id}" title="${t}">${KK_IC}</button>` : '';
 const fnLbl = f => { const k = fnOf(f), o = k && FN_SEL.find(x => x[0] === k[0]); return o ? o[1] : k ? k[0][0] + k[0].slice(1).toLowerCase() : String(f || ''); };
 const gmPers = (m, ro) => ui.glEd && !ro ? `<input data-tbl="personen" data-id="${esc(m.id)}" data-key="grad" value="${esc(m.grad)}" placeholder="Sdt"><input data-tbl="personen" data-id="${esc(m.id)}" data-key="name" value="${esc(m.name)}" placeholder="Name">${fnSel(m, '')}`
-  : `<span class="gm-gr">${esc(m.grad || '')}</span><button type="button" class="gm-nm" data-kkp="${esc(m.id)}" title="Kompetenzen">${esc(String(m.name || '').trim().split(/\s+/)[0] || '–')}</button><span class="gm-fnt" title="Funktion">${esc(fnLbl(m.funktion))}</span>`;
+  : `<span class="gm-gr">${esc(m.grad || '')}</span>${kkOn() ? `<button type="button" class="gm-nm" data-kkp="${esc(m.id)}" title="Kompetenzen">` : '<span class="gm-nm">'}${esc(String(m.name || '').trim().split(/\s+/)[0] || '–')}${kkOn() ? '</button>' : '</span>'}<span class="gm-fnt" title="Funktion">${esc(fnLbl(m.funktion))}</span>`;
 const glEdBtn = () => isAdm() || !isKp() ? `<button class="ico gl-ed${ui.glEd ? ' on' : ''}" data-gled="1" title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>` : '';
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-gled],[data-kkp],[data-kkz],[data-kkg]'); if (!b) return; ev.preventDefault();
   if (b.dataset.gled) { ui.glEd = !ui.glEd; render(); return; }
@@ -515,7 +518,7 @@ document.addEventListener('change', ev => { const t = ev.target; if (!t || !t.cl
 const GS_O = [['einsatzfähig', 'einsatzfähig', 'g', '<path d="M5 12.5l4.5 4.5L19 7"/>'], ['verletzt (selbständig)', 'verletzt, selbständig', 'y', '<path d="M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z"/>'], ['verletzt (nicht selbständig)', 'verletzt, nicht selbständig', 'r', '<path d="M2.5 15h19M5 15v3.5M19 15v3.5"/><circle cx="6.5" cy="11" r="2"/><path d="M9.5 12.5h10"/>']];
 const gsBtns = (m, ro) => { const v = m.status && m.status !== 'abwesend' ? m.status : 'einsatzfähig'; return `<span class="gm-gsb" title="Gesundheit">${GS_O.map(([k, t, c, d]) => `<button type="button" class="gs-${c}${v === k ? ' on' : ''}" data-pst="${esc(m.id)}|${k}" title="${t}"${ro}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></button>`).join('')}</span>`; };
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-pst]'); if (!b || b.disabled) return; const [id, v] = b.dataset.pst.split('|'), p = D.personen.find(x => x.id === id); if (!p || !canEdit('personen', p)) return; p.status = v; stamp(p); touch(); render(); });
-const ZS = [['rgw', 'RGW', 'mRgw'], ['lmg', 'LMG', 'mLmg'], ['zf', 'Zf'], ['mw', '6 cm Mw', 'mLeu'], ['rakp', 'Rak Pist', 'mLeu'], ['mHg', 'HG'], ['mIk', 'IK'], ['mNbk', 'NBK'], ['mSpr', 'Sprengladung'], ['san', 'San-Material'], ['mLeu', 'Leucht']];
+const ZS = [['rgw', 'RGW', 'mRgw'], ['lmg', 'LMG', 'mLmg'], ['mHg', 'HG'], ['mIk', 'IK'], ['mNbk', 'NBK'], ['mSpr', 'Sprengladung'], ['san', 'San-Material'], ['mLeu', 'Leucht']];
 const zsOf = p => { const hw = hwOf(p)[0], m = p.mi || {}; return ZS.filter(([k, , mk]) => k !== hw && sysOk(p, k) && ((p.zs || []).includes(k) || +m[k] > 0)); };
 const pMi = p => { const m = Object.assign({}, p.mi); const hw = hwOf(p)[0]; if (hw) m[hw] = 1; (p.zs || []).forEach(k => { const z = ZS.find(x => x[0] === k); if (z && z[2] && !(+m[k] > 0) && sysOk(p, k)) m[k] = 1; }); return m; };
 const fzOf = gid => (D.systeme[gid] || {}).fz || [];
@@ -666,9 +669,6 @@ const RG_COL = { g: '#34c759', y: '#ffcc00', r: '#FF0000', n: '#c7c7cc' };
 const RG_W = 'M12 19V6M8.6 9.4 12 6l3.4 3.4';
 const RG_SYS = [
   ['stgw', 'mStgw', 'W0', RG_W, 'Stgw'],
-  ['zf', '', 'W1', '<circle cx="12" cy="12" r="5"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>', 'Zf'],
-  ['mw', 'mLeu', 'W1', 'M12 15V6M8.6 9.4 12 6l3.4 3.4<circle cx="12" cy="17.5" r="2"/>', '6 cm Mw'],
-  ['rakp', 'mLeu', 'W1', 'M12 19V6M8.6 9.4 12 6l3.4 3.4M8.6 12.4 12 9l3.4 3.4', 'Rak Pist'],
   ['funk', '', 'W2', 'M4 13h4l2-5 3 9 2-4h5', 'Funk'],
   ['mIk', '', 'W2', '', 'IK'],
   ['lmg', 'mLmg', 'W3', RG_W + 'M9 14h6', 'LMG'],
@@ -2903,10 +2903,10 @@ function viewSystemeMob() {
   let h = `<div class="card mob-card">${d.crumb}`;
   if (!z) { h += `${glBar()}${isKp() ? glKdo() : ''}<div class="mob-list">${d.zs.map(z => { const s = sumStatus(z.gruppen.map(g => grStatus(g.id)));
       return mobItem(`data-mobnav="stM|z:${z.id}"`, esc(z.name), esc([z.fuehrer, z.gruppen.length + ' Gruppen'].filter(Boolean).join(' · ')), `${(R => lstChip(R, R.B) + ' ' + lstChip(R, R.W))(lstEval('zug', z.id))} <span class="pill amp-${s.amp}">${s.ef}/${s.best}</span>`); }).join('')}</div>${isKp() ? `<div class="mob-h">${esc(D.meta.verband || 'Kp')}</div>${lstBlock('kp', 'kp', D.meta.verband || 'Kp')}<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>` : ''}`; }
-  else if (!g) { h += `<div class="mob-tools"><button class="ico kk-go" data-kkz="${z.id}" title="Kompetenzen">${KK_IC}</button>${glEdBtn()}</div>${lstBlock('zug', z.id, 'Z ' + z.name, { px: 300 })}<div class="rg-mg">${z.gruppen.map(g => { const R = lstEval('gr', g.id);
+  else if (!g) { h += `<div class="mob-tools">${kkBtn('kkz', z.id, 'Kompetenzen')}${glEdBtn()}</div>${lstBlock('zug', z.id, 'Z ' + z.name, { px: 300 })}<div class="rg-mg">${z.gruppen.map(g => { const R = lstEval('gr', g.id);
       return `<button class="rg-b" data-mobnav="stM|g:${g.id}"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 160 })}${R.auf ? `<span class="rg-auf ${R.aufOk ? 'ok' : 'no'}"><i>${R.aufOk ? '✓' : '✗'}</i></span>` : ''}</button>`; }).join('')}</div><div class="zug-cols"><div class="zug-card zc"${zcSt(zCol(z))}>${glZh(z)}${isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div></div>`; }
   else if (!p) { const sys = D.systeme[g.id] || (D.systeme[g.id] = {}), sd = inZug(g.id) ? '' : ' disabled', ps = D.personen.filter(x => x.gruppeId === g.id);
-    h += `<div class="mob-tools"><button class="ico kk-go" data-kkg="${g.id}" title="Kompetenzen">${KK_IC}</button>${glEdBtn()}</div>${lstBlock('gr', g.id, g.name, { px: 300 })}
+    h += `<div class="mob-tools">${kkBtn('kkg', g.id, 'Kompetenzen')}${glEdBtn()}</div>${lstBlock('gr', g.id, g.name, { px: 300 })}
     <div class="zug-cols"><div class="zug-card zc"${zcSt(zCol(z))}><div class="gr-list" data-egz="${z.id}">${glGr(g)}</div></div></div>
     ${miUsed([g.id]).length ? `<div class="mob-h">Mittel</div><div class="mob-form">${miUsed([g.id]).map(([k]) => `<label>${esc(MI_L(k))}${miCell(g.id, k, !!sd)}</label>`).join('')}${sd ? '' : `<label><button class="small" data-miweb="${g.id}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button></label>`}</div>` : ''}
     `; }
@@ -2929,10 +2929,10 @@ function viewSystemeMx() {
   const GO = ui.gkOpen || (ui.gkOpen = {}), sysV = [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']];
   const aufL = R => R.auf ? `<div class="rg-auf ${R.aufOk ? 'ok' : 'no'}" title="${esc(R.auf.leistung + (R.aufOk ? '' : ': ' + lstMiss(R, R.aufC).map(k => k.lbl).join(', ')))}"><i>${R.aufOk ? '✓' : '✗'}</i>${esc(R.auf.taetigkeit || R.auf.leistung)}</div>` : '';
   zs.forEach(z => { const web = z.gruppen.map(g => g.id), Rz = lstEval('zug', z.id);
-    h += `<div class="rg-z"><div class="rg-zh"><h3>${esc(z.name)}</h3><button class="ico kk-go" data-kkz="${z.id}" title="Kompetenzen ${esc(z.name)}">${KK_IC}</button>${web.some(g => inZug(g)) && webNow([z.id, ...web]) ? `<button class="small lst-web" data-miweb="${web.join(',')}" title="WEB: Ist aller Gruppen = Anfangsbestand">↺</button>` : ''}</div><div class="rg-row"><div class="rg-t rg-tz${ZO[z.id] ? ' op' : ''}"><button class="rg-b" data-zkopen="${z.id}" title="${esc(z.name)}: Gliederung">${lstRing('zug', z.id, { px: 250 })}</button>${aufL(Rz)}</div>`;
+    h += `<div class="rg-z"><div class="rg-zh"><h3>${esc(z.name)}</h3>${kkBtn('kkz', z.id, 'Kompetenzen ' + esc(z.name))}${web.some(g => inZug(g)) && webNow([z.id, ...web]) ? `<button class="small lst-web" data-miweb="${web.join(',')}" title="WEB: Ist aller Gruppen = Anfangsbestand">↺</button>` : ''}</div><div class="rg-row"><div class="rg-t rg-tz${ZO[z.id] ? ' op' : ''}"><button class="rg-b" data-zkopen="${z.id}" title="${esc(z.name)}: Gliederung">${lstRing('zug', z.id, { px: 250 })}</button>${aufL(Rz)}</div>`;
     z.gruppen.forEach(g => { const R = lstEval('gr', g.id), ed = inZug(g.id), op = !!GO[g.id], sy = D.systeme[g.id] || {}, U = miUsed([g.id]);
       h += `<div class="rg-t${op ? ' op' : ''}"><button class="rg-b" data-gkopen="${g.id}" title="${esc(g.name)}: Mittel"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 190 })}</button>${aufL(R)}
-        ${op ? `<div class="gk-det"><button class="ico kk-go" data-kkg="${g.id}" title="Kompetenzen ${esc(g.name)}">${KK_IC}</button>${U.map(([k]) => `<label class="gk-mi"><span>${esc(MI_L(k))}</span>${miCell(g.id, k, !ed)}</label>`).join('')}
+        ${op ? `<div class="gk-det">${kkBtn('kkg', g.id, 'Kompetenzen ' + esc(g.name))}${U.map(([k]) => `<label class="gk-mi"><span>${esc(MI_L(k))}</span>${miCell(g.id, k, !ed)}</label>`).join('')}
 </div>` : ''}</div>`; });
     const zo = !!ZO[z.id], og = z.gruppen.filter(g => zo || GO[g.id]);
     h += '</div>' + (zo || og.length ? `<div class="zug-cols zug-opn"><div class="zug-card zc"${zcSt(zCol(z))}>${zo ? glZh(z) : ''}<div class="gr-list" data-egz="${z.id}">${og.map(glGr).join('')}</div>${zo && isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div></div>` : '') + '</div>'; });
