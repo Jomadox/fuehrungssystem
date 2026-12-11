@@ -26,8 +26,7 @@ await ck(m,'[data-kkvb]');await m.evaluate(()=>document.querySelector('.kk-vb .k
 // Wochen aus Ausbildungsterminen (keine Zuteilung im Baum)
 await m.evaluate(()=>{D.meta.lwStart=lwMon();const d=new Date();d.setDate(d.getDate()+7);D.termine=D.termine.filter(t=>t.kategorie!=='Ausbildung');D.termine.push(NEW({id:'tw2',datum:isoDay(d),von:'08:00',bis:'09:00',element:D.zuege[0].id,kategorie:'Ausbildung',kompetenzen:'K2',taetigkeit:''}));KK_WM=null;touch();render()});await m.waitForTimeout(200);
 r=await m.evaluate(()=>[kkLeaves('K2').every(x=>kkWo(x)===2),kkWo('K3.1')]);ok(r[0]&&r[1]===0,'woche aus termin '+r);
-await ck(m,'[data-kked]');await ck(m,'[data-kkw="2"]');await ck(m,'.sb [data-kkn="K3"]');ok(await m.evaluate(()=>kkWo('K3.1')===0),'keine zuteilung im baum');await ck(m,'[data-kked]');await m.evaluate(()=>{ui.kkSel=null;ui.kkW=2;render()});await m.waitForTimeout(150);
-ok(await m.evaluate(()=>document.querySelectorAll('.sb-c.off').length>=15&&!document.querySelector('.sb [data-kkn="K2"]').matches('.off')),'nur woche 2');await m.evaluate(()=>{ui.kkW=0;render()});
+ok(await m.evaluate(()=>!document.querySelector('[data-kkw]')&&!document.querySelector('.sb-c.off')),'keine wochenwahl');
 // Bearbeiten: umbenennen, einfügen (Kette neu verbunden), verbinden/lösen, neue Kompetenz, löschen
 await ck(m,'[data-kked]');await m.evaluate(()=>{ui.kkSel=null;render()});await ck(m,'.sb [data-kkn="K2"]');await m.fill('[data-kktx]','Bewegen im Gelände');await m.dispatchEvent('[data-kktx]','change');await m.waitForTimeout(250);
 ok(await m.evaluate(()=>kkCat().N.K2.t==='Bewegen im Gelände'&&D.meta.sp&&document.querySelector('.sb [data-kkn="K2"]').textContent.includes('Bewegen im Gelände')),'umbenennen');

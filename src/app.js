@@ -2802,7 +2802,7 @@ function viewAusbildung() {
   const wN = lwWoNow(), wS = ui.kkW != null ? ui.kkW : wN, sel = N[ui.kkSel] && ui.kkSel !== '0' ? ui.kkSel : null;
   const wks = id => [...new Set(LV[id].map(kkWo).filter(Boolean))].sort((a, b) => a - b);
   const WM = kkWoMap(), W = Math.max(LW_W, ...Object.values(WM));
-  const hasW = !!wS && Object.values(WM).includes(wS);
+  const hasW = false;
   /* Sdt: nächste offene Subkompetenz = alle Vorgänger (auch der Eltern) erfüllt */
   const done = id => S[id].R > 0 && S[id].n === S[id].R, ready = id => { for (let x = id; x && x !== '0'; x = N[x].p) if (!N[x].pre.every(y => done(y) || !S[y].R)) return false; return true; };
   const ico = id => { if (!p || !S[id].R || lck(id)) return ''; const f = done(id), nx = !f && ready(id); return `<i class="sb-d${f ? ' ok' : nx ? ' nx' : ''}"${ed && kkLeaf(id) ? ` data-kkt="${esc(id)}"` : ''}></i>`; };
@@ -2816,11 +2816,9 @@ function viewAusbildung() {
   let h = `<div class="sb${pe ? ' pe' : ''}${lk ? ' lk' : ''}"><div class="sb-in"><svg class="sb-e" aria-hidden="true"></svg>${kkLv(C.fam).map(c => `<div class="sb-col">${c.map(grp).join('')}</div>`).join('')}</div></div>`;
   /* Kopf: Verband/Sdt, Wochen, Werkzeuge */
   const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
-  const cnt = {}; Object.values(WM).forEach(w => cnt[w] = (cnt[w] || 0) + 1);
   const lv = C.ids.filter(kkLeaf), sv = p ? (() => { let v = 0; for (let w = 1; w <= W; w++) { if (lv.filter(id => kkWo(id) === w).every(id => st(p, id) !== '')) v = w; else break; } return v; })() : 0;
   const edb = !kp ? '' : `${pe ? `<button class="ak-eye kk-pe kk-lk${lk ? ' on' : ''}" data-kklk title="Verbinden">${KT_I.link}</button>` : ''}<button class="ak-eye kk-pe${pe ? ' on' : ''}" data-kked title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
   const kSig = k => { if (k[0] === 'p') return `<svg viewBox="-40 -34 80 76" width="30" height="28">${lwSdt('ks' + k.slice(2))}</svg>`; const id = k.slice(2), zz = k[0] === 'z' ? D.zuege.find(x => x.id === id) : z, gg = k[0] === 'g' && zz ? zz.gruppen.find(x => x.id === id) : null; return kkSigSvg(k[0] === 'z' ? '●●●' : '●●', kkLab(zz, gg)); };
-  const wkB = Array.from({ length: W }, (_, i) => i + 1).map(w => `<button class="kk-wb${w === wS ? ' on' : ''}${w === wN ? ' now' : ''}${cnt[w] ? ' has' : ''}" data-kkw="${w}" title="Woche ${w} · ${lwWoD(w)}${cnt[w] ? ' · ' + cnt[w] : ''}">${w}</button>`).join('');
   const cnm = p ? nameNV(p) || p.funktion || 'Sdt' : g ? g.name : z ? z.name : (D.meta.verband || 'Kp');
   const me = `<button class="kk-me${ui.kkVb ? ' on' : ''}" data-kkvb title="Verband / Sdt">${p ? `<svg viewBox="-40 -34 80 76" width="34" height="32">${lwSdt('kkc')}</svg>` : kkSigSvg(g ? '●●' : z ? '●●●' : 'I', kkLab(z, g), 58)}<b>${esc(cnm)}</b><span class="kk-ar">▾</span></button>`;
   let vbp = ''; if (ui.kkVb) { const up = p ? ['g', g.name, '●●', kkLab(z, g)] : g ? ['z', z.name, '●●●', kkLab(z)] : z && (isKp() || d.zs.length > 1) ? ['r', isKp() ? (D.meta.verband || 'Kp') : 'Zug', 'I', kkLab()] : null;
@@ -2850,10 +2848,12 @@ function viewAusbildung() {
   else if (pe && !lk) a = `<div class="lw-inf kk-inf kk-inf0"><div class="kk-add"><input class="kk-ni" data-kkni placeholder="+ Kompetenz" maxlength="80"><button class="lw-all" data-kkadd title="Kompetenz hinzufügen">+</button></div></div>`;
   if (!D.meta.lwStart && isKp()) Promise.resolve().then(() => { if (!D.meta.lwStart) { D.meta.lwStart = lwMon(); D.meta.upd = nowISO(); touch(); } });
   Promise.resolve().then(kkFit);
-  return `<div class="card lw kk"><div class="kk-side"><div class="pg-tools kk-pt"></div><div class="kk-ed"><div class="kk-wk">${wkB}</div>${edb}</div>${t}${a}</div>${h}</div>`;
+  return `<div class="card lw kk"><div class="kk-side"><div class="pg-tools kk-pt"></div><div class="kk-ed">${edb}</div>${t}${a}</div>${h}</div>`;
 }
 /* Baum: Höhe bis zum unteren Rand, dann Verbindungen zeichnen (PC links → rechts, Handy oben → unten) */
-function kkFit() { const w = document.querySelector('.sb'), n = w && w.querySelector('.sb-in'); if (!n) return; n.style.transform = ''; n.style.marginTop = ''; w.style.height = '';
+/* Verbandswahl in die Kopfleiste links neben die Reiter (Joshua 11.12.2026) */
+function kkHdr() { const me = document.querySelector('#view .kk-mew'), hi = document.querySelector('header.app-head .hdr-icons'); if (!me) return; document.querySelectorAll('header .kk-mew').forEach(e => e.remove()); if (hi) { me.classList.add('kk-hd'); const ft = hi.querySelector('#fk-ftabs'); hi.insertBefore(me, ft || hi.firstChild); } }
+function kkFit() { kkHdr(); const w = document.querySelector('.sb'), n = w && w.querySelector('.sb-in'); if (!n) return; n.style.transform = ''; n.style.marginTop = ''; w.style.height = '';
   if (innerWidth > 700) { const r = w.getBoundingClientRect(), H = Math.max(240, innerHeight - r.top - 18), W = w.clientWidth, iw = n.scrollWidth, ih = n.scrollHeight, sc = Math.min(1, W / iw, H / ih);
     const sd = document.querySelector('.kk-side'); if (sd) sd.style.height = Math.max(240, innerHeight - sd.getBoundingClientRect().top - 18) + 'px';
     w.style.height = H + 'px'; n.style.transform = `scale(${sc})`; n.style.marginTop = Math.max(0, (H - ih * sc) / 2) + 'px'; n._sc = sc; } else n._sc = 1;
