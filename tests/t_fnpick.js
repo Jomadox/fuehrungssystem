@@ -12,7 +12,7 @@ ok(await m.evaluate(id=>{const p=D.personen.find(p=>p.id===id);return p.funktion
 ok(await m.evaluate(()=>{const p=D.personen.find(p=>/^fahrer/i.test(p.funktion||''))||(D.personen[5].funktion='Fahrer',touch(),render(),D.personen[5]);const s=document.querySelector(`[data-egp="${p.id}"] select.gm-fn`);return !s||s.value==='Fahrer'}),w+' bestehender Wert bleibt erhalten');
 await m.click(R+' [data-pst$="|verletzt (selbständig)"]');await m.waitForTimeout(300);
 ok(await m.evaluate(id=>D.personen.find(p=>p.id===id).status==='verletzt (selbständig)'&&document.querySelector(`[data-egp="${id}"]`).classList.contains('gm-x'),id),w+' Gesundheit gesetzt, rot');
-await m.evaluate(id=>{['K9.1','K9.2'].forEach(k=>kkLeaves(k).forEach(x=>lwSet(id,x,'ok')));if(window._skC)_skC.clear();touch();render()},id);await m.waitForTimeout(200);
+await m.evaluate(id=>{window.kkHas=()=>true;if(window._skC)_skC.clear();touch();render()},id);await m.waitForTimeout(200);
 await m.click(R+' .pm-tog');await m.waitForTimeout(300);
 await m.selectOption(`[data-phw="${id}"]`,'lmg');await m.waitForTimeout(300);
 ok(await m.evaluate(id=>{const p=D.personen.find(p=>p.id===id);return p.hw==='lmg'&&hwOf(p)[0]==='lmg'&&pMi(p).lmg===1},id),w+' Waffensystem LMG gewählt');

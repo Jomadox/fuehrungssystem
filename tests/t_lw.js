@@ -22,10 +22,11 @@ await ck(m,'.kk-bk');ok(await m.evaluate(()=>ui.kkSel==='K10.1'),'zurück');awai
 await ck(m,'[data-kkvb]');r=await m.evaluate(()=>[document.querySelectorAll('.kk-vb .kk-sg').length,!!document.querySelector('.kk-vb .kk-up')]);ok(r[0]===4&&!r[1],'vb popup '+r);
 await m.evaluate(()=>document.querySelectorAll('.kk-vb .kk-sg')[1].click());await m.waitForTimeout(300);ok(await m.evaluate(()=>!!ui.akM.z&&!document.querySelector('.kk-vb')),'vb gewählt');
 await ck(m,'[data-kkvb]');await m.evaluate(()=>document.querySelector('.kk-vb .kk-up').click());await m.waitForTimeout(300);ok(await m.evaluate(()=>!ui.akM.z),'vb kp');
-// Wochen zuteilen
-await ck(m,'[data-kked]');await ck(m,'[data-kkw="2"]');await ck(m,'.sb [data-kkn="K2"]');r=await m.evaluate(()=>[kkLeaves('K2').every(x=>kkWo(x)===2),document.querySelectorAll('.sb-c.w').length]);ok(r[0]&&r[1]>=1,'wochen '+r);
-await ck(m,'.sb [data-kkn="K2"]');ok(await m.evaluate(()=>kkWo('K2.1')===0),'woche weg');await ck(m,'.sb [data-kkn="K2"]');await ck(m,'[data-kkw="2"]');
-await ck(m,'[data-kked]');await ck(m,'[data-kkw="2"]');ok(await m.evaluate(()=>document.querySelectorAll('.sb-c.off').length>=15&&!document.querySelector('.sb [data-kkn="K2"]').matches('.off')),'nur woche 2');await ck(m,'[data-kkw="2"]');
+// Wochen aus Ausbildungsterminen (keine Zuteilung im Baum)
+await m.evaluate(()=>{D.meta.lwStart=lwMon();const d=new Date();d.setDate(d.getDate()+7);D.termine=D.termine.filter(t=>t.kategorie!=='Ausbildung');D.termine.push(NEW({id:'tw2',datum:isoDay(d),von:'08:00',bis:'09:00',element:D.zuege[0].id,kategorie:'Ausbildung',kompetenzen:'K2',taetigkeit:''}));KK_WM=null;touch();render()});await m.waitForTimeout(200);
+r=await m.evaluate(()=>[kkLeaves('K2').every(x=>kkWo(x)===2),kkWo('K3.1')]);ok(r[0]&&r[1]===0,'woche aus termin '+r);
+await ck(m,'[data-kked]');await ck(m,'[data-kkw="2"]');await ck(m,'.sb [data-kkn="K3"]');ok(await m.evaluate(()=>kkWo('K3.1')===0),'keine zuteilung im baum');await ck(m,'[data-kked]');await m.evaluate(()=>{ui.kkSel=null;ui.kkW=2;render()});await m.waitForTimeout(150);
+ok(await m.evaluate(()=>document.querySelectorAll('.sb-c.off').length>=15&&!document.querySelector('.sb [data-kkn="K2"]').matches('.off')),'nur woche 2');await m.evaluate(()=>{ui.kkW=0;render()});
 // Bearbeiten: umbenennen, einfügen (Kette neu verbunden), verbinden/lösen, neue Kompetenz, löschen
 await ck(m,'[data-kked]');await m.evaluate(()=>{ui.kkSel=null;render()});await ck(m,'.sb [data-kkn="K2"]');await m.fill('[data-kktx]','Bewegen im Gelände');await m.dispatchEvent('[data-kktx]','change');await m.waitForTimeout(250);
 ok(await m.evaluate(()=>kkCat().N.K2.t==='Bewegen im Gelände'&&D.meta.sp&&document.querySelector('.sb [data-kkn="K2"]').textContent.includes('Bewegen im Gelände')),'umbenennen');
@@ -50,6 +51,8 @@ r=await m.evaluate(()=>[!!ui.akM.p,document.querySelectorAll('.kk-inf .sb-d').le
 await ck(m,'.kk-inf [data-kkt="K2.1"]');r=await m.evaluate(()=>[ausbGet(ui.akM.p,'K2.1'),document.querySelectorAll('.kk-inf .sb-d.ok').length,document.querySelector('.kk-inf .sb-d.nx').getAttribute('data-kkt')]);ok(r[0]==='ok'&&r[1]===1&&r[2]==='K2.2','abhaken '+r);
 await pd(m,'.sb [data-kkn="K3"]');await pd(m,'.sb [data-kkn="K3"]');await m.waitForTimeout(200);ok(await m.evaluate(()=>kkHas(ui.akM.p,'K3')&&kkLeaves('K3').every(x=>ausbGet(ui.akM.p,x)==='ok')),'doppeltipp');
 ok(await m.evaluate(()=>!kkSpez(ui.akM.p).length),'spez leer');await m.evaluate(()=>{kkSet(ui.akM.p,'K9.2','ok');D.ausb.filter(r=>r.pid===ui.akM.p&&r.thema.startsWith('K9.2')).length||kkLeaves('K9.2').forEach(x=>lwSet(ui.akM.p,x,'ok'))});ok(await m.evaluate(()=>kkSpez(ui.akM.p).join()==='RGW'),'spez rgw');
+r=await m.evaluate(()=>{const p=ui.akM.p;kkLeaves('K9.1').forEach(x=>lwSet(p,x,'ok'));kkLeaves('K9.5').forEach(x=>lwSet(p,x,'ok'));ui.kkSel='K9';render();return [kkLeaves('K9.1').some(x=>ausbGet(p,x)==='ok'),kkHas(p,'K9.5'),kkSpez(p).join(),!!document.querySelector('.sb [data-kkn="K9.1"].lck'),!document.querySelector('.sb [data-kkn="K9.2"].lck'),!document.querySelector('.sb [data-kkn="K9.5"].lck')]});console.log('eine spez',r);ok(!r[0]&&r[1]&&r[2]==='RGW,FAHRER'&&r[3]&&r[4]&&r[5],'nur eine spez');
+r=await m.evaluate(()=>{const p=ui.akM.p;kkLeaves('K9.2').forEach(x=>lwSet(p,x,''));kkLeaves('K9.1').forEach(x=>lwSet(p,x,'ok'));return kkSpez(p).join()});ok(r==='LMG,FAHRER','spez gewechselt '+r);
 }
 // Umstellung alter Ids (Kreis 10.12.) und Zfhr ohne Bearbeiten
 {const m=await (await b.newContext({viewport:{width:1400,height:850}})).newPage();m.on('pageerror',e=>errs.push(e.message));await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));

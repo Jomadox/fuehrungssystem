@@ -6,7 +6,7 @@ await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssyste
 await m.evaluate(()=>{setRole('bm');D=demoData();touch();render()});await m.waitForTimeout(500);
 const id=await m.evaluate(()=>{const t=D.termine.find(x=>x.kategorie==='Rapport'&&/Kaderrapport/.test(x.taetigkeit));t.res='KR';
  // Kompetenzen: Woche des Rapports und eine frühere Woche mit Restanz
- D.meta.lwStart=addDays(t.datum,-8);const L=STOFF();D.meta.kkWo={[L[0].nr]:2,[L[1].nr]:1,[L[2].nr]:1};
+ D.meta.lwStart=addDays(t.datum,-8);const L=STOFF();const A=(dd,k)=>D.termine.push(NEW({id:'kw'+uid(),datum:addDays(D.meta.lwStart,dd),von:'06:00',bis:'06:30',element:D.zuege[0].id,kategorie:'Ausbildung',kompetenzen:k,taetigkeit:''}));A(8,L[0].nr);A(1,L[1].nr+', '+L[2].nr);KK_WM=null;
  const z=D.zuege[0],ps=z.gruppen.flatMap(g=>D.personen.filter(p=>p.gruppeId===g.id));ps.forEach(p=>lwSet(p.id,L[2].nr,'ok'));touch();return t.id});
 await m.evaluate(id=>__fkT.openTermin(null,id),id);await m.waitForTimeout(400);
 ok(await m.evaluate(()=>!!document.querySelector('#fk-tm [data-rpopen]')&&!document.querySelector('#fk-tm [data-trop]')),n+' KR-Knopf');

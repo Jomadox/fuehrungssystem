@@ -127,6 +127,10 @@ function defaultStructure(d) {
 /* Beispieldaten (Einstellungen → Beispieldaten): Kp mit Zügen und Gruppen samt Funktionen (inkl. BES, Fahrer), laufende Woche mit Ausbildung,
    Rapporten (KR mit Traktanden), Einsätzen mit Aktionsplanung (eine fertig, eine in Arbeit), Kompetenzstand nach Stoffplan, Mittel und Status, Lage */
 /* Beispiel: Spezialisten (LMG, RGW, Drohne) haben ihre Spez-Kompetenz erfüllt, damit Funktion und System passen */
+/* Beispiel: nur eine Spezialisierung je Sdt (die der Funktion, sonst die erste) */
+function spzPrune(d) { const N = kkCat().N, R = (N[SPZ_P] ? N[SPZ_P].k : []).filter(x => !SPZ_X.includes(x)), rt = {}; R.forEach(r => kkLeaves(r).forEach(l => rt[l] = r)); const FN = { LMG: 'K9.1', RGW: 'K9.2', DRO: 'K9.3' }, keep = {};
+  d.personen.forEach(p => { const f = fnOf(p.funktion); if (f && FN[f[0]]) keep[p.id] = FN[f[0]]; });
+  d.ausb = d.ausb.filter(a => { const r = rt[a.thema]; if (!r || a.st !== 'ok') return true; if (!keep[a.pid]) keep[a.pid] = r; return keep[a.pid] === r; }); }
 function spzDemo(d) { const SPZ = { LMG: 'K9.1', RGW: 'K9.2', DRO: 'K9.3' }, has = new Set(d.ausb.map(r => r.id)); d.personen.forEach(p => { const f = fnOf(p.funktion), k = f && SPZ[f[0]]; if (k) kkLeaves(k).forEach(x => { const id = ausbId(p.id, x); if (!has.has(id)) { has.add(id); d.ausb.push({ id, pid: p.id, thema: x, st: 'ok' }); } else d.ausb.find(r => r.id === id).st = 'ok'; }); }); }
 function bspData() {
   const d = blankData(), D0 = D, R0 = ROLE; D = d; ROLE = 'kp';
@@ -178,7 +182,7 @@ function bspFill(d) {
   const ausb = d.personen.filter(p => !noAusb(p)), ok = (p, n) => d.ausb.push({ id: ausbId(p.id, n), pid: p.id, thema: n, st: 'ok' });
   ausb.forEach((p, i) => L.forEach((n, j) => { const w = wo[n], h = (i * 31 + j * 17) % 100; if (w <= 2 ? h < 96 : w === 3 ? h < 85 : w === 4 ? h < 35 : false) ok(p, n); }));
   d.personen.filter(p => p.funktion === 'FAHRER').forEach((p, i) => ok(p, FZ_KOMP[i % 3 === 0 ? 'mtf' : 'spz']));
-  spzDemo(d);
+  spzDemo(d); spzPrune(d);
   d.personen.filter(p => p.funktion === 'FAHRER' && /Log|Kdo/.test((grOf(p.gruppeId) || { g: {} }).g.name || '')).forEach(p => { ok(p, FZ_KOMP.mtf); ok(p, FZ_KOMP.gmtf); });
   const KW = w => L.filter(n => wo[n] === w), KS = (w, a, n) => KW(w).slice(a, a + n).join(', ');
   /* Termine der laufenden Woche */
@@ -329,7 +333,7 @@ function demoData() {
     const VN = ['Hans','Marco','Luca','Jan','Nico','Simon','Lars','Tim','Noah','Elias','Jonas','David','Fabian','Kevin','Raphael','Samuel','Joel','Dominik','Florian','Pascal','Lukas'];
     d.personen.forEach((p, i) => { if (!p.name) { p.name = NN[(i * 7) % NN.length] + ' ' + VN[(i * 5) % VN.length]; if (!p.grad) p.grad = isGrfhr(p) ? 'Kpl' : 'Sdt'; } });
   }
-  spzDemo(d);
+  spzDemo(d); spzPrune(d);
   return d;
 }
 
@@ -2661,7 +2665,12 @@ const ausbGet = (pid, th) => { const r = (D.ausb || []).find(x => x.id === ausbI
 const lwMon = () => { const d = new Date(new Date().toDateString()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 /* Woche 1 = Woche, in der der Kp Kdt die Kompetenz zuerst öffnet (Standard heute) */
 const lwWoNow = () => { const s = D.meta.lwStart || lwMon(); const d = (new Date(new Date().toDateString()) - new Date(s + 'T00:00')) / 864e5; return d < 0 ? 0 : Math.floor(d / 7) + 1; };
-function lwSet(pid, nr, val) { const id = ausbId(pid, String(nr)); let r = D.ausb.find(x => x.id === id); if (!r) { if (!val) return; r = NEW({ id, pid, thema: String(nr), st: '' }); D.ausb.push(r); } if (!canEdit('ausb', r)) return; if (r.st !== val) { r.st = val; stamp(r); } }
+/* Spezialisierung: pro Sdt nur eine (Kinder von K9 ausser Fahrausbildung K9.5; Joshua 11.12.2026) */
+const SPZ_P = 'K9', SPZ_X = ['K9.5'];
+const kkSpzRoot = id => { const N = kkCat().N; for (let x = id; x && N[x] && x !== '0'; x = N[x].p) if (N[x].p === SPZ_P && !SPZ_X.includes(x)) return x; return null; };
+const kkSpzCur = pid => { const N = kkCat().N; if (!N[SPZ_P]) return null; const M = new Set((D.ausb || []).filter(r => r.pid === pid && r.st === 'ok').map(r => String(r.thema))); return N[SPZ_P].k.find(x => !SPZ_X.includes(x) && kkLeaves(x).some(l => M.has(l))) || null; };
+const kkLock = (pid, id) => { const r = kkSpzRoot(id); if (!r) return false; const c = kkSpzCur(pid); return !!c && c !== r; };
+function lwSet(pid, nr, val) { if (val === 'ok' && KK_C && kkLock(pid, String(nr))) return; const id = ausbId(pid, String(nr)); let r = D.ausb.find(x => x.id === id); if (!r) { if (!val) return; r = NEW({ id, pid, thema: String(nr), st: '' }); D.ausb.push(r); } if (!canEdit('ausb', r)) return; if (r.st !== val) { r.st = val; stamp(r); } }
 /* Sdt: Kopf und Schultern mit Helm, Flecktarn, ohne Gesicht (Schwarz-Weiss) */
 const lwSdt = id => { const B = 'M-38 40C-38 25-27 18-13 16h26c14 2 25 9 25 24z', H = 'M-18 2C-20-19-11-31 0-31S20-19 18 2c-5-3-31-3-36 0z';
   return `<defs><clipPath id="${id}h"><path d="${H}"/></clipPath><clipPath id="${id}b"><path d="${B}"/></clipPath></defs>
@@ -2744,10 +2753,15 @@ const kkLeaves = id => { const N = kkCat().N, o = [], w = x => { if (kkLeaf(x)) 
 const kkFnOf = id => { const N = kkCat().N, m = D.meta.kkFn || {}; for (let x = id; x; x = N[x] && N[x].p) { if (m[x]) return m[x]; if (KK_FN0[x]) return KK_FN0[x]; } return []; };
 const kkPfl = (p, id) => { const l = kkFnOf(id); if (!l.length) return true; const f = fnOf(p.funktion); return !!f && l.includes(f[0]); };
 const kkTh = id => id;
-const kkWo = id => (D.meta.kkWo || {})[id] || 0;
+/* Woche einer Subkompetenz = früheste Woche eines Ausbildungstermins, der sie enthält (geplant über Termine; Woche 1 = D.meta.lwStart) */
+let KK_WM = null;
+function kkWoMap() { if (KK_WM) return KK_WM; const m = {}, s = new Date((D.meta.lwStart || lwMon()) + 'T00:00'), N = kkCat().N;
+  (D.termine || []).forEach(t => { if (t.kategorie !== 'Ausbildung' || !t.kompetenzen || !t.datum) return; const w = Math.floor((new Date(t.datum + 'T00:00') - s) / 6048e5) + 1; if (w < 1) return;
+    parseKomp(t.kompetenzen).forEach(n => { if (N[n]) kkLeaves(n).forEach(l => { if (!m[l] || w < m[l]) m[l] = w; }); }); });
+  setTimeout(() => { KK_WM = null; }, 0); return KK_WM = m; }
+const kkWo = id => kkWoMap()[id] || 0;
 const kkMeta = (k, f) => { D.meta[k] = f(Object.assign({}, D.meta[k] || {})); D.meta.upd = nowISO(); touch(); };
 /* Woche zuteilen: alle Blätter darunter; sind schon alle in dieser Woche, wird sie entfernt */
-const kkWoSet = (id, w) => kkMeta('kkWo', m => { const L = kkLeaves(id), off = L.every(x => m[x] === w); L.forEach(x => { if (off) delete m[x]; else m[x] = w; }); return m; });
 const kkFnSet = (id, f) => kkMeta('kkFn', m => { const N = kkCat().N, cur = kkFnOf(id), sub = x => { N[x].k.forEach(y => { delete m[y]; sub(y); }); }; sub(id);
   m[id] = f === '' ? [] : cur.includes(f) ? cur.filter(x => x !== f) : cur.concat(f); return m; });
 function kkSet(pid, id, val) { const p = D.personen.find(x => x.id === pid); if (!p) return; kkLeaves(id).forEach(x => { if (kkPfl(p, x)) lwSet(pid, kkTh(x), val); }); }
@@ -2780,13 +2794,14 @@ function viewAusbildung() {
   const S = {}, LV = {}; C.ids.forEach(id => { let n = 0, r = 0; (LV[id] = kkLeaves(id)).forEach(l => ps.forEach(x => { const t = st(x, l); if (t !== 'np') { r++; if (t === 'ok') n++; } })); S[id] = { n, R: r }; });
   const wN = lwWoNow(), wS = ui.kkW != null ? ui.kkW : wN, sel = N[ui.kkSel] && ui.kkSel !== '0' ? ui.kkSel : null;
   const wks = id => [...new Set(LV[id].map(kkWo).filter(Boolean))].sort((a, b) => a - b);
-  const W = Math.max(LW_W, ...Object.values(D.meta.kkWo || {}));
-  const hasW = !!wS && Object.values(D.meta.kkWo || {}).includes(wS);
+  const WM = kkWoMap(), W = Math.max(LW_W, ...Object.values(WM));
+  const hasW = !!wS && Object.values(WM).includes(wS);
   /* Sdt: nächste offene Subkompetenz = alle Vorgänger (auch der Eltern) erfüllt */
   const done = id => S[id].R > 0 && S[id].n === S[id].R, ready = id => { for (let x = id; x && x !== '0'; x = N[x].p) if (!N[x].pre.every(y => done(y) || !S[y].R)) return false; return true; };
-  const ico = id => { if (!p || !S[id].R) return ''; const f = done(id), nx = !f && ready(id); return `<i class="sb-d${f ? ' ok' : nx ? ' nx' : ''}"${ed && kkLeaf(id) ? ` data-kkt="${esc(id)}"` : ''}></i>`; };
+  const ico = id => { if (!p || !S[id].R || lck(id)) return ''; const f = done(id), nx = !f && ready(id); return `<i class="sb-d${f ? ' ok' : nx ? ' nx' : ''}"${ed && kkLeaf(id) ? ` data-kkt="${esc(id)}"` : ''}></i>`; };
   const pc = id => S[id].R ? S[id].n / S[id].R : 0;
-  const cls = id => { const wl = wks(id), inW = wS && wl.includes(wS), off = hasW && !pe && !inW; return (id === sel ? ' sel' : '') + (id === arm ? ' arm' : '') + (inW ? ' w' : '') + (off ? ' off' : '') + (!S[id].R ? ' np' : ''); };
+  const lck = id => !!p && kkLock(p.id, id);
+  const cls = id => { const wl = wks(id), inW = wS && wl.includes(wS), off = hasW && !pe && !inW; return (lck(id) ? ' lck' : '') + (id === sel ? ' sel' : '') + (id === arm ? ' arm' : '') + (inW ? ' w' : '') + (off ? ' off' : '') + (!S[id].R ? ' np' : ''); };
   const card = (id, sub) => { const n = N[id], f = pc(id), S0 = S[id];
     return `<button class="sb-c${sub ? ' sub' : ''}${cls(id)}" data-kkn="${id}"><span class="sb-h">${n.c ? `<i>${esc(n.c)}</i>` : ''}<b>${esc(n.t)}</b>${S0.R ? `<em class="${f === 1 ? 'ok' : ''}">${p ? S0.n + '/' + S0.R : Math.round(f * 100) + '%'}</em>` : ''}</span><span class="sb-b"><span style="width:${Math.round(f * 100)}%"${!p && f * 2 < 1 ? ' class="lo"' : ''}></span></span></button>`; };
   const nest = id => N[id].k.length > 0 && N[id].k.every(x => N[x].k.length);
@@ -2794,7 +2809,7 @@ function viewAusbildung() {
   let h = `<div class="sb${pe ? ' pe' : ''}${lk ? ' lk' : ''}"><svg class="sb-e" aria-hidden="true"></svg>${kkLv(C.fam).map(c => `<div class="sb-col">${c.map(grp).join('')}</div>`).join('')}</div>`;
   /* Kopf: Verband/Sdt, Wochen, Werkzeuge */
   const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
-  const cnt = {}; Object.values(D.meta.kkWo || {}).forEach(w => cnt[w] = (cnt[w] || 0) + 1);
+  const cnt = {}; Object.values(WM).forEach(w => cnt[w] = (cnt[w] || 0) + 1);
   const lv = C.ids.filter(kkLeaf), sv = p ? (() => { let v = 0; for (let w = 1; w <= W; w++) { if (lv.filter(id => kkWo(id) === w).every(id => st(p, id) !== '')) v = w; else break; } return v; })() : 0;
   const edb = !kp ? '' : `${pe ? `<button class="ak-eye kk-pe kk-lk${lk ? ' on' : ''}" data-kklk title="Verbinden">${KT_I.link}</button>` : ''}<button class="ak-eye kk-pe${pe ? ' on' : ''}" data-kked title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>`;
   const kSig = k => { if (k[0] === 'p') return `<svg viewBox="-40 -34 80 76" width="30" height="28">${lwSdt('ks' + k.slice(2))}</svg>`; const id = k.slice(2), zz = k[0] === 'z' ? D.zuege.find(x => x.id === id) : z, gg = k[0] === 'g' && zz ? zz.gruppen.find(x => x.id === id) : null; return kkSigSvg(k[0] === 'z' ? '●●●' : '●●', kkLab(zz, gg)); };
@@ -2853,12 +2868,11 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
   const D0 = b.dataset, N = kkCat().N, sel = ui.kkSel, E = isKp() && ui.kkEd;
   if (D0.kkn) { if (Date.now() < (KK_DT.skip || 0)) return; const id = D0.kkn, w = ui.kkW != null ? ui.kkW : lwWoNow();
     if (E && ui.kkLk && !b.classList.contains('kk-bk')) { const a = ui.kkA; if (!a || !N[a] || a === id || N[a].p !== N[id].p) ui.kkA = a === id ? null : id; else { kkLink(a, id); ui.kkA = null; } }
-    else if (E && ui.kkW && !b.classList.contains('kk-bk')) { kkWoSet(id, w); ui.kkSel = id; }
     else ui.kkSel = sel === id && !b.closest('.kk-inf') ? null : id; }
   else if (D0.kkvb != null) ui.kkVb = !ui.kkVb;
   else if (D0.kksel != null) ui.kkSel = null;
   else if (D0.kkw) { const w = +D0.kkw, cur = ui.kkW != null ? ui.kkW : lwWoNow(); ui.kkW = cur === w ? 0 : w; }
-  else if (D0.kked != null) { if (!isKp()) return; ui.kkEd = !ui.kkEd; ui.kkLk = false; ui.kkA = null; if (ui.kkEd) ui.kkW = 0; }
+  else if (D0.kked != null) { if (!isKp()) return; ui.kkEd = !ui.kkEd; ui.kkLk = false; ui.kkA = null; }
   else if (D0.kklk != null) { if (!E) return; ui.kkLk = !ui.kkLk; ui.kkA = null; }
   else if (D0.kkfn != null) { if (!E || !sel) return; kkFnSet(sel, D0.kkfn); }
   else if (D0.kkms || D0.kkt) { const m = ui.akM || {}, P = D.personen.find(x => x.id === (D0.kkms || m.p)), id = D0.kkt || sel; if (!P || !inZug(P.gruppeId) || !id || !N[id]) return; const L = kkLeaves(id).filter(x => kkPfl(P, x)); kkSet(P.id, id, L.every(x => ausbGet(P.id, kkTh(x)) === 'ok') ? '' : 'ok'); touch(); }
@@ -2870,7 +2884,7 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
     ui.kkSel = id; KK_DT.tx = 1; }
   else if (D0.kkdel != null) { if (!E || !N[sel] || !confirm('«' + N[sel].t + '»' + (N[sel].k.length ? ' mit allen Subkompetenzen' : '') + ' löschen?')) return; const gone = new Set(), w = x => { gone.add(x); N[x].k.forEach(w); }; w(sel); const n = N[sel];
     spEdit(S => { S.n = S.n.filter(x => !gone.has(x.i)); S.e = S.e.filter(([x, y]) => !gone.has(x) && !gone.has(y)); n.pre.forEach(x => n.nx.forEach(y => { if (!S.e.some(e => e[0] === x && e[1] === y)) S.e.push([x, y]); })); });
-    ['kkWo', 'kkFn'].forEach(k => kkMeta(k, m => { gone.forEach(x => delete m[x]); return m; })); ui.kkSel = n.p !== '0' ? n.p : null; }
+    ['kkFn'].forEach(k => kkMeta(k, m => { gone.forEach(x => delete m[x]); return m; })); ui.kkSel = n.p !== '0' ? n.p : null; }
   render();
   if (KK_DT.tx) { KK_DT.tx = 0; const i = document.querySelector('[data-kktx]'); if (i) { i.focus(); i.select(); } }
   if (KK_DT.fo) { KK_DT.fo = 0; const i = document.querySelector('[data-kkni]'); if (i) i.focus(); } });
@@ -3174,18 +3188,24 @@ const AK_IC = {
   'HOK': '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' };
 ['Umgangsformen:Grundlagen', 'Stgw:Sturmgewehr', 'Pist:Pistole', 'GWA:Zusatzsysteme', 'Handwurfmunition:Handmunition', 'Agieren im Verband:Kämpfen im Verband'].forEach(x => { const [a, b] = x.split(':'); AK_IC[a] = AK_IC[b]; });
 const akIc = (k, s) => AK_IC[k] ? `<svg class="ak-ic" viewBox="0 0 24 24" width="${s || 18}" height="${s || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AK_IC[k]}</svg>` : '';
+/* Kompetenz im Termin: ganze Kompetenz, Gruppe (z.B. K9.1 LMG) oder einzelne Subkompetenz; › = Reihenfolge laut Stoffplan */
+function kpTree(t, nrs, kat) { const C = kkCat(), N = C.N, top = C.fam.find(id => N[id].t === kat); if (!top) return ''; const on = id => kkLeaves(id).every(l => nrs.includes(l)), part = id => kkLeaves(id).some(l => nrs.includes(l));
+  const chip = id => `<button type="button" class="kp-c${on(id) ? ' on' : ''}" data-kpn="${esc(t.id)}|${id}" title="${esc(N[id].t)}">${esc(KK_K[N[id].t] || N[id].t)}</button>`;
+  const head = id => `<button type="button" class="kp-g${on(id) ? ' on' : part(id) ? ' pt' : ''}" data-kpn="${esc(t.id)}|${id}">${N[id].c ? `<i>${esc(N[id].c)}</i>` : ''}<b>${esc(N[id].t)}</b></button>`;
+  const lay = id => kkLv(N[id].k).map(l => l.map(x => N[x].k.length ? `<div class="kp-sg">${head(x)}<div class="kp-v">${lay(x)}</div></div>` : chip(x)).join('')).join('<span class="kp-ar">›</span>');
+  return `<div class="kp-t">${head(top)}<div class="kp-v">${lay(top)}</div></div>`; }
 function komPick(t, nrs, kats) { const k0 = ui.kpK && ui.kpK.t === t.id ? ui.kpK.k : '';
   const cnt = k => STOFF().filter(o => o.kat === k && nrs.includes(String(o.nr))).length;
   const VA = 'Verbandsausbildung', uk = ukHas(t.id); kats = kats.concat(VA);
   const all = ui.kpAll === t.id, rec = []; if (!all) { (D.termine || []).filter(x => x !== t && x.kategorie === 'Ausbildung').sort((a, b) => String(b.upd || '').localeCompare(String(a.upd || ''))).forEach(x => { if (ukHas(x.id) && !rec.includes(VA)) rec.push(VA); parseKomp(x.kompetenzen).forEach(n => { const o = STOFF().find(y => String(y.nr) === n); if (o && !rec.includes(o.kat)) rec.push(o.kat); }); }); }
   const vis = all ? kats : kats.filter(k => k === k0 || cnt(k) || (k === VA && uk) || rec.slice(0, 4).includes(k)), more = vis.length < kats.length;
   const kats0 = kats; kats = vis.length ? vis : kats.slice(0, 4);
-  return `<div class="kp"><div class="kp-k">${kats.map(k => `<button type="button" class="kp-b${k === k0 ? ' on' : ''}${cnt(k) || (k === VA && uk) ? ' has' : ''}" data-kpk="${esc(t.id)}|${esc(k)}" title="${esc(k)}">${akIc(k, 22)}<span>${esc(k === VA ? 'Vb Ausb' : k)}</span>${cnt(k) ? `<i>${cnt(k)}</i>` : ''}</button>`).join('')}${kats.length < kats0.length ? `<button type="button" class="kp-b kp-more" data-kpall="${esc(t.id)}" title="alle">…</button>` : ''}</div>${k0 && k0 !== VA ? `<div class="kp-v">${STOFF().filter(o => o.kat === k0).map(o => `<button type="button" class="kp-c${nrs.includes(String(o.nr)) ? ' on' : ''}" data-kpn="${esc(t.id)}|${o.nr}" title="${esc(o.titel)}"><b>${o.nr}</b> ${esc(typeof akKurz === 'function' ? akKurz(o) : o.titel)}</button>`).join('')}</div>` : ''}</div>`; }
+  return `<div class="kp"><div class="kp-k">${kats.map(k => `<button type="button" class="kp-b${k === k0 ? ' on' : ''}${cnt(k) || (k === VA && uk) ? ' has' : ''}" data-kpk="${esc(t.id)}|${esc(k)}" title="${esc(k)}">${akIc(k, 22)}<span>${esc(k === VA ? 'Vb Ausb' : k)}</span>${cnt(k) ? `<i>${cnt(k)}</i>` : ''}</button>`).join('')}${kats.length < kats0.length ? `<button type="button" class="kp-b kp-more" data-kpall="${esc(t.id)}" title="alle">…</button>` : ''}</div>${k0 && k0 !== VA ? kpTree(t, nrs, k0) : ''}</div>`; }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kpall]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); ui.kpAll = b.dataset.kpall; const w = document.getElementById('fk-tm'); if (w && !w.hidden && typeof FK !== 'undefined' && FK.tm) FK.tm(); else render(); }, true);
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kpk],[data-kpn]'); if (!b) return; ev.preventDefault(); ev.stopPropagation();
   const [id, v] = (b.dataset.kpk || b.dataset.kpn).split('|'), t = D.termine.find(x => x.id === id); if (!t || !canEdit('termine', t)) return;
   if (b.dataset.kpk) ui.kpK = { t: id, k: ui.kpK && ui.kpK.t === id && ui.kpK.k === v ? '' : v };
-  else { let l = parseKomp(t.kompetenzen); l = l.includes(v) ? l.filter(x => x !== v) : l.concat(v); l.sort(kkCmp); t.kompetenzen = l.join(', '); t.taetigkeit = l.map(n => { const o = STOFF().find(x => String(x.nr) === n); return o ? akKurz(o) : n; }).join(', '); stamp(t); touch(); }
+  else { let l = parseKomp(t.kompetenzen); const N = kkCat().N, L = N[v] ? kkLeaves(v) : [v], all = L.every(x => l.includes(x)); l = l.filter(x => !L.includes(x) && !(N[x] && N[v] && kkLeaves(x).some(y => L.includes(y)))); if (!all) l = l.concat(L); l.sort(kkCmp); t.kompetenzen = l.join(', '); t.taetigkeit = l.map(n => { const o = STOFF().find(x => String(x.nr) === n); return o ? akKurz(o) : n; }).join(', '); stamp(t); touch(); }
   const w = document.getElementById('fk-tm'); if (w && !w.hidden && typeof FK !== 'undefined' && FK.tm) FK.tm(); else render(); }, true);
 function ukBtn(t, ro) { if (UOS || t.kategorie !== 'Ausbildung') return ''; const k0 = ui.kpK && ui.kpK.t === t.id ? ui.kpK.k : '', uk = ukHas(t.id); return (k0 === 'Verbandsausbildung' && !ro) || uk ? `<div class="bef-pl"><button class="bef-go bef-hl" data-ukopen="${esc(t.id)}">${UK_IC}<b>Übungskonzept</b>${uk ? '<i class="bef-dot"></i>' : ''}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>${ukFertig(t.id) ? `<button class="bef-pb" data-pruk="${esc(t.id)}" title="Übungskonzept drucken">${PR_IC}</button>` : ''}</div>` : ''; }
 function komPanel(t, ro, a) {
@@ -3302,7 +3322,7 @@ const krT = () => D.termine.find(x => x.id === ui.rp);
 const krSubs = t => { const e = el(t.element); if (e.type === 'zug' || (e.type !== 'kp' && D.zuege.some(z => z.id === t.element))) { const z = D.zuege.find(x => x.id === t.element); return z ? z.gruppen.map(g => ({ id: g.id, kind: 'gr', name: g.name, ps: D.personen.filter(p => p.gruppeId === g.id) })) : []; }
   return D.zuege.map(z => ({ id: z.id, kind: 'zug', name: 'Z ' + z.name, ps: z.gruppen.flatMap(g => D.personen.filter(p => p.gruppeId === g.id)) })); };
 const krWo = d => { const s = D.meta.lwStart || lwMon(), k = (parseDay(d) - parseDay(s)) / 864e5; return k < 0 ? 0 : Math.floor(k / 7) + 1; };
-function krKomp(s, d) { const w = krWo(d), ps = s.ps.filter(p => !noAusb(p)), AM = new Map((D.ausb || []).map(r => [r.id, r.st])), M = D.meta.kkWo || {};
+function krKomp(s, d) { const w = krWo(d), ps = s.ps.filter(p => !noAusb(p)), AM = new Map((D.ausb || []).map(r => [r.id, r.st])), M = kkWoMap();
   const R = Object.keys(M).filter(id => M[id] && M[id] <= w && kkCat().N[id] && kkLeaf(id)).map(id => { let n = 0, r = 0; ps.forEach(p => { if (!kkPfl(p, id)) return; r++; if (AM.get(ausbId(p.id, kkTh(id))) === 'ok') n++; }); return { id, w: M[id], n, r }; })
     .filter(x => x.r && (x.w === w || x.n < x.r)).sort((a, b) => b.w - a.w || kkCmp(a.id, b.id));
   if (!R.length) return '<p class="kr-0">–</p>';
