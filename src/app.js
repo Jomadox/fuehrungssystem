@@ -2808,12 +2808,12 @@ function viewAusbildung() {
   const ico = id => { if (!p || !S[id].R || lck(id)) return ''; const f = done(id), nx = !f && ready(id); return `<i class="sb-d${f ? ' ok' : nx ? ' nx' : ''}"${ed && kkLeaf(id) ? ` data-kkt="${esc(id)}"` : ''}></i>`; };
   const pc = id => S[id].R ? S[id].n / S[id].R : 0;
   const lck = id => !!p && kkLock(p.id, id);
-  const cls = id => { const wl = wks(id), inW = wS && wl.includes(wS), off = hasW && !pe && !inW; return (lck(id) ? ' lck' : '') + (id === sel ? ' sel' : '') + (id === arm ? ' arm' : '') + (inW ? ' w' : '') + (off ? ' off' : '') + (!S[id].R ? ' np' : ''); };
+  const cls = id => { const wl = wks(id), inW = wS && wl.includes(wS), off = hasW && !pe && !inW && id !== sel; return (lck(id) ? ' lck' : '') + (id === sel ? ' sel' : '') + (id === arm ? ' arm' : '') + (inW ? ' w' : '') + (off ? ' off' : '') + (!S[id].R ? ' np' : ''); };
   const card = (id, sub) => { const n = N[id], f = pc(id), S0 = S[id];
     return `<button class="sb-c${sub ? ' sub' : ''}${cls(id)}" data-kkn="${id}"><span class="sb-h">${n.c ? `<i>${esc(n.c)}</i>` : ''}<b>${esc(n.t)}</b>${S0.R ? `<em class="${f === 1 ? 'ok' : ''}">${p ? S0.n + '/' + S0.R : Math.round(f * 100) + '%'}</em>` : ''}</span><span class="sb-b"><span style="width:${Math.round(f * 100)}%"${!p && f * 2 < 1 ? ' class="lo"' : ''}></span></span></button>`; };
   const nest = id => N[id].k.length > 0 && N[id].k.every(x => N[x].k.length);
   const grp = id => `<div class="sb-g" data-kg="${id}">${card(id)}${nest(id) ? `<div class="sb-sub">${N[id].k.map(x => card(x, 1)).join('')}</div>` : ''}</div>`;
-  let h = `<div class="sb${pe ? ' pe' : ''}${lk ? ' lk' : ''}"><svg class="sb-e" aria-hidden="true"></svg>${kkLv(C.fam).map(c => `<div class="sb-col">${c.map(grp).join('')}</div>`).join('')}</div>`;
+  let h = `<div class="sb${pe ? ' pe' : ''}${lk ? ' lk' : ''}"><div class="sb-in"><svg class="sb-e" aria-hidden="true"></svg>${kkLv(C.fam).map(c => `<div class="sb-col">${c.map(grp).join('')}</div>`).join('')}</div></div>`;
   /* Kopf: Verband/Sdt, Wochen, Werkzeuge */
   const kids = p || g ? mem(g).map(x => [`p:${x.id}`, nameNV(x) || x.funktion || '?', [x], x === p]) : z ? z.gruppen.map(x => [`g:${x.id}`, x.name, mem(x)]) : d.zs.map(x => [`z:${x.id}`, x.name, x.gruppen.flatMap(mem)]);
   const cnt = {}; Object.values(WM).forEach(w => cnt[w] = (cnt[w] || 0) + 1);
@@ -2853,9 +2853,13 @@ function viewAusbildung() {
   return `<div class="card lw kk"><div class="kk-side"><div class="pg-tools kk-pt"></div><div class="kk-ed"><div class="kk-wk">${wkB}</div>${edb}</div>${t}${a}</div>${h}</div>`;
 }
 /* Baum: Höhe bis zum unteren Rand, dann Verbindungen zeichnen (PC links → rechts, Handy oben → unten) */
-function kkFit() { const w = document.querySelector('.sb'); if (!w) return; if (innerWidth > 700) { const r = w.getBoundingClientRect(); w.style.maxHeight = Math.max(280, innerHeight - r.top - 8) + 'px'; } else w.style.maxHeight = ''; kkEdges(); }
-function kkEdges() { const w = document.querySelector('.sb'), sv = w && w.querySelector('.sb-e'); if (!sv) return; const N = kkCat().N, vert = innerWidth <= 700, R = w.getBoundingClientRect(), ox = w.scrollLeft - R.left, oy = w.scrollTop - R.top;
-  const bx = e => { const r = e.getBoundingClientRect(); return { l: r.left + ox, r: r.right + ox, t: r.top + oy, b: r.bottom + oy }; };
+function kkFit() { const w = document.querySelector('.sb'), n = w && w.querySelector('.sb-in'); if (!n) return; n.style.transform = ''; n.style.marginTop = ''; w.style.height = '';
+  if (innerWidth > 700) { const r = w.getBoundingClientRect(), H = Math.max(240, innerHeight - r.top - 18), W = w.clientWidth, iw = n.scrollWidth, ih = n.scrollHeight, sc = Math.min(1, W / iw, H / ih);
+    const sd = document.querySelector('.kk-side'); if (sd) sd.style.height = Math.max(240, innerHeight - sd.getBoundingClientRect().top - 18) + 'px';
+    w.style.height = H + 'px'; n.style.transform = `scale(${sc})`; n.style.marginTop = Math.max(0, (H - ih * sc) / 2) + 'px'; n._sc = sc; } else n._sc = 1;
+  kkEdges(); }
+function kkEdges() { const w = document.querySelector('.sb-in'), sv = w && w.querySelector('.sb-e'); if (!sv) return; const N = kkCat().N, vert = innerWidth <= 700, R = w.getBoundingClientRect(), sc = w._sc || 1;
+  const bx = e => { const r = e.getBoundingClientRect(); return { l: (r.left - R.left) / sc, r: (r.right - R.left) / sc, t: (r.top - R.top) / sc, b: (r.bottom - R.top) / sc }; };
   const cols = [...w.querySelectorAll('.sb-col')], cb = cols.map(bx), ci = {}, B = {}; cols.forEach((c, i) => c.querySelectorAll(':scope > .sb-g').forEach(gr => { const id = gr.dataset.kg; ci[id] = i; B[id] = bx(gr.querySelector(':scope > .sb-c')); }));
   const hi = new Set([ui.kkSel, ui.kkA].filter(Boolean)); let lo = '', on = '';
   /* Handy: volle Verbindung zweier Stufen = ein Pfeil */
