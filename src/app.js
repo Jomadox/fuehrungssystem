@@ -2992,7 +2992,7 @@ function viewSystemeMx() {
   const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id) && (!ui.statZug || z.id === ui.statZug || !zugOf(ui.statZug))), grs = zs.flatMap(z => z.gruppen.map(g => ({ z, g, s: grStatus(g.id) })));
   let h = setPanel('status', 'Einstellungen Statusübersicht', `Ruhe ≥ ${D.meta.ruheMin} h`, metaF('ruheMin', 'Ruhe mindestens (h pro 24 h)', 'number', 'min="0" max="24"') + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-reset-status">Status zurücksetzen</button></div>' : ''));
   const gb = glBar(); if (_pgSet.gl && _pgSet.status) _pgSet.status = { title: 'Einstellungen', inner: _pgSet.gl.inner + _pgSet.status.inner };
-  h += `<div class="card"><div class="mx-head">${gb}<span style="flex:1"></span>${glEdBtn()}${pgTools('status', '')}</div>${isKp() ? glKdo() : ''}`;
+  h += `<div class="card"><div class="mx-head">${isKp() ? glKdo() : ''}${gb}<span style="flex:1"></span>${glEdBtn()}${pgTools('status', '')}</div>`;
   const ZO = ui.zkOpen || (ui.zkOpen = {});
   /* Statusringe je Zug (09.12.2026): Zug und Gruppen als konzentrische Kreise; Antippen öffnet Mittel (−/+) und Systeme */
   const GO = ui.gkOpen || (ui.gkOpen = {}), sysV = [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']];

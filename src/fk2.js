@@ -767,8 +767,10 @@ function ringSheet(u, T) {
   const LK = u.kind === 'kp' ? 'kp' : u.kind, LI = u.kind === 'kp' ? 'kp' : u.id, R = lstEval(LK, LI), P = K.rgP || '', own = u.id === roleUid();
   const ok = R.auf ? R.aufOk : null, b = (k, t) => `<button class="rs-b${P === k ? ' on' : ''}${k === 'z' && ok === false ? ' no' : ''}" data-rgp="${k}" title="${t}">${RS_IC[k]}</button>`;
   let h = `<div class="rs"><b id="sh-name" hidden>${esc(u.name)}</b><div class="rs-r" data-full="kraft" title="${esc(u.name)}: Status im Vollbild">${lstRing(LK, LI, { px: MOB() ? 200 : 270 })}</div>
-    <div class="rs-bar">${b('z', 'Zeitplan')}${kids(u.id).some(x => x.side === 'B' && (x.kind === 'zug' || x.kind === 'gr')) ? b('k', 'Unterstellte') : ''}${own ? '' : `<button class="rs-b" data-sgtog="1" title="Signatur bearbeiten">${RS_IC.e}</button>`}<button class="rs-b" id="sh-x" title="Schliessen">✕</button></div>`;
-  { const ch = kids(u.id).filter(x => x.side === 'B' && (x.kind === 'zug' || x.kind === 'gr')); if (ch.length && P === 'k') h += `<div class="rs-k">${ch.map(x => `<button class="rs-kb" data-sel="${x.id}" title="${esc(x.name)}"><b>${esc(x.name)}</b>${lstRing(x.kind, x.id, { px: MOB() ? 92 : 112 })}</button>`).join('')}</div>`; }
+    <div class="rs-bar">${b('z', 'Zeitplan')}${own ? '' : `<button class="rs-b" data-sgtog="1" title="Signatur bearbeiten">${RS_IC.e}</button>`}<button class="rs-b" id="sh-x" title="Schliessen">✕</button></div>`;
+  { const ch = kids(u.id).filter(x => x.side === 'B' && (x.kind === 'zug' || x.kind === 'gr')); /* direkt Unterstellte immer nebeneinander, Grösse passt sich an (Joshua 11.12.2026) */
+    if (ch.length) { const W = MOB() ? Math.min(innerWidth, 420) - 24 : 380, px = Math.max(54, Math.min(MOB() ? 96 : 116, Math.floor((W - (ch.length - 1) * 6) / ch.length) - 8));
+      h += `<div class="rs-k">${ch.map(x => `<button class="rs-kb" data-sel="${x.id}" title="${esc(x.name)}"><b>${esc(x.name)}</b>${lstRing(x.kind, x.id, { px })}</button>`).join('')}</div>`; } }
   if (P === 'z') h += `<div class="rs-p rs-pz">${R.auf ? lstAuf(R, { tfull: 1 }) : ''}${zlBlock(u, T)}</div>`;
   return h + '</div>'; }
 function renderSheet() {
@@ -1161,6 +1163,7 @@ window.fkApSnap = (vid, T) => { let o = null; const run = () => { build1(); cons
     DL.forEach(l => { const p = (l.pts || []).map(q => Array.isArray(q) ? q : [q.lat, q.lng]); if (l.typ === 'punkt' && p.length) { it.push({ c: l.partei === 'Rot' ? 'R' : l.apo ? 'L' : 'U', svg: sigIcon(l.sig, l.partei || 'Blau', 40), ll: p[0] }); return; } if (p.length < 2) return; const red = l.partei === 'Rot'; it.push({ c: red ? 'R' : l.apo ? 'L' : 'U', p, red, raum: /raum/.test(l.typ || ''), pf: l.typ === 'pfeil' }); });
     o = { items: it }; };
   if (!AP_SW) { apSwap(vid); try { run(); } finally { apUnswap(); } } else run(); build(); return o || { items: [] }; };
+window.fkSelect = id => select(id);
 window.fkSigIcon = id => { const u = U(id === 'kp' ? 'kp' : id); return u ? sigIcon(sigOf(u), 'Blau', 40) : ''; };
 return { view, open, refresh: () => { if (K.set && !K.sel) renderSheet(); }, tm: () => { build(); renderMap(); renderTm(true); requestAnimationFrame(() => ftabs()); } };
 })();
