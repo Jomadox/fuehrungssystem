@@ -8,7 +8,7 @@ await ck('#fk-gear');await sh('2gear');await ck('#fk-gear');
 await ck('#fk-ftabs [data-ft="karte"]');await ck('#fk #sheet .sh-x');
 await ck('#fk #fk-set');await sh('3set');await ck('#fk .sh-x');
 await ck('#fk #add-b');await sh('3addb');await ck('#fk .fl-x');
-await ck('#fk #fk-print');await sh('3print');await ck('#fk .sh-x');
+await ck('#fk #fk-set');await ck('#set-prt');await sh('3print');await ck('#fk .sh-x');
 await m.evaluate(()=>__fkT.openTermin(null,'tap1'));await m.waitForTimeout(500);await sh('4termin');
 await ck('#fk-tm [data-apopen]');await sh('5ap1');
 await b.close;}await b.close()})();

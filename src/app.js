@@ -409,14 +409,13 @@ function touch(rerenderHeader = false) {
   D.meta.fresh = false;
   _elCache = null;
   clearTimeout(saveTimer);
-  $('#save-state').textContent = 'speichert …';
   saveTimer = setTimeout(() => { save(); }, 250);
   if (rerenderHeader) renderHeader();
 }
 function save() {
   if (typeof AP_SW !== 'undefined' && AP_SW) { const v = AP_SW.vid; apUnswap(); try { save(); } finally { apSwap(v); } return; }
-  try { localStorage.setItem(LS_KEY, JSON.stringify(D)); $('#save-state').textContent = 'gespeichert ' + fmtStand().slice(-5); if (window.FSYNC && FSYNC.S.dir && !BSP) FSYNC.queue(); }
-  catch (e) { $('#save-state').textContent = 'Speichern im Browser nicht möglich: bitte «Daten sichern» verwenden'; }
+  try { localStorage.setItem(LS_KEY, JSON.stringify(D)); if (window.FSYNC && FSYNC.S.dir && !BSP) FSYNC.queue(); }
+  catch (e) { if (!save.warn) { save.warn = 1; alert('Speichern im Browser nicht möglich: bitte exportieren.'); } }
 }
 function load() {
   try { const s = localStorage.getItem(LS_KEY); if (s) { D = migrate(JSON.parse(s)); return; } } catch (e) {}
@@ -2109,7 +2108,6 @@ function pagesWeek() {
 }
 
 /* ===================== Oberfläche ===================== */
-const DRUCK = [['p-kp', 'Tagesbefehl'], ['p-zug', 'Zfhr'], ['p-gr', 'Grfhr'], ['p-woche', 'Wochenarbeitsplan']];
 function grMenu(open) { document.body.classList.toggle('gr-open', open); const g = $('#gr-burger'); if (g) g.textContent = open ? '✕' : '☰'; }
 document.addEventListener('click', ev => {
   const t = ev.target; if (!t.closest) return;
@@ -2121,17 +2119,10 @@ function renderTabs() {
   if (!UOS && currentTab === 'lektionen') currentTab = 'pend';
   if (!isKp() && (currentTab === 'p-kp' || currentTab === 'p-woche' || currentTab === 'p-zug' || currentTab === 'p-gr')) currentTab = 'p-zfhr';
   if (isKp() && (currentTab === 'p-zfhr' || currentTab === 'p-zug' || currentTab === 'p-gr')) currentTab = 'p-kp';
-  const dr = DRUCK.filter(([k]) => isKp() && (k === 'p-kp' || k === 'p-woche'));
-  $('#druck-menu').innerHTML = '<div class="dm-t">Druckansicht</div>' + dr.map(([k, l]) => `<button data-druckview="${k}" class="${k === currentTab ? 'on' : ''}">${l}</button>`).join('');
-  $('#btn-druckmenu').classList.toggle('on', currentTab.startsWith('p-'));
 }
+function newAll() { if (confirm(UOS ? 'Wirklich alles löschen und mit einer leeren Klasse (drei Gruppen à 10 AdA) neu beginnen?' : 'Wirklich alles löschen und mit der Grundstruktur der Kp neu beginnen?')) { D = blankData(); defaultStructure(D); touch(); render(); } }
 function renderHeader() {
   uosRole();
-  const bn = $('#btn-new'); if (bn) bn.hidden = !isAdm();
-  { const rs0 = $('#role-sel'); if (rs0 && UOS) rs0.hidden = true; }
-  [['verband', D.meta.verband]].forEach(([k, v]) => { const i = $('#hm-' + k); if (!i) return; i.disabled = !isAdm(); if (document.activeElement !== i) i.value = v ?? ''; i.style.width = Math.max(k === 'version' ? 3 : 4, String(i.value).length + 1) + 'ch'; });
-  { const rb = $('#mm-role'); if (rb) { rb.hidden = UOS; rb.textContent = 'Rolle: ' + roleName(); } }
-  $('#hdr-tag').value = D.meta.tag; { const dl = $('#hdr-day'); if (dl) dl.textContent = fmtDay(D.meta.tag).split(',')[0].slice(0, 2) + ' ' + fmtDayShort(D.meta.tag); }
 }
 // Seitentitel auf die Linie der seitenweiten Bedienelemente (Auswahl, Zahnrad) setzen
 function titleRow(v) {
@@ -2168,14 +2159,11 @@ function render() {
   v.querySelectorAll(':scope > details.karte-set').forEach(d => { d.style.marginTop = '14px'; v.appendChild(d); }); // Einstellungen ans Seitenende
   if (currentTab.startsWith('p-')) { afterPrintRender(); updateMapScales(); }
   // Verlinkung zur Karte (Lage + Status + Zeitleiste)
-  if (['verband', 'ausbildung', 'kader'].includes(currentTab)) { const h = v.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', `<button class="small fk-go" data-fkgo="" title="Führung: Karte mit Status und Zeitleiste">${FK_IC}<span>Führung</span></button>`); }
-  if (currentTab === 'lage') { const mt = v.querySelector('.map-tools'); if (mt) mt.insertAdjacentHTML('afterbegin', `<button class="map-ic" data-fkgo="" title="Karte mit Zeitleiste und Status">${FK_IC}</button><span class="map-sep"></span>`); }
   if (currentTab === 'befehl') befGrow(v);
   apMount(v);
   if (currentTab === 'termine') calMoreObs(v);
   if (typeof FK !== 'undefined') FK.view(currentTab === 'pend' && !ui.fuPend);
 }
-const FK_IC = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px"><path d="M3 6l6-2 6 2 6-2v10M3 6v14l6-2 6 2M9 4v14M15 6v6"/><circle cx="18" cy="18" r="3.2"/><path d="M18 16.5V18l1 .8"/></svg>';
 
 /* ---- generischer Tabelleneditor ---- */
 function sel(val, options, attrs) {
@@ -2283,11 +2271,11 @@ function apGl(t) {
 }
 const GL_CAL = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 document.addEventListener('click', ev => { if (!(ev.target.closest && ev.target.closest('[data-glph0]')) || !isAdm()) return; const c = glCur(); delete c.von; delete c.bis; stamp(c); D.meta.upd = nowISO(); touch(); render(); });
-function glBar() {
+function glBar(xt = '') {
   const L = glAll(), c = glCur(), ed = isAdm(), msg = ui.glMsg && ui.glMsg.tag === D.meta.tag ? ui.glMsg.txt : '';
   if (!ed) return `<p class="hint">Gliederung: <b>${esc(c.name)}</b> (${esc(glPhase(c))})</p>`;
   if (BM) _pgSet.gl = { title: 'Gliederung bearbeiten', inner: `<label>Name <input data-glf="name" value="${esc(c.name)}"></label><label>&nbsp;<span style="display:flex;gap:6px"><button class="small" data-glnew="1">+ Variante (Kopie)</button>${L.length > 1 ? '<button class="small danger" data-gldel="1">Variante löschen</button>' : ''}</span></label>` };
-  if (BM) return `<div class="gl-bm"><label>${sel(c.id, L.map(g => [g.id, g.name]), 'data-glsel="1"')}</label><span class="gl-ph"><button type="button" class="gl-dd${c.von || c.bis ? '' : ' leer'}" data-dpk="gl:${esc(c.id)}" title="Gültigkeit von – bis">${GL_CAL}${c.von || c.bis ? esc(glPhase(c)) : ''}</button>${c.von || c.bis ? `<button type="button" class="gl-d0" data-glph0="1" title="ohne Gültigkeit">✕</button>` : ''}${ui.dpk === 'gl:' + c.id ? dpCal({ id: 'gl:' + c.id, datum: c.von || '', bisDatum: c.bis }) : ''}</span><button class="gl-add" data-glnew="1" title="Neue Gliederung"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${pgTools('gl', '')}</div>${msg ? `<p class="hint gl-msg">${esc(msg)}</p>` : ''}`;
+  if (BM) return `<div class="gl-bm"><label>${sel(c.id, L.map(g => [g.id, g.name]), 'data-glsel="1"')}</label><span class="gl-ph"><button type="button" class="gl-dd${c.von || c.bis ? '' : ' leer'}" data-dpk="gl:${esc(c.id)}" title="Gültigkeit von – bis">${GL_CAL}${c.von || c.bis ? esc(glPhase(c)) : ''}</button>${c.von || c.bis ? `<button type="button" class="gl-d0" data-glph0="1" title="ohne Gültigkeit">✕</button>` : ''}${ui.dpk === 'gl:' + c.id ? dpCal({ id: 'gl:' + c.id, datum: c.von || '', bisDatum: c.bis }) : ''}</span><button class="gl-add" data-glnew="1" title="Neue Gliederung"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>${xt}${pgTools('gl', '')}</div>${msg ? `<p class="hint gl-msg">${esc(msg)}</p>` : ''}`;
   return `<div class="gl-bar"><div class="gl-row"><label>${sel(c.id, L.map(g => [g.id, g.name + (g.von || g.bis ? ' · ' + glPhase(g) : '')]), 'data-glsel="1"')}</label>
       <label>Name <input data-glf="name" value="${esc(c.name)}" style="width:170px"></label>
       <label>Phase von <input type="date" data-glf="von" value="${esc(c.von || '')}"></label><label>bis <input type="date" data-glf="bis" value="${esc(c.bis || '')}"></label>
@@ -2978,7 +2966,7 @@ const pAmp = p => pEf(p) ? (p.mat === 'Mangel' || p.mun === 'Mangel' ? 'gelb' : 
 function viewSystemeMob() {
   const d = mobDrill('stM', 'Statusübersicht'), { z, g, p } = d, st = D.meta.systemTypen;
   let h = `<div class="card mob-card">${d.crumb}`;
-  if (!z) { h += `${isKp() ? `<div class="mob-tools">${glEdBtn()}${kkBtn('kkk', 'kp', 'Kompetenzen')}${selBtn()}</div>` : ''}${glBar()}${isKp() ? glKdo() : ''}<div class="mob-list">${d.zs.map(z => { const s = sumStatus(z.gruppen.map(g => grStatus(g.id)));
+  if (!z) { h += `${glBar(isKp() ? `<span class="gl-mt">${glEdBtn()}${kkBtn('kkk', 'kp', 'Kompetenzen')}${selBtn()}</span>` : '')}${isKp() ? glKdo() : ''}<div class="mob-list">${d.zs.map(z => { const s = sumStatus(z.gruppen.map(g => grStatus(g.id)));
       return mobItem(`data-mobnav="stM|z:${z.id}"`, esc(z.name), esc([z.fuehrer, z.gruppen.length + ' Gruppen'].filter(Boolean).join(' · ')), `${(R => lstChip(R, R.B) + ' ' + lstChip(R, R.W))(lstEval('zug', z.id))} <span class="pill amp-${s.amp}">${s.ef}/${s.best}</span>`); }).join('')}</div>${isKp() ? `<div class="mob-h">${esc(D.meta.verband || 'Kp')}</div>${lstBlock('kp', 'kp', D.meta.verband || 'Kp')}<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>` : ''}`; }
   else if (!g) { h += `<div class="mob-tools mt-l">${glEdBtn()}</div>${lstBlock('zug', z.id, 'Z ' + z.name, { px: 300 })}<div class="rg-mg">${z.gruppen.map(g => { const R = lstEval('gr', g.id);
       return `<button class="rg-b" data-mobnav="stM|g:${g.id}"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px: 160 })}${R.auf ? `<span class="rg-auf ${R.aufOk ? 'ok' : 'no'}"><i>${R.aufOk ? '✓' : '✗'}</i></span>` : ''}</button>`; }).join('')}</div><div class="zug-cols"><div class="zug-card zc"${zcSt(zCol(z))}>${glZh(z)}${isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div></div>`; }
@@ -3000,7 +2988,8 @@ function viewSystemeMx() {
   const st = D.meta.systemTypen, zs = D.zuege.filter(z => inZug(z.id) && (!ui.statZug || z.id === ui.statZug || !zugOf(ui.statZug))), grs = zs.flatMap(z => z.gruppen.map(g => ({ z, g, s: grStatus(g.id) })));
   let h = setPanel('status', 'Einstellungen Statusübersicht', `Ruhe ≥ ${D.meta.ruheMin} h`, metaF('ruheMin', 'Ruhe mindestens (h pro 24 h)', 'number', 'min="0" max="24"') + (BM && isAdm() ? '<div class="gf-act"><button class="small danger" id="btn-reset-status">Status zurücksetzen</button></div>' : ''));
   const gb = glBar(); if (_pgSet.gl && _pgSet.status) _pgSet.status = { title: 'Einstellungen', inner: _pgSet.gl.inner + _pgSet.status.inner };
-  h += `<div class="card"><div class="mx-head">${isKp() ? glKdo() : ''}${gb}<span style="flex:1"></span>${glEdBtn()}${kkBtn('kkk', 'kp', 'Kompetenzen ' + esc(D.meta.verband || 'Kp'))}${selBtn()}${pgTools('status', '')}</div>`;
+  const kpAll = isKp() && !(ui.statZug && zugOf(ui.statZug));
+  h += `<div class="card"><div class="mx-head">${kpAll ? glKdo() : ''}${gb}<span style="flex:1"></span>${glEdBtn()}${kkBtn('kkk', 'kp', 'Kompetenzen ' + esc(D.meta.verband || 'Kp'))}${selBtn()}${pgTools('status', '')}</div>`;
   const ZO = ui.zkOpen || (ui.zkOpen = {});
   /* Statusringe je Zug (09.12.2026): Zug und Gruppen als konzentrische Kreise; Antippen öffnet Mittel (−/+) und Systeme */
   const GO = ui.gkOpen || (ui.gkOpen = {}), sysV = [['ok', 'ok'], ['eingeschränkt', 'eingeschr.'], ['ausgefallen', 'ausgef.'], ['n/a', 'n/a']];
@@ -3015,7 +3004,7 @@ function viewSystemeMx() {
     h += `<div class="rg-row rg-fit rg-gs">${isKp() ? '' : zT(z, fit(G.length + 1, 250))}${G.map(g => `<div class="rg-t${GO[g.id] ? ' op' : ''}"><button class="rg-b" data-gkopen="${g.id}" title="${esc(g.name)}: Mittel und Mitglieder"><b>${esc(g.name)}</b>${lstRing('gr', g.id, { px })}</button>${aufL(lstEval('gr', g.id))}</div>`).join('')}</div>`;
     const gk = g => { const ed = inZug(g.id), U = miUsed([g.id]); return `<div class="gk-det gk-row"><b>${esc(g.name)}</b>${U.map(([k]) => `<label class="gk-mi"><span>${esc(MI_L(k))}</span>${miCell(g.id, k, !ed)}</label>`).join('')}</div>`; };
     h += `<div class="zug-cols zug-opn"><div class="zug-card zc"${zcSt(zCol(z))}>${og.length ? og.map(gk).join('') : glZh(z)}<div class="gr-list" data-egz="${z.id}">${(og.length ? og : G).map(glGr).join('')}</div>${!og.length && isAdm() ? `<button class="ic-add small gr-end" data-addgr="${z.id}" title="Gruppe hinzufügen">+</button>` : ''}</div></div>`; }
-  if (isKp()) h += zs.length ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : emptyPg(GL_IC, 'data-addzug="1"', 'Zug hinzufügen');
+  if (kpAll) h += zs.length ? '<div class="row-actions"><button data-addzug="1" class="ic-add" title="Zug hinzufügen">+</button></div>' : emptyPg(GL_IC, 'data-addzug="1"', 'Zug hinzufügen');
   return h + '</div>';
 }
 function viewSysteme() {
@@ -3617,13 +3606,9 @@ function refreshCal() {
   const n = tmp.querySelector('#cal-host'); if (n) { host.innerHTML = n.innerHTML; const w = host.querySelector('.cal-wrap'); if (w) w.scrollLeft = sx; }
 }
 function focusPanel() { const f = $('#cal-first'); if (f) f.focus(); }
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const h = $('#help-pop'); if (h) h.hidden = true; const dm = $('#druck-menu'); if (dm) dm.hidden = true; } });
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-daystep],#hdr-day'); if (!b || !b.closest('.app-head')) return;
-  if (b.id === 'hdr-day') { const i = $('#hdr-tag'); try { i.showPicker(); } catch (e) { i.focus(); i.click(); } return; }
-  D.meta.tag = addDays(D.meta.tag, +b.dataset.daystep); touch(); render(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const h = $('#help-pop'); if (h) h.hidden = true; } });
 document.addEventListener('pointerdown', ev => { const mm = $('#more-menu'); if (mm && !mm.hidden && !ev.target.closest('.more-wrap')) mm.hidden = true; });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#btn-more,[data-more]'); if (!b) return; const mm = $('#more-menu'); if (b.id === 'btn-more') { mm.hidden = !mm.hidden; return; } mm.hidden = true; const t = $('#' + b.dataset.more); if (t) t.click(); });
-document.addEventListener('pointerdown', ev => { const dm = $('#druck-menu'); if (dm && !dm.hidden && !ev.target.closest('.druck-wrap')) dm.hidden = true; });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.editTermin) { ui.editTermin = null; render(); } if (ev.key === 'Escape' && ui.draw) { ui.draw = null; render(); } if (ev.key === 'Enter' && ui.draw && ui.draw.pts.length >= linMin(ui.draw.typ) && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { const b = $('#grenz-ok'); if (b) b.click(); } });
 
 /* ---- Aufträge ---- */
@@ -3837,7 +3822,7 @@ const fsEl = () => document.fullscreenElement || document.webkitFullscreenElemen
 function lageFs(on) { try { const d = document.documentElement;
   if (on && !fsEl()) { const f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { const r = f.call(d, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } }
   else if (!on && fsEl()) { const x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { const r = x.call(document); if (r && r.catch) r.catch(() => {}); } } } catch (e) {} }
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tab],[data-druckview],#btn-druckmenu,select.hdr-druck'); if (!b) return; lageFs(b.dataset && b.dataset.tab === 'lage'); }, true);
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-tab],select.hdr-druck'); if (!b) return; lageFs(b.dataset && b.dataset.tab === 'lage'); }, true);
 // BM: prüfen, ob swisstopo erreichbar ist; sonst Karte hochladen anbieten
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('button'); if (!b) return;
   if (b.id === 'sel-del') { selDelete(); return; }
@@ -3909,7 +3894,6 @@ function afterPrintRender() {
 document.addEventListener('click', ev => {
   const hd = ev.target.closest('[data-setday]'); if (hd) { D.meta.tag = hd.dataset.setday; touch(); render(); return; }
   const b = ev.target.closest('button'); if (!b) return;
-  if (b.dataset.fkgo != null) { FK.open(b.dataset.fkgo); return; }
   if (b.dataset.pendtermin) { const tm = D.termine.find(x => x.id === b.dataset.pendtermin); if (tm) { currentTab = 'termine'; if (tm.datum) D.meta.tag = tm.datum; ui.editTermin = tm.id; render(); window.scrollTo(0, 0); } return; }
   if (b.dataset.tab) { currentTab = b.dataset.tab; ui.fuPend = false; ui.sel = []; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.del) {
@@ -3947,7 +3931,6 @@ document.addEventListener('click', ev => {
   if (b.dataset.geopick) { const [E, N] = b.dataset.geopick.split(',').map(Number); const w = D.geo ? D.geo.w : (ui.geoW || GEO_DEF_W); ui.geoResults = null; ui.geoMsg = ''; setGeo({ e: Math.round(E), n: Math.round(N), w, h: Math.round(w * D.meta.rasterRows / D.meta.rasterCols), layer: D.geo ? D.geo.layer : (ui.geoLayer || GEO_LAYERS[0][0]) }); return; }
   if (b.dataset.geomove && D.geo) { const [dx, dy] = b.dataset.geomove.split(',').map(Number); const g = D.geo; setGeo(Object.assign({}, g, { e: Math.round(g.e + dx * g.w / 4), n: Math.round(g.n + dy * g.h / 4) })); return; }
   if (b.dataset.geozoom && D.geo) { const g = D.geo, ws = GEO_WIDTHS.map(x => x[0]); let i = ws.findIndex(v => v >= g.w); if (i < 0) i = ws.length - 1; i = Math.max(0, Math.min(ws.length - 1, i + +b.dataset.geozoom)); const w = ws[i]; setGeo(Object.assign({}, g, { w, h: Math.round(g.h * w / g.w) })); return; }
-  if (b.dataset.druckview) { $('#druck-menu').hidden = true; currentTab = b.dataset.druckview; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); return; }
   if (b.dataset.ausb) { const pid = b.dataset.ausb, t = b.dataset.ausbth, id = ausbId(pid, t); let r = D.ausb.find(x => x.id === id);
     if (!r) { r = NEW({ id, pid, thema: t, st: '' }); D.ausb.push(r); } if (!canEdit('ausb', r)) return;
     r.st = r.st === 'ok' ? 'np' : r.st === 'np' ? '' : 'ok'; stamp(r); touch(); render(); return; }
@@ -3984,10 +3967,8 @@ document.addEventListener('click', ev => {
     r.z.gruppen = r.z.gruppen.filter(g => g !== r.g); stamp(r.z); touch(); render(); return;
   }
   switch (b.id) {
-    case 'btn-druckmenu': { if (!isKp()) { $('#druck-menu').hidden = true; currentTab = 'p-zfhr'; ui.editTermin = null; ui.sigTarget = null; ui.draw = null; render(); window.scrollTo(0, 0); break; } const m = $('#druck-menu'); m.hidden = !m.hidden; break; }
     case 'btn-clear-ops': if (confirm('Alle Termine löschen (auch Aufträge und Anträge)? Lagekarte, Verband und Personal bleiben.')) { [...D.termine, ...D.auftraege, ...D.antraege].forEach(r => tombstone(r.id)); D.termine = []; D.auftraege = []; D.antraege = []; ui.editTermin = null; touch(); render(); } break;
     case 'btn-reset-status': if (confirm('Alle Personen auf einsatzfähig und alle Systeme auf ok setzen?')) { D.personen.forEach(p => { p.status = 'einsatzfähig'; p.mat = 'ok'; p.mun = 'ok'; stamp(p); }); Object.values(D.systeme).forEach(s => { D.meta.systemTypen.forEach(t => { if (s[t] !== 'n/a') s[t] = 'ok'; }); stamp(s); }); touch(); render(); } break;
-    case 'btn-new': if (confirm(UOS ? 'Wirklich alles löschen und mit einer leeren Klasse (drei Gruppen à 10 AdA) neu beginnen?' : 'Wirklich alles löschen und mit der Grundstruktur der Kp neu beginnen?')) { D = blankData(); defaultStructure(D); touch(); render(); } break;
     case 'stat-open-all': ui.statOpen = {}; D.zuege.forEach(z => z.gruppen.forEach(g => ui.statOpen[g.id] = true)); render(); break;
     case 'stat-close-all': ui.statOpen = {}; D.zuege.forEach(z => z.gruppen.forEach(g => ui.statOpen[g.id] = false)); render(); break;
     case 'cal-add': { const day = D.meta.tag, last = D.termine.filter(t => t.datum === day && t.bis).sort((a, b) => a.bis.localeCompare(b.bis)).slice(-1)[0], v = last ? last.bis : '08:00', m = Math.min(parseInt(v) * 60 + +v.slice(3) + 60, 1439);
@@ -4034,7 +4015,6 @@ function onField(ev) {
   if (t.dataset.sys) { if (!inZug(t.dataset.sys)) return; const so = (D.systeme[t.dataset.sys] = D.systeme[t.dataset.sys] || {}); so[t.dataset.t] = t.value; stamp(so); touch(); if (ev.type === 'change' && t.tagName === 'SELECT') render(); return; }
   if (ev.type !== 'change') return;
   switch (t.id) {
-    case 'hdr-tag': if (t.value) { D.meta.tag = t.value; touch(); render(); } break;
     case 'cal-filter': ui.calFilter = t.value; render(); break;
     case 'cal-days': ui.calDays = +t.value; render(); break;
     case 'sel-zfhr': if (t.value === '__all') ui.zfhrAll = true; else { ui.zfhrAll = false; ui.zfhrZug = t.value; } render(); break;
@@ -4217,7 +4197,7 @@ function roleDlg(first) {
   const ic = id => typeof window.fkSigIcon === 'function' ? window.fkSigIcon(id) : '';
   const ok = '<svg class="rd-ok" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const b = (v, id, l, sub, on) => `<button class="rd-b${on ? ' on' : ''}" data-setrole="${esc(v)}"><span class="rd-ic">${ic(id)}</span><span class="rd-t"><b>${esc(l)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${on ? ok : ''}</button>`;
-  const zs = D.zuege.filter(z => !/servizio/i.test(z.name || ''));
+  const zs = D.zuege.slice();
   qrOpen('Rolle', `<div class="role-dlg">${b('kp', 'kp', 'Kp Kdt', D.meta.verband || '', isKp())}
     ${zs.map(z => b(z.id, z.id, 'Zfhr', z.name, ROLE === z.id)).join('')}
     ${b('__gr', '', 'Grfhr', 'Datei des Zfhr laden', false).replace('<span class="rd-ic"></span>', '<span class="rd-ic">' + sigIcon({ fn: 'unit', mods: ['inf'], size: 'gr' }, 'Blau', 40) + '</span>')}</div>`);
@@ -4233,7 +4213,7 @@ function setRole(nv, keep) {
   render(); if (keep) roleDlg(false);
 }
 const mobDev = () => !!(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches) || isMob();
-document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-setrole]'); if (b) { setRole(b.dataset.setrole); if (mobDev() && b.dataset.setrole !== '__gr') { const fi = $('#file-import'); if (fi) fi.click(); } } else if (ev.target.closest && ev.target.closest('#btn-role')) roleDlg(false); });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-setrole]'); if (b) { setRole(b.dataset.setrole); if (mobDev() && b.dataset.setrole !== '__gr') { const fi = $('#file-import'); if (fi) fi.click(); } } });
 document.addEventListener('change', ev => { if (ev.target.id === 'role-kader' && isKp()) setRole('kp', true); });
 function qrOpen(title, html) { $('#qr-title').textContent = title; $('#qr-body').innerHTML = html; $('#qr-modal').hidden = false; if (!(history.state && history.state.qr)) { try { history.pushState({ qr: 1 }, ''); } catch (e) {} } }
 window.addEventListener('popstate', () => { const m = $('#qr-modal'); if (m && !m.hidden && !(history.state && history.state.qr)) qrClose(); });

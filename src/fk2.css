@@ -278,8 +278,6 @@
 #fk #tl.bare .tl-body{display:none}
 #fk input#t-rng{background:transparent!important;padding:0;border-radius:0}
 @media (max-width:700px){#fk header{right:58px!important;top:max(8px,env(safe-area-inset-top))!important}#fk #sheet{max-height:55%}#fk #tl{max-height:30vh}}
-button.fk-go{display:inline-flex;align-items:center;gap:4px;margin:0 8px;flex:none;white-space:nowrap;vertical-align:middle}
-@media (max-width:700px){button.fk-go span{display:none}}
 
 #fk .mtabs{display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;border-bottom:1px solid var(--line)}
 #fk .mtabs::-webkit-scrollbar{display:none}
@@ -398,11 +396,9 @@ body.fk-full #fk-full-x{display:inline-flex;align-items:center;justify-content:c
 #fk .d-ed.mv{background:#1D1D1D;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:move;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'/%3E%3C/svg%3E");background-size:18px;background-position:center;background-repeat:no-repeat}
 /*fhdr*/
 body.fk-full header.app-head{position:absolute!important;left:auto!important;width:auto!important;min-height:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;z-index:60}
-body.fk-full header.app-head>:not(.hdr-tagcol):not(.hdr-icons){display:none!important}
 body.fk-full header.app-head .hdr-icons{align-self:center!important;flex-wrap:nowrap!important}
-.hdr-ph{display:none}body.fk-full .hdr-ph{display:block;flex:none;margin-left:auto}body.fk-full .pg-tools{margin-left:8px!important}body.fk-full .hdr-ph.fl{float:right;margin:0 0 6px 8px}body.fk-full .fk-go{display:none!important}
-@media (max-width:700px){body.fk-full #view h2:not(.cal-tit){font-size:28px!important}body.fk-full header.app-head .hdr-icons button,body.fk-full header.app-head .hdr-tagcol button{min-width:36px;height:36px;padding:0 8px}}
-/*opt5*/body.fk-full header.app-head .hdr-tagcol{display:none!important}
+.hdr-ph{display:none}body.fk-full .hdr-ph{display:block;flex:none;margin-left:auto}body.fk-full .pg-tools{margin-left:8px!important}body.fk-full .hdr-ph.fl{float:right;margin:0 0 6px 8px}
+@media (max-width:700px){body.fk-full #view h2:not(.cal-tit){font-size:28px!important}body.fk-full header.app-head .hdr-icons button{min-width:36px;height:36px;padding:0 8px}}
 /*offen*/
 #fk .sec.offen{margin-top:4px}#fk .sec.offen .pend{border-left:3px solid #ff9500;padding-left:8px}
 /*btrm*/

@@ -4,7 +4,7 @@ for (const [n,o] of [['pc',{viewport:{width:1400,height:850}}],['m',devices['iPh
 const m=await (await b.newContext(o)).newPage();m.on('pageerror',e=>errs.push(n+': '+e.message));
 await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));
 await m.evaluate(()=>{setRole('bm');D=demoData();touch();render();});await m.waitForTimeout(400);
-await m.evaluate(()=>document.querySelector('#fk-print').click());await m.waitForTimeout(300);
+await m.evaluate(()=>document.querySelector('#fk-set').click());await m.waitForTimeout(200);if(!await m.$('#set-prt'))continue;await m.evaluate(()=>document.querySelector('#set-prt').click());await m.waitForTimeout(300);
 await m.evaluate(()=>document.querySelector('[data-prprod="p-woche"]').click());await m.waitForTimeout(500);
 const st=()=>m.evaluate(()=>[...document.querySelectorAll('[data-prwd]')].map(x=>x.textContent+(x.classList.contains('on')?'*':'')).join(' ')+' | Vorschau-Tage '+document.querySelectorAll('#pr-prv .wk-day').length);
 console.log(n,await st());

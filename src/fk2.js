@@ -691,7 +691,7 @@ let OV = null, SH0 = null;
 @media (min-width:701px){#fk-ov #sheet{top:12px!important;bottom:12px!important;right:12px!important}}
 body.fk-full #view .pg-ic[data-pgset],body.fk-full #view .pg-set,body.fk-full #btn-more,body.fk-full .more-wrap{display:none!important}
 #fk-gear{display:none}body.fk-full.fk-pgset #fk-gear{display:inline-flex}
-body.fk-full:not(.fk-print) header.app-head .druck-wrap{display:none!important}`; document.head.appendChild(c); } }
+`; document.head.appendChild(c); } }
 function ovOpen() { const v = document.getElementById('view'), sh = $('#sheet'); if (!v || !sh) return;
   if (!SH0) SH0 = { p: sh.parentNode, n: sh.nextSibling };
   if (!OV) { OV = document.createElement('div'); OV.id = 'fk-ov'; OV.addEventListener('click', ev => { if (ev.target === OV) { K.set = false; K.help = false; renderSheet(); } }); }
@@ -710,7 +710,7 @@ function pgSecs() { if (!document.body.classList.contains('fk-full') || typeof _
   return ks.map(k => `<div class="sec pgsec"><h4><span>${esc(_pgSet[k].title)}</span></h4><div class="grid-form">${_pgSet[k].inner}</div></div>`).join(''); }
 { const hi = document.querySelector('header.app-head .hdr-icons'); if (hi && !document.getElementById('fk-gear')) { const g = document.createElement('button'); g.id = 'fk-gear'; g.className = 'ico'; g.title = 'Einstellungen'; g.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'; g.onclick = ev => { ev.stopPropagation(); if (document.body.classList.contains('fk-setov')) { K.set = false; K.help = false; renderSheet(); } else ovOpen(); }; hi.appendChild(g); } }
 function rlSec() { if (typeof GR_MODE !== 'undefined' && GR_MODE) return ''; const ic = id => window.fkSigIcon(id), b = (v, i, l, on) => `<button class="fs-pick rl-b${on ? ' on' : ''}" data-role="${esc(v)}" title="${esc(l)}">${i}<span>${esc(l)}</span></button>`;
-  return `<div class="sec rlsec"><h4><span>Rolle</span></h4><div class="d-row">${b('kp', ic('kp'), 'Kp Kdt', isKp())}${D.zuege.filter(z => !/servizio/i.test(z.name || '')).map(z => b(z.id, ic(z.id), z.name || 'Zug', ROLE === z.id)).join('')}${b('__gr', sigIcon({ fn: 'unit', mods: ['inf'], size: 'gr' }, 'Blau', 40), 'Grfhr', false)}</div></div>`; }
+  return `<div class="sec rlsec"><h4><span>Rolle</span></h4><div class="d-row">${b('kp', ic('kp'), 'Kp Kdt', isKp())}${D.zuege.map(z => b(z.id, ic(z.id), z.name || 'Zug', ROLE === z.id)).join('')}${b('__gr', sigIcon({ fn: 'unit', mods: ['inf'], size: 'gr' }, 'Blau', 40), 'Grfhr', false)}</div></div>`; }
 function setSheet() { const op = V.opac ?? 50;
   return `<div class="sh-h"><b style="flex:1">Einstellungen</b><button class="sh-x" id="set-help" title="Hilfe">?</button><button class="sh-x" id="set-x">✕</button></div><div class="sh-b">${pgSecs()}
     ${rlSec()}${fsSec()}<div class="sec dsec"><h4><span>Daten</span></h4><div class="d-row"><button class="fs-pick" id="set-exp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Exportieren</button><button class="fs-pick" id="set-imp"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M5 13v7h14v-7"/></svg>Importieren</button><button class="fs-pick${BSP ? ' on' : ''}" id="set-bsp" title="Beispieldaten"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg>Beispieldaten</button>${!document.body.classList.contains('fk-full') && !MOB() ? `<button class="fs-pick" id="set-prt"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-8h16v8h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Drucken</button>` : ''}</div></div>
@@ -837,7 +837,7 @@ $('#sheet').addEventListener('click', ev => {
   if (!K.sel && K.set) { if (b.id === 'set-x') { K.set = false; renderSheet(); return; }
     if (b.id === 'set-help') { K.set = false; K.help = true; renderSheet(); return; }
     if (b.id === 'set-prt') { K.set = false; printOpen(); return; }
-    if (b.dataset.newall) { const n = document.getElementById('btn-new'); if (n) n.click(); return; }
+    if (b.dataset.newall) { newAll(); return; }
     if (b.dataset.fs && window.FSYNC) { FSYNC[b.dataset.fs]().then(() => { if (K.set) renderSheet(); }); return; }
     if (b.dataset.badd) { K.btrNew = true; renderSheet(); setTimeout(() => { const e = document.querySelector('#fk [data-bk="new"]'); if (e) e.focus(); }, 30); return; }
     if (b.dataset.bdel != null) { const L = btrL().slice(), k = L[+b.dataset.bdel]; if (k && confirm('Betreuer «' + k + '» entfernen?')) { L.splice(+b.dataset.bdel, 1); V.btr = L; commit(); } return; } return; }
@@ -929,7 +929,7 @@ const TX = m => (m - H0 * 60) / ((H1 - H0) * 60) * 100;
 function renderTL() {
   const tl = $('#tl'), day0 = Date.parse(V.day + 'T00:00') / 60000;
   let hrs = '', grid = ''; for (let h = H0; h < H1; h++) { hrs += `<div class="tl-h" style="left:${TX(h * 60)}%">${h % 2 ? '' : pad(h)}</div>`; grid += `<div class="tl-h" style="left:${TX(h * 60)}%"></div>`; }
-  let h = `<div class="tl-bar"><button class="ib" id="d-prev">‹</button><div class="day">${innerWidth < 700 ? fmtDay(V.day).slice(0, 9) : fmtDay(V.day)}</div><button class="ib" id="d-next">›</button><input type="date" id="d-pick" value="${V.day}"><button class="ib" id="play" title="Abspielen">${K.play ? '❚❚' : '▶'}</button><input type="range" id="t-rng" list="t-snp" min="${H0 * 60}" max="${H1 * 60}" step="5" value="${K.t}"><datalist id="t-snp">${tSnaps().map(s => `<option value="${s}">`).join('')}</datalist></div>`;
+  let h = `<div class="tl-bar"><input type="date" id="d-pick" value="${V.day}"><input type="range" id="t-rng" list="t-snp" min="${H0 * 60}" max="${H1 * 60}" step="5" value="${K.t}"><datalist id="t-snp">${tSnaps().map(s => `<option value="${s}">`).join('')}</datalist></div>`;
   h += `<div class="tl-body"><div class="tl-row tl-head"><div class="tl-lbl"></div><div class="tl-trk" id="t-ruler">${hrs}<div class="tl-now" style="left:${TX(K.t)}%"></div></div></div>`;
   const LN = lanes(); h += LN.length ? '' : '<div class="tl-empty"></div>'; $('#tl').classList.toggle('bare', !LN.length);
   LN.forEach(({ u, lv }) => { const st = stat(u), c = colOf(u);
@@ -989,8 +989,6 @@ $('#tl').addEventListener('input', ev => { if (ev.target.id === 't-rng') setT(tS
 $('#tl').addEventListener('change', ev => { if (ev.target.id === 't-rng') setT(tSnap(+ev.target.value)); if (ev.target.id === 'd-pick' && ev.target.value) { V.day = ev.target.value; save(); renderAll(); fit(true); } });
 $('#tl').addEventListener('click', ev => {
   const b = ev.target.closest('button,[data-tt],[data-sel]'); if (!b) return;
-  if (b.id === 'd-prev' || b.id === 'd-next') { V.day = addDays(V.day, b.id === 'd-prev' ? -1 : 1); save(); renderAll(); fit(true); return; }
-  if (b.id === 'play') { togglePlay(); return; }
   if (b.dataset.tw) { K.exp[b.dataset.tw] = !K.exp[b.dataset.tw]; renderTL(); renderMap(); return; }
   if (b.dataset.tt) { if (K.noClick) { K.noClick = false; return; } const t = V.tasks.find(x => x.id === b.dataset.tt); K.sel = t.unit; K.task = t.id; renderAll(); if (t.lat != null) map.panTo([t.lat, t.lng]); return; }
   if (b.dataset.sel) { select(b.dataset.sel); const p = posAt(U(b.dataset.sel), nowAbs()); map.panTo([p.lat, p.lng]); }
@@ -1027,18 +1025,13 @@ $('#tl').addEventListener('pointerdown', ev => {
 $('#tl').addEventListener('dblclick', ev => { const lane = ev.target.closest('.tl-trk[data-lane]'); if (!lane || ev.target.closest('[data-tt]')) return; const bx = lane.getBoundingClientRect(); newTaskAt(lane.dataset.lane, H0 * 60 + (ev.clientX - bx.left) / bx.width * (H1 - H0) * 60); });
 function newTaskAt(uidv, m) { const s = Math.round(m / 15) * 15, t = { id: 't' + uid(), unit: uidv, title: '', day: V.day, von: fmtMin(s), bis: fmtMin(Math.min(s + 60, 1439)), lat: null, lng: null, ort: '' };
   if (!addTask(t)) return; K.sel = uidv; K.task = t.id; commit(); setMode('ort'); }
-function togglePlay() { if (K.play) { clearInterval(K.play); K.play = null; renderTL(); renderSheet(); return; }
-  if (K.t >= H1 * 60 - 5) K.t = H0 * 60; K.play = setInterval(() => { if (K.t >= H1 * 60) { togglePlay(); return; } setT(K.t + 5, true); }, 120); renderTL(); }
 
 /* ---------------- Export / Import / Menü ---------------- */
-$('#btn-exp').onclick = () => exportData();
-$('#btn-imp').onclick = () => $('#file-import').click();
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#set-bsp'); if (b) { ev.preventDefault(); bspSet(!BSP); } }, true);
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#set-exp,#set-imp'); if (b) { ev.preventDefault(); if (b.id === 'set-exp') exportData(); else $('#file-import').click(); } }, true);
 { const off = () => { K.sel = null; K.drw = null; K.drawPal = false; K.newSide = null; };
-  $('#fk-print').onclick = ev => { ev.stopPropagation(); if (K.print) { printClose(); renderSheet(); } else printOpen(); };
   $('#fk-set').onclick = ev => { ev.stopPropagation(); off(); printClose(); K.help = false; K.set = !K.set; renderAll(); };
-  $('#fk-help').onclick = ev => { ev.stopPropagation(); off(); printClose(); K.set = false; K.help = !K.help; renderAll(); }; }
+  }
 FKR().addEventListener('click', ev => { const m = $('.menu'); if (m && !m.contains(ev.target)) m.remove(); });
 function fit(keepZoom) { const T = nowAbs(), pts = V.units.filter(u => u.side === 'B').map(u => { const p = posAt(u, T); return visibleOnMap(u, p) ? [p.lat, p.lng] : null; }).filter(Boolean);
   if (!pts.length) { map.fitBounds([fr2ll(0, 0), fr2ll(1, 1)]); return; }
@@ -1150,7 +1143,6 @@ LYP.addEventListener('click', ev => { const b = ev.target.closest('[data-lye]');
 LYP.addEventListener('input', ev => { const k = ev.target.dataset.lyo; if (k == null) return; const st = lySt(k); st.op = +ev.target.value; const LL = window.lyList ? window.lyList() : [], i = LL.findIndex(l => l.k === k); if (i >= 0) lyPane(map.getPane('ly' + i), st); LYB.classList.toggle('on', true); });
 window.addEventListener('resize', () => { if (!FKR().hidden) { map.invalidateSize(); if (K.sel && MOB() !== $('#sheet').classList.contains('mt')) renderSheet(); } });
 
-{ const lg = document.querySelector('.hdr-logo img'), im = $('header img'); if (lg && im) im.src = lg.src; }
 if (currentTab === 'pend' && !ui.fuPend) view(true);
 window.__fkT = { kids, U, moveUnit, map, commit, MK, tasksOf, openTermin };
 window.fkAp = () => { const c = map.getCenter(); return { c: [c.lat, c.lng], z: map.getZoom(), tile: tileUrl(), opac: (V.opac ?? 50) / 100, lv2ll, ll2lv, units: kids('kp').filter(u => u.side === 'B').map(u => ({ id: u.id, svg: symSVG(u, null, 44), ll: posAt(u, nowAbs()) })) }; };
