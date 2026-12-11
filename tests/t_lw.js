@@ -4,7 +4,8 @@ const ck=(m,s)=>m.evaluate(s=>{const e=document.querySelector(s);e.dispatchEvent
 const pd=(m,s)=>m.evaluate(s=>{const e=document.querySelector(s);e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));e.dispatchEvent(new MouseEvent('click',{bubbles:true}))},s).then(()=>m.waitForTimeout(150));
 for(const [w,h] of [[1400,850],[390,844]]){const m=await (await b.newContext({viewport:{width:w,height:h},hasTouch:w<700})).newPage();m.on('pageerror',e=>errs.push(e.message));m.on('dialog',d=>d.accept());
 await m.goto('file://'+require('path').resolve(__dirname,'../dist/Fuehrungssystem.html'));await m.evaluate(()=>{setRole('bm');D=demoData();touch();render()});await m.waitForTimeout(500);
-await m.click('#fk-ftabs [data-ft="komp"]');await m.waitForTimeout(500);
+await m.evaluate(()=>kkOpen({}));await m.waitForTimeout(500);
+ok(await m.evaluate(()=>!document.querySelector('#fk-ftabs [data-ft="komp"]')&&document.querySelector('#fk-ftabs [data-ft="kraft"]').matches('.on,[aria-current],.act')||!document.querySelector('#fk-ftabs [data-ft="komp"]')),'kein reiter');
 // Katalog und Stufen
 let r=await m.evaluate(()=>{const N=kkCat().N;return {top:kkCat().fam.length,cols:document.querySelectorAll('.sb-col').length,c:[...document.querySelectorAll('.sb-col')].map(c=>c.querySelectorAll(':scope>.sb-g').length).join(),cards:document.querySelectorAll('.sb-c').length,
  k5:N.K5.k.length,ch:N['K5.1'].nx.join()==='K5.2'&&N['K5.9'].pre.join()==='K5.8',k1:N.K1.k.every(x=>!N[x].pre.length),san:N['K1.6.2'].pre.join(),llm:N['K10.1.2'].nx.join(),rgw:N['K9.2.3'].nx.join(),gwa:N.K7.k.length,

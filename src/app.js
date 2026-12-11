@@ -2767,7 +2767,7 @@ function kkSpez(pid) { return Object.keys(KK_FN0).filter(id => kkHas(pid, id)).m
 function kkOpen(o = {}) { const m = {}, zOf = gid => D.zuege.find(z => z.gruppen.some(g => g.id === gid));
   if (o.p) { const P = D.personen.find(x => x.id === o.p), z = P && zOf(P.gruppeId); if (z) Object.assign(m, { z: z.id, g: P.gruppeId, p: P.id }); }
   else if (o.g) { const z = zOf(o.g); if (z) Object.assign(m, { z: z.id, g: o.g }); } else if (o.z) m.z = o.z;
-  if (typeof link === 'function') link('komp'); else currentTab = 'ausbildung'; ui.akM = m; ui.kkSel = o.sel || null; ui.kkVb = false; render(); }
+  if (window.fkKomp) fkKomp(); else if (typeof link === 'function') link('komp'); else currentTab = 'ausbildung'; ui.akM = m; ui.kkSel = o.sel || null; ui.kkVb = false; render(); }
 const KT_I = { link: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6"/></svg>',
   ins: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' };
 function viewAusbildung() {

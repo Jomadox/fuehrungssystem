@@ -6,7 +6,7 @@ const bb=s=>m.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;c
 ok(!(await m.$('#fk-role')),w+' keine Rollenwahl in der Lage');
 const ft=await bb('#fk-ftabs'),st=await bb('#fk-set'),ad=await bb('#add-d'),ck=await bb('#fk #clock');
 if(w>900){ok(ft.p==='fk-mtop'&&st.p==='fk-mtop',w+' Reiter und ⚙ oben');ok(st.x>ft.r&&st.r>=ad.r-1,w+' ⚙ ganz rechts');ok(ad.y>=ft.b&&ck.y>=ft.b,w+' Zeit und Zeichnen darunter');
-  await m.click('#fk-ftabs [data-ft="komp"]');await m.waitForTimeout(500);const f2=await bb('#fk-ftabs'),g2=await bb('#fk-gear');
+  await m.evaluate(()=>kkOpen({}));await m.waitForTimeout(500);const f2=await bb('#fk-ftabs'),g2=await bb('#fk-gear');
   ok(Math.abs(f2.x-ft.x)<=2&&Math.abs(f2.y-ft.y)<=2&&Math.abs(g2.x-st.x)<=2&&Math.abs(g2.y-st.y)<=2,w+' gleicher Ort wie Kompetenz '+JSON.stringify([ft,f2,st,g2]));
   await m.click('#fk-ftabs [data-ft="karte"]');await m.waitForTimeout(500);ok((await bb('#fk-set')).p==='fk-mtop',w+' zurück auf Lage');}
 else{ok(ft.p==='BODY'&&ft.y>h-100,w+' Reiter unten wie Vollbild');ok(st.r>=ad.r,w+' ⚙ ganz rechts');}

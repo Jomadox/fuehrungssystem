@@ -1079,6 +1079,8 @@ FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklin
 /* Vollbild: Kopfknöpfe in die Titelzeile der Seite */
 const FX = document.createElement('button'); FX.id = 'fk-full-x';
 const FT = document.createElement('nav'); FT.id = 'fk-ftabs'; document.body.appendChild(FT);
+/* Kompetenzbaum (kein eigener Reiter mehr): als Vollbildseite öffnen */
+window.fkKomp = () => { if (!document.body.classList.contains('fk-full')) { const u = ftU(); K.sel = u.id; K.task = null; K.full = { sel: u.id, mt: 'st' }; document.body.classList.add('fk-full'); } link('komp'); };
 FT.addEventListener('click', ev => { const b = ev.target.closest('[data-ft]'); if (!b) return;
   if (!document.body.classList.contains('fk-full')) { const k = b.dataset.ft, u = ftU(); if (k === 'karte') { K.task = null; K.mt = 'st'; select(u.id); return; } K.sel = u.id; K.task = null; K.full = { sel: u.id, mt: 'st' }; document.body.classList.add('fk-full'); link(k); return; }
   if (b.classList.contains('on')) return; if (b.dataset.ft === 'karte') { FX.click(); return; } if (K.full && U(K.full.sel)) K.sel = K.full.sel; link(b.dataset.ft); });
@@ -1091,8 +1093,8 @@ function ftU() { const s = K.sel && U(K.sel); return s && s.side === 'B' ? s : U
 function ftMapOk() { const f = FKR(); if (!f || f.hidden) return false; if (!MOB()) return true; const sh = $('#sheet'), tm = document.getElementById('fk-tm');
   return !f.classList.contains('mfull') && !(tm && !tm.hidden) && !(sh && !sh.hidden && !sh.classList.contains('mt') && !sh.classList.contains('rgonly')); }
 function ftabs() { const full = document.body.classList.contains('fk-full'), map0 = !full && ftMapOk(), u = map0 ? ftU() : K.full && U(K.full.sel);
-  const cur = map0 ? 'karte' : currentTab === 'verband' ? 'kraft' : { termine: 'zeit', ausbildung: 'komp', kader: 'sel', befehl: 'bef', aktion: 'akt', uebung: 'uk', rapport: 'rp' }[currentTab];
-  const T = [['karte', 'Lage'], ['kraft', 'Status'], ['zeit', 'Zeit'], ['komp', 'Kompetenz'], ['sel', 'Selektion'], ['akt', '<span class="ftl">Aktionsplanung</span><span class="fts">Aktion</span>']].filter(([k]) => k !== 'bef' || currentTab === 'befehl').filter(([k]) => k !== 'akt' || currentTab === 'aktion' || (window.apOpenN && apOpenN() > 0)).filter(([k]) => k !== 'gl' || (u && (u.kind === 'kp' || u.z))).filter(([k]) => k !== 'sel' || (u && u.side === 'B' && isBMr()));
+  const cur = map0 ? 'karte' : currentTab === 'verband' ? 'kraft' : { termine: 'zeit', ausbildung: 'kraft', kader: 'sel', befehl: 'bef', aktion: 'akt', uebung: 'uk', rapport: 'rp' }[currentTab];
+  const T = [['karte', 'Lage'], ['kraft', 'Status'], ['zeit', 'Zeit'], ['sel', 'Selektion'], ['akt', '<span class="ftl">Aktionsplanung</span><span class="fts">Aktion</span>']].filter(([k]) => k !== 'bef' || currentTab === 'befehl').filter(([k]) => k !== 'akt' || currentTab === 'aktion' || (window.apOpenN && apOpenN() > 0)).filter(([k]) => k !== 'gl' || (u && (u.kind === 'kp' || u.z))).filter(([k]) => k !== 'sel' || (u && u.side === 'B' && isBMr()));
   const show = (map0 || full && !/^p-/.test(currentTab || '')) && u && u.side === 'B' && cur; document.body.classList.toggle('fk-ftmap', !!(show && map0));
   document.body.classList.toggle('fk-ft', !!show); if (!show) { FT.hidden = true; if (window.apTop) apTop(); return; }
   const h = T.map(([k, n]) => `<button data-ft="${k}" class="${k === cur ? 'on' : ''}"><svg class="fti" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FTI[k] || ''}</svg><span class="ftn">${n}</span></button>`).join(''); if (FT._h !== h) { FT.innerHTML = h; FT._h = h; } FT.hidden = false; if (window.apTop) apTop(); }

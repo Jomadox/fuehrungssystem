@@ -17,7 +17,7 @@ await ov(R+' select.gm-fn');await wh(100);await wh(100);
 ok(await m.evaluate(id=>D.personen.find(p=>p.id===id).funktion,id)==='TRP C',w+' Funktion per Rad aus der Auswahl');
 const tg=await m.evaluate(id=>!!(ui.miOpen||{})[id],id);await ov(R+' .ab-b');await wh(100);
 ok(await m.evaluate(id=>!!(ui.miOpen||{})[id],id)===tg&&!(await m.isVisible('#ab-pop')),w+' gemischte Knopfzeile reagiert nicht');
-await m.click('#fk-ftabs [data-ft="komp"]');await m.waitForTimeout(600);
+await m.evaluate(()=>kkOpen({}));await m.waitForTimeout(600);
 if(await m.locator('.kk-wk button.on').count()){const a=await m.locator('.kk-wk button.on').textContent();await ov('.kk-wk button.on');await wh(100);await m.waitForTimeout(200);
  const a2=await m.locator('.kk-wk button.on').textContent();ok(+a2===+a+1,w+' Wochenknöpfe per Rad: '+a+' → '+a2);}else ok(true,w+' (keine Wochenknöpfe sichtbar)');
 const ft=await m.evaluate(()=>(document.querySelector('#fk-ftabs .on')||{}).dataset.ft);await ov('#fk-ftabs .on');await wh(100);
