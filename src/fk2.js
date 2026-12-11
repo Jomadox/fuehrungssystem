@@ -623,6 +623,7 @@ function helpSheet() { const I = (vb, p, sw = 1.8) => `<svg viewBox="${vb}" widt
  ${H(I('0 0 24 24', '<path d="M12 3l9.5 5L12 13 2.5 8z"/><path d="M2.5 12L12 17l9.5-5"/><path d="M2.5 16L12 21l9.5-5"/>', 1.6), 'Ebenen: andere Varianten (Aktionsplanung), Karten (Übungskonzept) bzw. Varianten der Aufträge des Tages (Lage) über die Karte legen. Auge = ein/aus, Regler = Deckkraft. Im Entschluss liegen alle Varianten übereinander auf einer Karte.')}
  ${H('<span class="hlp-amp"></span>', 'Punkt an der Signatur: gelb/rot = Problem im Status. Blaues Symbol = aktuelle Leistung.')}
  ${H(I('0 0 24 24', '<path d="M5 9l7-6 7 6M12 3v14"/>', 2), 'Verband ziehen = neuer Auftrag mit Ort. Entf löscht, Ctrl+C/V kopiert, Ctrl+S speichert.')}
+ ${H(I('0 0 24 24', '<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v4"/>', 2), 'Mausrad über einer Auswahl wechselt den Wert.')}
  ${H(F('karte'), 'Lage: Statusblatt des gewählten Verbands.')}
     ${H(I('0 0 24 24', '<path d="M6 3v18M12 3v18M18 3v18"/><path d="M4.5 6h3M10.5 9h3M16.5 5h3M4.5 13h3M10.5 15h3M16.5 12h3" stroke-width="3"/>', 2), 'Zeitleisten im Status: Tätigkeiten des Verbands und der Unterstellten nebeneinander, rote Linie = jetzt (12 h). Symbol blendet ein/aus, Balken öffnet den Termin.')}
  ${H(F('kraft'), 'Status: Ring antippen = Gliederung. Zugring = Zug mit allen Gruppen, + = Gruppe; Gruppenring = Mittel, Systeme und Mitglieder. Patrone beim Mitglied = Status, Abwesenheit, Mat/Mun und Mittel. Im Kp Kdo: Gliederung wählen, + legt eine Kopie an, Datum von–bis = gilt an diesen Tagen.')}

@@ -4519,3 +4519,23 @@ document.addEventListener('click', ev => { const t = ev.target; if (!t.closest) 
   const d = t.closest('[data-wkd],[data-wkp]'); if (!d) return; const v = d.dataset.wkd || d.dataset.wkp;
   wkPick(false); ui.calMore = 0; ui.editTermin = null; D.meta.tag = v; touch(); render(); }, true);
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') wkPick(false); });
+// Mausrad über Auswahl (11.12.2026, Joshua): über Auswahlfeld, Vorschlagsfeld (datalist) oder Knopfgruppe mit einem aktiven Knopf wechselt das Rad den Wert, die Seite scrollt dann nicht
+const whOpts = l => [...l].filter(o => !o.disabled && !o.hidden && o.parentElement && !(o.parentElement.tagName === 'OPTGROUP' && o.parentElement.disabled));
+const whTarget = t => {
+  if (!t || !t.closest) return null;
+  const s = t.closest('select'); if (s) { if (s.disabled || s.multiple || s.size > 1) return null; const o0 = s.options[0]; if (o0 && o0.value === '' && /^\s*\+/.test(o0.text)) return null; return { k: 's', e: s }; }
+  const i = t.closest('input[list]'); if (i) { if (i.disabled || i.readOnly || !i.list) return null; return { k: 'i', e: i }; }
+  const b = t.closest('button'); if (!b || b.disabled) return null; const p = b.parentElement; if (!p || /tab/i.test(p.id + ' ' + p.className)) return null;
+  const kids = [...p.children].filter(c => c.offsetParent || c.getClientRects().length); if (kids.length < 2 || kids.some(c => c.tagName !== 'BUTTON' || c.classList.contains('danger') || c.dataset.del != null)) return null;
+  const bs = kids.filter(c => !c.disabled); if (bs.length < 2 || bs.filter(c => c.classList.contains('on')).length !== 1) return null; return { k: 'b', bs };
+};
+let whAcc = 0, whT = 0;
+document.addEventListener('wheel', ev => {
+  if (ev.ctrlKey || ev.metaKey) return; const x = whTarget(ev.target); if (!x) return; ev.preventDefault(); ev.stopPropagation();
+  const d = Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX, now = Date.now(); if (now - whT > 250) whAcc = 0; whT = now;
+  whAcc += ev.deltaMode ? d * 40 : d; if (Math.abs(whAcc) < 40) return; const dir = whAcc > 0 ? 1 : -1; whAcc = 0;
+  const fire = e => { e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+  if (x.k === 's') { const s = x.e, L = whOpts(s.options), i = L.indexOf(s.options[s.selectedIndex]), n = L[i < 0 ? 0 : i + dir]; if (!n) return; s.value = n.value; n.selected = true; fire(s); return; }
+  if (x.k === 'i') { const e = x.e, L = whOpts(e.list.options).map(o => o.value).filter((v, j, a) => v && a.indexOf(v) === j); if (!L.length) return; const i = L.indexOf(e.value), v = i < 0 ? L[dir > 0 ? 0 : L.length - 1] : L[i + dir]; if (v == null) return; e.value = v; fire(e); return; }
+  const i = x.bs.findIndex(c => c.classList.contains('on')), n = x.bs[i + dir]; if (n) n.click();
+}, { capture: true, passive: false });
