@@ -443,7 +443,7 @@ function migrate(d) {
   if (!d.meta.sysMi && Array.isArray(d.meta.systemTypen)) { d.meta.systemTypen = d.meta.systemTypen.filter(x => !['Fz', 'LMg', 'Mun', 'Betr.Stoff'].includes(x)); d.meta.sysMi = 1; } /* jetzt Mittel (Leistung) */
   if (!d.meta.dsid) d.meta.dsid = 'ds' + uid() + uid();
   if (!d.meta.noAP) { d.pend = (d.pend || []).filter(p => !/^pd(ib|ort)\|/.test(p.id || '')); (d.termine || []).forEach(x => { delete x.inBearb; delete x.ortPendOff; }); d.meta.noAP = 1; }
-  spMig(d);
+  spMig(d); spMig2(d);
   delete d._from; delete d._fromName;
   return d;
 }
@@ -2701,12 +2701,12 @@ const SP_INF = [
   ['K0', 'Umgangsformen', 'Militärisches Leben, Materielle Vorbereitung, Einsatzvorbereitung (EV) / Wiedererstellung der Einsatzbereitschaft (WEB), Rechtliche Grundlagen'],
   ['K1', 'Überleben', 'Leben im Feld, Tarnung, Verhalten mit UAV / UGV, Explosive Hazards, ABC-Schutzmaske, Sanitätsdienst{CUF > TFC}'],
   ['K2', 'Bewegen', 'Karte & Bussole > Geländeangepasstes Bewegen > Winkel öffnen > Stellungswahl & -wechsel'],
-  ['K3', 'Körperlicher Zwang', 'Grundlagen, Blöcke & Schläge, Überwältigen, Schliessen, Personendurchsuchung'],
+  ['K3', 'Körperlicher Zwang', 'Grundlagen > Blöcke & Schläge > Überwältigen > Schliessen > Personendurchsuchung'],
   ['K4', 'RSG', 'Sicherheitsvorschriften & Waffenkenntnis > Manipulationen > Wirken > Entscheiden & Waffenwechsel'],
   ['K5', 'Stgw', 'Distanzen bestimmen > Schiesssequenz in 7 Schritten > 5 Grundsätze des Schiessens > Sicherheitsvorschriften & Waffenkenntnis > Manipulationen > Einschiessen > Parkdienst > Treffen > Entscheiden & Waffenwechsel'],
   ['K6', 'Pist', 'Sicherheitsvorschriften & Waffenkenntnis > Manipulationen > Treffen > Parkdienst > Entscheiden & Waffenwechsel'],
   ['K7', 'GWA', 'Sicherheitsvorschriften / Montage / Manipulation / Treffen'],
-  ['K8', 'Handwurfmunition', 'Sicherheitsvorschriften (ThT), Treffen (LN1), Einsatz im Verband (LN2)'],
+  ['K8', 'Handwurfmunition', 'Sicherheitsvorschriften (ThT) > Treffen (LN1) > Einsatz im Verband (LN2)'],
   ['K9', 'Spezialisierung', [['K9.1', 'LMG', 'Sicherheitsvorschriften & Waffenkenntnis > Manipulationen > Einschiessen > Treffen > Parkdienst'], ['K9.2', 'RGW', 'Sicherheitsvorschriften & Waffenkenntnis > Manipulationen > Treffen > Parkdienst'],
     ['K9.3', 'Drohne', 'Sicherheitsvorschriften > Vorbereitung / Wartung > Fliegen > Einsatz Sensorik'], ['K9.4', 'Kdo', 'SE-135, SE-235, Fernantenne, WBG, Feldtelefon, 3 Produkte der Führung, Lagemeldung, Befehlen'], ['K9.5', 'Fahrausbildung', 'MTF, GMTF, SPz']]],
   ['K10', 'Nacht', [['K10.1', 'LLM', 'Sicherheitsvorschriften / Montage / Manipulationen > Justieren & Einschiessen LLM > Treffen Weisslicht, Treffen IR'], ['K10.2', 'RLV', 'Montage / Einstellungen / Manipulationen > Bewegen']]],
@@ -2735,6 +2735,7 @@ function spMig(d) { if (d.meta.spV) return; d.meta.spV = 1; const M = x => SP_OL
   (d.termine || []).forEach(t => { if (t.kompetenzen) t.kompetenzen = [...new Set(String(t.kompetenzen).split(/[,;\s]+/).filter(Boolean).map(M))].join(', '); });
   if ((d.meta.kkNeu || []).length) { const S = spDef(); d.meta.kkNeu.forEach(x => S.n.push({ i: x.id, t: x.t, p: SP_OLD[x.p] || '' })); d.meta.sp = S; }
   delete d.meta.kkNeu; delete d.meta.kkTxt; }
+function spMig2(d) { if ((d.meta.spV || 0) >= 2) return; d.meta.spV = 2; const S = d.meta.sp; if (!S || !Array.isArray(S.n)) return; S.e = S.e || []; ['K3', 'K8'].forEach(P => { const k = S.n.filter(x => x.p === P).map(x => x.i); for (let i = 1; i < k.length; i++) if (!S.e.some(e => e[0] === k[i - 1] && e[1] === k[i])) S.e.push([k[i - 1], k[i]]); }); }
 let KK_C = null, KK_CK = null, SP_D = null;
 const spCur = () => (typeof D !== 'undefined' && D && D.meta && D.meta.sp && Array.isArray(D.meta.sp.n)) ? D.meta.sp : (SP_D || (SP_D = spDef()));
 const spEdit = f => { const S = JSON.parse(JSON.stringify(spCur())); f(S); D.meta.sp = S; D.meta.upd = nowISO(); touch(); };
