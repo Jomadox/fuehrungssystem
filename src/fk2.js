@@ -1081,9 +1081,10 @@ FKR().addEventListener('click', ev => { const b = ev.target.closest('[data-fklin
 /* Vollbild: Kopfknöpfe in die Titelzeile der Seite */
 const FX = document.createElement('button'); FX.id = 'fk-full-x';
 const FT = document.createElement('nav'); FT.id = 'fk-ftabs'; document.body.appendChild(FT);
+document.addEventListener('pointerdown', ev => { if (FT.classList.contains('open') && !FT.contains(ev.target)) FT.classList.remove('open'); }, true);
 /* Kompetenzbaum (kein eigener Reiter mehr): als Vollbildseite öffnen */
 window.fkKomp = () => { if (!document.body.classList.contains('fk-full')) { const u = ftU(); K.sel = u.id; K.task = null; K.full = { sel: u.id, mt: 'st' }; document.body.classList.add('fk-full'); } link('komp'); };
-FT.addEventListener('click', ev => { const b = ev.target.closest('[data-ft]'); if (!b) return;
+FT.addEventListener('click', ev => { if (ev.target.closest('.ft-mn')) { FT.classList.toggle('open'); return; } const b = ev.target.closest('[data-ft]'); if (!b) return; FT.classList.remove('open');
   if (!document.body.classList.contains('fk-full')) { const k = b.dataset.ft, u = ftU(); if (k === 'karte') { K.task = null; K.mt = 'st'; select(u.id); return; } K.sel = u.id; K.task = null; K.full = { sel: u.id, mt: 'st' }; document.body.classList.add('fk-full'); link(k); return; }
   if (b.classList.contains('on') && !(currentTab === 'ausbildung' && b.dataset.ft === 'kraft')) return; if (b.dataset.ft === 'karte') { FX.click(); return; } if (K.full && U(K.full.sel)) K.sel = K.full.sel; link(b.dataset.ft); });
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-befopen],[data-apopen],[data-ukopen],[data-rpopen]'); if (!b) return; ev.preventDefault(); ev.stopPropagation(); const tm = document.getElementById('fk-tm'); if (tm) tm.hidden = true;
@@ -1099,7 +1100,7 @@ function ftabs() { const full = document.body.classList.contains('fk-full'), map
   const T = [['karte', 'Lage'], ['kraft', 'Status'], ['zeit', 'Zeit'], ['sel', 'Selektion'], ['akt', '<span class="ftl">Aktionsplanung</span><span class="fts">Aktion</span>']].filter(([k]) => k !== 'bef' || currentTab === 'befehl').filter(([k]) => k !== 'akt' || currentTab === 'aktion' || (window.apOpenN && apOpenN() > 0)).filter(([k]) => k !== 'gl' || (u && (u.kind === 'kp' || u.z))).filter(([k]) => k !== 'sel' || (u && u.side === 'B' && isBMr()));
   const show = (map0 || full && !/^p-/.test(currentTab || '')) && u && u.side === 'B' && cur; document.body.classList.toggle('fk-ftmap', !!(show && map0));
   document.body.classList.toggle('fk-ft', !!show); if (!show) { FT.hidden = true; if (window.apTop) apTop(); return; }
-  const h = T.map(([k, n]) => `<button data-ft="${k}" class="${k === cur ? 'on' : ''}"><svg class="fti" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FTI[k] || ''}</svg><span class="ftn">${n}</span></button>`).join(''); if (FT._h !== h) { FT.innerHTML = h; FT._h = h; } FT.hidden = false; if (window.apTop) apTop(); }
+  const h = '<button class="ft-mn" title="Menü"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="ftab-l">' + T.map(([k, n]) => `<button data-ft="${k}" class="${k === cur ? 'on' : ''}"><svg class="fti" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FTI[k] || ''}</svg><span class="ftn">${n}</span></button>`).join('') + '</div>'; if (FT._h !== h) { FT.innerHTML = h; FT._h = h; } FT.hidden = false; if (window.apTop) apTop(); }
 function placeHdr() { const hd = document.querySelector('header.app-head'); ftabs(); if (!hd) return;
   if (!document.body.classList.contains('fk-full')) { document.body.classList.remove('fk-print'); const x = FX; if (x && x.parentElement !== document.body) document.body.appendChild(x); hd.style.removeProperty('top'); hd.style.removeProperty('right'); return; }
   const v = document.getElementById('view'); if (!v) return;

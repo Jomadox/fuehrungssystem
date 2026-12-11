@@ -578,7 +578,7 @@ body.fk-ftmap #fk-ftabs{z-index:1200}
 /* simp30: Leiste mit Symbolen */
 #fk-ftabs button{display:flex!important;align-items:center;gap:6px}
 #fk-ftabs .fti{flex:none;opacity:.75}#fk-ftabs button.on .fti{opacity:1}
-#fk-ftabs button.on{background:var(--fl)!important;color:#1D1D1D!important;font-weight:600}.hdr-icons #fk-ftabs button.on,#fk-mtop #fk-ftabs button.on{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#fk-ftabs button.on{background:var(--fl)!important;color:#1D1D1D!important;font-weight:600}.hdr-icons #fk-ftabs button.on,#fk header #fk-ftabs button.on{background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 @media (max-width:700px){#fk-ftabs button{flex-direction:column;gap:1px;padding:3px 5px!important;font-size:10px!important;line-height:12px!important;min-width:46px}#fk-ftabs .fti{width:18px;height:18px}}
 #fk #fk-print{display:none!important}
 #fk .pr-sc{display:flex;align-items:center;gap:10px;margin:4px 0 8px}#fk .pr-sc .chip{width:36px;height:34px;padding:0;font-size:18px;font-weight:600;justify-content:center;display:inline-flex;align-items:center}#fk .pr-sc b{min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
@@ -638,11 +638,24 @@ body.fk-ftmap #fk-ftabs{z-index:1200}
 #fk .fs-pick.on{background:#1d1d1d!important;color:#fff!important}#fk .fs-pick.on svg{color:#fff}
 html.bsp body::after{content:'';position:fixed;left:0;right:0;top:0;height:3px;background:#ff0000;z-index:99999;pointer-events:none}
 
-/* maptop: Lage am PC wie Vollbildseiten – Reiter + ⚙ oben rechts, Zeit und Zeichnen darunter */#fk #fk-mtop{display:none}
-body.fk-maptop #fk #fk-mtop{display:flex;align-items:center;gap:4px;position:absolute;top:26px;right:24px;z-index:1001;padding:4px;border-radius:12px;background:#ffffffeb;box-shadow:0 2px 12px rgba(0,0,0,.14)}
-body.fk-on.fk-maptop #fk header{top:84px!important;right:24px!important}
-body.fk-maptop #fk-ftabs{position:static!important;bottom:auto!important;left:auto!important;transform:none!important;box-shadow:none!important;background:var(--fl)!important;margin-right:4px;max-width:none}
-body.fk-maptop #fk #fk-set{width:36px!important;height:36px!important}body.fk-maptop #fk #sheet{top:134px!important;right:24px!important}
+/* maptop: Lage am PC – eine Kopfleiste: Datum/Zeit/Wetter und Zeichnen links, Reiter rechts, ⚙ ganz rechts */
+body.fk-on.fk-maptop #fk header{top:26px!important;right:24px!important;gap:4px!important}
+body.fk-maptop #fk #app>header>.ib{height:36px!important}body.fk-maptop #fk header .clock{line-height:36px}
+body.fk-maptop #fk-ftabs{position:static!important;bottom:auto!important;left:auto!important;transform:none!important;box-shadow:none!important;background:var(--fl)!important;margin:0 0 0 6px;max-width:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.fk-maptop #fk #fk-set{width:36px!important;margin-left:4px}body.fk-maptop #fk #sheet{top:84px!important;right:24px!important}
+#fk-ftabs .ftab-l{display:contents}#fk-ftabs .ft-mn{display:none!important}
+/* Handy: Reiter als Menü ☰ in der Kopfleiste */
+body.fk-ftmn #fk-ftabs{position:relative!important;bottom:auto!important;left:auto!important;transform:none!important;box-shadow:none!important;background:none!important;padding:0!important;max-width:none!important;overflow:visible!important;z-index:auto!important;-webkit-backdrop-filter:none;backdrop-filter:none;flex:none}
+body.fk-ftmn #fk-ftabs .ft-mn{display:grid!important;place-items:center;width:32px!important;min-width:32px!important;height:38px!important;min-height:0!important;padding:0!important;border-radius:8px;box-sizing:border-box}
+body.fk-ftmn .hdr-icons #fk-ftabs .ft-mn{width:36px!important;height:36px!important}
+body.fk-ftmn #fk-ftabs.open .ft-mn{background:var(--fl)}
+body.fk-ftmn #fk-ftabs .ftab-l{display:none;position:absolute;top:calc(100% + 8px);left:-3px;z-index:3200;flex-direction:column;gap:2px;padding:4px;min-width:190px;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+body.fk-ftmn .hdr-icons #fk-ftabs .ftab-l{left:auto;right:0}
+body.fk-ftmn #fk-ftabs.open .ftab-l{display:flex}
+body.fk-ftmn #fk-ftabs .ftab-l button{flex-direction:row!important;justify-content:flex-start;gap:12px!important;padding:11px 12px!important;font-size:15px!important;line-height:18px!important;min-width:0;width:100%;text-align:left}
+body.fk-ftmn #fk-ftabs .ftab-l button.on{background:var(--fl)!important;box-shadow:none!important}
+body.fk-ftmn #fk-ftabs .ftl{display:inline!important}body.fk-ftmn #fk-ftabs .fts{display:none!important}
+body.fk-ftmn.fk-ft #view{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}body.fk-ftmn.fk-ft #view>.card.uk{margin-bottom:0!important}
 .rlsec .d-row{display:flex;gap:8px;flex-wrap:wrap}#fk .rlsec .rl-b svg{height:18px;width:auto;flex:none}#fk .rlsec .rl-b.on{background:#1D1D1D!important;color:#fff!important}
 #fk .fl-go{position:absolute;top:10px;right:52px;z-index:20;background:#1D1D1D!important;color:#fff!important}#fk .dp-sb{padding-top:52px!important}
 #fk .dp-kh{justify-content:flex-end}#fk .dp-pa .chip{width:30px;height:30px!important;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;background:#fff!important;border:2px solid #E5E5E5!important}#fk .dp-pa .chip i{width:16px;height:16px;border-radius:50%;display:block}#fk .dp-pa .chip.pa-Blau i{background:#1565c0}#fk .dp-pa .chip.pa-Rot i{background:#FF0000}#fk .dp-pa .chip.on{border-color:#1D1D1D!important}

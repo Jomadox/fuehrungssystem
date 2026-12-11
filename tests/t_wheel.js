@@ -20,7 +20,7 @@ ok(await m.evaluate(id=>!!(ui.miOpen||{})[id],id)===tg&&!(await m.isVisible('#ab
 await m.evaluate(()=>kkOpen({}));await m.waitForTimeout(600);
 if(await m.locator('.kk-wk button.on').count()){const a=await m.locator('.kk-wk button.on').textContent();await ov('.kk-wk button.on');await wh(100);await m.waitForTimeout(200);
  const a2=await m.locator('.kk-wk button.on').textContent();ok(+a2===+a+1,w+' Wochenknöpfe per Rad: '+a+' → '+a2);}else ok(true,w+' (keine Wochenknöpfe sichtbar)');
-const ft=await m.evaluate(()=>(document.querySelector('#fk-ftabs .on')||{}).dataset.ft);await ov('#fk-ftabs .on');await wh(100);
+if(await m.evaluate(()=>document.getElementById('fk-ftabs').classList.contains('mn')))await m.click('#fk-ftabs .ft-mn');const ft=await m.evaluate(()=>(document.querySelector('#fk-ftabs .on')||{}).dataset.ft);await ov('#fk-ftabs .on');await wh(100);
 ok(await m.evaluate(()=>(document.querySelector('#fk-ftabs .on')||{}).dataset.ft)===ft,w+' Reiterleiste bleibt');
 ok(await m.evaluate(()=>{const e=new WheelEvent('wheel',{deltaY:100,bubbles:true,cancelable:true});document.body.dispatchEvent(e);return !e.defaultPrevented}),w+' übrige Flächen scrollen normal');
 await m.close();}

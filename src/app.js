@@ -1085,11 +1085,15 @@ function viewAktion() { if (AP5 && AP5 === ui.ap) { ui.apS = 5; ui.apP = 0; AP5 
     h += `<div class="ap-pr" id="ap-pr"><div class="ap-ph"><i>${NO[k]}</i><b>${k < 3 ? 'Orientierung · ' : ''}${SL[k][0]}</b><span class="ap-pn"><button data-app="-1" title="Zurück">‹</button><em>${k + 1}/${NS}</em><button data-app="1" title="Weiter">›</button><button data-apfs="1" title="Vollbild">⤢</button><button data-prbef="${esc(t.id)}" title="Befehl drucken"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></button><button data-befdocx="${esc(t.id)}" title="Befehl als Word">${DOCX_IC}</button></span></div><div class="ap-pc">${SL[k][1] || '<p class="empty">–</p>'}</div></div>`;
   }
   return h + '</div>'; }
-function apTop() { const F = document.getElementById('fk-ftabs'), hi = document.querySelector('header.app-head .hdr-icons'), B = document.body; if (!F) return; const on = !!hi && B.classList.contains('fk-full') && !MOBQ() && !F.hidden;
-  const fh = !on && !B.classList.contains('fk-full') && B.classList.contains('fk-ftmap') && !MOBQ() && !F.hidden && document.querySelector('#fk>#app>header');
-  B.classList.toggle('fk-aptop', on); B.classList.toggle('fk-maptop', !!fh); const st = document.getElementById('fk-set'); let M = document.getElementById('fk-mtop');
-  if (fh && !M) { M = document.createElement('div'); M.id = 'fk-mtop'; fh.parentElement.appendChild(M); } if (st && M) { if (fh && st.parentElement !== M) M.appendChild(st); else if (!fh && st.parentElement === M) document.querySelector('#fk>#app>header').insertBefore(st, document.getElementById('fk-help')); }
-  const tgt = on ? hi : fh ? M : B; if (F.parentElement === tgt) return; if (on) hi.prepend(F); else if (fh) M.prepend(F); else B.appendChild(F); F.style.removeProperty('top'); F.style.removeProperty('right');
+function apTop() { const F = document.getElementById('fk-ftabs'), hi = document.querySelector('header.app-head .hdr-icons'), B = document.body; if (!F) return;
+  const full = B.classList.contains('fk-full'), mob = MOBQ(), vis = !F.hidden, fhd = document.querySelector('#fk>#app>header'), st = document.getElementById('fk-set');
+  const on = !!hi && full && !mob && vis, fh = !full && B.classList.contains('fk-ftmap') && !mob && vis && !!fhd, mn = mob && vis && (full ? !!hi : !!fhd);
+  B.classList.toggle('fk-aptop', on); B.classList.toggle('fk-maptop', fh); B.classList.toggle('fk-ftmn', mn); F.classList.toggle('mn', mn); if (!mn) F.classList.remove('open');
+  const tgt = on || (mn && full) ? hi : fh || mn ? fhd : B;
+  if (fh) { if (F.parentElement === fhd && F.nextElementSibling === st) return; fhd.insertBefore(F, st); }
+  else if (tgt === B) { if (F.parentElement === B) return; B.appendChild(F); }
+  else { if (tgt.firstElementChild === F) return; tgt.prepend(F); }
+  F.style.removeProperty('top'); F.style.removeProperty('right');
   const v = document.getElementById('view'); if (v) { const n = document.createTextNode(''); v.appendChild(n); n.remove(); } }
 addEventListener('resize', () => apTop());
 var AP_EMB = null;
