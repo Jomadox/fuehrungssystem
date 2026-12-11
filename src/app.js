@@ -765,7 +765,6 @@ const FN_L = [['GRFHR', /^(gfhr|grfhr|gr ?fhr|gruppenf)/i, '<path d="M11 3v13.5M
 const fnSvg = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const fnIc = p => { const f = fnOf(p.funktion); return f ? `<span class="fn-ic" title="${esc(f[0])}">${fnSvg(f[2])}</span>` : esc(p.funktion || ''); };
 const fnOf = f => { const v = String(f || '').trim(); return v && FN_L.find(x => x[1].test(v)) || null; };
-const fnBtn = (m, ed) => { const k = fnOf(m.funktion); return `<button type="button" class="fn-b${k ? '' : ' tx'}" data-fnpick="${esc(m.id)}" title="${esc(m.funktion || 'Funktion')}"${ed ? '' : ' disabled'}>${k ? fnSvg(k[2]) : esc(m.funktion || '–')}</button>`; };
 document.addEventListener('click', ev => { const P = document.getElementById('fn-pop'), b = ev.target.closest && ev.target.closest('[data-fnpick],[data-fnset]');
   if (b && b.dataset.fnset != null) { const [id, v] = b.dataset.fnset.split('|'), p = D.personen.find(x => x.id === id); if (P) P.remove(); if (!p || !canEdit('personen', p)) return; p.funktion = (fnOf(p.funktion) || [])[0] === v ? '' : v; stamp(p); touch(); render(); return; }
   if (P) { P.remove(); if (b && P.dataset.id === b.dataset.fnpick) return; }
@@ -2218,7 +2217,6 @@ function viewGlied() {
   ui.glMode = 'status'; fnSync(); const h = viewSysteme(), fs = document.body.classList.contains('fk-full');
   return h.replace(/<h2([^>]*)>Statusübersicht<\/h2>/, (m, a) => `<h2${a}>${fs ? 'Status' : 'Kraft'}</h2>`);
 }
-const egChev = op => `<svg class="eg-chev${op ? ' op' : ''}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
 /* Gliederung-Bausteine (10.12.2026, Variante C: Gliederung im Status) */
 const glKdo = () => { const kd = isAdm() ? '' : ' disabled'; return `<div class="zug-card kdo-c"><div class="zh"><b>Kp Kdo</b><input data-meta="verband" value="${esc(D.meta.verband || '')}" placeholder="Verband" title="Verband"${kd}><label class="zl"><span>Kdt</span><input data-meta="kdt" value="${esc(D.meta.kdt || '')}" placeholder="Name Vorname" title="Kp Kdt"${kd}></label><label class="zl"><span>${STV_LBL}</span><input data-meta="kdtStv" value="${esc(D.meta.kdtStv || '')}" placeholder="Name Vorname" title="Kp Kdt Stv"${kd}></label></div></div>`; };
 const glZh = z => { const kd = isAdm() ? '' : ' disabled'; return `<div class="zh"><b>Zug</b><span class="zn-r"><input data-zug="${z.id}" data-k="name" value="${esc(z.name)}" style="width:130px"${kd}>${isAdm() && !UOS ? `<button class="small danger" data-delzug="${z.id}" title="Zug löschen">✕</button>` : ''}</span><label class="zl"><span>Zfhr</span><input data-zug="${z.id}" data-k="fuehrer" value="${esc(z.fuehrer)}" placeholder="Name Vorname" style="width:180px"></label><label class="zl"><span>${STV_LBL}</span><input data-zug="${z.id}" data-k="stv" value="${esc(z.stv || '')}" placeholder="Name Vorname" style="width:180px"></label>${kkBtn('kkz', z.id, 'Kompetenzen ' + esc(z.name))}${UOS ? `<label class="zl"><span>Fz</span><input data-zug="${z.id}" data-k="fz" value="${esc(z.fz || '')}" placeholder="Fahrzeuge der Klasse" style="width:180px"></label>` : ''}
@@ -2695,7 +2693,6 @@ const kkSigSvg = (n, L, w = 66) => `<svg viewBox="-80 -34 160 60" width="${w}" h
 const lwRing = v => `<svg class="lw-mr" viewBox="0 0 36 36" width="26" height="26"><circle cx="18" cy="18" r="14" fill="none" stroke="#E5E5E5" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="#1D1D1D" stroke-width="5" stroke-dasharray="${(87.96 * v / 100).toFixed(1)} 87.96" transform="rotate(-90 18 18)"/></svg>`;
 /* ---- Kompetenzkreis nach Stoffplan Inf (Joshua 10.12.2026): Kern = Grundlagen (0), Ring 1 = Familie, Ring 2 = Kompetenz, Ring 3 = Teilkompetenz ---- */
 const LW_W = 8;
-const lwWoD = w => { const s = D.meta.lwStart || lwMon(); const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + 7 * (w - 1)); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
 /* Stoffplan Inf (Joshua 11.12.2026): Kompetenz K0–K13, nach dem Doppelpunkt Subkompetenzen; «>» = Reihenfolge, «,» = frei, «/» = eine Subkompetenz, {…} = Unterpunkte */
 const SP_INF = [
   ['K0', 'Umgangsformen', 'Militärisches Leben, Materielle Vorbereitung, Einsatzvorbereitung (EV) / Wiedererstellung der Einsatzbereitschaft (WEB), Rechtliche Grundlagen'],
@@ -2955,7 +2952,6 @@ const ABW_IC = { U: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5
   K: '<path d="M10 14.3V5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 9.5v7"/>', N: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15h6"/>' };
 const abwSvg = k => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ABW_IC[k]}</svg>`;
 const abwTxt = a => { const f = x => +x.slice(8) + '.' + +x.slice(5, 7) + '.'; return a && a.von ? f(a.von) + (a.bis && a.bis !== a.von ? '–' + f(a.bis) : '') : ''; };
-const abwIc = p => { const k = abwOn(p); return k ? `<span class="ab-ic" title="${k === 'K' ? 'krank' : 'Urlaub'}">${abwSvg(k)}</span>` : ''; };
 const abwBtn = p => { const a = p.abw && p.abw.von ? p.abw : null, on = abwOn(p), past = a && (a.bis || a.von) < isoDay(new Date());
   return `<button type="button" class="ab-b${a ? '' : ' leer'}${on ? ' on' : ''}${past ? ' alt' : ''}" data-abk="${esc(p.id)}" title="${a ? (a.a === 'K' ? 'krank ' : 'Urlaub ') + abwTxt(a) : 'Abwesenheit'}"${canEdit('personen', p) ? '' : ' disabled'}>${abwSvg(a ? a.a || 'U' : 'N')}${a ? `<span>${abwTxt(a)}</span>` : ''}</button>`; };
 function abwPop() { let P = document.getElementById('ab-pop'); const st = ui.ab, p = st && D.personen.find(x => x.id === st.pid);
@@ -3631,7 +3627,6 @@ document.addEventListener('pointerdown', ev => { const dm = $('#druck-menu'); if
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.editTermin) { ui.editTermin = null; render(); } if (ev.key === 'Escape' && ui.draw) { ui.draw = null; render(); } if (ev.key === 'Enter' && ui.draw && ui.draw.pts.length >= linMin(ui.draw.typ) && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { const b = $('#grenz-ok'); if (b) b.click(); } });
 
 /* ---- Aufträge ---- */
-const pendOpen = () => (D.pend || []).filter(r => !r.erledigt && (isKp() || inZug(r.element) || r.by === ROLE));
 const tmWhen = tm => [tm.datum ? tm.datum.split('-').reverse().join('.') : '', tm.von].filter(Boolean).join(' ');
 const tmLabel = tm => (tm.taetigkeit || '(ohne Titel)') + (tmWhen(tm) ? ' (' + tmWhen(tm) + ')' : '');
 /* automatische Pendenz aus Terminen: feste ID (pdak|… Ausbildungskontrolle), damit der Abgleich keine Doppel erzeugt */

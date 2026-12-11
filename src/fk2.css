@@ -647,7 +647,7 @@ body.fk-maptop #fk #fk-set{width:36px!important;margin-left:4px}body.fk-maptop #
 /* Handy: Reiter als Menü ☰ in der Kopfleiste */
 body.fk-ftmn #fk-ftabs{position:relative!important;bottom:auto!important;left:auto!important;transform:none!important;box-shadow:none!important;background:none!important;padding:0!important;max-width:none!important;overflow:visible!important;z-index:auto!important;-webkit-backdrop-filter:none;backdrop-filter:none;flex:none}
 body.fk-ftmn #fk-ftabs .ft-mn{display:grid!important;place-items:center;width:32px!important;min-width:32px!important;height:38px!important;min-height:0!important;padding:0!important;border-radius:8px;box-sizing:border-box}
-body.fk-ftmn .hdr-icons #fk-ftabs .ft-mn{width:36px!important;height:36px!important}
+body.fk-ftmn .hdr-icons #fk-ftabs .ft-mn{width:36px!important;height:36px!important;background:var(--fl);border-radius:10px}
 body.fk-ftmn #fk-ftabs.open .ft-mn{background:var(--fl)}
 body.fk-ftmn #fk-ftabs .ftab-l{display:none;position:absolute;top:calc(100% + 8px);left:-3px;z-index:3200;flex-direction:column;gap:2px;padding:4px;min-width:190px;background:#fff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
 body.fk-ftmn .hdr-icons #fk-ftabs .ftab-l{left:auto;right:0}
