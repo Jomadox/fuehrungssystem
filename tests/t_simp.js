@@ -10,7 +10,7 @@ await m.evaluate(()=>{const z=D.zuege[1];setRole(z.id);render();__fkT.openTermin
 console.log(w,'zfhr role',await m.evaluate(()=>ROLE+' el='+D.termine.find(t=>t.id==='tz1').element+' '+[...document.querySelectorAll('.bef-row button')].map(b=>b.textContent.trim()).join('|')));
 await m.evaluate(()=>{setRole('bm');render()});
 // 6 Selektion
-await m.evaluate(()=>{const t=document.getElementById('fk-tm');if(t)t.hidden=true;document.querySelector('#fk-ftabs [data-ft="sel"]')?.click()});await m.waitForTimeout(500);
+await m.evaluate(()=>{const t=document.getElementById('fk-tm');if(t)t.hidden=true;document.querySelector('#fk-ftabs [data-ft="kraft"]')?.click()});await m.waitForTimeout(500);await m.evaluate(()=>document.querySelector('[data-kasel]').click());await m.waitForTimeout(500);
 console.log(w,'sel',await m.evaluate(()=>[...document.querySelectorAll('.ka-top button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join(' ')));
 await m.evaluate(()=>document.querySelector('.ka-steps [data-hkmode]').click());await m.waitForTimeout(300);await m.evaluate(()=>document.querySelector('[data-hkmode="rang"]').click());await m.waitForTimeout(300);
 console.log(w,'hk',await m.evaluate(()=>ui.ka.bereich+' '+[...document.querySelectorAll('.ka-top button')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join(' ')));

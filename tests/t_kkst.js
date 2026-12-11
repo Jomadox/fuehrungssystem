@@ -8,10 +8,11 @@ ok(await m.evaluate(([z,g])=>{ui.zkOpen={[z]:true};ui.gkOpen={[g]:true};ui.stM={
 await m.evaluate(([z,g])=>{window._kk=[];window.kkOpen=o=>_kk.push(JSON.stringify(o));ui.glEd=false;ui.zkOpen={[z]:true};ui.gkOpen={[g]:true};ui.stM={z,g};render()},[z,g]);await m.waitForTimeout(300);
 ok(await m.evaluate(R=>{const r=document.querySelector(R);return !r.querySelector('input')&&!!r.querySelector('.gm-nm')&&!!r.querySelector('.gm-fnt')},R),w+' ohne Bearbeitung: Grad, Name, Funktion nur Anzeige');
 await m.click(R+' .gm-nm');ok(await m.evaluate(id=>_kk.pop()===JSON.stringify({p:id}),pid),w+' Name antippen = Kompetenzen des Sdt');
-await m.click(`[data-kkg="${g}"]`);ok(await m.evaluate(g=>_kk.pop()===JSON.stringify({g}),g),w+' Gruppe = Kompetenzbaum der Gruppe');
-if(w<600){await m.evaluate(z=>{ui.stM={z};render()},z);await m.waitForTimeout(200);}
+await m.evaluate(g=>document.querySelector(`[data-kkg="${g}"]`).click(),g);ok(await m.evaluate(g=>_kk.pop()===JSON.stringify({g}),g),w+' Gruppe = Kompetenzbaum der Gruppe');
+await m.evaluate(z=>{ui.gkOpen={};ui.stM={z};render()},z);await m.waitForTimeout(200);
 await m.click(`[data-kkz="${z}"]`);ok(await m.evaluate(z=>_kk.pop()===JSON.stringify({z}),z),w+' Zug = Kompetenzbaum des Zugs');
-if(w<600){await m.evaluate(([z,g])=>{ui.stM={z,g};render()},[z,g]);await m.waitForTimeout(200);}
+if(await m.$('[data-kkk]')){await m.click('[data-kkk]');ok(await m.evaluate(()=>_kk.pop()==='{}'),w+' Kp = Kompetenzbaum Kp');}
+await m.evaluate(([z,g])=>{ui.gkOpen={[g]:true};ui.stM={z,g};render()},[z,g]);await m.waitForTimeout(200);
 await m.click('[data-gled]');await m.waitForTimeout(200);
 ok(await m.evaluate(R=>{const r=document.querySelector(R);return !!r.querySelector('input[data-key=grad]')&&!!r.querySelector('input[data-key=name]')&&!!r.querySelector('select.gm-fn')},R),w+' Bearbeitungsmodus: Grad, Name, Funktion änderbar');
 await m.click('[data-gled]');await m.waitForTimeout(200);

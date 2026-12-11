@@ -1248,3 +1248,8 @@ body #view h2.cal-tit.cal-tw,body.fk-full #view h2.cal-tit.cal-tw,.cal-nav .cal-
 .kp-g{display:flex;align-items:baseline;gap:6px;border:1px solid #BFBFBF!important;background:#fff!important;border-radius:10px!important;padding:6px 10px;font-size:13px;color:#1D1D1D;cursor:pointer;text-align:left;align-self:flex-start}.kp-g i{font-style:normal;color:#808080;font-size:11px}.kp-g.pt{border-color:#1D1D1D!important}.kp-g.on{background:#1D1D1D!important;color:#fff;border-color:#1D1D1D!important}.kp-g.on i{color:#BFBFBF}
 /* Kp Kdo im Kopf (11.12.2026) */
 .mx-head{flex-wrap:wrap;gap:6px 12px}.mx-head .kdo-c{border:0!important;padding:0!important;margin:0!important;background:none!important}.mx-head .kdo-c .zh{margin:0;flex-wrap:nowrap;gap:6px}.mx-head .kdo-c .zh>b{display:none}.mx-head .kdo-c input{width:112px!important;min-width:0}.mx-head .kdo-c input[data-meta=verband]{width:84px!important;font-weight:600}.mx-head .kdo-c .zl{gap:4px}.mx-head .kdo-c .zl>span{font-size:12px;color:#808080}
+/* Status ohne Scrollen (11.12.2026) */
+.rg-fit{flex-wrap:nowrap!important;justify-content:center;gap:6px 14px}.rg-fit .rg-t,.rg-fit .rg-t.op,.rg-fit .rg-tz{width:auto!important;padding-top:0!important;min-width:0}.rg-fit .rg-zh{justify-content:center;margin:0}
+.rg-fit .rg-tz.op>.rg-b .rg,.rg-fit .rg-t.op>.rg-b .rg{background:#E5E5E5;border-radius:50%}.rg-gs{margin-top:6px;padding-top:8px;border-top:1px solid #E5E5E5}
+.gk-row{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 16px!important;margin-bottom:8px}.gk-row>b{font-size:14px}
+.mob-tools.mt-l{justify-content:flex-start}
